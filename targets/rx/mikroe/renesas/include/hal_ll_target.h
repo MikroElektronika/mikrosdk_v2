@@ -49,9 +49,10 @@ extern "C"{
 #endif
 
 #include "hal_ll_target_names.h"
-#include "hal_ll_bit_control.h"
 #include "hal_ll_pin_names.h"
+#include "hal_ll_bit_control.h"
 #include "common_macros.h"
+#include "common_types.h"
 
 #define HAL_LL_MODULE_ERROR (hal_ll_base_addr_t)(0xFFFFFFFF)
 #define HAL_LL_CHANNEL_ERROR (hal_ll_base_addr_t)(0xFFFFFF)
