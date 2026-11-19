@@ -19,6 +19,8 @@
     - [RENESAS](#renesas)
     - [STM32](#stm32)
     - [Improvements](#improvements)
+      - [mikroSDK](#mikrosdk)
+    - [Fixes](#fixes)
     - [NEW HARDWARE](#new-hardware)
 
 ### RENESAS
@@ -97,10 +99,22 @@ USB support through the third-party [tinyUSB](https://github.com/hathach/tinyusb
 
 ### Improvements
 
+#### mikroSDK
+
 + SPI master `MISO` pin is now optional
   + `HAL_PIN_NC` can be passed as the `MISO` pin when initializing an SPI master module, which allows write-only devices (e.g. displays) to be used without a `MISO` connection
   + Pin check in `hal_ll_spi_master_check_pins` is done in a single loop and matches only `SCK` and `MOSI` when `MISO` is not used
   + Implemented for all supported targets (ADI, GigaDevice, Nuvoton, NXP, Renesas, SAM, STM32, TIVA, Toshiba, AVR, dsPIC/PIC24, PIC18, PIC32)
++ **Faster SPI Master chip select**
+  + `spi_master_select_device()` and `spi_master_deselect_device()` (and `hal_spi_master_select_device()` / `hal_spi_master_deselect_device()`) no longer reconfigure the chip select pin on every call.
+  + The pin is configured as a digital output the first time it is used and kept; it is reconfigured only when a different chip select pin is passed in. Selecting or deselecting a device is now a single pin write.
+  + The API is unchanged; Click libraries and applications need no changes.
+
+### Fixes
+
++ Fixed SPI Master chip select handling of `HAL_PIN_NC`
+  + A not connected chip select pin is now ignored before any GPIO is touched; before, the pin was configured first, which on STM32 read past the end of the GPIO port table and wrote to an invalid address
+  + The HAL now checks against `HAL_PIN_NC` instead of a hard-coded `0xFFFF`, which never matched on targets with 32-bit pin names (PIC32, AVR)
 
 ### NEW HARDWARE
 
