@@ -8,8 +8,10 @@ if(${TOOLCHAIN_LANGUAGE} STREQUAL "GNU")
                 endif()
             endif()
         endif()
-        add_subdirectory(usb)
     endif()
+    ## USB support is decided per MCU in usbUtils.cmake (check_usb_components),
+    ## so it is built for AI generated SDK setups as well.
+    add_subdirectory(usb)
 endif()
 
 ## CycloneTCP for on-chip MACs (with MIKROSDK_NET_STACK=LWIP, lwIP is built
