@@ -594,65 +594,39 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins(hal_ll_pin_name_t sck_pin,
     uint16_t miso_index;
     uint16_t mosi_index;
     uint16_t sck_index;
+    bool miso_used;
+    uint16_t miso_count;
 
     if ( (HAL_LL_PIN_NC == sck_pin) || (HAL_LL_PIN_NC == mosi_pin) ) {
         return HAL_LL_PIN_NC;
     }
 
-    // MISO is not used (write-only device), so match only SCK and MOSI.
-    if ( HAL_LL_PIN_NC == miso_pin ) {
-        for (sck_index = 0; sck_index < sck_map_size; sck_index++) {
-            if (_spi_sck_map[sck_index].pin == sck_pin) {
-                for (mosi_index = 0; mosi_index < mosi_map_size; mosi_index++) {
-                    if (_spi_mosi_map[mosi_index].pin == mosi_pin) {
-                        if (_spi_sck_map[sck_index].module_index == _spi_mosi_map[mosi_index].module_index) {
-                            hal_ll_module_id = _spi_sck_map[sck_index].module_index;
-
-                            index_list[hal_ll_module_id].pin_sck = sck_index;
-                            index_list[hal_ll_module_id].pin_miso = HAL_LL_PIN_NC;
-                            index_list[hal_ll_module_id].pin_mosi = mosi_index;
-
-                            if ( NULL == handle_map[hal_ll_module_id].hal_drv_spi_master_handle ) {
-                                return hal_ll_module_id;
-                            } else if ( SPI_MODULE_COUNT == ++index_counter ) {
-                                return --index_counter;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if ( index_counter ) {
-            return hal_ll_module_id;
-        } else {
-            return HAL_LL_PIN_NC;
-        }
-    }
+    // When MISO is not used (write-only device), match only SCK and MOSI.
+    miso_used = (HAL_LL_PIN_NC != miso_pin);
+    miso_count = miso_used ? miso_map_size : 1;
 
     // Check pins from the specific pin maps with the user defined pins.
     for (sck_index = 0; sck_index < sck_map_size; sck_index++) {
         if (_spi_sck_map[sck_index].pin == sck_pin) {
-            for (miso_index = 0; miso_index < miso_map_size; miso_index++) {
-                if (_spi_miso_map[miso_index].pin == miso_pin) {
-                    if (_spi_sck_map[sck_index].module_index ==_spi_miso_map[miso_index].module_index) {
-                        for (mosi_index = 0; mosi_index < mosi_map_size; mosi_index++) {
-                            if (_spi_mosi_map[mosi_index ].pin ==  mosi_pin) {
-                                if (_spi_sck_map[sck_index].module_index ==_spi_mosi_map[mosi_index].module_index) {
-                                    // Get module number
-                                    hal_ll_module_id = _spi_sck_map[ sck_index ].module_index;
+            for (miso_index = 0; miso_index < miso_count; miso_index++) {
+                if ( !miso_used || ( (_spi_miso_map[miso_index].pin == miso_pin) &&
+                                     (_spi_sck_map[sck_index].module_index ==_spi_miso_map[miso_index].module_index) ) ) {
+                    for (mosi_index = 0; mosi_index < mosi_map_size; mosi_index++) {
+                        if (_spi_mosi_map[mosi_index ].pin ==  mosi_pin) {
+                            if (_spi_sck_map[sck_index].module_index ==_spi_mosi_map[mosi_index].module_index) {
+                                // Get module number
+                                hal_ll_module_id = _spi_sck_map[ sck_index ].module_index;
 
-                                    // Map pin names
-                                    index_list[hal_ll_module_id].pin_sck = sck_index;
-                                    index_list[hal_ll_module_id].pin_miso = miso_index;
-                                    index_list[hal_ll_module_id].pin_mosi = mosi_index;
+                                // Map pin names
+                                index_list[hal_ll_module_id].pin_sck = sck_index;
+                                index_list[hal_ll_module_id].pin_miso = miso_used ? miso_index : HAL_LL_PIN_NC;
+                                index_list[hal_ll_module_id].pin_mosi = mosi_index;
 
-                                    // Check if module is taken
-                                    if ( NULL == handle_map[hal_ll_module_id].hal_drv_spi_master_handle ) {
-                                        return hal_ll_module_id;
-                                    } else if ( SPI_MODULE_COUNT == ++index_counter ) {
-                                        return --index_counter;
-                                    }
+                                // Check if module is taken
+                                if ( NULL == handle_map[hal_ll_module_id].hal_drv_spi_master_handle ) {
+                                    return hal_ll_module_id;
+                                } else if ( SPI_MODULE_COUNT == ++index_counter ) {
+                                    return --index_counter;
                                 }
                             }
                         }
