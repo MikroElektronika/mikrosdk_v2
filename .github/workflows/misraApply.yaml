@@ -129,7 +129,8 @@ jobs:
     # The local SDK&AI PC: an ephemeral runner in the misra-fix container (automations: docker/misra-fix).
     # Jobs wait in GitHub's queue while the PC is off.
     runs-on: [self-hosted, misra-fix]
-    timeout-minutes: 180
+    # Includes the SDK build of the fixes, which waits behind other builds queued on the PC
+    timeout-minutes: 600
     concurrency:
       group: misra-apply-${{ github.repository }}-${{ github.event.issue.number }}
       cancel-in-progress: false
