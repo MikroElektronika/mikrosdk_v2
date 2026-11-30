@@ -1,0 +1,125 @@
+name: MISRA C:2012 Check
+
+# Checks the C code a pull request changes against MISRA C:2012 (cppcheck 2.16 + free MISRA add-on) and posts ONE
+# comment on the PR with a checkbox per finding. Ticking findings and commenting /apply-misra starts
+# misraApply.yaml, which has our local PC fix them in a separate PR into the branch.
+#
+# The analysis itself is not in this repository: the script is downloaded from our server.
+#   secrets.MISRA_CHECK_SCRIPT_URL      URL of misra_pr_check.py                                     (required)
+#   secrets.MISRA_CHECK_SCRIPT_SHA256   expected SHA-256 of that file; the run stops on a mismatch   (optional)
+# Per-repository settings: .github/misra/*.txt (excludes, defines, suppressions; see .github/misra/README.md).
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '**.c'
+      - '**.h'
+      - '.github/misra/**'
+      - '.github/workflows/misraCheck.yaml'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Folders to scan, space separated, e.g. "drv hal" (empty = whole repository, slow)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+  pull-requests: write   # the checklist comment
+
+concurrency:
+  group: misra-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  misra:
+    # Pull requests from forks get no secrets and a read-only token, so they are not checked here.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          # The PR head (not the merge commit): line numbers must match the branch the fixes go to.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0   # full history, needed to diff against the base branch
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download MISRA check script
+        env:
+          SCRIPT_URL: ${{ secrets.MISRA_CHECK_SCRIPT_URL }}
+          SCRIPT_SHA256: ${{ secrets.MISRA_CHECK_SCRIPT_SHA256 }}
+        run: |
+          if [ -z "$SCRIPT_URL" ]; then
+            echo "::error::Repository secret MISRA_CHECK_SCRIPT_URL is not set"
+            exit 1
+          fi
+          curl -fsSL --retry 3 --retry-delay 5 "$SCRIPT_URL" -o "$RUNNER_TEMP/misra_pr_check.py"
+          if [ -n "$SCRIPT_SHA256" ]; then
+            echo "$SCRIPT_SHA256  $RUNNER_TEMP/misra_pr_check.py" | sha256sum --check --status \
+              || { echo "::error::misra_pr_check.py does not match MISRA_CHECK_SCRIPT_SHA256"; exit 1; }
+          fi
+          echo "MISRA_SCRIPT=$RUNNER_TEMP/misra_pr_check.py" >> "$GITHUB_ENV"
+          python "$RUNNER_TEMP/misra_pr_check.py" --version
+
+      - name: Restore cppcheck build
+        id: cppcheck-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/misra_check
+          key: ${{ runner.os }}-cppcheck-2.16.0
+
+      - name: Build cppcheck (only when not cached)
+        run: python "$MISRA_SCRIPT" setup
+
+      - name: Save cppcheck build
+        if: steps.cppcheck-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/misra_check
+          key: ${{ runner.os }}-cppcheck-2.16.0
+
+      - name: Run MISRA analysis
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          ARGS=(--repo "$REPO" --sha "$HEAD_SHA" --run-id "$RUN_ID" --run-url "$RUN_URL" -o misra_report)
+          if [ "$EVENT" = "pull_request" ]; then
+            # Only .c files the PR changed or that include a header it changed; findings on changed lines only
+            python -u "$MISRA_SCRIPT" check . --base "origin/$BASE_REF" --pr "$PR_NUMBER" "${ARGS[@]}"
+          else
+            read -ra ONLY_DIRS <<< "$ONLY"
+            if [ "${#ONLY_DIRS[@]}" -gt 0 ]; then ARGS+=(--only "${ONLY_DIRS[@]}"); fi
+            python -u "$MISRA_SCRIPT" check . --all "${ARGS[@]}"
+          fi
+
+      - name: Upload MISRA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: misra-report    # misraApply.yaml and the local PC look for this name
+          path: misra_report/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Post the checklist on the PR
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        # A clean PR gets no new comment; an earlier checklist is updated to "no findings".
+        run: python -u "$MISRA_SCRIPT" comment --repo "$REPO" --pr "$PR_NUMBER" --body-file misra_report/comment.md --quiet-when-clean
