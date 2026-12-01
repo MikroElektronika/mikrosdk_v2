@@ -4,9 +4,11 @@ name: MISRA C:2012 Check
 # comment on the PR with a checkbox per finding. Ticking findings and commenting /apply-misra starts
 # misraApply.yaml, which has our local PC fix them in a separate PR into the branch.
 #
-# The analysis itself is not in this repository: the script is downloaded from our server.
+# The analysis itself is not in this repository: the script is downloaded from the automations repository.
 #   secrets.MISRA_CHECK_SCRIPT_URL      URL of misra_pr_check.py                                     (required)
 #   secrets.MISRA_CHECK_SCRIPT_SHA256   expected SHA-256 of that file; the run stops on a mismatch   (optional)
+# The URL is the raw file in the private automations repository; the Mikroe Actions App token (contents: read on
+# automations only) is sent with the download.
 # Per-repository settings: .github/misra/*.txt (excludes, defines, suppressions; see .github/misra/README.md).
 on:
   pull_request:
@@ -50,16 +52,31 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Authorize Mikroe Actions App (read access to the MISRA script in automations)
+        uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ vars.MIKROE_ACTIONS }}
+          private-key: ${{ secrets.MIKROE_ACTIONS_KEY_AUTHORIZE }}
+          owner: MikroElektronika
+          repositories: |
+            automations
+          permission-contents: read
+
       - name: Download MISRA check script
         env:
           SCRIPT_URL: ${{ secrets.MISRA_CHECK_SCRIPT_URL }}
           SCRIPT_SHA256: ${{ secrets.MISRA_CHECK_SCRIPT_SHA256 }}
+          SCRIPT_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           if [ -z "$SCRIPT_URL" ]; then
             echo "::error::Repository secret MISRA_CHECK_SCRIPT_URL is not set"
             exit 1
           fi
-          curl -fsSL --retry 3 --retry-delay 5 "$SCRIPT_URL" -o "$RUNNER_TEMP/misra_pr_check.py"
+          # The script lives in the private automations repository: a read-only token is needed to download it
+          AUTH=()
+          if [ -n "$SCRIPT_TOKEN" ]; then AUTH=(-H "Authorization: Bearer $SCRIPT_TOKEN"); fi
+          curl -fsSL --retry 3 --retry-delay 5 "${AUTH[@]}" "$SCRIPT_URL" -o "$RUNNER_TEMP/misra_pr_check.py"
           if [ -n "$SCRIPT_SHA256" ]; then
             echo "$SCRIPT_SHA256  $RUNNER_TEMP/misra_pr_check.py" | sha256sum --check --status \
               || { echo "::error::misra_pr_check.py does not match MISRA_CHECK_SCRIPT_SHA256"; exit 1; }
