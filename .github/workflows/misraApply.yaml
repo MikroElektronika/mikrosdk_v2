@@ -12,6 +12,7 @@ name: MISRA Apply Fixes
 #
 # Secrets:
 #   MISRA_CHECK_SCRIPT_URL / MISRA_CHECK_SCRIPT_SHA256   as in misraCheck.yaml (reads the checklist)
+#   vars.MIKROE_ACTIONS / MIKROE_ACTIONS_KEY_AUTHORIZE   Mikroe Actions App: read the script from automations
 # The PC side (runner labels self-hosted + misra-fix) is automations: projects/misra-fix, runners/misra-fix.sh,
 # docker/misra-fix. It pushes with its own bot token, never with this workflow's token.
 on:
@@ -73,16 +74,31 @@ jobs:
             echo "sha=$(jq -r .headRefOid pr.json)"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Authorize Mikroe Actions App (read access to the MISRA script in automations)
+        uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ vars.MIKROE_ACTIONS }}
+          private-key: ${{ secrets.MIKROE_ACTIONS_KEY_AUTHORIZE }}
+          owner: MikroElektronika
+          repositories: |
+            automations
+          permission-contents: read
+
       - name: Download MISRA check script
         env:
           SCRIPT_URL: ${{ secrets.MISRA_CHECK_SCRIPT_URL }}
           SCRIPT_SHA256: ${{ secrets.MISRA_CHECK_SCRIPT_SHA256 }}
+          SCRIPT_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           if [ -z "$SCRIPT_URL" ]; then
             echo "::error::Repository secret MISRA_CHECK_SCRIPT_URL is not set"
             exit 1
           fi
-          curl -fsSL --retry 3 --retry-delay 5 "$SCRIPT_URL" -o "$RUNNER_TEMP/misra_pr_check.py"
+          # The script lives in the private automations repository: a read-only token is needed to download it
+          AUTH=()
+          if [ -n "$SCRIPT_TOKEN" ]; then AUTH=(-H "Authorization: Bearer $SCRIPT_TOKEN"); fi
+          curl -fsSL --retry 3 --retry-delay 5 "${AUTH[@]}" "$SCRIPT_URL" -o "$RUNNER_TEMP/misra_pr_check.py"
           if [ -n "$SCRIPT_SHA256" ]; then
             echo "$SCRIPT_SHA256  $RUNNER_TEMP/misra_pr_check.py" | sha256sum --check --status \
               || { echo "::error::misra_pr_check.py does not match MISRA_CHECK_SCRIPT_SHA256"; exit 1; }
