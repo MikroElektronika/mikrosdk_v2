@@ -51,7 +51,7 @@ extern "C"
 
 #define BOARD_NAME "32-BIT ACCESSORY DEVELOPMENT STARTER KIT"
 
-#include "pim_socket.h"{markdown_path}
+#include "pim_socket.h"v2.20.4/new_hw/2026-12-01.md
 
 // Mapping
 #define J2_D1   PIM_PIN_023
