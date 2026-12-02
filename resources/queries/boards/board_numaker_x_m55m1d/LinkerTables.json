@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_X_M55M1D",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M55M1H2LJAE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.20.4+"
+            }
+        }
+    ]
+}

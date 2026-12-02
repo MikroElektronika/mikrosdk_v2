@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_CM3034HS8",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "CM3034HS8AE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.17.13+"
+            }
+        }
+    ]
+}

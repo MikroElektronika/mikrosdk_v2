@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_UNO_M4",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M467SJHAN"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.15.0+"
+            }
+        }
+    ]
+}

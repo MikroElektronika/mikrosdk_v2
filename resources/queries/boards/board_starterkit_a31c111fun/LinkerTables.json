@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_STARTERKIT_A31C111FUN",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "A31C111FUN"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

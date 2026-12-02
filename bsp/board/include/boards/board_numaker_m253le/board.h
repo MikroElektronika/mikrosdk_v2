@@ -80,6 +80,9 @@ extern "C"
 
 #define LED1       GPIO_PB0
 
+#define USB_UART_TX GPIO_PA3
+#define USB_UART_RX GPIO_PA2
+
 #ifdef __cplusplus
 }
 #endif
