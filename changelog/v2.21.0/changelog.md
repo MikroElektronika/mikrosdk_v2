@@ -17,6 +17,7 @@
 - [`v2.21.0`](#v2210)
   - [Changes](#changes)
     - [RENESAS](#renesas)
+    - [Improvements](#improvements)
     - [NEW HARDWARE](#new-hardware)
 
 ### RENESAS
@@ -81,6 +82,13 @@ The RX26T is a 32-bit MCU family built around the RXv3 core, aimed at motor cont
 + PWM (Full module support)
 + GPIO (Full module support)
 + 1-Wire (Full module support)
+
+### Improvements
+
++ SPI master `MISO` pin is now optional
+  + `HAL_PIN_NC` can be passed as the `MISO` pin when initializing an SPI master module, which allows write-only devices (e.g. displays) to be used without a `MISO` connection
+  + Pin check in `hal_ll_spi_master_check_pins` is done in a single loop and matches only `SCK` and `MOSI` when `MISO` is not used
+  + Implemented for all supported targets (ADI, GigaDevice, Nuvoton, NXP, Renesas, SAM, STM32, TIVA, Toshiba, AVR, dsPIC/PIC24, PIC18, PIC32)
 
 ### NEW HARDWARE
 
