@@ -41,14 +41,14 @@ jobs:
     timeout-minutes: 340
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           # The PR head (not the merge commit): line numbers must match the branch the fixes go to.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0   # full history, needed to diff against the base branch
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -86,7 +86,7 @@ jobs:
 
       - name: Restore cppcheck build
         id: cppcheck-cache
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ~/.cache/misra_check
           key: ${{ runner.os }}-cppcheck-2.16.0
@@ -96,7 +96,7 @@ jobs:
 
       - name: Save cppcheck build
         if: steps.cppcheck-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ~/.cache/misra_check
           key: ${{ runner.os }}-cppcheck-2.16.0
@@ -124,6 +124,7 @@ jobs:
           fi
 
       - name: Upload MISRA report
+        id: upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -140,3 +141,69 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         # A clean PR gets no new comment; an earlier checklist is updated to "no findings".
         run: python -u "$MISRA_SCRIPT" comment --repo "$REPO" --pr "$PR_NUMBER" --body-file misra_report/comment.md --quiet-when-clean
+
+      - name: Report to Mattermost
+        # Every finished run (not runs cancelled by a newer push). The webhook is the MISRA channel's.
+        if: ${{ !cancelled() }}
+        env:
+          HOOK: ${{ secrets.MATTERMOST_HOOK_MISRA }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          CHECK_OUTCOME: ${{ steps.check.outcome }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          ACTOR: ${{ github.actor }}
+          ONLY: ${{ inputs.only }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        # Values come from env only and the JSON is built by jq: a PR title cannot break the script or the payload.
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "Secret MATTERMOST_HOOK_MISRA is not set: no Mattermost report"
+            exit 0
+          fi
+          report=misra_report/findings.json
+          if [ "$CHECK_OUTCOME" = "success" ] && [ -f "$report" ]; then
+            total=$(jq '.findings | length' "$report")
+            misra=$(jq '[.findings[] | select(.kind == "misra")] | length' "$report")
+            other=$((total - misra))
+            files=$(jq '.files_analysed | length' "$report")
+            if [ "$total" -eq 0 ]; then
+              result=":white_check_mark: **No MISRA findings** in $files analysed file(s)"
+            else
+              result=":warning: **$misra MISRA finding(s)**"
+              [ "$other" -gt 0 ] && result="$result + $other other cppcheck finding(s)"
+              result="$result in $files analysed file(s)"
+              rules=$(jq -r '[.findings[] | select(.kind == "misra") | .rule] | group_by(.)
+                | map({rule: .[0], n: length}) | sort_by(-.n) | .[:10]
+                | map("\(.rule) ×\(.n)") | join(", ")' "$report")
+              [ -n "$rules" ] && result="$result"$'\n'"Rules: $rules"
+            fi
+          else
+            result=":x: **The check did not finish** (analysis step: ${CHECK_OUTCOME:-not run})"
+          fi
+          if [ "$EVENT" = "pull_request" ]; then
+            head="#### MISRA check: [$REPO #$PR_NUMBER]($PR_URL) $PR_TITLE"
+            info="by $PR_AUTHOR · \`$HEAD_REF\` → \`$BASE_REF\` · commit \`${SHA:0:7}\` · changed lines only"
+            links="[PR]($PR_URL)"
+          else
+            head="#### MISRA full scan: $REPO \`$REF_NAME\`"
+            info="started by $ACTOR · commit \`${SHA:0:7}\` · scope: ${ONLY:-whole repository}"
+            links="[Actions run]($RUN_URL)"
+          fi
+          if [ -n "$ARTIFACT_URL" ]; then
+            links="$links · [Report (artifact)]($ARTIFACT_URL)"
+          fi
+          if [ "$EVENT" = "pull_request" ] && [ "$CHECK_OUTCOME" != "success" ]; then
+            links="$links · [Actions run]($RUN_URL)"
+          fi
+          text="$head"$'\n'"$info"$'\n\n'"$result"$'\n\n'"$links"
+          jq -n --arg text "$text" '{text: $text}' \
+            | curl -fsS --retry 3 --retry-delay 5 -X POST -H 'Content-Type: application/json' --data @- "$HOOK" >/dev/null \
+            || echo "::warning::The Mattermost report could not be sent"
