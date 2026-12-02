@@ -18,6 +18,7 @@
   - [Changes](#changes)
     - [RENESAS](#renesas)
     - [STM32](#stm32)
+    - [Improvements](#improvements)
     - [NEW HARDWARE](#new-hardware)
 
 ### RENESAS
@@ -93,6 +94,13 @@ USB support through the third-party [tinyUSB](https://github.com/hathach/tinyusb
 + STM32G0B1 and STM32G0C1 MCUs
 + STM32H74x and STM32H75x MCUs (USB OTG FS)
 + tinyUSB is now available for AI generated STM32 SDK setups as well
+
+### Improvements
+
++ SPI master `MISO` pin is now optional
+  + `HAL_PIN_NC` can be passed as the `MISO` pin when initializing an SPI master module, which allows write-only devices (e.g. displays) to be used without a `MISO` connection
+  + Pin check in `hal_ll_spi_master_check_pins` is done in a single loop and matches only `SCK` and `MOSI` when `MISO` is not used
+  + Implemented for all supported targets (ADI, GigaDevice, Nuvoton, NXP, Renesas, SAM, STM32, TIVA, Toshiba, AVR, dsPIC/PIC24, PIC18, PIC32)
 
 ### NEW HARDWARE
 
