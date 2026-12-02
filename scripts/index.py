@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from alive_progress import alive_bar
 
 import support as support
+import classes.release_per_vendor as vendor_releases
 
 def hash_file(filename):
     """Generate MD5 hash of a file."""
@@ -151,7 +152,7 @@ def resolve_publish_date(indexed_items, package_name):
     return None
 
 # Function to index release details into Elasticsearch
-def index_release_to_elasticsearch(es : Elasticsearch, index_name, release_details, token, keep_previous_date=False):
+def index_release_to_elasticsearch(es : Elasticsearch, index_name, release_details, token, repo, keep_previous_date=False):
     # Get all currently indexed items
     indexed_items = fetch_current_indexed_packages(es, index_name)
     index_asset_names = []
@@ -203,8 +204,14 @@ def index_release_to_elasticsearch(es : Elasticsearch, index_name, release_detai
             )
         cnt += 1
 
-    with alive_bar(len(release_details[0]['assets']), title='Indexing Packages', length=60, spinner='wait') as bar:
-        for asset in release_details[0].get('assets', []):
+    # Board and card packages live in per-vendor releases ("release_tag" in metadata.json),
+    # everything else (mikroSDK, metadata, ...) in the release being indexed.
+    release_assets = vendor_releases.collect_package_assets(
+        repo, get_headers(True, token), release_details[0].get('assets', []), metadata_content[0]
+    )
+
+    with alive_bar(len(release_assets), title='Indexing Packages', length=60, spinner='wait') as bar:
+        for asset in release_assets:
             doc = None
             package_name = None
             name_without_extension = os.path.splitext(os.path.basename(asset['name']))[0]
@@ -351,51 +358,22 @@ def promote_to_latest(repo, token, release_version):
         "Accept": "application/vnd.github+json"
     }
 
-    # Step 1: Update the prerelease version and set it as not prerelease
+    # Mark the selected release as published and explicitly as "latest".
+    # Explicit make_latest is required: vendor package releases ("packages-*") are regular
+    # releases too, so GitHub must not pick the latest one on its own (by creation date).
     selected_release = support.get_specified_release(repo, headers, release_version)
-    if selected_release['prerelease']:
-        data_selected_release = {
-            "tag_name": selected_release['tag_name'],
-            "name": selected_release['name'],
-            "body": selected_release['body'],
+    response = requests.patch(
+        f"https://api.github.com/repos/{repo}/releases/{selected_release['id']}",
+        headers=headers,
+        json={
             "draft": False,
-            "prerelease": False
+            "prerelease": False,
+            "make_latest": "true"
         }
-
-        response_1 = requests.patch(
-            f"https://api.github.com/repos/{repo}/releases/{selected_release['id']}",
-            headers=headers,
-            json=data_selected_release
-        )
-
-    if not response_1.ok:
-        raise Exception(f"Failed to update release {selected_release['name']}: {response_1.status_code} - {response_1.text}")
-
-    # Step 2: Set the current latest release to prerelease
-    latest_release = support.get_latest_release(repo, headers)
-    data_latest_release = {
-        "prerelease": True
-    }
-
-    response_2 = requests.patch(
-        f"https://api.github.com/repos/{repo}/releases/{latest_release['id']}",
-        headers=headers,
-        json=data_latest_release
     )
 
-    if not response_2.ok:
-        raise Exception(f"Failed to demote release {selected_release['name']}: {response_2.status_code} - {response_2.text}")
-
-    # Step 3: Change the state of the current latest release back to not prerelease
-    data_latest_release['prerelease'] = False
-    response_3 = requests.patch(
-        f"https://api.github.com/repos/{repo}/releases/{latest_release['id']}",
-        headers=headers,
-        json=data_latest_release
-    )
-
-    if not response_3.ok:
-        raise Exception(f"Failed to revert status for release {selected_release['name']}: {response_3.status_code} - {response_3.text}")
+    if not response.ok:
+        raise Exception(f"Failed to promote release {selected_release['name']} to latest: {response.status_code} - {response.text}")
 
     return
 
@@ -443,6 +421,7 @@ if __name__ == '__main__':
         es, args.select_index,
         fetch_release_details(args.repo, args.token, args.release_version),
         args.token,
+        args.repo,
         args.keep_previous_dates,
     )
 

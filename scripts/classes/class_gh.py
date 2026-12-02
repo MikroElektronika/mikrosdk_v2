@@ -56,6 +56,20 @@ class repo():
         else:
             self.repo_url = f'https://api.github.com/repos/{repo}/releases/{release_id}/assets'
         self.assets = self.fetch_all_assets(self.repo_url, self.token)
+        if 'latest' == release_id and self.assets:
+            self.assets = self.include_vendor_release_assets(self.assets)
+
+    def include_vendor_release_assets(self, assets):
+        ''' Board/card packages are uploaded to per-vendor releases listed in metadata.json '''
+        import classes.release_per_vendor as vendor_releases
+        try:
+            metadata = vendor_releases.fetch_release_metadata({'assets': assets}, self.token)
+            return vendor_releases.collect_package_assets(
+                self.repo, {'Authorization': f'token {self.token}'}, assets, metadata
+            )
+        except Exception as e:
+            print(f'{self.Colors.WARNING}WARNING: Could not resolve vendor release assets: {e}{self.Colors.ENDC}')
+            return assets
 
     def asset_exists(self, asset_name, loose=False):
         ## TODO - implement asset checking in the future
