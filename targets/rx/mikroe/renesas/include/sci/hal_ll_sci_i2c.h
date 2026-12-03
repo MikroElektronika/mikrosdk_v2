@@ -81,6 +81,11 @@ typedef struct {
     uint32_t pin_sda;
 } hal_ll_sci_i2c_pin_id;
 
+/*!< @brief SCI error values (I2C Master mode) */
+typedef enum {
+    HAL_LL_SCI_I2C_ERROR = (-1)
+} hal_ll_sci_i2c_err_t;
+
 /*!< @brief SCI timeout error values (I2C Master mode) */
 typedef enum {
     HAL_LL_SCI_I2C_TIMEOUT_START = 1300,
