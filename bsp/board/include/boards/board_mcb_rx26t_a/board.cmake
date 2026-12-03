@@ -1,5 +1,5 @@
 if(${_MSDK_BOARD_NAME_} STREQUAL "MCB_RX26T_TYPE_A")
-    set(BOARD_PATH "include/boards/board_mcb_rx26t")
+    set(BOARD_PATH "include/boards/board_mcb_rx26t_a")
     set(MCU_CARD FALSE)
     set(SHIELD FALSE)
     set(DIP_SOCKET FALSE)
