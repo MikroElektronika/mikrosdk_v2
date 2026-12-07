@@ -21,9 +21,13 @@ jobs:
     # Only mikroSDK releases - per-vendor package releases (packages-*) are created by package.py itself
     if: ${{ github.event_name == 'release' && startsWith(github.event.release.tag_name, 'mikroSDK-') }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write      # SBOM attestation (Sigstore)
+      attestations: write  # SBOM attestation
     steps:
       - name: Authorize Mikroe Actions App
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.MIKROE_ACTIONS }}
@@ -35,7 +39,7 @@ jobs:
             core_packages
 
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           token: ${{ steps.app-token.outputs.token }}
 
@@ -58,6 +62,7 @@ jobs:
           pip install requests
           pip install "chardet==6.0.0"
           pip install py7zr
+          pip install -r scripts/sbom/requirements.txt
 
       - name: Run Keyword Replacement Script
         ## Replace keyword 'code' with '_code' (Microchip MCUs)
@@ -65,25 +70,36 @@ jobs:
           python -u scripts/keyword_replace.py "code" "_code" "thirdparty/ethernet/cyclonetcp" "cp1252"
           python -u scripts/keyword_replace.py "code" "_code" "thirdparty/lvgl" "cp1252"
 
-      - name: Generate SBOM
-        ## CycloneDX SBOM of this release (sbom.cdx.json at the repository root). After the
-        ## keyword replacement, so its file hashes match the package; package.py puts it into
-        ## mikrosdk.7z, and it is uploaded as a release asset of its own below.
-        run: python -u scripts/sbom.py --version "${{ github.event.release.tag_name }}" --output sbom.cdx.json
-
       - name: Run Package Script
         run: python -u scripts/package.py ${{ steps.app-token.outputs.token }} ${{ github.repository }} ${{ github.event.release.tag_name }} "False"
 
-      - name: Upload SBOM as release asset
+      ## SBOM is generated, packed into mikrosdk.7z and uploaded as release assets by package.py
+      - name: Locate SBOM
+        id: sbom
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" sbom.cdx.json --clobber --repo "${{ github.repository }}"
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION="${TAG_NAME#mikroSDK-}"
+          echo "cdx=sbom/mikrosdk-$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
+          echo "spdx=sbom/mikrosdk-$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
+
+      - name: Attest CycloneDX SBOM
+        uses: actions/attest@v4
+        with:
+          subject-path: mikrosdk.7z
+          sbom-path: ${{ steps.sbom.outputs.cdx }}
+
+      - name: Attest SPDX SBOM
+        uses: actions/attest@v4
+        with:
+          subject-path: mikrosdk.7z
+          sbom-path: ${{ steps.sbom.outputs.spdx }}
 
       - name: Compare Assets with Previous Release
         run: python -u scripts/compare_assets.py ${{ steps.app-token.outputs.token }} ${{ github.repository }} "--current_tag" "${{ github.event.release.tag_name }}" "--previous_tag" "latest"
 
       - name: Upload result_compare.txt as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: result-compare
           path: result_compare.txt
@@ -94,7 +110,7 @@ jobs:
 
     steps:
       - name: Authorize Mikroe Actions App
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.MIKROE_ACTIONS }}
