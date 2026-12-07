@@ -27,16 +27,6 @@ else()
     set(PROJECT_NAME_CUSTOM "MikroSDK")
 endif()
 
-# Mark specific files as unchanged to avoid accidental commits
-execute_process(
-    COMMAND git update-index --assume-unchanged
-            thirdparty/usb/tinyusb/config/tusb_config.h
-            thirdparty/usb/tinyusb/isr/include/usb_isr_routines.h
-            thirdparty/usb/tinyusb/isr/src/usb_isr_routines.c
-    WORKING_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}
-    ERROR_QUIET
-)
-
 if (${TOOLCHAIN_LANGUAGE} MATCHES "MikroC")
     project(${PROJECT_NAME_CUSTOM} VERSION ${MIKROSDK_CURRENT_VERSION} LANGUAGES MikroC)
 else()
@@ -52,6 +42,14 @@ find_package(MikroC.Core)
 set(CMAKE_STATIC_LIBRARY_PREFIX "")
 
 list(APPEND CMAKE_MODULE_PATH "${${PROJECT_NAME_CUSTOM}_SOURCE_DIR}/cmake")
+
+## SDK root and the folder for files generated at configure time. The SDK can
+## be the top-level project or added to an application with add_subdirectory()
+## (see cmake/mikrosdkProject.cmake), so CMAKE_SOURCE_DIR/CMAKE_BINARY_DIR must
+## not be used to locate SDK files. Generated files never go to the source tree,
+## which can be shared by several projects built for different MCUs.
+set(MSDK_SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR})
+set(MSDK_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 # Build Tft modules by default if not specified differently
 if (NOT DEFINED MSDK_BUILD_TFT_MODULES)

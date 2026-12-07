@@ -22,7 +22,7 @@ macro(ips_lvgl_mikrobus_selection fileDestination fileName)
     endif()
 
     # Generate output file with adequate name and mikroBUS define.
-    configure_file(${PROJECT_SOURCE_DIR}/cmake/ipsLvglMikrobus.cmake.in ${CMAKE_BINARY_DIR}/generated/${fileName} @ONLY)
+    configure_file(${PROJECT_SOURCE_DIR}/cmake/ipsLvglMikrobus.cmake.in ${MSDK_GENERATED_DIR}/${fileName} @ONLY)
 
     message("IPS LVGL mikroBUS selection: ${_mikrobus_display}")
 endmacro()

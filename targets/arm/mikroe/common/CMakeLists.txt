@@ -63,7 +63,7 @@ get_files(include/mcu_definitions/${architecture}/${mcu_header_path} header_file
 mikrosdk_add_interface_library(lib_hal_ll_common MikroSDK.HalLowLevelCommon
     include/hal_ll_bit_control.h
     include/assembly.h
-    include/flatten_me.h
+    ${flatten_generated_include_dir}/flatten_me.h
     ${header_files}
     include/mcu_reg_addresses/${architecture}/${mcu_regs_path}/mcu_reg_addresses.h
     include/common_macros.h
@@ -83,13 +83,14 @@ target_link_libraries(lib_hal_ll_common
 target_include_directories(lib_hal_ll_common
     INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${flatten_generated_include_dir}>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/mcu_definitions/${architecture}/${mcu_header_path}>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/mcu_reg_addresses/${architecture}/${mcu_regs_path}>
         $<INSTALL_INTERFACE:include>
 )
 
 mikrosdk_install(MikroSDK.HalLowLevelCommon)
-install_headers(${CMAKE_INSTALL_PREFIX}/include/hal_ll_port MikroSDK.HalLowLevelCommon include/hal_ll_bit_control.h include/assembly.h include/flatten_me.h include/common_macros.h include/common_types.h)
+install_headers(${CMAKE_INSTALL_PREFIX}/include/hal_ll_port MikroSDK.HalLowLevelCommon include/hal_ll_bit_control.h include/assembly.h ${flatten_generated_include_dir}/flatten_me.h include/common_macros.h include/common_types.h)
 
 string(TOLOWER ${mcu_header_path} MCU_HEADER_PATH_LOWER)
 

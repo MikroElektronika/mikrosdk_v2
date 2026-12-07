@@ -28,8 +28,8 @@ target_compile_options(lib_cyclone_tcp_config PRIVATE
 get_plds(additional_plds)
 
 ## Append MikroE MikroSDK macro if this project is built.
-if(DEFINED CMAKE_PROJECT_NAME)
-    if(${CMAKE_PROJECT_NAME} STREQUAL "MikroSDK")
+if(DEFINED PROJECT_NAME)
+    if(${PROJECT_NAME} STREQUAL "MikroSDK")
         list(APPEND ethernet_module_list "__PROJECT_MIKROSDK_MIKROE__")
         ## Accept GPL license.
         list(APPEND ethernet_module_list "GPL_LICENSE_TERMS_ACCEPTED")

@@ -1,9 +1,12 @@
 ## ./api/usb/tinyusb/CMakeLists.txt
 cmake_minimum_required(VERSION 3.17)
 
+## Generated files are MCU specific, so they go to the build tree.
+set(usb_generated_dir ${MSDK_GENERATED_DIR}/thirdparty/usb/tinyusb)
+
 ## Generate source file and header first.
-usb_generate_isr_source(${CMAKE_CURRENT_SOURCE_DIR}/isr/src usb_isr_routines.c)
-usb_generate_isr_header(${CMAKE_CURRENT_SOURCE_DIR}/isr/include usb_isr_routines.h)
+usb_generate_isr_source(${usb_generated_dir}/isr/src usb_isr_routines.c)
+usb_generate_isr_header(${usb_generated_dir}/isr/include usb_isr_routines.h)
 
 ## Get USB module list for PLDs.
 check_usb_components(has_usb has_usb_interrupts usb_module_list)
@@ -23,7 +26,7 @@ usb_get_device_lib_files(source_list header_list)
 
 ## Generate adequate USB config file for selected MCU.
 usb_get_mcu_opt(USB_TINY_OPT_MCU)
-usb_generate_config(${CMAKE_CURRENT_SOURCE_DIR}/config tusb_config.h ${USB_TINY_OPT_MCU})
+usb_generate_config(${usb_generated_dir}/config tusb_config.h ${USB_TINY_OPT_MCU})
 
 ## Add tinyusb as a library.
 mikrosdk_add_library(lib_tinyusb MikroSDK.USB.Tiny
@@ -42,8 +45,8 @@ mikrosdk_add_library(lib_tinyusb MikroSDK.USB.Tiny
     ## MikroE default weak callback routines.
     ${CMAKE_CURRENT_SOURCE_DIR}/callbacks/callbacks_default.c
     ## MikroE default interrupt service routines.
-    ${CMAKE_CURRENT_SOURCE_DIR}/isr/src/usb_isr_routines.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/isr/include/usb_isr_routines.h
+    ${usb_generated_dir}/isr/src/usb_isr_routines.c
+    ${usb_generated_dir}/isr/include/usb_isr_routines.h
 )
 
 target_compile_options(lib_tinyusb PRIVATE
@@ -52,8 +55,8 @@ target_compile_options(lib_tinyusb PRIVATE
 )
 
 ## Append MikroE MikroSDK macro if this project is built.
-if(DEFINED CMAKE_PROJECT_NAME)
-    if(${CMAKE_PROJECT_NAME} STREQUAL "MikroSDK")
+if(DEFINED PROJECT_NAME)
+    if(${PROJECT_NAME} STREQUAL "MikroSDK")
         list(APPEND usb_module_list "__PROJECT_MIKROSDK_MIKROE__")
     endif()
 endif()
@@ -71,7 +74,7 @@ target_link_libraries(lib_tinyusb PUBLIC
 )
 
 ## Generic configuration file path included.
-add_compile_definitions(CFG_TUSB_CONFIG_FILE=${CMAKE_CURRENT_SOURCE_DIR}/config/)
+add_compile_definitions(CFG_TUSB_CONFIG_FILE=${usb_generated_dir}/config/)
 
 ## Include search paths.
 target_include_directories(lib_tinyusb
@@ -82,24 +85,24 @@ target_include_directories(lib_tinyusb
         ${CMAKE_CURRENT_SOURCE_DIR}/lib/device
         ${CMAKE_CURRENT_SOURCE_DIR}/lib/networking
         ## Generic configuration file path included.
-        ${CMAKE_CURRENT_SOURCE_DIR}/config
+        ${usb_generated_dir}/config
         ## MikroE default interrupt service routines path included.
-        ${CMAKE_CURRENT_SOURCE_DIR}/isr/include
+        ${usb_generated_dir}/isr/include
     INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/lib>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/lib/host>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/lib/device>
         ## Generic configuration file path included.
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/config>
+        $<BUILD_INTERFACE:${usb_generated_dir}/config>
         ## ISR header file path included.
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/isr/include>
+        $<BUILD_INTERFACE:${usb_generated_dir}/isr/include>
         $<INSTALL_INTERFACE:include/thirdparty/usb/tinyusb>
 )
 
 ## First generate library with `MikroSDK.USB.Tiny` alias and generis `tusb.h` header file.
 mikrosdk_install(MikroSDK.USB.Tiny)
-install_headers(${CMAKE_INSTALL_PREFIX}/include/thirdparty/usb/tinyusb MikroSDK.USB.Tiny isr/include/usb_isr_routines.h config/tusb_config.h lib/tusb.h)
+install_headers(${CMAKE_INSTALL_PREFIX}/include/thirdparty/usb/tinyusb MikroSDK.USB.Tiny ${usb_generated_dir}/isr/include/usb_isr_routines.h ${usb_generated_dir}/config/tusb_config.h lib/tusb.h)
 
 ## TODO - Add library definitions here as needed.
 ## TODO - If cases for inclusion - only include if user selects it.

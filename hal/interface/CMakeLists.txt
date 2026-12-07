@@ -53,8 +53,8 @@ endif()
 string(TOUPPER ${vendor_id} vendor_id_upper)
 target_include_directories(lib_hal_interface
 INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/targets/${chip_architecture}/${_MSDK_HAL_LOW_LEVEL_TARGET_}/${vendor_id}/include>
-    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/targets/${chip_architecture}/${_MSDK_HAL_LOW_LEVEL_TARGET_}/common/include/mcu_definitions/${vendor_id_upper}/${mcu_defs_path}>
+    $<BUILD_INTERFACE:${MSDK_SOURCE_DIR}/targets/${chip_architecture}/${_MSDK_HAL_LOW_LEVEL_TARGET_}/${vendor_id}/include>
+    $<BUILD_INTERFACE:${MSDK_SOURCE_DIR}/targets/${chip_architecture}/${_MSDK_HAL_LOW_LEVEL_TARGET_}/common/include/mcu_definitions/${vendor_id_upper}/${mcu_defs_path}>
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
     $<INSTALL_INTERFACE:include/hal>
 )

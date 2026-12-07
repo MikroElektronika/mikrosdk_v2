@@ -2,8 +2,10 @@
 set(hal_ll_core_def_list "")
 
 ## Generate dsPIC specific IVT/IRQ control macros.
+## They are MCU specific, so they go to the build tree.
+set(core_generated_include_dir ${MSDK_GENERATED_DIR}/targets/pic_16bit/core/include)
 dspic_core_set_macros(coreParameters)
-dspic_core_generate_macros(${CMAKE_CURRENT_SOURCE_DIR}/include hal_ll_core_macros.h ${coreParameters})
+dspic_core_generate_macros(${core_generated_include_dir} hal_ll_core_macros.h ${coreParameters})
 
 core_implementation_select(${MCU_NAME} core_implementation)
 
@@ -17,7 +19,7 @@ mikrosdk_add_library(lib_hal_ll_core MikroSDK.HalLowLevelCore
     src/${core_implementation}
 
     include/hal_ll_core_defines.h
-    include/hal_ll_core_macros.h
+    ${core_generated_include_dir}/hal_ll_core_macros.h
     include/hal_ll_core_port.h
     include/hal_ll_core.h
 )
@@ -35,8 +37,10 @@ target_link_libraries(lib_hal_ll_core PUBLIC
 target_include_directories(lib_hal_ll_core
     PRIVATE
         include
+        ${core_generated_include_dir}
     INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${core_generated_include_dir}>
         $<INSTALL_INTERFACE:include>
 )
 

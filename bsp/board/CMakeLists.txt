@@ -47,13 +47,15 @@ else()
     set(SHIELD_PATH "SHIELD_WRONG_PATH")
 endif()
 
+## Installed SDK packages keep the MCU card header in a folder per MCU, so that
+## packages for several MCUs can be installed side by side; the repository has
+## a single header per card. Use whichever is there: the SDK may be built from
+## either, as a setup (SDK_SETUP_BUILD) or as part of a project.
 set(MCU_CARD_PATH  "MCU_CARD_WRONG_PATH")
-if (SDK_SETUP_BUILD)
-    if (MCU_CARD)
+if (MCU_CARD)
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/include/mcu_cards/${MSDK_FILTERED_MCU_CARD}/${MCU_NAME}/mcu_card.h)
         set(MCU_CARD_PATH  ${MSDK_FILTERED_MCU_CARD}/${MCU_NAME})
-    endif()
-else()
-    if (MCU_CARD)
+    else()
         set(MCU_CARD_PATH  ${MSDK_FILTERED_MCU_CARD})
     endif()
 endif()
