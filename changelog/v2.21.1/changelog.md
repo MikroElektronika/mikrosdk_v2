@@ -80,6 +80,8 @@ USB support through the third-party [tinyUSB](https://github.com/hathach/tinyusb
 >> If any new hardware was added to current version, it will be listed here.
 
 Support added for following hardware:
+    - [New features](#new-features)
+      - [mikroSDK](#mikrosdk)
 
 + **[2026-12-22](./new_hw/2026-12-22.md)**
 + **[2026-12-23](./new_hw/2026-12-23.md)**
