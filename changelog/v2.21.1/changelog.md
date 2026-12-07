@@ -58,6 +58,8 @@
 >> If any new hardware was added to current version, it will be listed here.
 
 Support added for following hardware:
+    - [New features](#new-features)
+      - [mikroSDK](#mikrosdk)
 
 ---
 
