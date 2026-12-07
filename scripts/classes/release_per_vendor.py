@@ -17,6 +17,14 @@ API = 'https://api.github.com'
 # or whose vendor could not be resolved are uploaded to this release.
 MULTI_VENDOR = 'MIKROE'
 
+# Database vendor names that share a release with another vendor
+VENDOR_ALIASES = {
+    'Atmel': 'Microchip'
+}
+
+def normalize_vendor(vendor: str) -> str:
+    return VENDOR_ALIASES.get(vendor, vendor)
+
 def vendor_slug(vendor: str) -> str:
     return re.sub(r'[^a-z0-9]+', '-', vendor.lower()).strip('-')
 

@@ -246,6 +246,8 @@ def device_vendors(db, device_uids):
 
 def single_vendor(vendors, package_name):
     ''' The vendor release a package goes to: its only MCU vendor, or MULTI_VENDOR '''
+    # Merge aliased vendors first (e.g. Atmel -> Microchip), so Atmel + Microchip boards are single-vendor
+    vendors = {vendor_releases.normalize_vendor(vendor) for vendor in vendors}
     if len(vendors) == 1:
         return next(iter(vendors))
     if not vendors:
@@ -508,7 +510,7 @@ def package_card_files(repo_root, files_root_dir, path_list, sdk_version):
                             "name": json_device['uid'].rsplit('_', 1)[0].lower(),
                             "display_name": json_device['name'],
                             "type": "card",
-                            "vendor": json_device.get('vendor') or resolve_card_vendor(os.path.join(repo_root, 'tmp/db/necto_db.db'), json_device['name'], package_name),
+                            "vendor": vendor_releases.normalize_vendor(json_device['vendor']) if json_device.get('vendor') else resolve_card_vendor(os.path.join(repo_root, 'tmp/db/necto_db.db'), json_device['name'], package_name),
                             "icon": f'https://raw.githubusercontent.com/MikroElektronika/general_packages/master/{json_device["icon"]}',
                             "package_name": package_name,
                             "hash": hash_directory_contents(os.path.join(repo_root, f'tmp/assets/{asset_type}/{each_query_path}')),
