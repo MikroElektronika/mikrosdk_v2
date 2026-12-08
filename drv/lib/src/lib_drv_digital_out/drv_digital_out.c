@@ -41,6 +41,9 @@
  * @brief Digital output driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_digital_out.h"
 
 err_t digital_out_init( digital_out_t *out, pin_name_t name )
@@ -115,3 +118,4 @@ uint8_t digital_out_read( digital_out_t *out )
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

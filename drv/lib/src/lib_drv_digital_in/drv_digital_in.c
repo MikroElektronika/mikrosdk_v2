@@ -41,6 +41,9 @@
  * @brief Digital input driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_digital_in.h"
 
 err_t digital_in_init( digital_in_t *in, pin_name_t name )
@@ -67,3 +70,4 @@ uint8_t digital_in_read( digital_in_t *in )
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
