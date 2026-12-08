@@ -18,7 +18,8 @@ on:
 
 jobs:
   upload-release-asset:
-    if: ${{ github.event_name == 'release' }}
+    # Only mikroSDK releases - per-vendor package releases (packages-*) are created by package.py itself
+    if: ${{ github.event_name == 'release' && startsWith(github.event.release.tag_name, 'mikroSDK-') }}
     runs-on: ubuntu-latest
     steps:
       - name: Authorize Mikroe Actions App

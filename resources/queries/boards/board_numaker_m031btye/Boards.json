@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_NUMAKER_M031BTYE",
+    "name": "NuMaker M031BTYE",
+    "icon": "images/boards/board-numaker-m031btye.png",
+    "default_device": "",
+    "soldered_device": "M031BTYE3AN",
+    "category": "Starter Boards",
+    "mikrobus_count": 0,
+    "sort_order": 7,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_NUMAKER_M031BTYE\",\"_MSDK_SHIELD_\":\"shield_for_arduino_uno\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "48/QFN"
+}

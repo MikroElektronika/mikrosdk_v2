@@ -55,7 +55,6 @@ extern "C"
 #define BOARD_NAME "PSOC 4 HVMS 64K Lite Kit"
 
 #include "mikrobus.h"
-#include "shield.h"
 
 // Mapping
 #define MIKROBUS_1      1

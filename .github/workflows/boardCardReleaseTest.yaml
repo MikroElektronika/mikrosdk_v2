@@ -3,10 +3,6 @@ name: Release Boards/Cards from Branch to Test
 on:
   workflow_dispatch:
     inputs:
-      release_branch:
-        type: string
-        description: Which Branch to release Boards from? (change last number to desired number)
-        default: "new-feature/boards_and_cards/1"
       clock_release:
         type: boolean
         description: Release the clock for this board? (branch with the same name as for board release should be present in core_packages and contain schema file for the board)
@@ -36,31 +32,13 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.inputs.release_branch }}  # Dynamically using the branch input
+          ref: ${{ github.ref_name }}  # Branch selected in "Use workflow from"
           token: ${{ steps.app-token.outputs.token }}
 
       - name: Add GitHub Actions credentials
         run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-
-      - name: Fetch Master Branch
-        run: git fetch origin master
-
-      - name: Merge Master into ${{ github.event.inputs.release_branch }}
-        if: ${{ github.event.inputs.clock_release == 'false' }} # For clock release we usually update existing bsp header with changelog info, so there will be merge conflict
-        run: |
-          git merge origin/master --allow-unrelated-histories
-          # Check if there are changes to commit after the merge
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "Merging master into ${{ github.event.inputs.release_branch }} branch created changes, committing them."
-            git add .
-            git commit -m "Merge master into ${{ github.event.inputs.release_branch }}"
-            git push
-          else
-            echo "No changes to commit after merging master."
-          fi
-        continue-on-error: false # Ensure the workflow stops if there's a conflict
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -123,7 +101,7 @@ jobs:
               -f event_type=database-update \
               -f 'client_payload[request_id]=sdk-board-${{ github.run_id }}' \
               -f 'client_payload[source_repo]=${{ github.repository }}' \
-              -f 'client_payload[source_ref]=${{ github.event.inputs.release_branch }}' \
+              -f 'client_payload[source_ref]=${{ github.ref_name }}' \
               -f 'client_payload[channel]=development' \
               -f 'client_payload[operation]=sdk' \
               -f 'client_payload[core_release]=latest' \
@@ -138,7 +116,7 @@ jobs:
         run: |
           if [[ '${{ steps.changelog_update.outputs.sdk_tag_name }}' != 'mikroSDK-0' ]]; then
             if [[ '${{ github.event.inputs.clock_release }}' == 'true' ]]; then
-              branch='${{ github.event.inputs.release_branch }}'
+              branch='${{ github.ref_name }}'
             else
               branch=main
             fi

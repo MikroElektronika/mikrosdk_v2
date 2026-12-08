@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_NUC1311L",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "NUC1311LD2AE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.17.13+"
+            }
+        }
+    ]
+}
