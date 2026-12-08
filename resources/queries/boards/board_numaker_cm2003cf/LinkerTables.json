@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_CM2003CF",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "CM2003CF2AE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.17.13+"
+            }
+        }
+    ]
+}

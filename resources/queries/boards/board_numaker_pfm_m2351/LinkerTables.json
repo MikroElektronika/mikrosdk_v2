@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_PFM_M2351",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M2351KIAAE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.15.0+"
+            }
+        }
+    ]
+}
