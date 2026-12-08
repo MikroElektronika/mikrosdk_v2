@@ -41,6 +41,9 @@
  * @brief UART driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_UART == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_uart.h"
 
 static uart_t *_owner = NULL;
@@ -537,3 +540,4 @@ err_t uart_close( uart_t *obj )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

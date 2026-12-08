@@ -41,6 +41,9 @@
  * @brief sau HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_RENESAS == 1) && ((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1)) && (MSDK_IMPL_SAU == 1)) /* MSDK_SOURCE_GUARD */
+
 #include <math.h>
 #include "hal_ll_sau.h"
 #include "hal_ll_mstpcr.h"
@@ -908,3 +911,4 @@ static void hal_ll_sau_i2c_clear_regs( hal_ll_sau_i2c_hw_specifics_map_t *map ) 
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

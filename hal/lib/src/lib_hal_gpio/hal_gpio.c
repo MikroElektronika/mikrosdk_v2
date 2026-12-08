@@ -41,6 +41,9 @@
  * @brief This file contains all the functions prototypes for the GPIO library.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_gpio.h"
 
 void hal_gpio_configure_pin( hal_gpio_pin_t *pin, hal_pin_name_t name,
@@ -119,3 +122,4 @@ void hal_gpio_write_port_output( hal_gpio_port_t *port, hal_port_size_t value )
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

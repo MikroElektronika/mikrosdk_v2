@@ -94,6 +94,17 @@ macro(mikrosdk_add_library functionName functionAlias)
                 code=
         )
     endif()
+    ## Sources carry an MSDK source guard (msdk/tools/apply_source_guards.py)
+    ## for the header-configured build. CMake has already selected the
+    ## sources, so the guard must always pass here.
+    target_compile_definitions(${functionName}
+        PRIVATE
+            MSDK_LEGACY_CMAKE_BUILD=1
+    )
+    target_include_directories(${functionName} AFTER
+        PRIVATE
+            ${${PROJECT_NAME_CUSTOM}_SOURCE_DIR}/msdk/include
+    )
 endmacro()
 
 #############################################################################

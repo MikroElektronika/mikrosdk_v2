@@ -41,6 +41,9 @@
  * @brief This file contains all the functions prototypes for the UART library.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_UART == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_uart.h"
 #include "hal_ll_uart.h"
 #include "hal_ll_core.h"
@@ -675,3 +678,4 @@ err_t hal_uart_close( handle_t *handle )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
