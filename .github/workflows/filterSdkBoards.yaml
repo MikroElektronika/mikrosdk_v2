@@ -282,7 +282,7 @@ jobs:
           echo "Mattermost report sent successfully."
 
       - name: Upload board filtering files
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: sdk-board-filter-${{ inputs.release_version }}
           path: |
