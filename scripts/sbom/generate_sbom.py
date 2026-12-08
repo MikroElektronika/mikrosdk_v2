@@ -6,9 +6,11 @@ vendored sources, so updating a library only requires touching the YAML when a
 component is added/removed or its version macro moves.
 
 Usage:
-    # Release - write both SBOMs (run after package.py so archives exist)
-    python scripts/sbom/generate_sbom.py --version 2.21.0 --out-dir sbom_out \
-        --archive mikrosdk.7z --archive lvgl.7z --validate
+    # Release - write both SBOMs (scripts/package.py runs this right before packing)
+    python scripts/sbom/generate_sbom.py --version 2.21.0 --out-dir sbom --validate
+
+    # Already released SDK - generate from an extracted mikrosdk.7z instead of this checkout
+    python scripts/sbom/generate_sbom.py --root extracted/mikroSDK_v2/src --out-dir sbom_out --validate
 
     # Pull request guard - verify the inventory still matches the repository
     python scripts/sbom/generate_sbom.py --check
@@ -400,7 +402,14 @@ def main():
                         help='Release archive to hash; mapped to a component by file name (repeatable)')
     parser.add_argument('--validate', action='store_true', help='Validate outputs against the specifications')
     parser.add_argument('--check', action='store_true', help='Only verify the inventory against the repository')
+    parser.add_argument('--root', help='SDK sources to describe, e.g. an extracted mikrosdk.7z (default: this repository)')
     args = parser.parse_args()
+
+    if args.root:
+        if args.check:
+            parser.error('--check verifies this repository and cannot be combined with --root')
+        global REPO_ROOT
+        REPO_ROOT = os.path.abspath(args.root)
 
     with open(args.config, encoding='utf-8') as f:
         config = yaml.safe_load(f)

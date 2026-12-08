@@ -55,4 +55,5 @@ gh attestation verify mikrosdk.7z --repo MikroElektronika/mikrosdk_v2
 
 *For maintainers:* the SBOM is generated from [`components.yaml`](components.yaml) by
 `scripts/sbom/generate_sbom.py` during each release. After adding or updating third-party code, run
-`python scripts/sbom/generate_sbom.py --check`.
+`python scripts/sbom/generate_sbom.py --check`. To add an SBOM to an already published release, run
+the *Add SBOM To Release* workflow.
