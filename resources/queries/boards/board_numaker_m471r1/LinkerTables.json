@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_M471R1",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M471R1E6AE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.15.0+"
+            }
+        }
+    ]
+}

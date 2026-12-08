@@ -1,7 +1,6 @@
 *.asm
 .mikrobus
 .vscode
-.mikrobus
 output
 __pycache__
 *.7z
@@ -20,6 +19,7 @@ flatten_me.h
 eth_driver.h
 .venv
 service-account.json
+.mikrobus
 
 # MISRA check output and cppcheck leftovers
 misra_report/
