@@ -7,6 +7,7 @@ name: MISRA C:2012 Check
 # The analysis itself is not in this repository: the script is downloaded from the automations repository.
 #   secrets.MISRA_CHECK_SCRIPT_URL      URL of misra_pr_check.py                                     (required)
 #   secrets.MISRA_CHECK_SCRIPT_SHA256   expected SHA-256 of that file; the run stops on a mismatch   (optional)
+#   secrets.MISRA_CPPCHECK_VERSION      cppcheck release, e.g. 2.17.0; default 2.16.0, the tested one (optional)
 # The URL is the raw file in the private automations repository; the Mikroe Actions App token (contents: read on
 # automations only) is sent with the download.
 # Per-repository settings: .github/misra/*.txt (excludes, defines, suppressions; see .github/misra/README.md).
@@ -39,6 +40,9 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 340
+    env:
+      # Read by misra_pr_check.py (setup, check) and part of the cppcheck cache key
+      MISRA_CPPCHECK_VERSION: ${{ secrets.MISRA_CPPCHECK_VERSION || '2.16.0' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -89,7 +93,7 @@ jobs:
         uses: actions/cache/restore@v5
         with:
           path: ~/.cache/misra_check
-          key: ${{ runner.os }}-cppcheck-2.16.0
+          key: ${{ runner.os }}-cppcheck-${{ env.MISRA_CPPCHECK_VERSION }}
 
       - name: Build cppcheck (only when not cached)
         run: python "$MISRA_SCRIPT" setup
@@ -99,7 +103,7 @@ jobs:
         uses: actions/cache/save@v5
         with:
           path: ~/.cache/misra_check
-          key: ${{ runner.os }}-cppcheck-2.16.0
+          key: ${{ runner.os }}-cppcheck-${{ env.MISRA_CPPCHECK_VERSION }}
 
       - name: Run MISRA analysis
         id: check
