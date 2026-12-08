@@ -23,7 +23,7 @@ jobs:
       attestations: write  # SBOM attestation
     steps:
       - name: Authorize Mikroe Actions App
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.MIKROE_ACTIONS }}
@@ -31,7 +31,7 @@ jobs:
 
       ## The SBOM tool and component list come from the branch this workflow runs on
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v6
@@ -76,13 +76,13 @@ jobs:
 
       ## Attests the mikrosdk.7z that is now on the release (repacked or original)
       - name: Attest CycloneDX SBOM
-        uses: actions/attest-sbom@v2
+        uses: actions/attest@v4
         with:
           subject-path: release_asset/mikrosdk.7z
           sbom-path: ${{ steps.sbom.outputs.cdx }}
 
       - name: Attest SPDX SBOM
-        uses: actions/attest-sbom@v2
+        uses: actions/attest@v4
         with:
           subject-path: release_asset/mikrosdk.7z
           sbom-path: ${{ steps.sbom.outputs.spdx }}
