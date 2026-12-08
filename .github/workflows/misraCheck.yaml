@@ -57,7 +57,7 @@ jobs:
           python-version: '3.12'
 
       - name: Authorize Mikroe Actions App (read access to the MISRA script in automations)
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.MIKROE_ACTIONS }}
