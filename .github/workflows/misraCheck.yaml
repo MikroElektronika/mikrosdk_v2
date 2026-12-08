@@ -130,7 +130,7 @@ jobs:
       - name: Upload MISRA report
         id: upload
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: misra-report    # misraApply.yaml and the local PC look for this name
           path: misra_report/
