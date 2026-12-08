@@ -1,6 +1,7 @@
 # mikroSDK SBOM
 
-Every mikroSDK release publishes a Software Bill of Materials as release assets:
+Every mikroSDK release publishes a Software Bill of Materials, both as standalone release assets
+and inside `mikrosdk.7z` (`mikroSDK_v2/src/sbom/`):
 
 | File | Format | Typical use |
 |---|---|---|
@@ -24,7 +25,7 @@ mikroSDK vendors its third-party code (no package manager), so the inventory is 
 
 | Workflow | What it does |
 |---|---|
-| `release.yaml` / `reReleasePackagesKeepDates.yaml` | Generates, uploads and attests the SBOM after `package.py` |
+| `release.yaml` / `reReleasePackagesKeepDates.yaml` | `package.py` generates the SBOM into `sbom/` after its in-place edits and right before packing `mikrosdk.7z`, then uploads it as release assets; the workflow attests it |
 | `sbomCheck.yaml` (every PR) | Runs `--check` and fails if the inventory no longer matches the repository |
 
 `--check` fails when:

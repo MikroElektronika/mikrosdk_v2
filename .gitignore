@@ -20,3 +20,7 @@ eth_driver.h
 .venv
 service-account.json
 /sbom.cdx.json
+
+# Generated SBOMs (scripts/sbom/generate_sbom.py)
+sbom/mikrosdk-*.json
+sbom_out/
