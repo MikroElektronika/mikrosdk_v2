@@ -95,7 +95,11 @@
 #define EMAC1SUPP_RESETRMII ( 1ul << 11 )
 /* EMAC1MCFG */
 #define EMAC1MCFG_RESETMGMT ( 1ul << 15 )
+#if defined( __PIC32MX__ )
+#define EMAC1MCFG_CLKSEL_50 ( 0x8ul << 2 )  /* MDC = SYSCLK / 40 (the largest divider on PIC32MX): 2 MHz at 80 MHz */
+#else
 #define EMAC1MCFG_CLKSEL_50 ( 0xAul << 2 )  /* MDC = TPBCLK5 / 50: 2 MHz at 100 MHz, MDIO allows 2.5 MHz */
+#endif
 /* EMAC1MCMD */
 #define EMAC1MCMD_READ      ( 1ul << 0 )
 /* EMAC1MIND */
