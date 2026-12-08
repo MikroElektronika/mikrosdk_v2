@@ -10,18 +10,28 @@
 
 # `v2.21.1`
 
-+ released: 2026-12-15
++ released: 2026-12-22
 
 ## Changes
 
 - [`v2.21.1`](#v2211)
   - [Changes](#changes)
-    - [New features](#new-features)
+    - [Improvements](#improvements)
       - [mikroSDK](#mikrosdk)
+      - [SBOM](#sbom)
+    - [Fixes](#fixes)
+    - [NEW HARDWARE](#new-hardware)
 
-### New features
+### Improvements
 
 #### mikroSDK
+
++ **Faster SPI Master chip select**
+  + `spi_master_select_device()` and `spi_master_deselect_device()` (and `hal_spi_master_select_device()` / `hal_spi_master_deselect_device()`) no longer reconfigure the chip select pin on every call.
+  + The pin is configured as a digital output the first time it is used and kept; it is reconfigured only when a different chip select pin is passed in. Selecting or deselecting a device is now a single pin write.
+  + The API is unchanged; Click libraries and applications need no changes.
+
+#### SBOM
 
 + **Software Bill of Materials (SBOM)**
   + Every mikroSDK release now ships an SBOM listing all third-party code included in the SDK, with versions, licenses, suppliers and SHA-256 hashes.
@@ -35,6 +45,19 @@
     + `scripts/sbom/generate_sbom.py` - generates and validates both SBOM formats
     + Release workflows generate, upload and attest the SBOM automatically
     + New `SBOM Inventory Check` workflow runs on every pull request and fails if third-party code is added or changed without updating the inventory
+
+### Fixes
+
++ Fixed SPI Master chip select handling of `HAL_PIN_NC`
+  + A not connected chip select pin is now ignored before any GPIO is touched; before, the pin was configured first, which on STM32 read past the end of the GPIO port table and wrote to an invalid address
+  + The HAL now checks against `HAL_PIN_NC` instead of a hard-coded `0xFFFF`, which never matched on targets with 32-bit pin names (PIC32, AVR)
+
+### NEW HARDWARE
+
+> NOTE:
+>> If any new hardware was added to current version, it will be listed here.
+
+Support added for following hardware:
 
 ---
 
