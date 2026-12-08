@@ -41,6 +41,9 @@
  * @brief mikroSDK ring buffer library source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_RING == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ring.h"
 
 #include <assert.h>
@@ -72,7 +75,11 @@ uint8_t ring_buf8_pop( ring_buf8_t *ring )
     uint8_t result;
 
     // GCC & Clang compiler files for Renesas are not included into the project.
-    #if ( vendor != renesas )
+    // The former "#if ( vendor != renesas )" compared two macros that are
+    // never defined when this file is compiled, so it was always false and
+    // this assert was never built for any vendor. MSDK_CFG_RING_ASSERT
+    // (default 0) keeps that behaviour until the intended one is decided.
+    #if defined(MSDK_CFG_RING_ASSERT) && ( MSDK_CFG_RING_ASSERT == 1 )
     assert( ring->size > 0 );
     #endif
 
@@ -112,3 +119,4 @@ void ring_buf8_clear( ring_buf8_t *ring )
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
