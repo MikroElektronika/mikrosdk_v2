@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_NUMAKER_X_M55M1D",
+    "name": "NuMaker X M55M1D",
+    "icon": "images/boards/board-numaker-x-m55m1d.png",
+    "default_device": "",
+    "soldered_device": "M55M1H2LJAE",
+    "category": "Starter Boards",
+    "mikrobus_count": 1,
+    "sort_order": 7,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_NUMAKER_X_M55M1D\",\"HAS_MIKROBUS\":\"true\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "176/QFP"
+}

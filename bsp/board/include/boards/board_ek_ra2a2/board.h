@@ -92,45 +92,45 @@ extern "C"
 #define ARDUINO_CONNECTOR_SCL       GPIO_P411
 
 #define HEADER_CONNECTOR_J1_D1      GPIO_P501
-#define HEADER_CONNECTOR_J1_D2      GPIO_P
+#define HEADER_CONNECTOR_J1_D2      GPIO_P502
 #define HEADER_CONNECTOR_J1_D3      GPIO_P503
-#define HEADER_CONNECTOR_J1_D4      GPIO_P
+#define HEADER_CONNECTOR_J1_D4      GPIO_P504
 #define HEADER_CONNECTOR_J1_D5      GPIO_P505
-#define HEADER_CONNECTOR_J1_D6      GPIO_P
+#define HEADER_CONNECTOR_J1_D6      GPIO_P506
 #define HEADER_CONNECTOR_J1_D7      GPIO_P013
-#define HEADER_CONNECTOR_J1_D8      GPIO_P
+#define HEADER_CONNECTOR_J1_D8      GPIO_P012
 #define HEADER_CONNECTOR_J1_D9      GPIO_P011
-#define HEADER_CONNECTOR_J1_D10     GPIO_P
+#define HEADER_CONNECTOR_J1_D10     GPIO_P010
 #define HEADER_CONNECTOR_J1_D11     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D12     GPIO_P
+#define HEADER_CONNECTOR_J1_D12     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D13     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D14     GPIO_P
+#define HEADER_CONNECTOR_J1_D14     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D15     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D16     GPIO_P
+#define HEADER_CONNECTOR_J1_D16     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D17     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D18     GPIO_P
+#define HEADER_CONNECTOR_J1_D18     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D19     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D20     GPIO_P
+#define HEADER_CONNECTOR_J1_D20     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D21     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D22     GPIO_P
+#define HEADER_CONNECTOR_J1_D22     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D23     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D24     GPIO_P
+#define HEADER_CONNECTOR_J1_D24     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D25     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D26     GPIO_P
+#define HEADER_CONNECTOR_J1_D26     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D27     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D28     GPIO_P
+#define HEADER_CONNECTOR_J1_D28     // Pin not routed.
 #define HEADER_CONNECTOR_J1_D29     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D30     GPIO_P
-#define HEADER_CONNECTOR_J1_D31     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D32     GPIO_P
-#define HEADER_CONNECTOR_J1_D33     // Pin not routed.
-#define HEADER_CONNECTOR_J1_D34     GPIO_P
+#define HEADER_CONNECTOR_J1_D30     GPIO_P002
+#define HEADER_CONNECTOR_J1_D31     GPIO_P001
+#define HEADER_CONNECTOR_J1_D32     GPIO_P014
+#define HEADER_CONNECTOR_J1_D33     GPIO_P015
+#define HEADER_CONNECTOR_J1_D34     GPIO_P403
 #define HEADER_CONNECTOR_J1_D35     GPIO_P404
-#define HEADER_CONNECTOR_J1_D36     GPIO_P
+#define HEADER_CONNECTOR_J1_D36     GPIO_P405
 #define HEADER_CONNECTOR_J1_D37     GPIO_P400
-#define HEADER_CONNECTOR_J1_D38     GPIO_P
+#define HEADER_CONNECTOR_J1_D38     GPIO_P401
 #define HEADER_CONNECTOR_J1_D39     GPIO_P402
-#define HEADER_CONNECTOR_J1_D40     GPIO_P
+#define HEADER_CONNECTOR_J1_D40     // Pin not routed.
 
 #define HEADER_CONNECTOR_J2_D1      // Pin not routed.
 #define HEADER_CONNECTOR_J2_D2      GPIO_P215
