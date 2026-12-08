@@ -63,7 +63,7 @@ jobs:
 
       - name: Authorize Mikroe Actions App
         if: ${{ !inputs.skip_database_update && (inputs.keep_dates == false || inputs.set_sdk_support) }}
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.MIKROE_ACTIONS }}
@@ -136,7 +136,7 @@ jobs:
 
     steps:
       - name: Authorize Mikroe Actions App
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.MIKROE_ACTIONS }}
