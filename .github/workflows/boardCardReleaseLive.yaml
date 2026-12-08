@@ -107,24 +107,36 @@ jobs:
       - name: Remove original changelog file from git
         if: ${{ steps.check_new_hw_file.outputs.new_hw_present == 'true' }}
         run: |
-          git rm changelog/new_hw.md
-          git commit -m "Remove old changelog file after moving it"
-          git push
+          git rm --ignore-unmatch changelog/new_hw.md
+          if git diff --cached --quiet; then
+            echo "changelog/new_hw.md is not tracked, nothing to commit."
+          else
+            git commit -m "Remove old changelog file after moving it"
+            git push
+          fi
 
       - name: Commit Changelog to current branch
         run: |
           echo "Updating with new changelog files";
-          git add changelog/**
-          git commit -m "Updated changelog files with latest release info."
-          git push
+          git add -A -- changelog
+          if git diff --cached --quiet; then
+            echo "No changelog changes to commit."
+          else
+            git commit -m "Updated changelog files with latest release info."
+            git push
+          fi
 
       - name: Commit bsp header to current branch
         if: ${{ github.event.inputs.clock_release == 'true' }}
         run: |
           echo "Updating with new bsp header changes";
-          git add bsp/**
-          git commit -m "Updated bsp header files with latest release info."
-          git push
+          git add -A -- bsp
+          if git diff --cached --quiet; then
+            echo "No bsp header changes to commit."
+          else
+            git commit -m "Updated bsp header files with latest release info."
+            git push
+          fi
 
       # Create a pull request using the GitHub API
       - name: Create Pull Request
