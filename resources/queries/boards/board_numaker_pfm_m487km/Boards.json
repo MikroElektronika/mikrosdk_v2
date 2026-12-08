@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_NUMAKER_PFM_M487KM",
+    "name": "NuMaker PFM M487KM",
+    "icon": "images/boards/board-numaker-pfm-m487km.png",
+    "default_device": "",
+    "soldered_device": "M487KMCAN",
+    "category": "Starter Boards",
+    "mikrobus_count": 0,
+    "sort_order": 7,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_NUMAKER_PFM_M487KM\",\"_MSDK_SHIELD_\":\"shield_for_arduino_uno\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "128/LQFP"
+}

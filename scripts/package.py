@@ -4,6 +4,7 @@ import os, re, py7zr, \
        sqlite3
 
 import support as support
+import classes.release_per_vendor as vendor_releases
 
 def functionRegex(value, pattern):
     reg = re.compile(r"\b" + str(value) + r"\b")
@@ -236,6 +237,54 @@ def check_database_for_shield(db, board):
 
     return None
 
+def device_vendors(db, device_uids):
+    ''' Distinct vendors of the given device (MCU) uids, from the Devices table '''
+    if not device_uids:
+        return set()
+    uid_list = ','.join(f'"{uid}"' for uid in sorted(device_uids))
+    return {row[0] for row in read_data_from_db(db, f'SELECT DISTINCT vendor FROM Devices WHERE uid IN ({uid_list})')[1] if row[0]}
+
+def single_vendor(vendors, package_name):
+    ''' The vendor release a package goes to: its only MCU vendor, or MULTI_VENDOR '''
+    # Merge aliased vendors first (e.g. Atmel -> Microchip), so Atmel + Microchip boards are single-vendor
+    vendors = {vendor_releases.normalize_vendor(vendor) for vendor in vendors}
+    if len(vendors) == 1:
+        return next(iter(vendors))
+    if not vendors:
+        print(f'\033[93mCould not resolve MCU vendor for {package_name}, using "{vendor_releases.MULTI_VENDOR}".\033[0m')
+    return vendor_releases.MULTI_VENDOR
+
+def resolve_board_vendor(repo_root, db, board_name, package_name):
+    '''
+    MCU vendor of a board: vendors of all MCUs linked to the board (BoardToDevice), taken from the
+    database and from the board's LinkerTables.json resource (new boards are not in the database yet).
+    '''
+    board_uids = {row[0] for row in read_data_from_db(db, f'SELECT uid FROM Boards WHERE sdk_config REGEXP "{board_name}"')[1]}
+    device_uids = set()
+
+    resources_dir = os.path.join(repo_root, f'resources/queries/boards/{package_name}')
+    if os.path.exists(os.path.join(resources_dir, 'Boards.json')):
+        with open(os.path.join(resources_dir, 'Boards.json'), 'r') as file:
+            board_uids.add(json.load(file).get('uid'))
+    if os.path.exists(os.path.join(resources_dir, 'LinkerTables.json')):
+        with open(os.path.join(resources_dir, 'LinkerTables.json'), 'r') as file:
+            for table in json.load(file).get('tables', []):
+                if 'BoardToDevice' in table:
+                    uids = table['BoardToDevice'].get('device_uid', [])
+                    device_uids.update([uids] if isinstance(uids, str) else uids)
+
+    for board_uid in filter(None, board_uids):
+        device_uids.update(
+            row[0] for row in read_data_from_db(db, f'SELECT device_uid FROM BoardToDevice WHERE board_uid == "{board_uid}"')[1]
+        )
+
+    return single_vendor(device_vendors(db, device_uids), package_name)
+
+def resolve_card_vendor(db, display_name, package_name):
+    ''' MCU vendor of a card: the card is a Devices entry itself '''
+    vendors = {row[0] for row in read_data_from_db(db, f'SELECT vendor FROM Devices WHERE name == "{display_name}"')[1] if row[0]}
+    return single_vendor(vendors, package_name)
+
 def package_board_files(repo_root, files_root_dir, path_list, sdk_version):
     asset_type = files_root_dir.split(os.sep)[-1]
     os.makedirs(os.path.join(repo_root, f'tmp/assets/{asset_type}'), exist_ok=True)
@@ -306,6 +355,8 @@ def package_board_files(repo_root, files_root_dir, path_list, sdk_version):
             else:
                 icon = icon_root + icon[1][0][0]
 
+        vendor = resolve_board_vendor(repo_root, os.path.join(repo_root, 'tmp/db/necto_db.db'), board_name, each_path)
+
         create_custom_archive(
             os.path.join(repo_root, f'tmp/assets/{asset_type}/bsp'),
             os.path.join(repo_root, f'tmp/assets/{asset_type}/{each_path}.7z')
@@ -321,6 +372,7 @@ def package_board_files(repo_root, files_root_dir, path_list, sdk_version):
                             "name": board_name,
                             "display_name": display_name,
                             "type": "board",
+                            "vendor": vendor,
                             "icon": icon,
                             "package_name": each_path,
                             "hash": hash_directory_contents(os.path.join(repo_root, f'tmp/assets/{asset_type}/bsp')),
@@ -341,6 +393,7 @@ def package_board_files(repo_root, files_root_dir, path_list, sdk_version):
                             "name": board_name,
                             "display_name": each_display_name[0],
                             "type": "board",
+                            "vendor": vendor,
                             "icon": icon,
                             "package_name": each_path,
                             "hash": hash_directory_contents(os.path.join(repo_root, f'tmp/assets/{asset_type}/bsp')),
@@ -414,6 +467,7 @@ def package_card_files(repo_root, files_root_dir, path_list, sdk_version):
                         "name": mcu_card_name,
                         "display_name": each_display_name[0],
                         "type": "card",
+                        "vendor": resolve_card_vendor(os.path.join(repo_root, 'tmp/db/necto_db.db'), each_display_name[0], package_name),
                         "icon": icon,
                         "package_name": package_name,
                         "hash": hash_directory_contents(os.path.join(repo_root, f'tmp/assets/{asset_type}/{mcu_card_name}')),
@@ -456,6 +510,7 @@ def package_card_files(repo_root, files_root_dir, path_list, sdk_version):
                             "name": json_device['uid'].rsplit('_', 1)[0].lower(),
                             "display_name": json_device['name'],
                             "type": "card",
+                            "vendor": vendor_releases.normalize_vendor(json_device['vendor']) if json_device.get('vendor') else resolve_card_vendor(os.path.join(repo_root, 'tmp/db/necto_db.db'), json_device['name'], package_name),
                             "icon": f'https://raw.githubusercontent.com/MikroElektronika/general_packages/master/{json_device["icon"]}',
                             "package_name": package_name,
                             "hash": hash_directory_contents(os.path.join(repo_root, f'tmp/assets/{asset_type}/{each_query_path}')),
@@ -597,30 +652,39 @@ if __name__ == '__main__':
         }
     )
 
-    # Upload all the board packages
-    processed_packages = []
+    # Upload board and card packages to their vendor releases (one release per MCU vendor,
+    # as a single release can hold at most 1000 assets). Vendor releases are not versioned:
+    # a package is uploaded only when its content hash differs from the published one,
+    # or when its asset is missing from its vendor release.
+    uploader = vendor_releases.VendorReleases(args.repo, args.token)
     live_packages, metadata_full = fetch_live_packages('https://github.com/MikroElektronika/mikrosdk_v2/releases/latest/download/metadata.json')
+    processed_packages = {}  # asset name -> release tag
+    uploaded_count = 0
     for each_package in packages:
-        # As we are not fetching actual info before every deletion/upload, we need to store all the
-        # processed packages because some of them have the same assets.
-        if os.path.basename(packages[each_package]["package_rel_path"]) in processed_packages:
-            print(f'\033[95mSkipped {os.path.basename(packages[each_package]["package_rel_path"])} asset because it is used by another item as well and has been already uploaded within this workflow run.\033[0m')
+        package = packages[each_package]
+        asset_name = os.path.basename(package["package_rel_path"])
+        # Several display names can share the same asset - process it only once
+        if asset_name in processed_packages:
+            package['release_tag'] = processed_packages[asset_name]
             continue
-        processed_packages.append(os.path.basename(packages[each_package]["package_rel_path"]))
-        if args.package_boards_or_mcus:
-            execute = True
-            for each_metadata_package_key in live_packages.keys():
-                if each_metadata_package_key == each_package:
-                    # If package has been changed, update it either way
-                    if packages[each_package]['hash'] == live_packages[each_metadata_package_key]['hash']:
-                        execute = False
-                    else:
-                        print(f'\033[93mHashes for uploaded archive and for currently zipped are not the same for {os.path.basename(packages[each_package]["package_rel_path"])}!\033[0m')
-                    break
-            if execute:
-                upload_result = upload_asset_to_release(args.repo, release_id, os.path.join(repo_dir, f'{packages[each_package]["package_rel_path"]}'), args.token, assets)
-        else:
-            upload_result = upload_asset_to_release(args.repo, release_id, os.path.join(repo_dir, f'{packages[each_package]["package_rel_path"]}'), args.token, assets)
+
+        release = uploader.release_for_vendor(package['vendor'])
+        package['release_tag'] = release['tag_name']
+        processed_packages[asset_name] = release['tag_name']
+
+        published = live_packages.get(each_package)
+        if published and published.get('hash') == package['hash'] \
+            and published.get('release_tag') == release['tag_name'] \
+            and uploader.find_asset(release, asset_name):
+            print(f'\033[90mUnchanged, not uploaded: {asset_name} ({release["tag_name"]})\033[0m')
+            continue
+
+        if published and published.get('hash') != package['hash']:
+            print(f'\033[93mHashes for uploaded archive and for currently zipped are not the same for {asset_name}!\033[0m')
+        uploader.upload(release, os.path.join(repo_dir, package["package_rel_path"]))
+        uploaded_count += 1
+
+    print(f'\033[94m{uploaded_count} of {len(processed_packages)} board/card packages uploaded to vendor releases.\033[0m')
 
     # BSP asset for internal MIKROE tools
     os.chdir(repo_dir)
@@ -639,8 +703,9 @@ if __name__ == '__main__':
                         each_package: metadata_content['packages'][each_package]
                     }
                 )
-            # Always update the new package hash values
-            metadata_full['packages'][each_package]['hash'] = packages[each_package]['hash']
+            # Always update the new package hash values and the release holding the asset
+            for each_key in ('hash', 'vendor', 'release_tag'):
+                metadata_full['packages'][each_package][each_key] = packages[each_package][each_key]
         metadata_content = metadata_full
 
     with open(os.path.join(repo_dir, 'tmp/metadata.json'), 'w') as metadata:

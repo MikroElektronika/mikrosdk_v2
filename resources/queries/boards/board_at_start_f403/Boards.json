@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_AT_START_F403",
+    "name": "AT-START-F403",
+    "icon": "images/boards/board-at-start-f403.png",
+    "default_device": "",
+    "soldered_device": "AT32F403ZGT6",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_AT_START_F403\",\"_MSDK_SHIELD_\":\"shield_for_arduino_uno\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "144/LQFP"
+}

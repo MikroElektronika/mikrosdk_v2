@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_NUMAKER_M253LEB",
+    "name": "NuMaker M253LEB",
+    "icon": "images/boards/board-numaker-m253leb.png",
+    "default_device": "",
+    "soldered_device": "M253LE3BE",
+    "category": "Starter Boards",
+    "mikrobus_count": 0,
+    "sort_order": 7,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_NUMAKER_M253LEB\",\"_MSDK_SHIELD_\":\"shield_for_arduino_uno\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "48/QFP"
+}
