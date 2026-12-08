@@ -35,7 +35,7 @@
 
 + **Software Bill of Materials (SBOM)**
   + Every mikroSDK release now ships an SBOM listing all third-party code included in the SDK, with versions, licenses, suppliers and SHA-256 hashes.
-  + Two formats are attached to each GitHub release:
+  + Two formats are attached to each GitHub release and packed inside `mikrosdk.7z` (`sbom/` folder):
     + `mikrosdk-<version>.cdx.json` - CycloneDX 1.6, for vulnerability scanning tools
     + `mikrosdk-<version>.spdx.json` - SPDX 2.3, for license compliance
   + The SBOM is signed with a GitHub artifact attestation tied to `mikrosdk.7z`; verify it with `gh attestation verify mikrosdk.7z --repo MikroElektronika/mikrosdk_v2`.
@@ -43,7 +43,7 @@
   + Key changes:
     + `sbom/components.yaml` - inventory of third-party components; versions are read directly from the sources
     + `scripts/sbom/generate_sbom.py` - generates and validates both SBOM formats
-    + Release workflows generate, upload and attest the SBOM automatically
+    + `scripts/package.py` generates the SBOM right before packing `mikrosdk.7z` and uploads it as release assets; release workflows attest it
     + New `SBOM Inventory Check` workflow runs on every pull request and fails if third-party code is added or changed without updating the inventory
 
 ### Fixes

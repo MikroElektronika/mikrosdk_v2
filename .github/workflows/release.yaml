@@ -72,21 +72,15 @@ jobs:
       - name: Run Package Script
         run: python -u scripts/package.py ${{ steps.app-token.outputs.token }} ${{ github.repository }} ${{ github.event.release.tag_name }} "False"
 
-      ## Runs after keyword replacement and packaging so hashes match what ships
-      - name: Generate SBOM
+      ## SBOM is generated, packed into mikrosdk.7z and uploaded as release assets by package.py
+      - name: Locate SBOM
         id: sbom
         env:
           TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
           VERSION="${TAG_NAME#mikroSDK-}"
-          python -u scripts/sbom/generate_sbom.py --version "$VERSION" --out-dir sbom_out --archive mikrosdk.7z --archive lvgl.7z --validate
-          echo "cdx=sbom_out/mikrosdk-$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
-          echo "spdx=sbom_out/mikrosdk-$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
-
-      - name: Upload SBOM to release
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "${{ steps.sbom.outputs.cdx }}" "${{ steps.sbom.outputs.spdx }}" --clobber --repo "${{ github.repository }}"
+          echo "cdx=sbom/mikrosdk-$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
+          echo "spdx=sbom/mikrosdk-$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
 
       - name: Attest CycloneDX SBOM
         uses: actions/attest-sbom@v2
