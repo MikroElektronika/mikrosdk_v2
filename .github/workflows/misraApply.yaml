@@ -1,0 +1,181 @@
+name: MISRA Apply Fixes
+
+# A PR comment starting with /apply-misra sends the findings ticked in the MISRA checklist comment (misraCheck.yaml)
+# to our local PC. There a Claude project fixes them, the code is built, and the fixes come back as a separate PR
+# (misra-fix/<branch>) into the PR's branch. Nothing is ever committed to the PR branch directly.
+#
+#   /apply-misra                 the ticked findings
+#   /apply-misra F-002 F-007     these findings (plus any ticked ones)
+#   /apply-misra all             every finding of the checklist
+#
+# Comment-triggered workflows always run from the DEFAULT branch: this file has no effect until it is on master.
+#
+# Secrets:
+#   MISRA_CHECK_SCRIPT_URL / MISRA_CHECK_SCRIPT_SHA256   as in misraCheck.yaml (reads the checklist)
+#   vars.MIKROE_ACTIONS / MIKROE_ACTIONS_KEY_AUTHORIZE   Mikroe Actions App: read the script from automations
+# The PC side (runner labels self-hosted + misra-fix) is automations: projects/misra-fix, runners/misra-fix.sh,
+# docker/misra-fix. It pushes with its own bot token, never with this workflow's token.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  dispatch:
+    # PR comments that start with the command, from people associated with the repository (checked again below)
+    if: >-
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/apply-misra') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      ok: ${{ steps.validate.outputs.ok }}
+      branch: ${{ steps.pr.outputs.branch }}
+      sha: ${{ steps.pr.outputs.sha }}
+      ids: ${{ steps.validate.outputs.ids }}
+      run_id: ${{ steps.select.outputs.run_id }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.issue.number }}
+      COMMENT_ID: ${{ github.event.comment.id }}
+      ACTOR: ${{ github.event.comment.user.login }}
+    steps:
+      - name: Acknowledge the command
+        run: gh api --silent -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes || true
+
+      - name: Check the commenter can write to the repository
+        run: |
+          permission="$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq .permission)"
+          case "$permission" in
+            admin|maintain|write) echo "$ACTOR has $permission access" ;;
+            *) echo "::error::$ACTOR has '$permission' access; /apply-misra needs write access"; exit 1 ;;
+          esac
+
+      - name: Read the pull request
+        id: pr
+        run: |
+          gh pr view "$PR_NUMBER" --repo "$REPO" \
+            --json headRefName,headRefOid,isCrossRepository,state > pr.json
+          if [ "$(jq -r .isCrossRepository pr.json)" = "true" ] || [ "$(jq -r .state pr.json)" != "OPEN" ]; then
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body \
+              "@$ACTOR \`/apply-misra\` works only on open pull requests from branches of this repository."
+            exit 1
+          fi
+          # Values go through GITHUB_OUTPUT and env only; they are never pasted into a script.
+          {
+            echo "branch=$(jq -r .headRefName pr.json)"
+            echo "sha=$(jq -r .headRefOid pr.json)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Authorize Mikroe Actions App (read access to the MISRA script in automations)
+        uses: actions/create-github-app-token@v2
+        id: app-token
+        with:
+          app-id: ${{ vars.MIKROE_ACTIONS }}
+          private-key: ${{ secrets.MIKROE_ACTIONS_KEY_AUTHORIZE }}
+          owner: MikroElektronika
+          repositories: |
+            automations
+          permission-contents: read
+
+      - name: Download MISRA check script
+        env:
+          SCRIPT_URL: ${{ secrets.MISRA_CHECK_SCRIPT_URL }}
+          SCRIPT_SHA256: ${{ secrets.MISRA_CHECK_SCRIPT_SHA256 }}
+          SCRIPT_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          if [ -z "$SCRIPT_URL" ]; then
+            echo "::error::Repository secret MISRA_CHECK_SCRIPT_URL is not set"
+            exit 1
+          fi
+          # The script lives in the private automations repository: a read-only token is needed to download it
+          AUTH=()
+          if [ -n "$SCRIPT_TOKEN" ]; then AUTH=(-H "Authorization: Bearer $SCRIPT_TOKEN"); fi
+          curl -fsSL --retry 3 --retry-delay 5 "${AUTH[@]}" "$SCRIPT_URL" -o "$RUNNER_TEMP/misra_pr_check.py"
+          if [ -n "$SCRIPT_SHA256" ]; then
+            echo "$SCRIPT_SHA256  $RUNNER_TEMP/misra_pr_check.py" | sha256sum --check --status \
+              || { echo "::error::misra_pr_check.py does not match MISRA_CHECK_SCRIPT_SHA256"; exit 1; }
+          fi
+
+      - name: Read the ticked findings
+        id: select
+        env:
+          MISRA_COMMAND: ${{ github.event.comment.body }}
+        run: python3 "$RUNNER_TEMP/misra_pr_check.py" selected --repo "$REPO" --pr "$PR_NUMBER"
+
+      - name: Validate and queue
+        id: validate
+        env:
+          FOUND: ${{ steps.select.outputs.found_comment }}
+          IDS: ${{ steps.select.outputs.ids }}
+          ALL: ${{ steps.select.outputs.all }}
+          CHECKED_SHA: ${{ steps.select.outputs.sha }}
+          RUN_ID: ${{ steps.select.outputs.run_id }}
+          HEAD_SHA: ${{ steps.pr.outputs.sha }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
+        run: |
+          reply() { gh pr comment "$PR_NUMBER" --repo "$REPO" --body "$1"; }
+          if [ "$FOUND" != "true" ] || [ -z "$RUN_ID" ]; then
+            reply "@$ACTOR There is no MISRA checklist on this PR yet. Wait for the **MISRA C:2012 Check** run to finish."
+            exit 0
+          fi
+          if [ "$CHECKED_SHA" != "$HEAD_SHA" ]; then
+            reply "@$ACTOR The checklist is for \`${CHECKED_SHA:0:7}\` but the branch is now at \`${HEAD_SHA:0:7}\`. Wait for the new check run, then tick again and comment \`/apply-misra\`."
+            exit 0
+          fi
+          if [ "$ALL" = "true" ]; then IDS="all"; fi
+          if [ -z "$IDS" ]; then
+            reply "@$ACTOR No findings are ticked. Tick them in the MISRA checklist comment, or name them: \`/apply-misra F-001 F-003\`."
+            exit 0
+          fi
+          echo "ids=$IDS" >> "$GITHUB_OUTPUT"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+          reply "@$ACTOR MISRA fix queued on our PC for \`${HEAD_SHA:0:7}\`: \`$IDS\`. The fixes will arrive as a PR into \`$BRANCH\` (\`misra-fix/$BRANCH\`) once they build."
+
+  fix:
+    needs: dispatch
+    if: needs.dispatch.outputs.ok == 'true'
+    # The local SDK&AI PC: an ephemeral runner in the misra-fix container (automations: docker/misra-fix).
+    # Jobs wait in GitHub's queue while the PC is off.
+    runs-on: [self-hosted, misra-fix]
+    # Includes the SDK build of the fixes, which waits behind other builds queued on the PC
+    timeout-minutes: 600
+    concurrency:
+      group: misra-apply-${{ github.repository }}-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - name: Fix, build and open the fix PR (on the PC)
+        env:
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          BRANCH: ${{ needs.dispatch.outputs.branch }}
+          HEAD_SHA: ${{ needs.dispatch.outputs.sha }}
+          RUN_ID: ${{ needs.dispatch.outputs.run_id }}
+          IDS: ${{ needs.dispatch.outputs.ids }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          ACTOR: ${{ github.event.comment.user.login }}
+        # Every value is a separate argument from env: a crafted branch name cannot run commands on the PC.
+        run: |
+          "${AUTOMATIONS_ROOT:-/home/software/git/automations}/runners/misra-fix.sh" \
+            --repo "$REPO" --pr "$PR_NUMBER" --branch "$BRANCH" --sha "$HEAD_SHA" \
+            --run-id "$RUN_ID" --ids "$IDS" --comment-id "$COMMENT_ID" --requested-by "$ACTOR"
+
+  report-failure:
+    needs: [dispatch, fix]
+    if: failure() && needs.dispatch.outputs.ok == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.issue.number }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - run: gh pr comment "$PR_NUMBER" --repo "$REPO" --body "The MISRA fix job failed on our PC. Details in the [workflow run]($RUN_URL)."
