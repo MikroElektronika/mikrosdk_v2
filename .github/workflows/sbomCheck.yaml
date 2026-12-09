@@ -1,0 +1,36 @@
+name: SBOM Inventory Check
+
+## Runs on every PR: third-party code can be copied in anywhere (hal/, drv/, ...)
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sbom-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Install Dependencies
+        run: pip install -r scripts/sbom/requirements.txt
+
+      - name: Check SBOM inventory against repository
+        run: python -u scripts/sbom/generate_sbom.py --check
+
+      - name: Generate and validate SBOM
+        run: python -u scripts/sbom/generate_sbom.py --out-dir sbom_out --validate
+
+      - name: Upload SBOM preview
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-preview
+          path: sbom_out/

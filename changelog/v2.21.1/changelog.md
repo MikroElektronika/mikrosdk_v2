@@ -18,6 +18,7 @@
   - [Changes](#changes)
     - [Improvements](#improvements)
       - [mikroSDK](#mikrosdk)
+      - [SBOM](#sbom)
     - [Fixes](#fixes)
     - [NEW HARDWARE](#new-hardware)
 
@@ -32,6 +33,22 @@
 + **Optional MISO pin for SPI Master on RX MCUs**
   + The MISO pin can now be set to `HAL_PIN_NC` for write-only devices, the same as on all other architectures.
   + Only SCK and MOSI are then checked against the pin maps and configured; before, opening an SPI module without a MISO pin failed with a wrong pins error.
+
+#### SBOM
+
++ **Software Bill of Materials (SBOM)**
+  + Every mikroSDK release now ships an SBOM listing all third-party code included in the SDK, with versions, licenses, suppliers and SHA-256 hashes.
+  + Two formats are attached to each GitHub release and packed inside `mikrosdk.7z` (`sbom/` folder):
+    + `mikrosdk-<version>.cdx.json` - CycloneDX 1.6, for vulnerability scanning tools
+    + `mikrosdk-<version>.spdx.json` - SPDX 2.3, for license compliance
+  + The SBOM is signed with a GitHub artifact attestation tied to `mikrosdk.7z`; verify it with `gh attestation verify mikrosdk.7z --repo MikroElektronika/mikrosdk_v2`.
+  + Covered components: LVGL (with its bundled libraries), TinyUSB, CycloneTCP (with the bundled CMSIS, STM32 HAL, NXP and TivaWare code) and FatFs.
+  + Key changes:
+    + `sbom/components.yaml` - inventory of third-party components; versions are read directly from the sources
+    + `scripts/sbom/generate_sbom.py` - generates and validates both SBOM formats
+    + `scripts/package.py` generates the SBOM right before packing `mikrosdk.7z` and uploads it as release assets; release workflows attest it
+    + New `SBOM Inventory Check` workflow runs on every pull request and fails if third-party code is added or changed without updating the inventory
+    + New `Add SBOM To Release` workflow adds an SBOM to an already published release, generated from its `mikrosdk.7z`; optionally packs it into `mikrosdk.7z` as well
 
 ### Fixes
 
