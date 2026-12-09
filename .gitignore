@@ -21,9 +21,6 @@ eth_driver.h
 service-account.json
 .mikrobus
 
-# Generated SBOMs (scripts/sbom/generate_sbom.py)
-sbom/mikrosdk-*.json
-sbom_out/
 # MISRA check output and cppcheck leftovers
 misra_report/
 *.dump

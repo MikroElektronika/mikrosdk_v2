@@ -1,7 +1,7 @@
 import os, re, py7zr, \
        requests, argparse, \
        json, hashlib, shutil, \
-       sqlite3, subprocess, sys
+       sqlite3
 
 import support as support
 import classes.release_per_vendor as vendor_releases
@@ -91,7 +91,7 @@ def get_all_release_assets(repo, release_id, token):
 
     return all_assets
 
-def upload_asset_to_release(repo, release_id, asset_path, token, assets, delete_existing=True, content_type='application/x-7z-compressed'):
+def upload_asset_to_release(repo, release_id, asset_path, token, assets, delete_existing=True):
     """Upload an asset to a specific GitHub release. If the asset exists, delete it first."""
     asset_name = os.path.basename(asset_path)
     url = f'https://api.github.com/repos/{repo}/releases/{release_id}/assets'
@@ -117,7 +117,7 @@ def upload_asset_to_release(repo, release_id, asset_path, token, assets, delete_
     url = f'https://uploads.github.com/repos/{repo}/releases/{release_id}/assets?name={os.path.basename(asset_path)}'
     headers = {
         'Authorization': f'token {token}',
-        'Content-Type': content_type,
+        'Content-Type': 'application/x-7z-compressed',
         'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/50.0.2661.102 Safari/537.36'
     }
     if delete_existing:
@@ -587,12 +587,6 @@ if __name__ == '__main__':
     metadata_content = {}
     if not args.package_boards_or_mcus:
         if manifest_folder:
-            # Generate SBOM after all in-place edits (version, copyright year) so its hashes
-            # match the packed sources; sbom/ is packed into mikrosdk.7z as well
-            sbom_dir = os.path.join(repo_dir, 'sbom')
-            subprocess.run([sys.executable, '-u', os.path.join(repo_dir, 'scripts', 'sbom', 'generate_sbom.py'),
-                            '--version', version, '--out-dir', sbom_dir, '--validate'], check=True)
-
             archive_path = os.path.join(repo_dir, 'mikrosdk.7z')
             print('Creating archive: %s' % archive_path)
             # Left previous approach with version
@@ -603,12 +597,6 @@ if __name__ == '__main__':
             metadata_content['mikrosdk'] = {'version': version}
             upload_result = upload_asset_to_release(args.repo, release_id, archive_path, args.token, assets)
             print('Asset "%s" uploaded successfully to release ID: %s' % ('mikrosdk', release_id))
-
-            # Upload SBOM files as standalone release assets too
-            for sbom_file in (f'mikrosdk-{version}.cdx.json', f'mikrosdk-{version}.spdx.json'):
-                upload_result = upload_asset_to_release(args.repo, release_id, os.path.join(sbom_dir, sbom_file), args.token, assets,
-                                                        content_type='application/json')
-                print('Asset "%s" uploaded successfully to release ID: %s' % (sbom_file, release_id))
 
     # Zip LVGL based on version for NECTO templates
     if not args.package_boards_or_mcus:
