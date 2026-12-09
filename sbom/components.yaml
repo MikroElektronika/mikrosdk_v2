@@ -21,6 +21,8 @@
 #   modified      - note on how the code differs from upstream ("{parent_version}" is
 #                   substituted); CycloneDX pedigree notes / SPDX package comment
 #   purl / cpe / website / vcs - identifiers; "{version}" is substituted
+#   cpe_version   - {pattern, lower}: maps the version to NVD's spelling for the CPE
+#                   (group 1 of `pattern`, lowercased with `lower: true`)
 #   components    - nested sub-components bundled inside this one
 
 sdk:
@@ -140,6 +142,7 @@ components:
                 - '#define\s+RAPIDJSON_MINOR_VERSION\s+(\d+)'
                 - '#define\s+RAPIDJSON_PATCH_VERSION\s+(\d+)'
             purl: pkg:github/Tencent/rapidjson@v{version}
+            cpe: cpe:2.3:a:tencent:rapidjson:{version}:*:*:*:*:*:*:*
             license: MIT
             copyright: Copyright (C) 2015 THL A29 Limited, a Tencent company, and Milo Yip
             vcs: https://github.com/Tencent/rapidjson
@@ -424,4 +427,7 @@ components:
       patterns: ['FatFs - Generic FAT Filesystem Module\s+(R[\w.]+(?: w/patch\d+)?)']
     license: LicenseRef-FatFs
     copyright: Copyright (C) 2022, ChaN, all right reserved.
+    # NVD spells FatFs versions as "r0.16"
+    cpe: cpe:2.3:a:elm-chan:fatfs:{version}:*:*:*:*:*:*:*
+    cpe_version: {pattern: '^(R[\d.]+)', lower: true}
     website: http://elm-chan.org/fsw/ff/
