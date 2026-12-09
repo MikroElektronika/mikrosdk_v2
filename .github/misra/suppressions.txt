@@ -2,4 +2,9 @@
 # Format: <id>[:<file glob>[:<line>]]   e.g.
 #   misra-c2012-2.5                          whole repository
 #   misra-c2012-11.4:*/targets/arm/mikroe/*  register access
-# Every line must name its deviation record in a trailing comment. None are approved yet.
+
+# Public API sentinel values, used by applications and other modules, not by the analysed sources.
+misra-c2012-2.5:*/hal/interface/hal_target.h:63   # DEV-001 HAL_MODULE_ERROR
+misra-c2012-2.5:*/hal/interface/hal_target.h:64   # DEV-001 HAL_CHANNEL_ERROR
+misra-c2012-2.5:*/hal/interface/hal_target.h:65   # DEV-001 HAL_PIN_NC
+misra-c2012-2.5:*/hal/interface/hal_target.h:66   # DEV-001 HAL_PORT_NC
