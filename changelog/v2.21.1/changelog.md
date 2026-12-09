@@ -45,6 +45,7 @@
     + `scripts/sbom/generate_sbom.py` - generates and validates both SBOM formats
     + `scripts/package.py` generates the SBOM right before packing `mikrosdk.7z` and uploads it as release assets; release workflows attest it
     + New `SBOM Inventory Check` workflow runs on every pull request and fails if third-party code is added or changed without updating the inventory
+    + The same workflow scans the SBOM for known vulnerabilities (Grype) on every pull request and weekly, and shows a report in the run summary; vulnerabilities do not fail the check
     + New `Add SBOM To Release` workflow adds an SBOM to an already published release, generated from its `mikrosdk.7z`; optionally packs it into `mikrosdk.7z` as well
 
 ### Fixes
