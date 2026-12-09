@@ -22,7 +22,7 @@
     - [Fixes](#fixes)
     - [NEW HARDWARE](#new-hardware)
 
-### <font color=red>RENESAS</font>
+### RENESAS
 
 **USB support added!**
 
