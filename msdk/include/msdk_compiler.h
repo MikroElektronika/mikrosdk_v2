@@ -41,10 +41,17 @@
  * @brief Compiler identification for mikroSDK.
  *
  * Gives every supported compiler one MSDK_COMPILER_* value (always defined,
- * 0 or 1), so SDK code tests these instead of compiler-specific macros.
- * Phase 0 only identifies the compiler. The IRQ, weak and inline-assembly
- * abstractions that live in the per-architecture headers today move here in
- * a later phase.
+ * 0 or 1), so SDK code tests these instead of compiler-specific macros, and
+ * wraps the few compiler extensions that are the same on every architecture:
+ *
+ *   MSDK_WEAK   weak symbol, overridable by a strong definition elsewhere
+ *               (not on XC8: see below)
+ *   MSDK_NOP()  one no-operation instruction
+ *
+ * Interrupt handler decoration stays in the per-architecture headers
+ * (hal_ll_core_defines.h): it differs per architecture, not per compiler.
+ *
+ * MISRA C:2012 Directive 4.3: inline assembly appears only inside MSDK_NOP().
  */
 
 #ifndef MSDK_COMPILER_H
@@ -92,6 +99,24 @@
 #if ((MSDK_COMPILER_MIKROC + MSDK_COMPILER_XC8 + MSDK_COMPILER_XC16 + \
       MSDK_COMPILER_XC32 + MSDK_COMPILER_CLANG + MSDK_COMPILER_GCC) != 1)
 #error "mikroSDK: unsupported or ambiguous compiler."
+#endif
+
+/* XC8 accepts the weak attribute but ignores it: a second, strong definition
+ * still fails with error 237 ("function redefined"). On XC8 a weak symbol
+ * therefore cannot be overridden, and MSDK_WEAK is empty there so that this
+ * is visible instead of silently ignored. */
+#if (MSDK_COMPILER_XC8 == 1)
+#define MSDK_WEAK
+#else
+#define MSDK_WEAK __attribute__((weak))
+#endif
+
+#if (MSDK_COMPILER_XC8 == 1)
+#define MSDK_NOP() __asm("nop")
+#elif (MSDK_COMPILER_MIKROC == 1)
+#define MSDK_NOP() asm nop
+#else
+#define MSDK_NOP() __asm__ volatile ("nop")
 #endif
 
 #endif /* MSDK_COMPILER_H */

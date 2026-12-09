@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 0 — contract draft v1. Working on Renesas RA4M2 (GPIO, UART) with Clang ARM.
+**Status:** Phase 1 — contract v1 covers every architecture, vendor and core. The build works end to end on Renesas RA4M2 (GPIO, UART) with Clang ARM; other targets are converted in Phase 3.
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -10,16 +10,21 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 
 | Path | Contents |
 |---|---|
-| `include/mikrosdk.h` | The only SDK header a project includes. |
+| `contract/contract.json` | **The contract:** every architecture, vendor, core, module and option, with its legacy names. The single source of truth for the generated headers below. |
+| `include/mikrosdk.h` | The only SDK header a project includes. *Generated.* |
 | `include/msdk_config.h` | The configuration chain (include order below). |
-| `include/msdk_defaults.h` | A default for every configuration macro. |
-| `include/msdk_config_check.h` | `#error` on invalid or unsupported configuration. |
-| `include/msdk_compiler.h` | `MSDK_COMPILER_*` identification. |
-| `include/msdk_legacy_map.h` | **Transitional.** Maps `MSDK_*` to the macro names today's sources test. |
+| `include/msdk_defaults.h` | A default for every configuration macro. *Generated.* |
+| `include/msdk_config_check.h` | `#error` on invalid, inconsistent or unsupported configuration. *Generated.* |
+| `include/msdk_compiler.h` | `MSDK_COMPILER_*` identification, `MSDK_WEAK`, `MSDK_NOP()`. |
+| `include/msdk_legacy_map.h` | **Transitional.** Maps `MSDK_*` to the macro names today's sources test. *Generated.* |
 | `compat/` | Redirect headers that replace per-MCU include folders and the generated `flatten_me.h`. Only on the new build's include path. |
 | `profiles/<arch>/<vendor>/<MCU>.h` | Per-MCU profiles (generated in Phase 2; one hand-written example today). |
 | `manifest/<target>.json` | Fixed list of SDK include folders and sources per HAL_LL target. |
+| `manifest/schema.json` | JSON Schema of the manifest format. |
+| `tools/gen_contract.py` | Writes the generated headers from the contract; `--check` fails if one is out of date. |
 | `tools/apply_source_guards.py` | Adds or checks the source guard in SDK `.c` files. |
+| `tools/check_manifests.py` | Validates every manifest (schema, files exist, sources guarded). |
+| `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -54,7 +59,7 @@ The manifest to use is the MCU's HAL_LL target (for example `arm_renesas`). It s
 | 3 | `MSDK_CFG_MCU_PROFILE` | SDK | Per-MCU profile (computed `#include`). |
 | 4 | `msdk_defaults.h` | SDK | Defaults for everything still undefined. |
 | 5 | `msdk_config_check.h` | SDK | Validation (`#error`). |
-| 6 | `msdk_compiler.h` | SDK | Compiler identification. |
+| 6 | `msdk_compiler.h` | SDK | Compiler identification and helpers. |
 | 7 | `msdk_legacy_map.h` | SDK | Transitional legacy names. |
 
 Every value in files 2–4 is written as:
@@ -71,11 +76,14 @@ A value set earlier is never redefined, and no `#undef` is needed (MISRA C:2012 
 
 ## Macro contract v1
 
+The contract is defined in `contract/contract.json`. To change it, edit that file and run `python msdk/tools/gen_contract.py`; never edit the generated headers by hand.
+
 ### Rules
 
 - **Always defined.** Every macro tested in `#if` has a value after `msdk_defaults.h` (Rule 20.9).
 - **Boolean switches** are `0`/`1` and are tested as `(X == 1)`.
 - **Prefixes.** `MSDK_CFG_*` is configuration (NECTO or user). `MSDK_MCU_*` and `MSDK_IMPL_*` come from the profile. `MSDK_COMPILER_*` comes from the SDK. No leading underscores (Rules 21.1 and 21.2).
+- **Inline assembly and compiler extensions** go only through `msdk_compiler.h` (MISRA C:2012 Directive 4.3).
 - **Paths** are string literals relative to the SDK root, used with computed `#include` (Rule 20.3 allows this after macro expansion).
 
 ### Set by NECTO in `msdk_necto_config.h` (user may override)
@@ -104,9 +112,10 @@ A value set earlier is never redefined, and no `#undef` is needed (MISRA C:2012 
 |---|---|
 | `MSDK_PROFILE_VERSION` | `1` |
 | `MSDK_MCU_NAME` | `"R7FA4M2AD3CFP"` |
-| `MSDK_MCU_ARCH_<ARM\|RISCV\|PIC8\|PIC16\|PIC32\|AVR8\|RX>` | exactly one is `1` |
-| `MSDK_MCU_VENDOR_<STM32\|NXP\|TIVA\|SAM\|RENESAS\|TOSHIBA\|NUVOTON\|ADI\|...>` | one is `1` |
-| `MSDK_MCU_CORE_<CM0\|CM3\|CM4\|CM7\|CM23\|CM33\|CM85\|...>` | one is `1` |
+| `MSDK_MCU_ARCH_<ID>` | exactly one is `1` (IDs in `contract.json`) |
+| `MSDK_MCU_VENDOR_<ID>` | exactly one is `1`, and it must belong to the architecture |
+| `MSDK_MCU_CORE_<ID>` | exactly one is `1`, and it must belong to the architecture |
+| `MSDK_MCU_HAS_FPU` | `0`/`1` (database cores `M4EF`, `M33EF`, `MICROAPTIV_FP`) |
 | `MSDK_MCU_FLASH_SIZE`, `MSDK_MCU_RAM_SIZE` | bytes (database `Devices.flash` / `ram`) |
 | `MSDK_MCU_HAS_<MODULE>` | `0`/`1` (replaces `set_module_support()`) |
 | `MSDK_IMPL_<MODULE>` | implementation variant, `0` = none (replaces `implementation_N` selection in CMake) |
@@ -129,6 +138,8 @@ A value set earlier is never redefined, and no `#undef` is needed (MISRA C:2012 
 - `"."` (the SDK root) must be present so the computed includes resolve.
 - The manifest has no conditions. Planned for a later version: optional `groups` for third-party libraries (LVGL, TinyUSB, CycloneTCP, FatFs) that NECTO adds only when the matching `MSDK_CFG_USE_*` is on.
 
+- **Check before a commit:** run `python msdk/tools/check_manifests.py`.
+
 ## Source guard
 
 Every manifest source starts and ends like this (`tools/apply_source_guards.py` holds the condition per file):
@@ -143,6 +154,31 @@ Every manifest source starts and ends like this (`tools/apply_source_guards.py` 
 - **Guard off:** the file compiles to an empty object. It still contains `<stdint.h>` declarations, because ISO C forbids an empty translation unit.
 - **Old CMake build:** `cmake/utils.cmake` defines `MSDK_LEGACY_CMAKE_BUILD=1` for every SDK library, so the guard always passes and that build keeps working unchanged during the migration.
 - **Check before a commit:** run `python msdk/tools/apply_source_guards.py --check`.
+
+## Compiler helpers (`msdk_compiler.h`)
+
+| Macro | Meaning |
+|---|---|
+| `MSDK_COMPILER_<MIKROC\|XC8\|XC16\|XC32\|CLANG\|GCC>` | Exactly one is `1`. Test these, not `__GNUC__`, `__XC8__` and the like. |
+| `MSDK_WEAK` | Weak symbol. **Empty on XC8:** XC8 accepts the attribute but ignores it, so a weak function cannot be overridden there (as today). |
+| `MSDK_NOP()` | One `nop` instruction. Verified on Clang ARM, XC8, XC16 and XC32. |
+
+Interrupt handler decoration stays in the per-architecture `hal_ll_core_defines.h`: it differs per architecture, not per compiler.
+
+mikroC-only pragmas (`funcall`, `ReentrancyCheck`, `SetIvAsVector`) are wrapped in `#if defined(__MIKROC_AI__) || defined(__MIKROC__)`.
+
+## Checks
+
+CI (`.github/workflows/msdkChecks.yaml`) runs these on every pull request that touches C sources or `msdk/`. Run them locally before pushing:
+
+```sh
+python msdk/tools/gen_contract.py --check
+python msdk/tools/apply_source_guards.py --check
+python msdk/tools/check_manifests.py
+python msdk/tests/config/run_config_tests.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
+```
+
+`-Wundef` makes a macro tested in `#if` without being defined an error (Rule 20.9). Any C99 compiler works for the configuration tests; pass a cross compiler with its target flags, e.g. `--cc clang --cflags="--target=arm-none-eabi -Wundef"`.
 
 ## Transitional parts (removed once every source uses `MSDK_*` names)
 
