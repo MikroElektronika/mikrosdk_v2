@@ -1,0 +1,103 @@
+name: Add SBOM To Release
+
+## Adds an SBOM to an already published SDK release, without re-releasing it.
+## The SBOM is generated from the released mikrosdk.7z itself, so it matches what was shipped.
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        type: string
+        description: Release to add the SBOM to (e.g. mikroSDK-2.21.0)
+        required: true
+      repack:
+        type: boolean
+        description: Also pack the SBOM into mikrosdk.7z and replace it (re-index the release afterwards)
+        default: false
+
+jobs:
+  add-sbom:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write      # SBOM attestation (Sigstore)
+      attestations: write  # SBOM attestation
+    steps:
+      - name: Authorize Mikroe Actions App
+        uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          app-id: ${{ vars.MIKROE_ACTIONS }}
+          private-key: ${{ secrets.MIKROE_ACTIONS_KEY_AUTHORIZE }}
+
+      ## The SBOM tool and component list come from the branch this workflow runs on
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.x'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/sbom/requirements.txt
+          pip install py7zr
+
+      - name: Download released mikrosdk.7z
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: gh release download "$TAG_NAME" --repo "${{ github.repository }}" --pattern mikrosdk.7z --dir release_asset
+
+      - name: Generate SBOM
+        id: sbom
+        env:
+          TAG_NAME: ${{ inputs.tag_name }}
+          REPACK: ${{ inputs.repack && '--repack' || '' }}
+        run: |
+          VERSION="${TAG_NAME#mikroSDK-}"
+          python -u scripts/sbom/add_sbom_to_package.py --archive release_asset/mikrosdk.7z --version "$VERSION" --out-dir sbom_out $REPACK
+          echo "cdx=sbom_out/mikrosdk-$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
+          echo "spdx=sbom_out/mikrosdk-$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
+
+      - name: Upload SBOM to release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: gh release upload "$TAG_NAME" "${{ steps.sbom.outputs.cdx }}" "${{ steps.sbom.outputs.spdx }}" --clobber --repo "${{ github.repository }}"
+
+      - name: Replace mikrosdk.7z in release
+        if: ${{ inputs.repack }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: gh release upload "$TAG_NAME" release_asset/mikrosdk.7z --clobber --repo "${{ github.repository }}"
+
+      ## Attests the mikrosdk.7z that is now on the release (repacked or original)
+      - name: Attest CycloneDX SBOM
+        uses: actions/attest@v4
+        with:
+          subject-path: release_asset/mikrosdk.7z
+          sbom-path: ${{ steps.sbom.outputs.cdx }}
+
+      - name: Attest SPDX SBOM
+        uses: actions/attest@v4
+        with:
+          subject-path: release_asset/mikrosdk.7z
+          sbom-path: ${{ steps.sbom.outputs.spdx }}
+
+      - name: Summary
+        env:
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: |
+          {
+            echo "### SBOM added to $TAG_NAME"
+            echo "- Release assets: \`$(basename '${{ steps.sbom.outputs.cdx }}')\`, \`$(basename '${{ steps.sbom.outputs.spdx }}')\`"
+            if [[ '${{ inputs.repack }}' == 'true' ]]; then
+              echo "- \`mikrosdk.7z\` was replaced with a version that contains the SBOM (\`sbom/\` folder)."
+              echo ""
+              echo "> [!IMPORTANT]"
+              echo "> The new \`mikrosdk.7z\` has a new GitHub asset ID. Re-index this release (\"Index Latest Release\" workflow, keep dates) so NECTO's API download link points to it."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
