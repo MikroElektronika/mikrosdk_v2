@@ -336,6 +336,51 @@
 #ifndef MSDK_IMPL_SAU
 #define MSDK_IMPL_SAU (0)
 #endif
+#ifndef MSDK_IMPL_I3C
+#define MSDK_IMPL_I3C (0)
+#endif
+#ifndef MSDK_IMPL_PPS
+#define MSDK_IMPL_PPS (0)
+#endif
+#ifndef MSDK_IMPL_PPS_CONNECTIONS
+#define MSDK_IMPL_PPS_CONNECTIONS (0)
+#endif
+
+/* Sub-implementation variants (0 = none) */
+#ifndef MSDK_SUBIMPL_GPIO
+#define MSDK_SUBIMPL_GPIO (0)
+#endif
+#ifndef MSDK_SUBIMPL_ADC
+#define MSDK_SUBIMPL_ADC (0)
+#endif
+#ifndef MSDK_SUBIMPL_ADC_PIN_MAP
+#define MSDK_SUBIMPL_ADC_PIN_MAP (0)
+#endif
+
+/* Other profile values */
+/* Pin count of the DIP socket the device sits in on DIP-socket boards (_MSDK_DIP_SOCKET_TYPE_), 0 = none. */
+#ifndef MSDK_MCU_DIP_SOCKET
+#define MSDK_MCU_DIP_SOCKET (0)
+#endif
+
+/* ------------------------------------------------------------------------ */
+/* Board values: the board header (MSDK_CFG_BOARD_HEADER) sets the ones that apply. */
+/* ------------------------------------------------------------------------ */
+#ifndef MSDK_BOARD_HAS_MCU_CARD
+#define MSDK_BOARD_HAS_MCU_CARD (0)
+#endif
+#ifndef MSDK_BOARD_HAS_DIP_SOCKET
+#define MSDK_BOARD_HAS_DIP_SOCKET (0)
+#endif
+#ifndef MSDK_BOARD_HAS_PIM_SOCKET
+#define MSDK_BOARD_HAS_PIM_SOCKET (0)
+#endif
+#ifndef MSDK_BOARD_HAS_SHIELD
+#define MSDK_BOARD_HAS_SHIELD (0)
+#endif
+#ifndef MSDK_BOARD_HAS_MIKROBUS
+#define MSDK_BOARD_HAS_MIKROBUS (0)
+#endif
 
 #endif /* MSDK_DEFAULTS_H */
 // ------------------------------------------------------------------------- END

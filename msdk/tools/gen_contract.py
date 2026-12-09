@@ -131,6 +131,13 @@ def gen_defaults(c):
     out += [default(f"MSDK_MCU_HAS_{m['id']}", 0) for m in hw_modules(c)]
     out.append('\n/* Implementation variants (0 = none) */\n')
     out += [default(f'MSDK_IMPL_{i}', 0) for i in c['impl_variants']]
+    out.append('\n/* Sub-implementation variants (0 = none) */\n')
+    out += [default(f'MSDK_SUBIMPL_{i}', 0) for i in c['subimpl_variants']]
+    out.append('\n/* Other profile values */\n')
+    out += [f"/* {v['doc']} */\n" + default(v['name'], v['default']) for v in c['profile_values']]
+
+    out.append('\n' + section('Board values: the board header (MSDK_CFG_BOARD_HEADER) sets the ones that apply.'))
+    out += [default(f'MSDK_BOARD_HAS_{f}', 0) for f in c['board_flags']]
 
     return header('msdk_defaults.h', 'Default value for every mikroSDK configuration macro.',
                   ['Included after the user section, the NECTO section and the MCU profile.',
@@ -219,8 +226,10 @@ def gen_legacy(c):
             out.append(f"#if (MSDK_MCU_CORE_{k['id']} == 1)\n{body}#endif\n")
     out.append('\n/* Module usage macros (one per module library in the CMake build, global here). */\n')
     for m in c['modules']:
-        if m['legacy_usage']:
-            out.append(f"#if (MSDK_CFG_USE_{m['id']} == 1)\n#define {m['legacy_usage']} 1\n#endif\n")
+        names = ([m['legacy_usage']] if m['legacy_usage'] else []) + m.get('legacy_driver', [])
+        if names:
+            body = ''.join(f'#define {n} 1\n' for n in names)
+            out.append(f"#if (MSDK_CFG_USE_{m['id']} == 1)\n{body}#endif\n")
     out.append('\n/* Options with a legacy name: defined as the same literal value. */\n')
     for o in c['options']:
         if o.get('legacy'):

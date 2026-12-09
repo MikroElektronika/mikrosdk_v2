@@ -17,7 +17,7 @@
 
 /* MCU profile (from Devices.uid + package) */
 #ifndef MSDK_CFG_MCU_PROFILE
-#define MSDK_CFG_MCU_PROFILE "msdk/profiles/arm/renesas/R7FA4M2AD3CFP.h"
+#define MSDK_CFG_MCU_PROFILE "msdk/profiles/arm/renesas/R7FA4M2AD3CFP_100LQFP.h"
 #endif
 
 /* Board (from Boards.sdk_config _MSDK_BOARD_NAME_) */

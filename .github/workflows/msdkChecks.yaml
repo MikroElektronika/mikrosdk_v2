@@ -5,7 +5,10 @@ name: mikroSDK header configuration checks
 #   - the generated configuration headers match msdk/contract/contract.json;
 #   - every guarded SDK source still has its source guard;
 #   - every file list (msdk/manifest/*.json) is valid and points at existing, guarded files;
-#   - the configuration chain behaves as specified (precedence, defaults, #error cases) on gcc and clang.
+#   - the configuration chain behaves as specified (precedence, defaults, #error cases) on gcc and clang;
+#   - the MCU profiles and board headers are up to date, and each one passes the configuration chain;
+#   - equivalence (job "equivalence"): the Python port of the CMake rules gives what today's CMake files
+#     give, for every device and every board + device pair (CMake runs in script mode, no toolchain).
 on:
   pull_request:
     paths:
@@ -13,6 +16,9 @@ on:
       - '**.c'
       - '**.h'
       - 'cmake/utils.cmake'
+      - 'cmake/dsPicUtils.cmake'
+      - '**/CMakeLists.txt'
+      - '**/board.cmake'
       - '.github/workflows/msdkChecks.yaml'
   push:
     branches:
@@ -22,6 +28,9 @@ on:
       - '**.c'
       - '**.h'
       - 'cmake/utils.cmake'
+      - 'cmake/dsPicUtils.cmake'
+      - '**/CMakeLists.txt'
+      - '**/board.cmake'
       - '.github/workflows/msdkChecks.yaml'
   workflow_dispatch:
 
@@ -59,3 +68,38 @@ jobs:
 
       - name: Configuration chain tests (clang)
         run: python msdk/tests/config/run_config_tests.py --cc clang --cflags="-Wall -Wextra -Werror -Wundef"
+
+      - name: MCU profiles up to date
+        run: python msdk/tools/profile_gen/generate_profiles.py --check
+
+      - name: Board headers up to date
+        run: python msdk/tools/profile_gen/generate_boards.py --check
+
+      - name: Every MCU profile passes the configuration chain (gcc)
+        run: python msdk/tests/config/check_profiles.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
+
+      - name: Every board header selects what the board rules select (gcc)
+        run: python msdk/tests/config/check_board_headers.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
+
+  equivalence:
+    # TRANSITIONAL: removed together with the CMake build.
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: CMake oracle (targets/)
+        run: python msdk/tools/profile_gen/oracle.py --cmake cmake --out "$RUNNER_TEMP/oracle"
+
+      - name: Port equals CMake for every device
+        run: python msdk/tools/profile_gen/check_rules.py --oracle "$RUNNER_TEMP/oracle/oracle.json" --strict
+
+      - name: CMake oracle (bsp/)
+        run: python msdk/tools/profile_gen/board_oracle.py --cmake cmake --out "$RUNNER_TEMP/oracle"
+
+      - name: Port equals CMake for every board + device pair
+        run: python msdk/tools/profile_gen/check_boards.py --oracle "$RUNNER_TEMP/oracle/board_oracle.json"

@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 1 — contract v1 covers every architecture, vendor and core. The build works end to end on Renesas RA4M2 (GPIO, UART) with Clang ARM; other targets are converted in Phase 3.
+**Status:** Phase 2 — generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices. The build works end to end on Renesas RA4M2 (GPIO, UART) with Clang ARM; other targets are converted in Phase 3.
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -17,14 +17,18 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `include/msdk_config_check.h` | `#error` on invalid, inconsistent or unsupported configuration. *Generated.* |
 | `include/msdk_compiler.h` | `MSDK_COMPILER_*` identification, `MSDK_WEAK`, `MSDK_NOP()`. |
 | `include/msdk_legacy_map.h` | **Transitional.** Maps `MSDK_*` to the macro names today's sources test. *Generated.* |
-| `compat/` | Redirect headers that replace per-MCU include folders and the generated `flatten_me.h`. Only on the new build's include path. |
-| `profiles/<arch>/<vendor>/<MCU>.h` | Per-MCU profiles (generated in Phase 2; one hand-written example today). |
+| `compat/` | Redirect headers that replace the per-MCU and board include folders (`mcu_definitions.h`, `board.h`, `mcu_card.h`, `shield.h`, ...) and the generated `flatten_me.h`. Only on the new build's include path. |
+| `profiles/<arch>/<vendor>/<uid>_<pins><package>[_<core>].h` | MCU profiles, one per device + package (+ core). *Generated.* `profiles/index.json` maps each device to its profile. |
+| `boards/<board uid>.h` | Board headers, one per board. *Generated.* `boards/index.json` maps each board uid to its header. |
+| `tools/profile_gen/` | Profile and board generators, the Python port of the CMake rules, and the CMake oracle that proves the port (see `PHASE2_RESULTS.md`). |
 | `manifest/<target>.json` | Fixed list of SDK include folders and sources per HAL_LL target. |
 | `manifest/schema.json` | JSON Schema of the manifest format. |
 | `tools/gen_contract.py` | Writes the generated headers from the contract; `--check` fails if one is out of date. |
 | `tools/apply_source_guards.py` | Adds or checks the source guard in SDK `.c` files. |
 | `tools/check_manifests.py` | Validates every manifest (schema, files exist, sources guarded). |
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
+| `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
+| `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -90,8 +94,9 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 
 | Macro | Required | Value | Source in NECTO today |
 |---|---|---|---|
-| `MSDK_CFG_MCU_PROFILE` | yes | `"msdk/profiles/<arch>/<vendor>/<MCU>.h"` | `Devices.uid` + package (`MCU_NAME`, `_MSDK_PACKAGE_NAME_`) |
-| `MSDK_CFG_BOARD_HEADER` | if a board is selected | `"bsp/board/include/boards/<board>/board.h"` | `_MSDK_BOARD_NAME_` (board folder) |
+| `MSDK_CFG_MCU_PROFILE` | yes | `"msdk/profiles/..."` from `msdk/profiles/index.json` | `Devices.uid` + package uid (+ core) |
+| `MSDK_CFG_BOARD_HEADER` | if a board is selected | `"msdk/boards/<board uid>.h"` from `msdk/boards/index.json` | `Boards.uid` |
+| `MSDK_CFG_SHIELD_HEADER` | for shield boards without a shield in the database | `"bsp/board/include/shields/<shield>/shield.h"` | the shield selection (`_MSDK_SHIELD_`) |
 | `MSDK_CFG_USE_<MODULE>` | no (default `0`) | `0`/`1` | Library Manager selection |
 | `MSDK_CFG_FLATTEN_LEVEL` | no (default `0`) | `0`–`3` | `sdk.flatten_level` |
 | `MSDK_CFG_DRV_TO_HAL` | no (default `0`) | `0`/`1` | `REDUCE_LAYER` (true → 0) |
@@ -111,15 +116,18 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 | Macro | Value |
 |---|---|
 | `MSDK_PROFILE_VERSION` | `1` |
-| `MSDK_MCU_NAME` | `"R7FA4M2AD3CFP"` |
+| `MSDK_MCU_NAME` | `MCU_NAME`, e.g. `"R7FA4M2AD3CFP"` |
 | `MSDK_MCU_ARCH_<ID>` | exactly one is `1` (IDs in `contract.json`) |
 | `MSDK_MCU_VENDOR_<ID>` | exactly one is `1`, and it must belong to the architecture |
 | `MSDK_MCU_CORE_<ID>` | exactly one is `1`, and it must belong to the architecture |
 | `MSDK_MCU_HAS_FPU` | `0`/`1` (database cores `M4EF`, `M33EF`, `MICROAPTIV_FP`) |
 | `MSDK_MCU_FLASH_SIZE`, `MSDK_MCU_RAM_SIZE` | bytes (database `Devices.flash` / `ram`) |
 | `MSDK_MCU_HAS_<MODULE>` | `0`/`1` (replaces `set_module_support()`) |
-| `MSDK_IMPL_<MODULE>` | implementation variant, `0` = none (replaces `implementation_N` selection in CMake) |
-| `MSDK_MCU_DEFINITIONS_HEADER`, `MSDK_MCU_REG_ADDRESSES_HEADER` | paths of the MCU's existing per-MCU headers |
+| `MSDK_IMPL_<X>`, `MSDK_SUBIMPL_<X>` | implementation / sub-implementation variant, `0` = none (replaces the `implementation_N` / `subimplementation_M` selection in CMake) |
+| `MSDK_MCU_DEFINITIONS_HEADER`, `MSDK_MCU_REG_ADDRESSES_HEADER`, and where present `MSDK_MCU_CAN_DEFINITIONS_HEADER`, `MSDK_MCU_DMA_DEFINITIONS_HEADER`, `MSDK_PPS_CONNECTION_DEFS_HEADER`, `MSDK_MCU_CARD_HEADER` | paths of the MCU's existing per-MCU headers |
+| `MSDK_MCU_DIP_SOCKET` | DIP socket pin count on DIP-socket boards, `0` = none |
+
+The board header sets `MSDK_BOARD_HAS_MCU_CARD`, `_DIP_SOCKET`, `_PIM_SOCKET`, `_SHIELD`, `_MIKROBUS` and the paths of the board's headers, picks the MCU card and DIP socket from the profile values above, and includes the board's `board.h`.
 
 ## Manifest format v1
 
@@ -176,14 +184,21 @@ python msdk/tools/gen_contract.py --check
 python msdk/tools/apply_source_guards.py --check
 python msdk/tools/check_manifests.py
 python msdk/tests/config/run_config_tests.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
+python msdk/tools/profile_gen/generate_profiles.py --check
+python msdk/tools/profile_gen/generate_boards.py --check
+python msdk/tests/config/check_profiles.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
+python msdk/tests/config/check_board_headers.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
 ```
+
+The `equivalence` job also runs the CMake oracle and compares it with the Python port (`PHASE2_RESULTS.md`, "How to run").
 
 `-Wundef` makes a macro tested in `#if` without being defined an error (Rule 20.9). Any C99 compiler works for the configuration tests; pass a cross compiler with its target flags, e.g. `--cc clang --cflags="--target=arm-none-eabi -Wundef"`.
 
 ## Transitional parts (removed once every source uses `MSDK_*` names)
 
-- **`include/msdk_legacy_map.h`** defines `code`, `RENESAS`/`renesas`, `__cortex_m33__`, `MACRO_USAGE_*`, `DRV_TO_HAL` from the new configuration, exactly as the CMake `-D` flags did.
-- **The profile's "legacy" section** defines the MCU-specific names (`R7FA4M2AD3CFP`, `R7FA4M2`, `RA4`, `RA4M2`).
+- **`include/msdk_legacy_map.h`** defines `code`, vendor and core names (`RENESAS`/`renesas`, `__cortex_m33__`), `MACRO_USAGE_*`, the board's `MikroSDKDriver*` names and `DRV_TO_HAL` from the new configuration, as the CMake `-D` flags did.
+- **The profile's "legacy" section** defines every other `-D` definition the CMake build passes to the HAL_LL libraries (MCU and family names such as `R7FA4M2AD3CFP`, `RA4M2`, variant macros, and the dsPIC core macros).
+- **`tools/profile_gen/` oracle scripts** (`cmake_oracle.cmake`, `oracle.py`, `board_oracle.py`, `check_rules.py`, `check_boards.py`) exist only to prove the port against the CMake build.
 - **`MSDK_LEGACY_CMAKE_BUILD`** stays until the CMake build of the SDK is deleted.
 
 These carry reserved identifiers (MISRA C:2012 Rules 21.1 and 21.2) and go away in Phases 3–4.

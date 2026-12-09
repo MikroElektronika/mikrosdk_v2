@@ -125,33 +125,45 @@
 /* Module usage macros (one per module library in the CMake build, global here). */
 #if (MSDK_CFG_USE_GPIO == 1)
 #define MACRO_USAGE_GPIO 1
+#define MikroSDKDriverGPIOIn 1
+#define MikroSDKDriverGPIOOut 1
+#define MikroSDKDriverGPIOPort 1
 #endif
 #if (MSDK_CFG_USE_UART == 1)
 #define MACRO_USAGE_UART 1
+#define MikroSDKDriverUART 1
 #endif
 #if (MSDK_CFG_USE_I2C == 1)
 #define MACRO_USAGE_I2C 1
+#define MikroSDKDriverI2CMaster 1
 #endif
 #if (MSDK_CFG_USE_SPI == 1)
 #define MACRO_USAGE_SPI 1
+#define MikroSDKDriverSPIMaster 1
 #endif
 #if (MSDK_CFG_USE_ADC == 1)
 #define MACRO_USAGE_ADC 1
+#define MikroSDKDriverADC 1
 #endif
 #if (MSDK_CFG_USE_PWM == 1)
 #define MACRO_USAGE_TIM 1
+#define MikroSDKDriverPWM 1
 #endif
 #if (MSDK_CFG_USE_ONEWIRE == 1)
 #define MACRO_USAGE_ONE_WIRE 1
+#define MikroSDKDriverOneWire 1
 #endif
 #if (MSDK_CFG_USE_CAN == 1)
 #define MACRO_USAGE_CAN 1
+#define MikroSDKDriverCAN 1
 #endif
 #if (MSDK_CFG_USE_DMA == 1)
 #define MACRO_USAGE_DMA 1
+#define MikroSDKDriverDMA 1
 #endif
 #if (MSDK_CFG_USE_RTC == 1)
 #define MACRO_USAGE_RTC 1
+#define MikroSDKDriverRTC 1
 #endif
 
 /* Options with a legacy name: defined as the same literal value. */

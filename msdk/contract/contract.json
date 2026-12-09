@@ -54,22 +54,36 @@
     "fpu_db_cores": ["M4EF", "M33EF", "MICROAPTIV_FP"],
 
     "modules": [
-        { "id": "GPIO",    "legacy_usage": "MACRO_USAGE_GPIO",     "drv_headers": ["drv_digital_out.h", "drv_digital_in.h", "drv_port.h"] },
-        { "id": "UART",    "legacy_usage": "MACRO_USAGE_UART",     "drv_headers": ["drv_uart.h"], "requires": ["RING"] },
-        { "id": "I2C",     "legacy_usage": "MACRO_USAGE_I2C",      "drv_headers": ["drv_i2c_master.h"] },
-        { "id": "SPI",     "legacy_usage": "MACRO_USAGE_SPI",      "drv_headers": ["drv_spi_master.h"] },
-        { "id": "ADC",     "legacy_usage": "MACRO_USAGE_ADC",      "drv_headers": ["drv_analog_in.h"] },
-        { "id": "PWM",     "legacy_usage": "MACRO_USAGE_TIM",      "drv_headers": ["drv_pwm.h"] },
-        { "id": "ONEWIRE", "legacy_usage": "MACRO_USAGE_ONE_WIRE", "drv_headers": ["drv_one_wire.h"] },
-        { "id": "CAN",     "legacy_usage": "MACRO_USAGE_CAN",      "drv_headers": ["drv_can.h"] },
-        { "id": "DMA",     "legacy_usage": "MACRO_USAGE_DMA",      "drv_headers": ["drv_dma.h"] },
-        { "id": "RTC",     "legacy_usage": "MACRO_USAGE_RTC",      "drv_headers": ["drv_rtc.h"] },
+        { "id": "GPIO",    "legacy_usage": "MACRO_USAGE_GPIO",     "legacy_driver": ["MikroSDKDriverGPIOIn", "MikroSDKDriverGPIOOut", "MikroSDKDriverGPIOPort"], "drv_headers": ["drv_digital_out.h", "drv_digital_in.h", "drv_port.h"] },
+        { "id": "UART",    "legacy_usage": "MACRO_USAGE_UART",     "legacy_driver": ["MikroSDKDriverUART"], "drv_headers": ["drv_uart.h"], "requires": ["RING"] },
+        { "id": "I2C",     "legacy_usage": "MACRO_USAGE_I2C",      "legacy_driver": ["MikroSDKDriverI2CMaster"], "drv_headers": ["drv_i2c_master.h"] },
+        { "id": "SPI",     "legacy_usage": "MACRO_USAGE_SPI",      "legacy_driver": ["MikroSDKDriverSPIMaster"], "drv_headers": ["drv_spi_master.h"] },
+        { "id": "ADC",     "legacy_usage": "MACRO_USAGE_ADC",      "legacy_driver": ["MikroSDKDriverADC"], "drv_headers": ["drv_analog_in.h"] },
+        { "id": "PWM",     "legacy_usage": "MACRO_USAGE_TIM",      "legacy_driver": ["MikroSDKDriverPWM"], "drv_headers": ["drv_pwm.h"] },
+        { "id": "ONEWIRE", "legacy_usage": "MACRO_USAGE_ONE_WIRE", "legacy_driver": ["MikroSDKDriverOneWire"], "drv_headers": ["drv_one_wire.h"] },
+        { "id": "CAN",     "legacy_usage": "MACRO_USAGE_CAN",      "legacy_driver": ["MikroSDKDriverCAN"], "drv_headers": ["drv_can.h"] },
+        { "id": "DMA",     "legacy_usage": "MACRO_USAGE_DMA",      "legacy_driver": ["MikroSDKDriverDMA"], "drv_headers": ["drv_dma.h"] },
+        { "id": "RTC",     "legacy_usage": "MACRO_USAGE_RTC",      "legacy_driver": ["MikroSDKDriverRTC"], "drv_headers": ["drv_rtc.h"] },
         { "id": "RING",    "legacy_usage": null,                   "drv_headers": ["ring.h"], "platform": true }
     ],
 
     "impl_variants": ["CORE", "GPIO", "UART", "UART_PIN_MAP", "I2C", "I2C_PIN_MAP", "SPI", "SPI_PIN_MAP",
                       "ADC", "ADC_PIN_MAP", "PWM", "PWM_PIN_MAP", "ONEWIRE", "CAN", "CAN_PIN_MAP",
-                      "DMA", "RTC", "SCI", "SAU"],
+                      "DMA", "RTC", "SCI", "SAU", "I3C", "PPS", "PPS_CONNECTIONS"],
+    "subimpl_variants": ["GPIO", "ADC", "ADC_PIN_MAP"],
+    "profile_headers": [
+        { "name": "MSDK_MCU_DEFINITIONS_HEADER", "file": "mcu_definitions.h", "required": true },
+        { "name": "MSDK_MCU_REG_ADDRESSES_HEADER", "file": "mcu_reg_addresses.h", "required": true },
+        { "name": "MSDK_MCU_CAN_DEFINITIONS_HEADER", "file": "can_definitions.h", "required": false },
+        { "name": "MSDK_MCU_DMA_DEFINITIONS_HEADER", "file": "dma_definitions.h", "required": false },
+        { "name": "MSDK_PPS_CONNECTION_DEFS_HEADER", "file": "hal_ll_pps_connection_defs.h", "required": false },
+        { "name": "MSDK_MCU_CARD_HEADER", "file": "mcu_card.h", "required": false, "from": "mcu_card" }
+    ],
+    "profile_values": [
+        { "name": "MSDK_MCU_DIP_SOCKET", "default": 0,
+          "doc": "Pin count of the DIP socket the device sits in on DIP-socket boards (_MSDK_DIP_SOCKET_TYPE_), 0 = none." }
+    ],
+    "board_flags": ["MCU_CARD", "DIP_SOCKET", "PIM_SOCKET", "SHIELD", "MIKROBUS"],
 
     "options": [
         { "name": "MSDK_CFG_DRV_TO_HAL", "default": 0, "min": 0, "max": 1,
