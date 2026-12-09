@@ -25,5 +25,4 @@ outdated commit is refused.
 | `exclude.txt` | paths that are not checked (third-party code, targets not in phase 1) |
 | `defines.txt` | defines a real build would provide |
 | `prefer.txt` | which MCU family's header copy to use when several exist |
-| `suppressions.txt` | approved deviations only: every Advisory rule, repository-wide, each tagged `# DEV-nnn` |
-| [deviations.md](deviations.md) | deviation record: id, rule, scope, reason, approver, date for every `DEV-nnn` |
+| `suppressions.txt` | approved deviations only |
