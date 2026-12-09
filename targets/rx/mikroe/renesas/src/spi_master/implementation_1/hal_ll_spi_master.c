@@ -834,7 +834,7 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
 
     // When MISO is not used (write-only device), match only SCK and MOSI.
     miso_used = ( HAL_LL_PIN_NC != miso_pin );
-    miso_count = miso_used ? miso_map_size : 1;
+    miso_count = miso_used ? miso_map_size : 1U;
 
     // Check pins from the specific pin maps with the user defined pins.
     for ( sck_index = 0; sck_index < sck_map_size; sck_index++ ) {
@@ -930,22 +930,25 @@ static void hal_ll_spi_master_map_pins( uint8_t module_index, hal_ll_spi_pin_id 
 static void hal_ll_spi_master_alternate_functions_set_state( hal_ll_spi_master_hw_specifics_map_t *map,
                                                              bool hal_ll_state ) {
     module_struct module;
-    uint8_t count = 0;
 
     if ( ( HAL_LL_PIN_NC != map->pins.sck.pin_name ) &&
          ( HAL_LL_PIN_NC != map->pins.mosi.pin_name ) ) {
+        uint8_t count = 0;
 
         module.pins[ count ] = VALUE( map->pins.sck.pin_name, map->pins.sck.pin_af );
-        module.configs[ count++ ] = GPIO_CFG_DIGITAL_OUTPUT;
+        module.configs[ count ] = GPIO_CFG_DIGITAL_OUTPUT;
+        count++;
 
         // MISO is optional (write-only devices).
         if ( HAL_LL_PIN_NC != map->pins.miso.pin_name ) {
             module.pins[ count ] = VALUE( map->pins.miso.pin_name, map->pins.miso.pin_af );
-            module.configs[ count++ ] = GPIO_CFG_DIGITAL_INPUT;
+            module.configs[ count ] = GPIO_CFG_DIGITAL_INPUT;
+            count++;
         }
 
         module.pins[ count ] = VALUE( map->pins.mosi.pin_name, map->pins.mosi.pin_af );
-        module.configs[ count++ ] = GPIO_CFG_DIGITAL_OUTPUT;
+        module.configs[ count ] = GPIO_CFG_DIGITAL_OUTPUT;
+        count++;
 
         module.pins[ count ] = GPIO_MODULE_STRUCT_END;
         module.configs[ count ] = GPIO_MODULE_STRUCT_END;
