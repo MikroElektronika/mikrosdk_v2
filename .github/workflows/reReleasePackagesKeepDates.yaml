@@ -74,13 +74,13 @@ jobs:
           echo "spdx=sbom/mikrosdk-$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
 
       - name: Attest CycloneDX SBOM
-        uses: actions/attest-sbom@v2
+        uses: actions/attest@v4
         with:
           subject-path: mikrosdk.7z
           sbom-path: ${{ steps.sbom.outputs.cdx }}
 
       - name: Attest SPDX SBOM
-        uses: actions/attest-sbom@v2
+        uses: actions/attest@v4
         with:
           subject-path: mikrosdk.7z
           sbom-path: ${{ steps.sbom.outputs.spdx }}
