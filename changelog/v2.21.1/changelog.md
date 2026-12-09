@@ -30,6 +30,9 @@
   + `spi_master_select_device()` and `spi_master_deselect_device()` (and `hal_spi_master_select_device()` / `hal_spi_master_deselect_device()`) no longer reconfigure the chip select pin on every call.
   + The pin is configured as a digital output the first time it is used and kept; it is reconfigured only when a different chip select pin is passed in. Selecting or deselecting a device is now a single pin write.
   + The API is unchanged; Click libraries and applications need no changes.
++ **Optional MISO pin for SPI Master on RX MCUs**
+  + The MISO pin can now be set to `HAL_PIN_NC` for write-only devices, the same as on all other architectures.
+  + Only SCK and MOSI are then checked against the pin maps and configured; before, opening an SPI module without a MISO pin failed with a wrong pins error.
 
 #### SBOM
 
