@@ -27,7 +27,7 @@ import sys
 import tempfile
 
 SDK_ROOT = pathlib.Path(__file__).resolve().parents[3]
-RA4M2 = '"msdk/profiles/arm/renesas/R7FA4M2AD3CFP.h"'
+RA4M2 = '"msdk/profiles/arm/renesas/R7FA4M2AD3CFP_100LQFP.h"'
 
 
 def necto(*lines, profile=RA4M2):
@@ -72,10 +72,10 @@ CASES = [
          expect=['MSDK_PROFILE_VERSION == 1',
                  'MSDK_MCU_ARCH_ARM == 1', 'MSDK_MCU_ARCH_PIC32 == 0',
                  'MSDK_MCU_VENDOR_RENESAS == 1', 'MSDK_MCU_VENDOR_STM32 == 0',
-                 'MSDK_MCU_CORE_CM33 == 1', 'MSDK_MCU_HAS_FPU == 0',
+                 'MSDK_MCU_CORE_CM33 == 1', 'MSDK_MCU_HAS_FPU == 1',
                  'MSDK_CFG_USE_GPIO == 0', 'MSDK_CFG_USE_UART == 0', 'MSDK_CFG_USE_RING == 0',
                  'MSDK_CFG_DRV_TO_HAL == 0', 'MSDK_CFG_FLATTEN_LEVEL == 0', 'MSDK_CFG_RING_ASSERT == 0',
-                 'MSDK_IMPL_I2C == 0', 'MSDK_IMPL_UART == 1']),
+                 'MSDK_IMPL_CAN == 0', 'MSDK_SUBIMPL_GPIO == 0', 'MSDK_IMPL_UART == 1']),
     dict(name='compiler_identified_once',
          necto=necto(),
          expect=['(MSDK_COMPILER_MIKROC + MSDK_COMPILER_XC8 + MSDK_COMPILER_XC16 + MSDK_COMPILER_XC32'
