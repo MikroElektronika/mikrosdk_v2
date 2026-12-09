@@ -1,0 +1,16 @@
+# Paths the MISRA check skips. One entry per line, '#' starts a comment.
+#   name           a bare folder name (no '/') skips every folder with that name
+#   some/path/     a path prefix relative to the repository root (folder or single file)
+
+# Adopted third-party code (not ours; listed as adopted code in any compliance claim)
+thirdparty
+CMSIS
+middleware/filesystem/fat/FatFs/
+tests/lvgl/
+
+# Phase 1 of the team plan: GCC / ARM first. Delete a line to bring that target into the check.
+targets/avr_8bit/
+targets/pic_8bit/
+targets/pic_16bit/
+targets/pic_32bit/
+targets/riscv/
