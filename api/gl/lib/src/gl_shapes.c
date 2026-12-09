@@ -2123,7 +2123,9 @@ void gl_draw_circle(gl_coord_t x0, gl_coord_t y0, gl_uint_t radius)
 //     }
 }
 
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma funcall gl_draw_ellipse
+#endif
 void gl_draw_ellipse(gl_coord_t x0, gl_coord_t y0, gl_uint_t half_a,
                      gl_uint_t half_b) {
     if (NULL == instance.driver.fill_f) {
@@ -2641,7 +2643,9 @@ void gl_draw_arc(gl_coord_t x, gl_coord_t y, gl_uint_t radius, gl_angle_t start_
         _draw_slice_crop(&arc_tmp, &border_rect);
 }
 
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma funcall  _draw_rects_quarters _draw_one_color_line, _draw_horizontal_gradient_line, _draw_vertical_gradient_line
+#endif
 static void _draw_rects_quarters(gl_point_t t1, gl_point_t t2, gl_int_t radius, gl_rectangle_t* gradient_border)
 {
     void (*fill_f_brush)(gl_rectangle_t*, gl_rectangle_t*);

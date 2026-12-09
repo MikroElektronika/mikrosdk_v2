@@ -1,0 +1,61 @@
+name: mikroSDK header configuration checks
+
+# Checks for the header-configured SDK build (msdk/): everything here runs on the host, without a target
+# toolchain or MikroC.Core.
+#   - the generated configuration headers match msdk/contract/contract.json;
+#   - every guarded SDK source still has its source guard;
+#   - every file list (msdk/manifest/*.json) is valid and points at existing, guarded files;
+#   - the configuration chain behaves as specified (precedence, defaults, #error cases) on gcc and clang.
+on:
+  pull_request:
+    paths:
+      - 'msdk/**'
+      - '**.c'
+      - '**.h'
+      - 'cmake/utils.cmake'
+      - '.github/workflows/msdkChecks.yaml'
+  push:
+    branches:
+      - 'feature/header-config'
+    paths:
+      - 'msdk/**'
+      - '**.c'
+      - '**.h'
+      - 'cmake/utils.cmake'
+      - '.github/workflows/msdkChecks.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: msdk-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install jsonschema (manifest schema validation)
+        run: python -m pip install jsonschema
+
+      - name: Generated headers match the contract
+        run: python msdk/tools/gen_contract.py --check
+
+      - name: Source guards present
+        run: python msdk/tools/apply_source_guards.py --check
+
+      - name: Manifests valid
+        run: python msdk/tools/check_manifests.py
+
+      - name: Configuration chain tests (gcc)
+        run: python msdk/tests/config/run_config_tests.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
+
+      - name: Configuration chain tests (clang)
+        run: python msdk/tests/config/run_config_tests.py --cc clang --cflags="-Wall -Wextra -Werror -Wundef"
