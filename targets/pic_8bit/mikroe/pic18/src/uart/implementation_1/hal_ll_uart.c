@@ -858,7 +858,9 @@ uint8_t hal_ll_uart_read_polling( handle_t *handle ) {
 void hal_uart_irq_handler(handle_t obj, hal_ll_uart_irq_t event);
 
 /*!< @brief Link IRQ Handler to HAL layer `hal_uart_irq_handler` function */
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma funcall UART_IRQHandler hal_uart_irq_handler
+#endif
 
 #pragma optimize none
 __weak void MARK_AS_IRQ_HANDLER UART_IRQHandler(void) MIKROC_IV(HAL_LL_INTERRUPT_PRIORITY) {
@@ -1290,5 +1292,7 @@ static void hal_ll_uart_init( hal_ll_uart_hw_specifics_map_t *map ) {
 }
 
 /*!< @brief Turn reentrancy check off for functions used in interrupt routines */
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma ReentrancyCheck OFF hal_ll_uart_get_specifics, hal_ll_uart_irq_disable, hal_ll_core_disable_irq
+#endif
 // ------------------------------------------------------------------------- END

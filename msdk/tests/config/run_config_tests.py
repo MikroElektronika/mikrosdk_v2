@@ -1,0 +1,256 @@
+#!/usr/bin/env python3
+"""Host tests for the mikroSDK configuration chain (msdk/include/msdk_config.h).
+
+Each case writes a throw-away project (config/msdk_user_config.h,
+config/msdk_necto_config.h, and optionally its own MCU profile), then
+preprocesses a test file that includes msdk_config.h and checks the result:
+
+  - "expect": C preprocessor conditions that must all be true;
+  - "error":  text the compiler output must contain (the case must fail).
+
+Only the preprocessor and syntax check run, so any C99 compiler works; no
+target headers or MikroC.Core are needed.
+
+Usage:
+    python msdk/tests/config/run_config_tests.py [--cc gcc] [--cflags="..."] [-k NAME] [-v]
+
+Pass --cflags with "=", because its value starts with "-", e.g.
+    --cc clang --cflags="--target=arm-none-eabi -mcpu=cortex-m33"
+Exit code 1 if any case fails.
+"""
+
+import argparse
+import pathlib
+import shlex
+import subprocess
+import sys
+import tempfile
+
+SDK_ROOT = pathlib.Path(__file__).resolve().parents[3]
+RA4M2 = '"msdk/profiles/arm/renesas/R7FA4M2AD3CFP.h"'
+
+
+def necto(*lines, profile=RA4M2):
+    """A msdk_necto_config.h the way NECTO writes it: every value in #ifndef."""
+    out = [f'#ifndef MSDK_CFG_MCU_PROFILE\n#define MSDK_CFG_MCU_PROFILE {profile}\n#endif'] if profile else []
+    for line in lines:
+        name, value = line.split(None, 1)
+        out.append(f'#ifndef {name}\n#define {name} {value}\n#endif')
+    return '\n'.join(out) + '\n'
+
+
+def user(*lines):
+    """A msdk_user_config.h the way a user writes it: plain #define."""
+    return ''.join(f'#define {line}\n' for line in lines)
+
+
+PROFILE_BASE = {
+    'MSDK_PROFILE_VERSION': '1',
+    'MSDK_MCU_ARCH_ARM': '1',
+    'MSDK_MCU_VENDOR_STM32': '1',
+    'MSDK_MCU_CORE_CM4': '1',
+    'MSDK_MCU_HAS_FPU': '1',
+    'MSDK_MCU_HAS_GPIO': '1',
+    'MSDK_MCU_HAS_UART': '1',
+    'MSDK_MCU_HAS_CAN': '1',
+}
+
+
+def profile(**changes):
+    """A test MCU profile: PROFILE_BASE with changes (None removes a value)."""
+    values = dict(PROFILE_BASE)
+    values.update(changes)
+    return ''.join(f'#define {k} ({v})\n' for k, v in values.items() if v is not None)
+
+
+TEST_PROFILE = '"test_profile.h"'
+
+CASES = [
+    # ---------------------------------------------------------------- defaults
+    dict(name='defaults_from_real_profile',
+         necto=necto(),
+         expect=['MSDK_PROFILE_VERSION == 1',
+                 'MSDK_MCU_ARCH_ARM == 1', 'MSDK_MCU_ARCH_PIC32 == 0',
+                 'MSDK_MCU_VENDOR_RENESAS == 1', 'MSDK_MCU_VENDOR_STM32 == 0',
+                 'MSDK_MCU_CORE_CM33 == 1', 'MSDK_MCU_HAS_FPU == 0',
+                 'MSDK_CFG_USE_GPIO == 0', 'MSDK_CFG_USE_UART == 0', 'MSDK_CFG_USE_RING == 0',
+                 'MSDK_CFG_DRV_TO_HAL == 0', 'MSDK_CFG_FLATTEN_LEVEL == 0', 'MSDK_CFG_RING_ASSERT == 0',
+                 'MSDK_IMPL_I2C == 0', 'MSDK_IMPL_UART == 1']),
+    dict(name='compiler_identified_once',
+         necto=necto(),
+         expect=['(MSDK_COMPILER_MIKROC + MSDK_COMPILER_XC8 + MSDK_COMPILER_XC16 + MSDK_COMPILER_XC32'
+                 ' + MSDK_COMPILER_CLANG + MSDK_COMPILER_GCC) == 1',
+                 'MSDK_COMPILER_MIKROC == 0']),
+
+    # -------------------------------------------------------------- precedence
+    dict(name='necto_value_used',
+         necto=necto('MSDK_CFG_USE_GPIO (1)', 'MSDK_CFG_FLATTEN_LEVEL (1)'),
+         expect=['MSDK_CFG_USE_GPIO == 1', 'MSDK_CFG_FLATTEN_LEVEL == 1']),
+    dict(name='user_beats_necto',
+         user=user('MSDK_CFG_FLATTEN_LEVEL (3)', 'MSDK_CFG_USE_GPIO (0)'),
+         necto=necto('MSDK_CFG_USE_GPIO (1)', 'MSDK_CFG_FLATTEN_LEVEL (1)'),
+         expect=['MSDK_CFG_FLATTEN_LEVEL == 3', 'MSDK_CFG_USE_GPIO == 0']),
+    dict(name='user_beats_profile',
+         user=user('MSDK_IMPL_UART_PIN_MAP (2)'),
+         necto=necto(),
+         expect=['MSDK_IMPL_UART_PIN_MAP == 2']),
+    dict(name='user_can_choose_profile',
+         user=user('MSDK_CFG_MCU_PROFILE ' + TEST_PROFILE),
+         necto=necto(),
+         profile=profile(),
+         expect=['MSDK_MCU_VENDOR_STM32 == 1', 'MSDK_MCU_VENDOR_RENESAS == 0']),
+
+    # ------------------------------------------------------------ dependencies
+    dict(name='uart_turns_ring_on',
+         necto=necto('MSDK_CFG_USE_UART (1)'),
+         expect=['MSDK_CFG_USE_RING == 1']),
+    dict(name='uart_without_ring_fails',
+         user=user('MSDK_CFG_USE_RING (0)'),
+         necto=necto('MSDK_CFG_USE_UART (1)'),
+         error='MSDK_CFG_USE_UART needs MSDK_CFG_USE_RING = 1'),
+    dict(name='ring_alone_allowed',
+         necto=necto('MSDK_CFG_USE_RING (1)'),
+         expect=['MSDK_CFG_USE_RING == 1', 'MSDK_CFG_USE_UART == 0']),
+    dict(name='module_missing_on_mcu_fails',
+         necto=necto('MSDK_CFG_USE_CAN (1)'),
+         error='the selected MCU has no supported CAN module'),
+
+    # ------------------------------------------------------------ value ranges
+    dict(name='use_not_boolean_fails',
+         necto=necto('MSDK_CFG_USE_GPIO (2)'),
+         error='MSDK_CFG_USE_GPIO must be 0 or 1'),
+    dict(name='drv_to_hal_not_boolean_fails',
+         user=user('MSDK_CFG_DRV_TO_HAL (2)'),
+         necto=necto(),
+         error='MSDK_CFG_DRV_TO_HAL must be 0 or 1'),
+    dict(name='flatten_level_too_high_fails',
+         user=user('MSDK_CFG_FLATTEN_LEVEL (4)'),
+         necto=necto(),
+         error='MSDK_CFG_FLATTEN_LEVEL must be between 0 and 3'),
+
+    # ---------------------------------------------------------------- profiles
+    dict(name='missing_profile_fails',
+         necto=necto(profile=None),
+         error='MSDK_CFG_MCU_PROFILE is not defined'),
+    dict(name='missing_necto_config_fails',
+         necto=None,
+         error='msdk_necto_config.h'),
+    dict(name='test_profile_valid',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(),
+         expect=['MSDK_MCU_HAS_FPU == 1', 'MSDK_MCU_HAS_I2C == 0']),
+    dict(name='profile_version_wrong_fails',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(MSDK_PROFILE_VERSION='2'),
+         error='MSDK_PROFILE_VERSION must be 1'),
+    dict(name='profile_without_version_fails',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(MSDK_PROFILE_VERSION=None),
+         error='MSDK_PROFILE_VERSION must be 1'),
+    dict(name='two_architectures_fail',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(MSDK_MCU_ARCH_RISCV='1'),
+         error='exactly one MSDK_MCU_ARCH_* value'),
+    dict(name='no_vendor_fails',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(MSDK_MCU_VENDOR_STM32=None),
+         error='exactly one MSDK_MCU_VENDOR_* value'),
+    dict(name='two_cores_fail',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(MSDK_MCU_CORE_CM7='1'),
+         error='exactly one MSDK_MCU_CORE_* value'),
+    dict(name='vendor_of_other_arch_fails',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(MSDK_MCU_VENDOR_STM32=None, MSDK_MCU_VENDOR_PIC32='1'),
+         error='MSDK_MCU_VENDOR_PIC32 needs MSDK_MCU_ARCH_PIC32'),
+    dict(name='core_of_other_arch_fails',
+         necto=necto(profile=TEST_PROFILE),
+         profile=profile(MSDK_MCU_CORE_CM4=None, MSDK_MCU_CORE_MIPS32='1'),
+         error='MSDK_MCU_CORE_MIPS32 needs MSDK_MCU_ARCH_PIC32'),
+
+    # ----------------------------------------------------------- legacy names
+    dict(name='legacy_names_mapped',
+         necto=necto('MSDK_CFG_USE_UART (1)', 'MSDK_CFG_USE_PWM (1)'),
+         expect=['RENESAS == 1', 'renesas == 1', '__cortex_m33__ == 1', 'R7FA4M2 == 1',
+                 'MACRO_USAGE_UART == 1', 'MACRO_USAGE_TIM == 1', '!defined(MACRO_USAGE_GPIO)',
+                 'DRV_TO_HAL == 0', 'defined(code)', '!defined(STM32)']),
+    dict(name='legacy_drv_to_hal',
+         user=user('MSDK_CFG_DRV_TO_HAL (1)'),
+         necto=necto(),
+         expect=['DRV_TO_HAL == 1']),
+    dict(name='flatten_compat_off',
+         necto=necto(),
+         extra_includes=['flatten_me.h'],
+         expect=['!defined(FLATTEN_ME)', 'FLATTEN_ME_LEVEL_NONE == 0']),
+    dict(name='flatten_compat_on',
+         user=user('MSDK_CFG_FLATTEN_LEVEL (2)'),
+         necto=necto(),
+         extra_includes=['flatten_me.h'],
+         expect=['defined(FLATTEN_ME)', 'FLATTEN_ME_LEVEL == FLATTEN_ME_LEVEL_MID']),
+
+    # ---------------------------------------------------------- old CMake build
+    dict(name='legacy_cmake_build_is_inert',
+         necto=None,
+         cflags=['-DMSDK_LEGACY_CMAKE_BUILD=1'],
+         expect=['!defined(MSDK_CFG_USE_GPIO)', '!defined(MSDK_PROFILE_VERSION)']),
+]
+
+
+def run_case(case, cc, cflags, workdir):
+    d = workdir / case['name']
+    (d / 'config').mkdir(parents=True)
+    (d / 'config' / 'msdk_user_config.h').write_text(case.get('user', ''), encoding='utf-8')
+    if case.get('necto') is not None:
+        (d / 'config' / 'msdk_necto_config.h').write_text(case['necto'], encoding='utf-8')
+    if 'profile' in case:
+        (d / 'test_profile.h').write_text(case['profile'], encoding='utf-8')
+
+    src = ['#include "msdk_config.h"']
+    src += [f'#include "{h}"' for h in case.get('extra_includes', [])]
+    for i, cond in enumerate(case.get('expect', [])):
+        src.append(f'#if !({cond})\n#error "EXPECT {i} FAILED: {cond}"\n#endif')
+    src.append('int msdk_config_test_tu;')
+    (d / 'test.c').write_text('\n'.join(src) + '\n', encoding='utf-8')
+
+    cmd = [cc, *cflags, *case.get('cflags', []), '-std=c99', '-fsyntax-only',
+           '-I', str(d / 'config'), '-I', str(d),
+           '-I', str(SDK_ROOT / 'msdk' / 'include'), '-I', str(SDK_ROOT / 'msdk' / 'compat'),
+           '-I', str(SDK_ROOT), str(d / 'test.c')]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    output = r.stdout + r.stderr
+
+    if 'error' in case:
+        if r.returncode == 0:
+            return False, 'expected a build error, but it compiled'
+        if case['error'] not in output:
+            return False, f'expected error text "{case["error"]}" not found:\n{output}'
+        return True, ''
+    if r.returncode != 0:
+        return False, output
+    return True, ''
+
+
+def main():
+    parser = argparse.ArgumentParser(description='mikroSDK configuration chain tests')
+    parser.add_argument('--cc', default='gcc', help='C compiler (default: gcc)')
+    parser.add_argument('--cflags', default='', help='extra compiler flags, e.g. "--target=arm-none-eabi"')
+    parser.add_argument('-k', dest='only', help='run only cases whose name contains this text')
+    parser.add_argument('-v', action='store_true', help='print every case')
+    args = parser.parse_args()
+
+    cases = [c for c in CASES if not args.only or args.only in c['name']]
+    failed = []
+    with tempfile.TemporaryDirectory(prefix='msdk_cfg_') as tmp:
+        for case in cases:
+            ok, detail = run_case(case, args.cc, shlex.split(args.cflags), pathlib.Path(tmp))
+            if args.v or not ok:
+                print(f"{'PASS' if ok else 'FAIL'}  {case['name']}")
+            if not ok:
+                print('    ' + detail.strip().replace('\n', '\n    '))
+                failed.append(case['name'])
+    print(f'{len(cases) - len(failed)} passed, {len(failed)} failed')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

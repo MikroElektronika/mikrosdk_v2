@@ -768,8 +768,10 @@ uint8_t hal_ll_uart_read_polling( handle_t *handle ) {
 void hal_uart_irq_handler(handle_t obj, hal_ll_uart_irq_t event);
 
 /*!< @brief Instruct the linker which functions can be called indirectly from the "hal_uart_irq_handler" function. */
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma funcall UART_RX_IRQHandler, UART_TX_IRQHandler, UART1_RX_IRQHandler, UART1_TX_IRQHandler, \
                 UART2_RX_IRQHandler, UART2_TX_IRQHandler, UART3_RX_IRQHandler, UART3_TX_IRQHandler hal_uart_irq_handler
+#endif
 
 #if defined (UART_MODULE_0)
 void UART_RX_IRQHandler(void) MIKROC_IV(UART0_RX_INTERRUPT_ADDRESS_VECTOR) {

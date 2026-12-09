@@ -834,7 +834,9 @@ uint8_t hal_ll_uart_read_polling( handle_t *handle ) {
 void hal_uart_irq_handler(handle_t obj, hal_ll_uart_irq_t event);
 
 /*!< @brief Link IRQ Handler to HAL layer `hal_uart_irq_handler` function*/
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma funcall UART_IRQHandler hal_uart_irq_handler
+#endif
 
 #ifdef PIC32MXxx
 #ifdef UART_MODULE_1

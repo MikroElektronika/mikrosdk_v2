@@ -1,0 +1,54 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/MikroElektronika/mikrosdk_v2/msdk/manifest/schema.json",
+    "title": "mikroSDK file list (manifest) for one HAL_LL target",
+    "description": "Static list of include folders and source files for one HAL_LL target. It holds no logic and no MCU names: the build adds every include folder (in order) and compiles every source. Each source guards its own body with #if on the configuration. msdk/tools/check_manifests.py enforces the rules below and the ones JSON Schema cannot express (files exist, sources carry the guard).",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["manifest_version", "target", "description", "include_dirs", "sources"],
+    "properties": {
+        "manifest_version": {
+            "const": 1
+        },
+        "target": {
+            "description": "<architecture sdk_dir>_<vendor sdk_dir> from msdk/contract/contract.json, equal to the file name without .json. The MCU profile names it in MSDK_HAL_LL_TARGET.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(_[a-z0-9]+)+$"
+        },
+        "description": {
+            "type": "string",
+            "minLength": 1
+        },
+        "include_dirs": {
+            "description": "Folders relative to the SDK root, in search order. Starts with msdk/include and msdk/compat; contains \".\" (the SDK root) for computed includes of profile and board headers.",
+            "type": "array",
+            "minItems": 3,
+            "uniqueItems": true,
+            "prefixItems": [
+                { "const": "msdk/include" },
+                { "const": "msdk/compat" }
+            ],
+            "contains": { "const": "." },
+            "items": { "$ref": "#/$defs/relpath" }
+        },
+        "sources": {
+            "description": "C sources relative to the SDK root. Every one is compiled; its guard decides whether the body is empty.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+                "allOf": [
+                    { "$ref": "#/$defs/relpath" },
+                    { "pattern": "\\.c$" }
+                ]
+            }
+        }
+    },
+    "$defs": {
+        "relpath": {
+            "description": "Relative path with forward slashes, no '..', no leading or trailing slash.",
+            "type": "string",
+            "pattern": "^(\\.|(?!\\.\\.?(/|$))[^/\\\\:]+(/(?!\\.\\.?(/|$))[^/\\\\:]+)*)$"
+        }
+    }
+}

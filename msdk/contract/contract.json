@@ -1,0 +1,83 @@
+{
+    "contract_version": 1,
+    "comment": "Single source of truth for the mikroSDK configuration macros. msdk/tools/gen_contract.py generates msdk_defaults.h, msdk_config_check.h, msdk_legacy_map.h and mikrosdk.h from this file. NECTO and the profile generator read it too. A 'legacy' list holds the macro names today's sources test; null means not mapped yet (added when that target is converted).",
+
+    "architectures": [
+        { "id": "ARM",   "sdk_dir": "arm" },
+        { "id": "RISCV", "sdk_dir": "riscv" },
+        { "id": "PIC8",  "sdk_dir": "pic_8bit" },
+        { "id": "PIC16", "sdk_dir": "pic_16bit" },
+        { "id": "PIC32", "sdk_dir": "pic_32bit" },
+        { "id": "AVR8",  "sdk_dir": "avr_8bit" },
+        { "id": "RX",    "sdk_dir": "rx" }
+    ],
+
+    "vendors": [
+        { "id": "STM32",      "arch": "ARM",   "sdk_dir": "stm32",      "legacy": ["STM32", "stm32"] },
+        { "id": "NXP",        "arch": "ARM",   "sdk_dir": "nxp",        "legacy": ["NXP", "nxp"] },
+        { "id": "TIVA",       "arch": "ARM",   "sdk_dir": "tiva",       "legacy": ["TIVA", "tiva"] },
+        { "id": "SAM",        "arch": "ARM",   "sdk_dir": "sam",        "legacy": ["SAM", "sam"] },
+        { "id": "RENESAS",    "arch": "ARM",   "sdk_dir": "renesas",    "legacy": ["RENESAS", "renesas"] },
+        { "id": "TOSHIBA",    "arch": "ARM",   "sdk_dir": "toshiba",    "legacy": ["TOSHIBA", "toshiba"] },
+        { "id": "NUVOTON",    "arch": "ARM",   "sdk_dir": "nuvoton",    "legacy": ["NUVOTON", "nuvoton"] },
+        { "id": "ADI",        "arch": "ARM",   "sdk_dir": "adi",        "legacy": ["ADI", "adi"] },
+        { "id": "GIGADEVICE", "arch": "RISCV", "sdk_dir": "gigadevice", "legacy": null },
+        { "id": "PIC18",      "arch": "PIC8",  "sdk_dir": "pic18",      "legacy": null },
+        { "id": "DSPIC",      "arch": "PIC16", "sdk_dir": "dspic",      "legacy": null },
+        { "id": "PIC32",      "arch": "PIC32", "sdk_dir": "pic32",      "legacy": null },
+        { "id": "AVR",        "arch": "AVR8",  "sdk_dir": "avr",        "legacy": null },
+        { "id": "RENESAS_RX", "arch": "RX",    "sdk_dir": "renesas",    "legacy": null }
+    ],
+
+    "cores": [
+        { "id": "CM0",        "arch": "ARM",   "db": ["M0"],            "legacy": ["__cortex_m0__"] },
+        { "id": "CM0PLUS",    "arch": "ARM",   "db": ["M0+"],           "legacy": ["__cortex_m0__"] },
+        { "id": "CM3",        "arch": "ARM",   "db": ["M3"],            "legacy": ["__cortex_m3__"] },
+        { "id": "CM4",        "arch": "ARM",   "db": ["M4", "M4EF", "M4DSP"], "legacy": ["__cortex_m4__"] },
+        { "id": "CM7",        "arch": "ARM",   "db": ["M7"],            "legacy": ["__cortex_m7__"] },
+        { "id": "CM23",       "arch": "ARM",   "db": ["M23"],           "legacy": ["__cortex_m23__"] },
+        { "id": "CM33",       "arch": "ARM",   "db": ["M33EF"],         "legacy": ["__cortex_m33__"] },
+        { "id": "CM55",       "arch": "ARM",   "db": ["M55"],           "legacy": null },
+        { "id": "CM85",       "arch": "ARM",   "db": ["M85"],           "legacy": ["__cortex_m85__"] },
+        { "id": "RISCV",      "arch": "RISCV", "db": ["RISCV"],         "legacy": null },
+        { "id": "PIC16",      "arch": "PIC8",  "db": ["P16"],           "legacy": null },
+        { "id": "PIC16_ENH",  "arch": "PIC8",  "db": ["P16_Enh"],       "legacy": null },
+        { "id": "PIC18",      "arch": "PIC8",  "db": ["P18"],           "legacy": null },
+        { "id": "DSPIC",      "arch": "PIC16", "db": ["DSPIC"],         "legacy": null },
+        { "id": "MIPS32",     "arch": "PIC32", "db": ["MIPS32"],        "legacy": null },
+        { "id": "MICROAPTIV", "arch": "PIC32", "db": ["MICROAPTIV", "MICROAPTIV_FP"], "legacy": null },
+        { "id": "AVR_GT64K",  "arch": "AVR8",  "db": ["GT64K"],         "legacy": null },
+        { "id": "AVR_LTE64K", "arch": "AVR8",  "db": ["LTE64K"],        "legacy": null },
+        { "id": "RXV3",       "arch": "RX",    "db": ["RXv3", "RXv3e"], "legacy": null }
+    ],
+
+    "fpu_db_cores": ["M4EF", "M33EF", "MICROAPTIV_FP"],
+
+    "modules": [
+        { "id": "GPIO",    "legacy_usage": "MACRO_USAGE_GPIO",     "drv_headers": ["drv_digital_out.h", "drv_digital_in.h", "drv_port.h"] },
+        { "id": "UART",    "legacy_usage": "MACRO_USAGE_UART",     "drv_headers": ["drv_uart.h"], "requires": ["RING"] },
+        { "id": "I2C",     "legacy_usage": "MACRO_USAGE_I2C",      "drv_headers": ["drv_i2c_master.h"] },
+        { "id": "SPI",     "legacy_usage": "MACRO_USAGE_SPI",      "drv_headers": ["drv_spi_master.h"] },
+        { "id": "ADC",     "legacy_usage": "MACRO_USAGE_ADC",      "drv_headers": ["drv_analog_in.h"] },
+        { "id": "PWM",     "legacy_usage": "MACRO_USAGE_TIM",      "drv_headers": ["drv_pwm.h"] },
+        { "id": "ONEWIRE", "legacy_usage": "MACRO_USAGE_ONE_WIRE", "drv_headers": ["drv_one_wire.h"] },
+        { "id": "CAN",     "legacy_usage": "MACRO_USAGE_CAN",      "drv_headers": ["drv_can.h"] },
+        { "id": "DMA",     "legacy_usage": "MACRO_USAGE_DMA",      "drv_headers": ["drv_dma.h"] },
+        { "id": "RTC",     "legacy_usage": "MACRO_USAGE_RTC",      "drv_headers": ["drv_rtc.h"] },
+        { "id": "RING",    "legacy_usage": null,                   "drv_headers": ["ring.h"], "platform": true }
+    ],
+
+    "impl_variants": ["CORE", "GPIO", "UART", "UART_PIN_MAP", "I2C", "I2C_PIN_MAP", "SPI", "SPI_PIN_MAP",
+                      "ADC", "ADC_PIN_MAP", "PWM", "PWM_PIN_MAP", "ONEWIRE", "CAN", "CAN_PIN_MAP",
+                      "DMA", "RTC", "SCI", "SAU"],
+
+    "options": [
+        { "name": "MSDK_CFG_DRV_TO_HAL", "default": 0, "min": 0, "max": 1,
+          "doc": "1: DRV calls HAL, which calls HAL_LL. 0: DRV calls HAL_LL directly (REDUCE_LAYER=true, today's default).",
+          "legacy": "DRV_TO_HAL" },
+        { "name": "MSDK_CFG_FLATTEN_LEVEL", "default": 0, "min": 0, "max": 3,
+          "doc": "0 = none, 1 = HAL_LL, 2 = HAL_LL + HAL, 3 = HAL_LL + HAL + DRV." },
+        { "name": "MSDK_CFG_RING_ASSERT", "default": 0, "min": 0, "max": 1,
+          "doc": "1: ring_buf8_pop() asserts the buffer is not empty. Off: that assert has never been compiled in the CMake build (see platform/ring/lib/src/ring.c)." }
+    ]
+}

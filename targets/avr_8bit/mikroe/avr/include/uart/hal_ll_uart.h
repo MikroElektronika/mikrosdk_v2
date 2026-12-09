@@ -61,7 +61,9 @@ extern "C"{
  *     - ../../src/uart/CMakeLists.txt
  */
 #ifndef __MIKROSDK_AVR_IVT_ADDRESSES__
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma SetIvAsVector
+#endif
 #endif
 
 /**

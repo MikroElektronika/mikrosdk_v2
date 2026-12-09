@@ -46,7 +46,9 @@
 
 // ------------------------------------------------------------- PRIVATE MACROS
 
+#if defined(__MIKROC_AI__) || defined(__MIKROC__) /* mikroC-only pragma */
 #pragma ReentrancyCheck OFF hal_ll_dma_transfer_start
+#endif
 
 #define HAL_LL_DMA_CON0_XIP_POSITION                ((uint8_t)0)
 #define HAL_LL_DMA_CON0_XIP_MASK                    ((uint8_t)0x1 << HAL_LL_DMA_CON0_XIP_POSITION)
