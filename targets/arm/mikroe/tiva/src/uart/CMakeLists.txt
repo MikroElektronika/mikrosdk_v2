@@ -37,6 +37,7 @@ target_link_libraries(lib_hal_ll_uart PUBLIC
     MikroC.Core
     MikroSDK.HalLowLevelCore
     MikroSDK.HalLowLevelCommon
+    MikroSDK.HalLowLevel.GPIO   # alternate functions: hal_ll_gpio_module_struct_init
 )
 
 string(TOLOWER ${mcu_header_path} MCU_HEADER_PATH_LOWER)

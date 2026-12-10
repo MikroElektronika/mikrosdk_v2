@@ -8,8 +8,10 @@ mDNS responder. Behind it runs [lwIP](../../thirdparty/ethernet/lwip/README.md)
 > **Status.** The API, lwIP, the HTTP client and server, SNTP, MQTT, FTP, mDNS and the driver for the SPI controllers of
 > `middleware/ethernet` are done and tested on a host (see [Testing](#testing)). On-chip drivers exist for every MCU
 > CycloneTCP supports through CMake (PIC32MX/MZ, STM32F107/F2/F4/F7, Kinetis MK6x/MKV58, TM4C129); they are
-> unit-tested against simulated hardware and their register maps checked against the vendors' headers, but they
-> have **not yet run on hardware**. It is the default stack (`MIKROSDK_NET_STACK=LWIP`).
+> unit-tested against simulated hardware and their register maps checked against the vendors' headers. On hardware
+> so far: the STM32 F1/F4/F7, Kinetis and TM4C129 drivers, and the SPI Click driver with a W5500 (ETH WIZ Click) on
+> STM32F767; PIC32MX/MZ, STM32 F2 and the other SPI controllers have **not yet run on hardware**. It is the default
+> stack (`MIKROSDK_NET_STACK=LWIP`).
 
 ## Selecting the stack
 
@@ -259,6 +261,6 @@ server, mDNS queries and a name conflict). See [its README](../../scripts/net_ho
 
 ## Next steps
 
-1. Run `tests/net_web_server` and `tests/net_client` on hardware: an SPI Ethernet Click and one board per on-chip
-   controller (PIC32MX, PIC32MZ, STM32 F1/F2/F4/F7, Kinetis K6x and KV58, TM4C129).
+1. Run `tests/net_web_server` and `tests/net_client` on the hardware not covered yet: PIC32MX, PIC32MZ, STM32 F2,
+   and the SPI controllers other than the W5500 (ENC28J60, W6100, LAN9250, LAN8651).
 2. After 31 December 2026: remove CycloneTCP, `hw_eth`, the CycloneTCP tests and the `MIKROSDK_NET_STACK` option.

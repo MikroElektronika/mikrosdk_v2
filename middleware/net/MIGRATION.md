@@ -110,6 +110,33 @@ see [README.md](README.md#sizes)): about 18 KB of RAM on MCUs with less than 96 
 plus 15–19 KB for an on-chip driver's DMA buffers, and about 57 KB of Flash. MCUs with less than 32 KB of RAM keep
 the SPI stack of `middleware/ethernet`.
 
+## SPI Ethernet Click examples
+
+Click examples that did not use CycloneTCP but the helpers of `middleware/ethernet` (`eth_net.h`: DHCP, TCP and UDP
+frames built by the application) or the controller's own sockets (W5500, W6100) move the same way. The Click library
+stays as it is: its `eth_transport_t` becomes the network layer's driver, and the controller only carries frames
+(MACRAW).
+
+1. CMake: link `MikroSDK.Net` and `MikroSDK.Net.EthTransport` instead of `MikroSDK.Ethernet.Net`.
+2. After the Click's own init (which configures the transport), start the network layer on it:
+   ```c
+   static net_driver_t driver;
+   net_config_t cfg;
+   net_driver_eth_transport( &driver, &click.eth );   // the Click's eth_transport_t
+   net_config_default( &cfg );
+   cfg.driver = &driver;
+   memcpy( cfg.mac, my_mac, 6 );
+   net_init( &cfg );
+   ```
+3. Replace the DHCP code with `net_wait_ready()` and `net_get_address()`; the network layer also renews the lease.
+   The application must not read frames from the controller any more.
+4. Replace the controller's socket calls with `net_tcp_connect()` / `net_udp_open()`, `net_tcp_send()` /
+   `net_udp_send_to()`, `net_tcp_receive()` / `net_udp_receive_from()` and `net_close()`.
+5. Replace waits (`Delay_ms`) with a loop that calls `net_poll()`: the network layer only runs while it is polled.
+
+Such an example builds only where `MikroSDK.Net` is built (GCC for ARM and XC32, 32 KB of RAM or more); for other
+toolchains and smaller MCUs, keep the `eth_net` version.
+
 ## Not available yet
 
 IPv6 and TLS (HTTPS, MQTTS, FTPS). If you need them before they arrive, keep CycloneTCP (option 1) until the

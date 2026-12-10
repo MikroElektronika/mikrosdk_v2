@@ -94,8 +94,10 @@ static inline uint32_t systime_counter( void )
 static inline void systime_counter_start( void )
 {
     SYSTIME_DEMCR |= ( 1UL << 24 );            // TRCENA
-    #ifdef __cortex_m7__
-    SYSTIME_DWT_LAR = 0xC5ACCE55UL;            // Cortex-M7 keeps the DWT locked until this key
+    #if defined( __ARM_ARCH_7EM__ )
+    // Cortex-M7 keeps the DWT locked until this key (ignored on Cortex-M4). Tested
+    // with the compiler's macro: the SDK's __cortex_m7__ is not defined for this library.
+    SYSTIME_DWT_LAR = 0xC5ACCE55UL;
     #endif
     SYSTIME_DWT_CTRL |= 1UL;                   // CYCCNTENA (left running if the trace started it)
 }
