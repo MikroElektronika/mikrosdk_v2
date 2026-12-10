@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "BOARD_SKYSTAR_HC32F4A0")
+    set(BOARD_PATH "include/boards/board_skystar_hc32f4a0")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()
