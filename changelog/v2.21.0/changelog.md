@@ -19,8 +19,6 @@
     - [RENESAS](#renesas)
     - [STM32](#stm32)
     - [Improvements](#improvements)
-      - [mikroSDK](#mikrosdk)
-    - [Fixes](#fixes)
     - [NEW HARDWARE](#new-hardware)
 
 ### RENESAS
@@ -99,22 +97,10 @@ USB support through the third-party [tinyUSB](https://github.com/hathach/tinyusb
 
 ### Improvements
 
-#### mikroSDK
-
 + SPI master `MISO` pin is now optional
   + `HAL_PIN_NC` can be passed as the `MISO` pin when initializing an SPI master module, which allows write-only devices (e.g. displays) to be used without a `MISO` connection
   + Pin check in `hal_ll_spi_master_check_pins` is done in a single loop and matches only `SCK` and `MOSI` when `MISO` is not used
   + Implemented for all supported targets (ADI, GigaDevice, Nuvoton, NXP, Renesas, SAM, STM32, TIVA, Toshiba, AVR, dsPIC/PIC24, PIC18, PIC32)
-+ **Faster SPI Master chip select**
-  + `spi_master_select_device()` and `spi_master_deselect_device()` (and `hal_spi_master_select_device()` / `hal_spi_master_deselect_device()`) no longer reconfigure the chip select pin on every call.
-  + The pin is configured as a digital output the first time it is used and kept; it is reconfigured only when a different chip select pin is passed in. Selecting or deselecting a device is now a single pin write.
-  + The API is unchanged; Click libraries and applications need no changes.
-
-### Fixes
-
-+ Fixed SPI Master chip select handling of `HAL_PIN_NC`
-  + A not connected chip select pin is now ignored before any GPIO is touched; before, the pin was configured first, which on STM32 read past the end of the GPIO port table and wrote to an invalid address
-  + The HAL now checks against `HAL_PIN_NC` instead of a hard-coded `0xFFFF`, which never matched on targets with 32-bit pin names (PIC32, AVR)
 
 ### NEW HARDWARE
 
@@ -284,6 +270,47 @@ Support added for following hardware:
 + **[2027-07-28](./new_hw/2027-07-28.md)**
 + **[2027-07-29](./new_hw/2027-07-29.md)**
 + **[2027-07-30](./new_hw/2027-07-30.md)**
++ **[2027-08-02](./new_hw/2027-08-02.md)**
++ **[2027-08-03](./new_hw/2027-08-03.md)**
++ **[2027-08-04](./new_hw/2027-08-04.md)**
++ **[2027-08-05](./new_hw/2027-08-05.md)**
++ **[2027-08-06](./new_hw/2027-08-06.md)**
++ **[2027-08-09](./new_hw/2027-08-09.md)**
++ **[2027-08-10](./new_hw/2027-08-10.md)**
++ **[2027-08-11](./new_hw/2027-08-11.md)**
++ **[2027-08-12](./new_hw/2027-08-12.md)**
++ **[2027-08-13](./new_hw/2027-08-13.md)**
++ **[2027-08-16](./new_hw/2027-08-16.md)**
++ **[2027-08-17](./new_hw/2027-08-17.md)**
++ **[2027-08-18](./new_hw/2027-08-18.md)**
++ **[2027-08-19](./new_hw/2027-08-19.md)**
++ **[2027-08-20](./new_hw/2027-08-20.md)**
++ **[2027-08-23](./new_hw/2027-08-23.md)**
++ **[2027-08-24](./new_hw/2027-08-24.md)**
++ **[2027-08-25](./new_hw/2027-08-25.md)**
++ **[2027-08-26](./new_hw/2027-08-26.md)**
++ **[2027-08-27](./new_hw/2027-08-27.md)**
++ **[2027-08-30](./new_hw/2027-08-30.md)**
++ **[2027-08-31](./new_hw/2027-08-31.md)**
++ **[2027-09-01](./new_hw/2027-09-01.md)**
++ **[2027-09-02](./new_hw/2027-09-02.md)**
++ **[2027-09-03](./new_hw/2027-09-03.md)**
++ **[2027-09-06](./new_hw/2027-09-06.md)**
++ **[2027-09-07](./new_hw/2027-09-07.md)**
++ **[2027-09-08](./new_hw/2027-09-08.md)**
++ **[2027-09-09](./new_hw/2027-09-09.md)**
++ **[2027-09-10](./new_hw/2027-09-10.md)**
++ **[2027-09-13](./new_hw/2027-09-13.md)**
++ **[2027-09-14](./new_hw/2027-09-14.md)**
++ **[2027-09-15](./new_hw/2027-09-15.md)**
++ **[2027-09-16](./new_hw/2027-09-16.md)**
++ **[2027-09-17](./new_hw/2027-09-17.md)**
++ **[2027-09-20](./new_hw/2027-09-20.md)**
++ **[2027-09-21](./new_hw/2027-09-21.md)**
++ **[2027-09-22](./new_hw/2027-09-22.md)**
++ **[2027-09-23](./new_hw/2027-09-23.md)**
++ **[2027-09-24](./new_hw/2027-09-24.md)**
++ **[2027-09-27](./new_hw/2027-09-27.md)**
 
 ---
 
