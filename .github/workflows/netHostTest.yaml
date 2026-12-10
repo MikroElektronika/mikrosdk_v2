@@ -1,8 +1,8 @@
 name: Network layer host test
 
 ## Builds the network layer (middleware/net, lwIP) for Linux and runs its tests in a
-## private network namespace (scripts/net_host_test/README.md), and checks that the
-## SBOM component list covers everything under thirdparty/ (scripts/sbom.py).
+## private network namespace (scripts/net_host_test/README.md).
+## The SBOM inventory is checked by sbomCheck.yaml.
 ## Nothing here reaches a real network: the tests run under `unshare -rn`.
 
 on:
@@ -13,7 +13,6 @@ on:
       - 'thirdparty/**'
       - 'scripts/net_host_test/**'
       - 'scripts/import_lwip.py'
-      - 'scripts/sbom.py'
       - 'THIRD_PARTY_NOTICES.md'
       - '.github/workflows/netHostTest.yaml'
   pull_request:
@@ -23,7 +22,6 @@ on:
       - 'thirdparty/**'
       - 'scripts/net_host_test/**'
       - 'scripts/import_lwip.py'
-      - 'scripts/sbom.py'
       - 'THIRD_PARTY_NOTICES.md'
       - '.github/workflows/netHostTest.yaml'
   workflow_dispatch:
@@ -52,29 +50,3 @@ jobs:
       - name: Run host tests
         run: scripts/net_host_test/run.sh
 
-  sbom-check:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v6
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
-
-      - name: Check the component list
-        run: python -u scripts/sbom.py --check
-
-      - name: Generate and validate an SBOM
-        run: |
-          python -u scripts/sbom.py --version ci --output sbom.cdx.json
-          pip install "cyclonedx-python-lib[json-validation]"
-          python - <<'EOF'
-          from cyclonedx.validation.json import JsonStrictValidator
-          from cyclonedx.schema import SchemaVersion
-          error = JsonStrictValidator(SchemaVersion.V1_5).validate_str(open('sbom.cdx.json').read())
-          if error is not None:
-              raise SystemExit(f'sbom.cdx.json is not valid CycloneDX 1.5: {error}')
-          print('sbom.cdx.json: valid CycloneDX 1.5')
-          EOF

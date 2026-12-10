@@ -122,7 +122,7 @@ mikroSDK includes third-party components that keep their own licences, listed in
 (GPL-2.0-or-later) can still be selected with `MIKROSDK_NET_STACK=CYCLONETCP` until 31 December 2026: firmware that uses
 it is subject to the GPL, unless you obtain a commercial CycloneTCP licence from [Oryx Embedded](https://www.oryx-embedded.com),
 and such a project has to accept the GPL explicitly (`GPL_LICENSE_TERMS_ACCEPTED`).</br>
-Each release has a software bill of materials (`sbom.cdx.json`, CycloneDX) in the package and as a release asset.</br>
+Each release has a software bill of materials (CycloneDX and SPDX) in the package and as release assets, see [sbom/README.md](sbom/README.md).</br>
 You are responsible for complying with the licences of the third-party components in the software you build.
 
 ---

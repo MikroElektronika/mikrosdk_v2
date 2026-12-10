@@ -257,7 +257,8 @@ private network namespace (DHCP and DNS from dnsmasq, TCP/UDP echo, HTTP client 
 loss, error cases, SNTP against good and misbehaving servers, MQTT against a scripted broker, FTP against a scripted
 server, mDNS queries and a name conflict). See [its README](../../scripts/net_host_test/README.md). GitHub Actions runs it
 (`.github/workflows/netHostTest.yaml`) on every push that changes the network layer, `platform/systime` or
-`thirdparty/`, together with the SBOM check (`scripts/sbom.py --check`).
+`thirdparty/`. lwIP is listed in the SBOM inventory (`sbom/components.yaml`), checked on every pull request by
+`.github/workflows/sbomCheck.yaml`.
 
 ## Next steps
 
