@@ -36,6 +36,7 @@ STM32 = '(MSDK_MCU_VENDOR_STM32 == 1)'
 NXP = '(MSDK_MCU_VENDOR_NXP == 1)'
 TIVA = '(MSDK_MCU_VENDOR_TIVA == 1)'
 SAM = '(MSDK_MCU_VENDOR_SAM == 1)'
+TOSHIBA = '(MSDK_MCU_VENDOR_TOSHIBA == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -179,6 +180,23 @@ GUARDS = {
     **impl_guards(SAM, 'PWM', 'PWM', 'targets/arm/mikroe/sam/src/tim/implementations/implementation_{}/hal_ll_tim.c', 1),
     **impl_guards(SAM, 'ADC', 'ADC', 'targets/arm/mikroe/sam/src/adc/implementations/implementation_{}/hal_ll_adc.c', 1),
     **impl_guards(SAM, 'ONEWIRE', 'ONEWIRE', 'targets/arm/mikroe/sam/src/one_wire/implementations/implementation_{}/hal_ll_one_wire.c', 1),
+
+    # Toshiba TXZ+ core port: every supported Toshiba (TMPM4K, TMPM4L) is Cortex-M4.
+    'targets/arm/mikroe/core/src/toshiba/m4/hal_ll_core_port.c':
+        TOSHIBA + ' && (MSDK_MCU_CORE_CM4 == 1)',
+
+    # Toshiba low level. I2C: implementation 1 for TMPM4K, 2 for TMPM4L;
+    # every other module has one implementation and one pin-map variant.
+    'targets/arm/mikroe/toshiba/src/gpio/hal_ll_gpio.c':
+        TOSHIBA,
+    **impl_guards(TOSHIBA, 'GPIO', None, 'targets/arm/mikroe/toshiba/src/gpio/implementation_{}/hal_ll_gpio_port.c', 1),
+    **impl_guards(TOSHIBA, 'UART', 'UART', 'targets/arm/mikroe/toshiba/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(TOSHIBA, 'I2C', 'I2C', 'targets/arm/mikroe/toshiba/src/i2c/implementation_{}/hal_ll_i2c_master.c', 2),
+    **impl_guards(TOSHIBA, 'SPI', 'SPI', 'targets/arm/mikroe/toshiba/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(TOSHIBA, 'PWM', 'PWM', 'targets/arm/mikroe/toshiba/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(TOSHIBA, 'ADC', 'ADC', 'targets/arm/mikroe/toshiba/src/adc/implementation_{}/hal_ll_adc.c', 1),
+    'targets/arm/mikroe/toshiba/src/one_wire/hal_ll_one_wire.c':
+        TOSHIBA + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',
