@@ -20,7 +20,8 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, SAM | `spike/phase3-sam` | #897 | `spike/phase3-tiva` | see the PR |
 | 3: `targets/` layer, Renesas RA | `spike/phase3-renesas` | #898 | `spike/phase3-sam` | see the PR |
 | 3: `targets/` layer, Toshiba | `spike/phase3-toshiba` | #899 | `spike/phase3-renesas` | see the PR |
-| 3: `targets/` layer, Nuvoton | `spike/phase3-nuvoton` | not yet | `spike/phase3-toshiba` | not yet run |
+| 3: `targets/` layer, Nuvoton | `spike/phase3-nuvoton` | #900 | `spike/phase3-toshiba` | see the PR |
+| 3: `targets/` layer, ADI | `spike/phase3-adi` | not yet | `spike/phase3-nuvoton` | not yet run |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -58,7 +59,7 @@ python msdk/tests/config/run_config_tests.py --cc <clang> --cflags="--target=arm
 python msdk/tools/apply_source_guards.py [--check]
 python msdk/tools/gen_pin_map_redirects.py [--check]
 python msdk/tools/check_manifests.py
-python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp|arm_tiva|arm_sam|arm_renesas|arm_toshiba|arm_nuvoton --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
+python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp|arm_tiva|arm_sam|arm_renesas|arm_toshiba|arm_nuvoton|arm_adi --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
 ```
 
 `check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). NXP (140 devices) takes about 2.5 minutes, TIVA (86) and SAM (132) about 1.5 each. Use `-k STM32F407` for a quick run.
@@ -84,14 +85,16 @@ Done for Renesas RA, completing the Phase 0 slice (committed on `spike/phase3-re
 
 Done for Toshiba (committed on `spike/phase3-toshiba`, PR #899): guards on 10 sources, `msdk/manifest/arm_toshiba.json` (no pin-map redirects needed), `arm_toshiba` in the `targets` CI matrix; 26 of 26 devices identical.
 
-Done for Nuvoton (uncommitted on `spike/phase3-nuvoton`): guards on 9 sources, `msdk/manifest/arm_nuvoton.json` (no pin-map redirects needed), `arm_nuvoton` in the `targets` CI matrix; 6 of 6 devices identical.
+Done for Nuvoton (committed on `spike/phase3-nuvoton`, PR #900): guards on 9 sources, `msdk/manifest/arm_nuvoton.json` (no pin-map redirects needed), `arm_nuvoton` in the `targets` CI matrix; 6 of 6 devices identical.
+
+Done for Analog Devices (uncommitted on `spike/phase3-adi`): guards on 9 sources, `msdk/manifest/arm_adi.json` (no pin-map redirects needed), `arm_adi` in the `targets` CI matrix; 3 of 3 profiles (MAX32690) identical. Every ARM vendor is now converted.
 
 Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. Nuvoton is verified locally. Commit, push and open its draft PR (base `spike/phase3-toshiba`) when asked; then watch the `targets` CI job.
-2. Next vendors, in order: ADI; then PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
+1. ADI is verified locally; with it every ARM vendor is converted. Commit, push and open its draft PR (base `spike/phase3-nuvoton`) when asked; then watch the `targets` CI job.
+2. Next architectures, in order: PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
 3. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6);
@@ -128,6 +131,7 @@ Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a
 #### From Phase 3
 
 14. **STM32 link test:** to link and size-compare a real STM32 project (as Phase 0 did for RA4M2), an STM32 GCC/Clang core package must be installed in NECTO (e.g. by creating an STM32F407 setup). Install one, or rely on the object comparison?
+15. **AI-generated STM32 SDK:** 157 devices in the database (STM32G4 83, STM32G0 43, STM32L4 18, STM32C0 13) have `AI_GENERATED_SDK` in their `sdk_config`; the CMake build then uses `targets/arm/mikroe/ai_generated/stm32` (116 sources) instead of `targets/arm/mikroe/stm32`. Phase 2 left them out (`export_devices.py`), so they have no profiles and are not converted. Convert them as their own target (`arm_stm32_ai`: profile rules, guards, manifest, `check_targets`), or leave them out of the header-configured SDK for now?
 
 #### Other PRs
 
