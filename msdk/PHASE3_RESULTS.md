@@ -2,11 +2,12 @@
 
 Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
 
-**Status:** in progress. STM32 is done.
+**Status:** in progress. STM32 and NXP are done.
 
 | Target | Manifest | Devices | Result |
 |---|---|---|---|
 | STM32 (ARM) | `msdk/manifest/arm_stm32.json` | 1,291 | ✅ all identical |
+| NXP Kinetis (ARM) | `msdk/manifest/arm_nxp.json` | 140 | ✅ all identical |
 | Renesas RA (ARM) | `msdk/manifest/arm_renesas.json` | — | Phase 0 slice only (GPIO, UART); to be completed |
 
 Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
@@ -26,6 +27,14 @@ Decisions this phase builds on (2026-12-11): modules default to off, generated p
 The STM32 manifest also lists the upper layers already converted in Phase 0 (HAL and DRV for GPIO and UART, ring buffer), so a GPIO/UART project can be built. The other HAL and DRV libraries have toolchain-dependent CMake definitions (`TOOLCHAIN_ID_ONE_WIRE_SPECIFICS`, `API_EXISTS`, the MikroC RTC variant) and belong to Phase 4.
 
 Sources keep testing the legacy macro names (`STM32F4xx`, `__hal_ll_gpio_subset_1__`, ...), which the profile's legacy section and `msdk_legacy_map.h` provide. Renaming them to `MSDK_*` is only possible once the CMake build is gone, because the CMake build still compiles the same files with `-D` flags.
+
+## What was added (NXP)
+
+| Item | Where |
+|---|---|
+| Source guards on every NXP HAL_LL source and the NXP core ports (m4, m7): 15 files | `msdk/tools/apply_source_guards.py`, sources under `targets/arm/mikroe/nxp/src/` and `targets/arm/mikroe/core/src/nxp/` |
+| File list: 27 include folders, 23 sources. NXP has one pin-map folder per module, so its folders go straight on the include path and no redirects are needed | `msdk/manifest/arm_nxp.json` |
+| CI: `arm_nxp` in the `targets` job; the matrix now lists a shard count per manifest | `.github/workflows/msdkChecks.yaml` |
 
 ## How the check works
 
@@ -47,7 +56,8 @@ MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `
 
 | Check | Result |
 |---|---|
-| STM32: selection and code, every device + package (`check_targets.py --manifest arm_stm32`) | ✅ 1,291 of 1,291 devices: the same sources, and of 16,160 source comparisons 2,582 preprocess identically, 5,164 identically apart from line order, 8,414 to byte-identical objects (finding 2). 52 minutes on 8 cores; CI splits it over 4 runners. |
+| STM32: selection and code, every device + package (`check_targets.py --manifest arm_stm32`) | ✅ 1,291 of 1,291 devices: the same sources, and of 16,160 source comparisons 2,582 preprocess identically, 5,164 identically apart from line order, 8,414 to byte-identical objects (finding 2). 52 minutes on 8 cores; CI splits it over 4 runners. Same result in CI (Ubuntu clang, newlib headers). |
+| NXP: selection and code, every device + package (`check_targets.py --manifest arm_nxp`) | ✅ 140 of 140 devices: the same sources, and of 1,697 source comparisons 756 preprocess identically and 941 identically apart from line order; no object comparison was needed. 2.5 minutes on 8 cores. A deliberately wrong UART guard (`MSDK_IMPL_UART == 2` on implementation 1) is caught on MK64FN1M0VLL12. |
 | The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
 | Config tests | 31 of 31 pass |
 | Generated headers, guards, redirects, manifests, profiles: `--check` | clean |
@@ -63,7 +73,8 @@ Locally the check runs with NECTO's Clang 18 (LLVM Embedded Toolchain for Arm). 
 5. **Junk include folders in the STM32 PWM library.** `src/tim/CMakeLists.txt` uses `::` as a comment inside `target_include_directories`, so CMake adds the folders `::`, `BEGIN`, `TIM` and `END`. They do not exist and change nothing.
 6. **Dead file.** `targets/arm/mikroe/core/src/hal_ll_core.c` is never compiled by any CMake file. It is left out of the manifests.
 7. **The STM32 core port follows the MCU name, not the core.** CMake picks `m0/m3/m4/m7` from the 6th character of the MCU name. For all 1,291 STM32 profiles this matches the database core, so the guards use `MSDK_MCU_CORE_*`.
-8. **No STM32 MikroC.Core on the development machine.** Only the RA4M2 GCC/Clang core is installed, so STM32 was not linked or size-compared as RA4M2 was in Phase 0. The object comparison covers the SDK code; a link test needs an STM32 core package (NECTO setup) and is a follow-up.
+8. **No STM32 MikroC.Core on the development machine.** Only the RA4M2 GCC/Clang core is installed, so STM32 was not linked or size-compared as RA4M2 was in Phase 0. The object comparison covers the SDK code; a link test needs an STM32 core package (NECTO setup) and is a follow-up. The same holds for NXP.
+9. **NXP's per-module definitions are harmless when global.** The NXP CMake files give single modules extra definitions (`HAL_LL_RCC_CLOCK_OUTPUT`, `I2C_MASTER_CHIP_SELECT`, `UART_STOP_BIT_NUMBER_SELECT`, `__mk__`/`__mkv__`, `__MKX_CHIPS__` for CAN only, `MKV5xHSADC`, `MK8xLPUART`, ...). In the new build they come from the profile's legacy section for every file; no NXP source changes even its preprocessed text because of it.
 
 ## How to run
 

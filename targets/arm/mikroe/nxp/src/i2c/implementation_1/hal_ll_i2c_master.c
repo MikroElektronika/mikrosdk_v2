@@ -40,6 +40,9 @@
  * @file  hal_ll_i2c_master.c
  * @brief I2C master HAL LOW LEVEL layer implementation.
  */
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_NXP == 1) && (MSDK_CFG_USE_I2C == 1) && (MSDK_IMPL_I2C == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rcc.h"
 #include "hal_ll_gpio.h"
 #include "hal_ll_i2c_master.h"
@@ -1140,3 +1143,4 @@ static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map ) {
     hal_ll_i2c_hw_init( map );
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

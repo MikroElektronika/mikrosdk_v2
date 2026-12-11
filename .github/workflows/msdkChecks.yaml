@@ -118,9 +118,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        manifest: [arm_stm32]
-        # About 10 s of CPU per device: 1,291 STM32 devices are split over 4 runners.
-        shard: [1, 2, 3, 4]
+        # About 10 s of CPU per device (2 cores per runner): large targets are split into shards.
+        include:
+          - { manifest: arm_stm32, shard: 1, shards: 4 }
+          - { manifest: arm_stm32, shard: 2, shards: 4 }
+          - { manifest: arm_stm32, shard: 3, shards: 4 }
+          - { manifest: arm_stm32, shard: 4, shards: 4 }
+          - { manifest: arm_nxp, shard: 1, shards: 1 }
     steps:
       - uses: actions/checkout@v7
 
@@ -131,10 +135,10 @@ jobs:
       - name: Install clang, Ninja and newlib headers
         run: sudo apt-get update && sudo apt-get install -y clang ninja-build libnewlib-arm-none-eabi
 
-      - name: Same sources, same code as the CMake build (${{ matrix.manifest }}, shard ${{ matrix.shard }}/4)
+      - name: Same sources, same code as the CMake build (${{ matrix.manifest }}, shard ${{ matrix.shard }}/${{ matrix.shards }})
         run: >
           python msdk/tests/targets/check_targets.py --manifest ${{ matrix.manifest }}
-          --shard ${{ matrix.shard }}/4
+          --shard ${{ matrix.shard }}/${{ matrix.shards }}
           --cc clang --cmake cmake --ninja ninja --sysroot /usr/lib/arm-none-eabi
           --out "$RUNNER_TEMP/targets"
 

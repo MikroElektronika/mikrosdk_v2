@@ -41,6 +41,9 @@
  * @brief Low level HAL ADC source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_NXP == 1) && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 2)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_adc.h"
 #include "hal_ll_gpio.h"
 #include "hal_ll_adc_pin_map.h"
@@ -1317,3 +1320,4 @@ static inline void ptr_function_adc_read_data( hal_ll_adc_base_handle_t *base, u
     *readDatabuf = ( uint16_t )hal_ll_hw_register->ra;
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

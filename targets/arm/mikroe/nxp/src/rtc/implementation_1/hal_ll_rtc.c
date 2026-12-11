@@ -41,6 +41,9 @@
  * @brief RTC HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_NXP == 1) && (MSDK_CFG_USE_RTC == 1) && (MSDK_IMPL_RTC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rtc.h"
 #include "hal_ll_bit_control.h"
 #include "delays.h"
@@ -338,3 +341,4 @@ void configureWatchdog() {
     set_reg_bit( registers.wdog_stctrlh, WDOG_STCTRLH_B2 );
     set_reg_bit( registers.wdog_stctrlh, WDOG_STCTRLH_B0 );
 }
+#endif /* MSDK_SOURCE_GUARD */

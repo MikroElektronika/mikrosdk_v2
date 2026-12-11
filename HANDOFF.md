@@ -14,7 +14,8 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 0: spike (RA4M2, Clang) | `spike/phase0-header-config` | #882 | `feature/header-config` | passed |
 | 1: infrastructure | `spike/phase1-infrastructure` | #883 | `spike/phase0-header-config` | passed |
 | 2: profile + board generator | `spike/phase2-profile-generator` | #884 | `spike/phase1-infrastructure` | passed (including `equivalence`) |
-| 3: `targets/` layer, STM32 first | `spike/phase3-stm32` | not yet | `spike/phase2-profile-generator` | not yet run |
+| 3: `targets/` layer, STM32 | `spike/phase3-stm32` | #894 | `spike/phase2-profile-generator` | passed (including `targets`) |
+| 3: `targets/` layer, NXP | `spike/phase3-nxp` | not yet | `spike/phase3-stm32` | not yet run |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -29,7 +30,7 @@ Each new phase gets its own branch off the previous one, and its PR targets the 
 | NECTO source (read only, never modify) | `c:\git\github\necto_studio\` | reference for how NECTO builds today |
 | Python | use `python`, not `python3` (Windows) | all tools |
 
-The home PC has 8 cores and no STM32 MikroC.Core (only the RA4M2 GCC/Clang core), so STM32 cannot be linked there.
+The home PC has 8 cores and no STM32 MikroC.Core (only the RA4M2 GCC/Clang core), so STM32 and NXP cannot be linked there.
 
 ## How to run everything
 
@@ -52,14 +53,14 @@ python msdk/tests/config/run_config_tests.py --cc <clang> --cflags="--target=arm
 python msdk/tools/apply_source_guards.py [--check]
 python msdk/tools/gen_pin_map_redirects.py [--check]
 python msdk/tools/check_manifests.py
-python msdk/tests/targets/check_targets.py --manifest arm_stm32 --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
+python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
 ```
 
-`check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). Use `-k STM32F407` for a quick run.
+`check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). NXP (140 devices) takes about 2.5 minutes. Use `-k STM32F407` for a quick run.
 
 ## Where Phase 3 is
 
-Done for STM32 (uncommitted on `spike/phase3-stm32`; see `msdk/PHASE3_RESULTS.md`):
+Done for STM32 (committed on `spike/phase3-stm32`, PR #894; see `msdk/PHASE3_RESULTS.md`):
 
 - source guards on all 36 STM32 HAL_LL and STM32 core-port sources;
 - generated pin-map redirects (`targets/arm/mikroe/stm32/include/msdk_compat/`);
@@ -68,12 +69,14 @@ Done for STM32 (uncommitted on `spike/phase3-stm32`; see `msdk/PHASE3_RESULTS.md
 - `msdk/tests/targets/check_targets.py`: for every device, the new build compiles the same `targets/` sources as today's real CMake configure, to the same preprocessed text or byte-identical objects;
 - CI job `targets` (matrix over converted manifests).
 
-Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32 (needs an STM32 core package).
+Done for NXP Kinetis (uncommitted on `spike/phase3-nxp`): guards on 15 sources, `msdk/manifest/arm_nxp.json` (no pin-map redirects needed), `arm_nxp` added to the `targets` CI matrix; 140 of 140 devices identical.
+
+Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32 or NXP device (needs a core package).
 
 ## Next work
 
-1. STM32 is verified locally (1,291 of 1,291 devices identical; the check catches a wrong guard and a wrong pin-map redirect). Commit, push and open the Phase 3 draft PR when asked; then watch the new `targets` CI job, which has never run on Linux.
-2. Next vendors, in order: NXP, TIVA, SAM, Renesas RA (complete it beyond the Phase 0 slice), Toshiba, Nuvoton, ADI; then PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
+1. NXP is verified locally. Commit, push and open its draft PR (base `spike/phase3-stm32`) when asked; then watch the `targets` CI job.
+2. Next vendors, in order: TIVA, SAM, Renesas RA (complete it beyond the Phase 0 slice), Toshiba, Nuvoton, ADI; then PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
 3. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6);

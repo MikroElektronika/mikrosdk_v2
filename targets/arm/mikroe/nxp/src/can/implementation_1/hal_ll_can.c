@@ -41,6 +41,9 @@
  * @brief CAN HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_NXP == 1) && (MSDK_CFG_USE_CAN == 1) && (MSDK_IMPL_CAN == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rcc.h"
 #include "hal_ll_can.h"
 #include "hal_ll_gpio.h"
@@ -987,3 +990,4 @@ static hal_ll_err_t hal_ll_can_hw_init( hal_ll_can_hw_specifics_map_t *map, hal_
     return HAL_LL_CAN_SUCCESS;
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
