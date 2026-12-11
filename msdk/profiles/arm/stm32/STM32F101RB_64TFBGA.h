@@ -184,7 +184,6 @@
 #define STM32F10x 1
 #define STM32F1xx 1
 #define __STM32F101_103_ERRATA__ 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_2__ 1
 
 #endif /* MSDK_PROFILE_STM32F101RB_64TFBGA_H */

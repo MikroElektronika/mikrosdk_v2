@@ -172,7 +172,6 @@
 #define R7JA8M2JRLSAJ 1
 #define RA8 1
 #define RA8M2 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7JA8M2JRLSAJ_303BGA_M33EF_H */

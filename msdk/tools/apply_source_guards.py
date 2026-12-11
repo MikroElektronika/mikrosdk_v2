@@ -32,7 +32,16 @@ SDK_ROOT = pathlib.Path(__file__).resolve().parents[2]
 GUARD_MARK = '/* MSDK_SOURCE_GUARD */'
 
 RENESAS = '(MSDK_MCU_VENDOR_RENESAS == 1)'
+STM32 = '(MSDK_MCU_VENDOR_STM32 == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
+
+
+def impl_guards(vendor, impl, use, pattern, count):
+    """Guards for implementation_1..count of one module: vendor, module switch
+    (None: always, e.g. GPIO) and MSDK_IMPL_<impl> == N."""
+    use_cond = f' && (MSDK_CFG_USE_{use} == 1)' if use else ''
+    return {pattern.format(n): f'{vendor}{use_cond} && (MSDK_IMPL_{impl} == {n})'
+            for n in range(1, count + 1)}
 
 # Source file (relative to the SDK root) -> condition for compiling its body.
 GUARDS = {
@@ -71,6 +80,36 @@ GUARDS = {
         RENESAS + ' && ' + SCI_USERS + ' && (MSDK_IMPL_SCI == 2)',
     'targets/arm/mikroe/renesas/src/sau/implementation_1/hal_ll_sau.c':
         RENESAS + ' && ' + SCI_USERS + ' && (MSDK_IMPL_SAU == 1)',
+
+    # STM32 core ports: the CMake build picks m0/m3/m4/m7 from the 6th
+    # character of the MCU name, which always matches the profile's core.
+    'targets/arm/mikroe/core/src/stm32/m0/hal_ll_core_port.c':
+        STM32 + ' && ((MSDK_MCU_CORE_CM0 == 1) || (MSDK_MCU_CORE_CM0PLUS == 1))',
+    'targets/arm/mikroe/core/src/stm32/m3/hal_ll_core_port.c':
+        STM32 + ' && (MSDK_MCU_CORE_CM3 == 1)',
+    'targets/arm/mikroe/core/src/stm32/m4/hal_ll_core_port.c':
+        STM32 + ' && (MSDK_MCU_CORE_CM4 == 1)',
+    'targets/arm/mikroe/core/src/stm32/m7/hal_ll_core_port.c':
+        STM32 + ' && (MSDK_MCU_CORE_CM7 == 1)',
+
+    # STM32 low level. GPIO follows the vendor (pin muxing for every module).
+    'targets/arm/mikroe/stm32/src/gpio/hal_ll_gpio.c':
+        STM32,
+    **impl_guards(STM32, 'GPIO', None, 'targets/arm/mikroe/stm32/src/gpio/implementation_{}/hal_ll_gpio_port.c', 2),
+    **impl_guards(STM32, 'UART', 'UART', 'targets/arm/mikroe/stm32/src/uart/implementation_{}/hal_ll_uart.c', 2),
+    **impl_guards(STM32, 'I2C', 'I2C', 'targets/arm/mikroe/stm32/src/i2c/implementation_{}/hal_ll_i2c_master.c', 2),
+    **impl_guards(STM32, 'SPI', 'SPI', 'targets/arm/mikroe/stm32/src/spi_master/implementation_{}/hal_ll_spi_master.c', 2),
+    **impl_guards(STM32, 'PWM', 'PWM', 'targets/arm/mikroe/stm32/src/tim/implementation_{}/hal_ll_tim.c', 2),
+    **impl_guards(STM32, 'CAN', 'CAN', 'targets/arm/mikroe/stm32/src/can/implementation_{}/hal_ll_can.c', 1),
+    **impl_guards(STM32, 'DMA', 'DMA', 'targets/arm/mikroe/stm32/src/dma/implementation_{}/hal_ll_dma.c', 2),
+    **impl_guards(STM32, 'RTC', 'RTC', 'targets/arm/mikroe/stm32/src/rtc/implementation_{}/hal_ll_rtc.c', 8),
+    'targets/arm/mikroe/stm32/src/adc/implementation_2/hal_ll_adc.c':
+        STM32 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 2)',
+    **{f'targets/arm/mikroe/stm32/src/adc/implementation_{i}/subimplementation_{s}/hal_ll_adc.c':
+       STM32 + f' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == {i}) && (MSDK_SUBIMPL_ADC == {s})'
+       for i, n in ((1, 3), (3, 2), (4, 2)) for s in range(1, n + 1)},
+    'targets/arm/mikroe/stm32/src/one_wire/hal_ll_one_wire.c':
+        STM32 + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',

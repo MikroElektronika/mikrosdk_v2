@@ -92,6 +92,9 @@
         { "name": "MSDK_CFG_FLATTEN_LEVEL", "default": 0, "min": 0, "max": 3,
           "doc": "0 = none, 1 = HAL_LL, 2 = HAL_LL + HAL, 3 = HAL_LL + HAL + DRV." },
         { "name": "MSDK_CFG_RING_ASSERT", "default": 0, "min": 0, "max": 1,
-          "doc": "1: ring_buf8_pop() asserts the buffer is not empty. Off: that assert has never been compiled in the CMake build (see platform/ring/lib/src/ring.c)." }
+          "doc": "1: ring_buf8_pop() asserts the buffer is not empty. Off: that assert has never been compiled in the CMake build (see platform/ring/lib/src/ring.c)." },
+        { "name": "MSDK_CFG_TP_TSC2003", "default": 0, "min": 0, "max": 1,
+          "doc": "1: the display's touch panel is a TSC2003 on the I2C bus (NECTO: _MSDK_TFT_TP_ is __TP_TSC2003__). The I2C drivers then add the delays the TSC2003 needs.",
+          "legacy_values": { "0": ["__TFT_NON_TSC2003__"], "1": ["__TFT_RESISTIVE_TSC2003__"] } }
     ]
 }

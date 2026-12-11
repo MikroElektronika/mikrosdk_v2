@@ -186,7 +186,6 @@
 #define STM32F756xx 1
 #define STM32F75x 1
 #define STM32F7xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_STM32F756VG_100LQFP_H */

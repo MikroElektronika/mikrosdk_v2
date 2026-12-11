@@ -173,7 +173,6 @@
 #define R7FA6M1AD3CFP 1
 #define RA6 1
 #define RA6M1 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7FA6M1AD3CFP_100LQFP_H */

@@ -172,7 +172,6 @@
 #define R7FA4C1BD3CFP 1
 #define RA4 1
 #define RA4C1 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7FA4C1BD3CFP_100QFP_H */

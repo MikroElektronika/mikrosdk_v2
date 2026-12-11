@@ -41,6 +41,9 @@
  * @brief TIM HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_STM32 == 1) && (MSDK_CFG_USE_PWM == 1) && (MSDK_IMPL_PWM == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio.h"
 #include "hal_ll_rcc.h"
 #include "hal_ll_tim.h"
@@ -1214,3 +1217,4 @@ static void _hal_ll_tim_init( hal_ll_tim_hw_specifics_map_t *map ) {
     _hal_ll_tim_hw_init( map );
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

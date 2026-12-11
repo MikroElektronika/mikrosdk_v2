@@ -184,7 +184,6 @@
 #define STM32G081xx 1
 #define STM32G08x 1
 #define STM32G0xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_STM32G081KB_32LQFP_H */

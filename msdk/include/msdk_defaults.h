@@ -109,6 +109,10 @@
 #ifndef MSDK_CFG_RING_ASSERT
 #define MSDK_CFG_RING_ASSERT (0)
 #endif
+/* 1: the display's touch panel is a TSC2003 on the I2C bus (NECTO: _MSDK_TFT_TP_ is __TP_TSC2003__). The I2C drivers then add the delays the TSC2003 needs. */
+#ifndef MSDK_CFG_TP_TSC2003
+#define MSDK_CFG_TP_TSC2003 (0)
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Profile values: the MCU profile sets the ones that apply to it.          */

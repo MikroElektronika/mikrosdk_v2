@@ -172,7 +172,6 @@
 #define PIC24HJ64GP506 1
 #define TIM_DIV_CONST 500UL
 #define __INTERRUPT__ org
-#define __TFT_NON_TSC2003__ 1
 #define __dspic__ 1
 #define __mcu_not_supported__ 1
 #define dsPIC33FJ_FAMILY 1
