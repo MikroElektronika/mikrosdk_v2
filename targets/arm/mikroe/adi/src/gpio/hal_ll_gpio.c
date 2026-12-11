@@ -41,6 +41,9 @@
  * @brief GPIO HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_ADI == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio_port.h"
 
 void hal_ll_gpio_configure_pin(hal_ll_gpio_pin_t *pin, hal_ll_pin_name_t name, hal_ll_gpio_direction_t direction) {
@@ -172,3 +175,4 @@ void hal_ll_gpio_write_port_output(hal_ll_gpio_port_t *port, hal_ll_port_size_t 
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -38,6 +38,7 @@ TIVA = '(MSDK_MCU_VENDOR_TIVA == 1)'
 SAM = '(MSDK_MCU_VENDOR_SAM == 1)'
 TOSHIBA = '(MSDK_MCU_VENDOR_TOSHIBA == 1)'
 NUVOTON = '(MSDK_MCU_VENDOR_NUVOTON == 1)'
+ADI = '(MSDK_MCU_VENDOR_ADI == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -214,6 +215,22 @@ GUARDS = {
     **impl_guards(NUVOTON, 'ADC', 'ADC', 'targets/arm/mikroe/nuvoton/src/adc/implementation_{}/hal_ll_adc.c', 1),
     'targets/arm/mikroe/nuvoton/src/one_wire/hal_ll_one_wire.c':
         NUVOTON + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # Analog Devices core port: every supported ADI MCU (MAX32xxx) is Cortex-M4.
+    'targets/arm/mikroe/core/src/adi/m4/hal_ll_core_port.c':
+        ADI + ' && (MSDK_MCU_CORE_CM4 == 1)',
+
+    # Analog Devices low level: one implementation and one pin-map variant per module.
+    'targets/arm/mikroe/adi/src/gpio/hal_ll_gpio.c':
+        ADI,
+    **impl_guards(ADI, 'GPIO', None, 'targets/arm/mikroe/adi/src/gpio/implementation_{}/hal_ll_gpio_port.c', 1),
+    **impl_guards(ADI, 'UART', 'UART', 'targets/arm/mikroe/adi/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(ADI, 'I2C', 'I2C', 'targets/arm/mikroe/adi/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(ADI, 'SPI', 'SPI', 'targets/arm/mikroe/adi/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(ADI, 'PWM', 'PWM', 'targets/arm/mikroe/adi/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(ADI, 'ADC', 'ADC', 'targets/arm/mikroe/adi/src/adc/implementation_{}/hal_ll_adc.c', 1),
+    'targets/arm/mikroe/adi/src/one_wire/hal_ll_one_wire.c':
+        ADI + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',

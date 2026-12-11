@@ -2,7 +2,7 @@
 
 Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
 
-**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba and Nuvoton are done.
+**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba, Nuvoton and ADI are done: every ARM vendor.
 
 | Target | Manifest | Devices | Result |
 |---|---|---|---|
@@ -13,6 +13,7 @@ Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to 
 | Renesas RA (ARM), completed | `msdk/manifest/arm_renesas.json` | 668 | ✅ all identical |
 | Toshiba TXZ+ (ARM) | `msdk/manifest/arm_toshiba.json` | 26 | ✅ all identical |
 | Nuvoton M2354 (ARM) | `msdk/manifest/arm_nuvoton.json` | 6 | ✅ all identical |
+| Analog Devices MAX32690 (ARM) | `msdk/manifest/arm_adi.json` | 3 | ✅ all identical |
 | Renesas RA (ARM) | `msdk/manifest/arm_renesas.json` | — | Phase 0 slice only (GPIO, UART); to be completed |
 
 Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
@@ -86,6 +87,14 @@ Phase 0 converted the core ports, GPIO, UART, SCI and SAU. This completes the ve
 | File list: 23 include folders, 17 sources; one pin-map variant per module, no redirects. No CAN, DMA or RTC sources | `msdk/manifest/arm_nuvoton.json` |
 | CI: `arm_nuvoton` in the `targets` job | `.github/workflows/msdkChecks.yaml` |
 
+## What was added (ADI)
+
+| Item | Where |
+|---|---|
+| Source guards on every ADI HAL_LL source and the ADI core port (m4): 9 files. One implementation per module | `msdk/tools/apply_source_guards.py`, sources under `targets/arm/mikroe/adi/src/` and `targets/arm/mikroe/core/src/adi/` |
+| File list: 23 include folders, 17 sources; one pin-map variant per module, no redirects. No CAN, DMA or RTC sources | `msdk/manifest/arm_adi.json` |
+| CI: `arm_adi` in the `targets` job | `.github/workflows/msdkChecks.yaml` |
+
 ## How the check works
 
 For every device whose profile names the manifest, `check_targets.py` builds two versions of the `targets/` layer:
@@ -113,6 +122,7 @@ MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `
 | Renesas RA: selection and code, every device + package (`check_targets.py --manifest arm_renesas`) | ✅ 668 of 668 devices: the same sources, and of 7,961 source comparisons 1,336 preprocess identically and 6,625 identically apart from line order; no object comparison was needed. A wrong I3C guard and a swapped PWM pin-map redirect are both caught on R7FA4M2AD3CFP. |
 | Toshiba: selection and code, every device + package (`check_targets.py --manifest arm_toshiba`) | ✅ 26 of 26 devices: the same sources, and of 260 source comparisons 52 preprocess identically and 208 identically apart from line order; no object comparison was needed. A wrong I2C guard (implementation 2 enabled for TMPM4K) is caught on TMPM4KNFYAFG. |
 | Nuvoton: selection and code, every device + package (`check_targets.py --manifest arm_nuvoton`) | ✅ 6 of 6 devices: the same sources, and of 60 source comparisons 12 preprocess identically and 48 identically apart from line order. A wrong GPIO port guard is caught on all 6. |
+| ADI: selection and code, every device + package (`check_targets.py --manifest arm_adi`) | ✅ 3 of 3 profiles (all MAX32690): the same sources, and of 30 source comparisons 6 preprocess identically and 24 identically apart from line order. A wrong UART guard is caught on all 3. |
 | Renesas RA: Phase 0 example (RA4M2, Clang, linked) with the extended file list | ✅ Builds and links; `-Os` size unchanged from Phase 0 (text 9,446, data 375, bss 1,516): the added modules are off and cost nothing. |
 | The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
 | Config tests | 31 of 31 pass |
@@ -132,6 +142,7 @@ Locally the check runs with NECTO's Clang 18 (LLVM Embedded Toolchain for Arm). 
 8. **No STM32 MikroC.Core on the development machine.** Only the RA4M2 GCC/Clang core is installed, so STM32 was not linked or size-compared as RA4M2 was in Phase 0. The object comparison covers the SDK code; a link test needs an STM32 core package (NECTO setup) and is a follow-up. The same holds for NXP.
 9. **NXP's per-module definitions are harmless when global.** The NXP CMake files give single modules extra definitions (`HAL_LL_RCC_CLOCK_OUTPUT`, `I2C_MASTER_CHIP_SELECT`, `UART_STOP_BIT_NUMBER_SELECT`, `__mk__`/`__mkv__`, `__MKX_CHIPS__` for CAN only, `MKV5xHSADC`, `MK8xLPUART`, ...). In the new build they come from the profile's legacy section for every file; no NXP source changes even its preprocessed text because of it.
 10. **Today's Tiva I2C build uses the TM4C123 register layout on TM4C129.** The Tiva GPIO CMake file defines the first 7 characters of the MCU name (`TM4C129` or `TM4C123`) for GPIO and every library that links GPIO (SPI, PWM, one-wire), but not for I2C. `hal_ll_i2c_master.c` tests `#ifdef TM4C129` to choose the last fields of its register struct (`mblen`, `mbcnt` versus `mcr2`), so the CMake build gets the TM4C123 layout on all 32 TM4C129 devices. The new build defines `TM4C129` for every file and gets the TM4C129 layout. The fields are at the end of the struct and unused, so the objects are byte-identical; the new build is the correct one.
+11. **The AI-generated STM32 tree is not converted.** `targets/arm/mikroe/ai_generated/stm32` (116 sources) replaces the STM32 tree when a device's `sdk_config` has `AI_GENERATED_SDK`; 157 database devices (STM32G4, G0, L4, C0) do. Phase 2 left them out, so they have no profiles. Whether to convert them is decision 15 in `HANDOFF.md`.
 
 ## How to run
 
