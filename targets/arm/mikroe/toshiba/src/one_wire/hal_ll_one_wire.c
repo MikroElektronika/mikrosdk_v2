@@ -40,6 +40,9 @@
  * @file  hal_ll_one_wire.c
  * @brief One Wire HAL LOW LEVEL layer implementation.
  */
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_TOSHIBA == 1) && (MSDK_CFG_USE_ONEWIRE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_one_wire.h"
 #include "delays.h"
 
@@ -571,3 +574,4 @@ void hal_ll_one_wire_reconfigure( hal_ll_one_wire_t *obj ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

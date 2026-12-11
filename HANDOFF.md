@@ -18,7 +18,8 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, NXP | `spike/phase3-nxp` | #895 | `spike/phase3-stm32` | see the PR |
 | 3: `targets/` layer, TIVA | `spike/phase3-tiva` | #896 | `spike/phase3-nxp` | see the PR |
 | 3: `targets/` layer, SAM | `spike/phase3-sam` | #897 | `spike/phase3-tiva` | see the PR |
-| 3: `targets/` layer, Renesas RA | `spike/phase3-renesas` | not yet | `spike/phase3-sam` | not yet run |
+| 3: `targets/` layer, Renesas RA | `spike/phase3-renesas` | #898 | `spike/phase3-sam` | see the PR |
+| 3: `targets/` layer, Toshiba | `spike/phase3-toshiba` | not yet | `spike/phase3-renesas` | not yet run |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -56,7 +57,7 @@ python msdk/tests/config/run_config_tests.py --cc <clang> --cflags="--target=arm
 python msdk/tools/apply_source_guards.py [--check]
 python msdk/tools/gen_pin_map_redirects.py [--check]
 python msdk/tools/check_manifests.py
-python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp|arm_tiva|arm_sam|arm_renesas --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
+python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp|arm_tiva|arm_sam|arm_renesas|arm_toshiba --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
 ```
 
 `check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). NXP (140 devices) takes about 2.5 minutes, TIVA (86) and SAM (132) about 1.5 each. Use `-k STM32F407` for a quick run.
@@ -78,14 +79,16 @@ Done for TI Tiva C (committed on `spike/phase3-tiva`, PR #896): guards on 13 sou
 
 Done for Microchip SAM (committed on `spike/phase3-sam`, PR #897): guards on 9 sources, `msdk/manifest/arm_sam.json` (no pin-map redirects needed), `arm_sam` in the `targets` CI matrix; 132 of 132 devices identical.
 
-Done for Renesas RA, completing the Phase 0 slice (uncommitted on `spike/phase3-renesas`): guards on the remaining 13 sources (I2C, I3C, SPI, PWM, ADC, one-wire), SAU guard narrowed to UART/I2C, pin-map redirects for I2C/SPI/PWM/ADC, `msdk/manifest/arm_renesas.json` extended, `arm_renesas` in the `targets` CI matrix (2 shards); 668 of 668 devices identical, and the Phase 0 RA4M2 example still links at the same size. `apply_source_guards.py` now updates changed guards and `--check` reports them.
+Done for Renesas RA, completing the Phase 0 slice (committed on `spike/phase3-renesas`, PR #898): guards on the remaining 13 sources (I2C, I3C, SPI, PWM, ADC, one-wire), SAU guard narrowed to UART/I2C, pin-map redirects for I2C/SPI/PWM/ADC, `msdk/manifest/arm_renesas.json` extended, `arm_renesas` in the `targets` CI matrix (2 shards); 668 of 668 devices identical, and the Phase 0 RA4M2 example still links at the same size. `apply_source_guards.py` now updates changed guards and `--check` reports them.
+
+Done for Toshiba (uncommitted on `spike/phase3-toshiba`): guards on 10 sources, `msdk/manifest/arm_toshiba.json` (no pin-map redirects needed), `arm_toshiba` in the `targets` CI matrix; 26 of 26 devices identical.
 
 Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. Renesas RA is verified locally. Commit, push and open its draft PR (base `spike/phase3-sam`) when asked; then watch the `targets` CI job.
-2. Next vendors, in order: Toshiba, Nuvoton, ADI; then PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
+1. Toshiba is verified locally. Commit, push and open its draft PR (base `spike/phase3-renesas`) when asked; then watch the `targets` CI job.
+2. Next vendors, in order: Nuvoton, ADI; then PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
 3. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6);
