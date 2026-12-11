@@ -41,6 +41,9 @@
  * @brief DMA HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_STM32 == 1) && (MSDK_CFG_USE_DMA == 1) && (MSDK_IMPL_DMA == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rcc.h"
 #include "hal_ll_dma.h"
 #include "hal_ll_gpio.h"
@@ -771,3 +774,4 @@ static inline uint32_t hal_ll_dma_get_reg_value_burst_destination_size( hal_ll_d
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

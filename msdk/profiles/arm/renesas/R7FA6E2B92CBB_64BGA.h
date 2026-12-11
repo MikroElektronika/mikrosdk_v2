@@ -172,7 +172,6 @@
 #define R7FA6E2B92CBB 1
 #define RA6 1
 #define RA6E2 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7FA6E2B92CBB_64BGA_H */

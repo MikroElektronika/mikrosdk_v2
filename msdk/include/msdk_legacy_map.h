@@ -173,5 +173,12 @@
 #define DRV_TO_HAL 1
 #endif
 
+/* Options whose value selects which legacy names are defined. */
+#if (MSDK_CFG_TP_TSC2003 == 0)
+#define __TFT_NON_TSC2003__ 1
+#elif (MSDK_CFG_TP_TSC2003 == 1)
+#define __TFT_RESISTIVE_TSC2003__ 1
+#endif
+
 #endif /* MSDK_LEGACY_MAP_H */
 // ------------------------------------------------------------------------- END

@@ -187,7 +187,6 @@
 #define STM32F030xx 1
 #define STM32F03x 1
 #define STM32F0xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_MCU_CARD_7_FOR_STM32_STM32F030RC_64LQFP_H */

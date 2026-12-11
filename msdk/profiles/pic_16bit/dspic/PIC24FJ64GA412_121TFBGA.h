@@ -166,7 +166,6 @@
 #define PIC24FJ64GA412 1
 #define TIM_DIV_CONST 500UL
 #define __INTERRUPT__ iv
-#define __TFT_NON_TSC2003__ 1
 #define __dspic__ 1
 #define __mcu_not_supported__ 1
 

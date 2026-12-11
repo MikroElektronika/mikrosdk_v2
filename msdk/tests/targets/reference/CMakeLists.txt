@@ -1,0 +1,60 @@
+## Reference build for msdk/tests/targets/check_targets.py.
+##
+## Configures only the parts of today's CMake build that the targets/ layer
+## needs (HAL_LL, ARM core, hal/interface, ring buffer), with the SDK's own
+## cmake/utils.cmake functions, so CMake writes the exact compile commands it
+## uses today (CMAKE_EXPORT_COMPILE_COMMANDS). Nothing is compiled.
+##
+## The full SDK configure also needs a board, a display, flash/RAM limits and
+## more NECTO inputs that do not change the targets/ layer; this project
+## skips them.
+##
+## Required cache variables: MSDK_ROOT, MCU_NAME, CORE_NAME and the device's
+## sdk_config values (_MSDK_HAL_LOW_LEVEL_TARGET_, _MSDK_PACKAGE_NAME_, ...).
+## MikroC.Core must be findable (a stub package is enough: only its include
+## folder is used).
+##
+## TRANSITIONAL: deleted together with the CMake build.
+cmake_minimum_required(VERSION 3.19)
+
+project(MikroSDK LANGUAGES C)
+
+if(NOT DEFINED MSDK_ROOT)
+    message(FATAL_ERROR "Set -DMSDK_ROOT=<mikroSDK root>")
+endif()
+get_filename_component(MSDK_ROOT "${MSDK_ROOT}" ABSOLUTE)
+
+## The SDK's CMake files expect to be the top-level project. Paths built from
+## ${PROJECT_SOURCE_DIR} (flatten_me.h) work once it points at the SDK;
+## CMAKE_SOURCE_DIR is reset in every directory, so hal/interface is fixed up
+## after it is configured (below).
+## mikrosdk_add_library() adds ${MikroSDK_SOURCE_DIR}/msdk/include.
+set(PROJECT_SOURCE_DIR "${MSDK_ROOT}")
+set(PROJECT_NAME_CUSTOM "MikroSDK")
+set(MikroSDK_SOURCE_DIR "${MSDK_ROOT}")
+if(NOT DEFINED REDUCE_LAYER)
+    set(REDUCE_LAYER true)
+endif()
+if(NOT DEFINED TOOLCHAIN_LANGUAGE)
+    set(TOOLCHAIN_LANGUAGE "GNU")
+endif()
+
+add_compile_options("-fms-extensions")
+
+find_package(MikroC.Core REQUIRED)
+
+set(CMAKE_STATIC_LIBRARY_PREFIX "")
+## cmake/utils.cmake here wraps the SDK's one (package install is skipped).
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake" "${MSDK_ROOT}/cmake")
+include(utils)
+include(GNUInstallDirs)
+
+add_subdirectory("${MSDK_ROOT}/platform/ring/lib" platform_ring)
+add_subdirectory("${MSDK_ROOT}/hal/interface" hal_interface)
+add_subdirectory("${MSDK_ROOT}/targets" targets)
+
+## hal/interface names the vendor include folders as ${CMAKE_SOURCE_DIR}/targets/...,
+## which in this project is this folder: point them at the SDK instead.
+get_target_property(hal_interface_incs lib_hal_interface INTERFACE_INCLUDE_DIRECTORIES)
+string(REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "${MSDK_ROOT}/" hal_interface_incs "${hal_interface_incs}")
+set_target_properties(lib_hal_interface PROPERTIES INTERFACE_INCLUDE_DIRECTORIES "${hal_interface_incs}")

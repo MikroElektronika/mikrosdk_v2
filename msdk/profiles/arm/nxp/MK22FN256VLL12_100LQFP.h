@@ -162,7 +162,6 @@
 #define MK22 1
 #define MK22FN256VLL12 1
 #define __MKX_RCC__ 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 #define __mk__ 1
 /* Not a macro name, left out: CMake passes -Dhal_ll_rtc.h */

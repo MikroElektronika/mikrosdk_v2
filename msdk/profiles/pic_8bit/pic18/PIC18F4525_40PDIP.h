@@ -174,7 +174,6 @@
 #define INTCON_REG INTCON
 #define MACRO_USAGE_PPS 1
 #define PIC18F4525 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_core_subimplementation_2__ 1
 #define __hal_ll_gpio_subset_1__ 1
 #define __hal_ll_pps_lock_unlock_case_4__ 1

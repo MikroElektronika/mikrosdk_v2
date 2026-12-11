@@ -175,7 +175,6 @@
 #define R5F526TFBDNE 1
 #define RENESAS 1
 #define RX 1
-#define __TFT_NON_TSC2003__ 1
 #define __core_rx__ 1
 #define renesas 1
 

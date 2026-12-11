@@ -238,6 +238,15 @@ def gen_legacy(c):
                 kw = '#if' if val == o['min'] else '#elif'
                 chain.append(f"{kw} ({o['name']} == {val})\n#define {o['legacy']} {val}\n")
             out.append(''.join(chain) + '#endif\n')
+    out.append('\n/* Options whose value selects which legacy names are defined. */\n')
+    for o in c['options']:
+        if o.get('legacy_values'):
+            chain = []
+            for i, (val, names) in enumerate(sorted(o['legacy_values'].items())):
+                kw = '#if' if i == 0 else '#elif'
+                body = ''.join(f'#define {n} 1\n' for n in names)
+                chain.append(f"{kw} ({o['name']} == {val})\n{body}")
+            out.append(''.join(chain) + '#endif\n')
 
     return header('msdk_legacy_map.h', 'TRANSITIONAL: maps MSDK_* configuration to the legacy macro names.',
                   ["Today's sources test macros that the CMake build passes as -D flags.",
