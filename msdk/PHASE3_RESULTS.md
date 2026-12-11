@@ -2,13 +2,14 @@
 
 Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
 
-**Status:** in progress. STM32, NXP and TIVA are done.
+**Status:** in progress. STM32, NXP, TIVA and SAM are done.
 
 | Target | Manifest | Devices | Result |
 |---|---|---|---|
 | STM32 (ARM) | `msdk/manifest/arm_stm32.json` | 1,291 | ✅ all identical |
 | NXP Kinetis (ARM) | `msdk/manifest/arm_nxp.json` | 140 | ✅ all identical |
 | TI Tiva C (ARM) | `msdk/manifest/arm_tiva.json` | 86 | ✅ all identical |
+| Microchip SAM E70/S70/V7x (ARM) | `msdk/manifest/arm_sam.json` | 132 | ✅ all identical |
 | Renesas RA (ARM) | `msdk/manifest/arm_renesas.json` | — | Phase 0 slice only (GPIO, UART); to be completed |
 
 Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
@@ -45,6 +46,14 @@ Sources keep testing the legacy macro names (`STM32F4xx`, `__hal_ll_gpio_subset_
 | File list: 27 include folders, 21 sources. Each module has a single pin-map variant, so its `implementation_1` folder goes straight on the include path and no redirects are needed | `msdk/manifest/arm_tiva.json` |
 | CI: `arm_tiva` in the `targets` job | `.github/workflows/msdkChecks.yaml` |
 
+## What was added (SAM)
+
+| Item | Where |
+|---|---|
+| Source guards on every SAM HAL_LL source and the SAM core port (m7): 9 files. Every module, one-wire included, has one implementation in an `implementations/implementation_1` folder, chosen by `MSDK_IMPL_<MODULE>` | `msdk/tools/apply_source_guards.py`, sources under `targets/arm/mikroe/sam/src/` and `targets/arm/mikroe/core/src/sam/` |
+| File list: 24 include folders, 17 sources. The single `implementation_1` folders (GPIO constants, one-wire header, pin maps) go straight on the include path; no redirects are needed. SAM has no CAN, DMA or RTC sources | `msdk/manifest/arm_sam.json` |
+| CI: `arm_sam` in the `targets` job | `.github/workflows/msdkChecks.yaml` |
+
 ## How the check works
 
 For every device whose profile names the manifest, `check_targets.py` builds two versions of the `targets/` layer:
@@ -68,6 +77,7 @@ MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `
 | STM32: selection and code, every device + package (`check_targets.py --manifest arm_stm32`) | ✅ 1,291 of 1,291 devices: the same sources, and of 16,160 source comparisons 2,582 preprocess identically, 5,164 identically apart from line order, 8,414 to byte-identical objects (finding 2). 52 minutes on 8 cores; CI splits it over 4 runners. Same result in CI (Ubuntu clang, newlib headers). |
 | NXP: selection and code, every device + package (`check_targets.py --manifest arm_nxp`) | ✅ 140 of 140 devices: the same sources, and of 1,697 source comparisons 756 preprocess identically and 941 identically apart from line order; no object comparison was needed. 2.5 minutes on 8 cores. A deliberately wrong UART guard (`MSDK_IMPL_UART == 2` on implementation 1) is caught on MK64FN1M0VLL12. |
 | TIVA: selection and code, every device + package (`check_targets.py --manifest arm_tiva`) | ✅ 86 of 86 devices: the same sources, and of 1,103 source comparisons 516 preprocess identically, 555 identically apart from line order and 32 to byte-identical objects (finding 10). 1.5 minutes on 8 cores. A deliberately wrong RTC guard (`MSDK_IMPL_RTC == 2` on implementation 1) is caught on TM4C1294NCPDT. |
+| SAM: selection and code, every device + package (`check_targets.py --manifest arm_sam`) | ✅ 132 of 132 devices: the same sources, and of 1,320 source comparisons 660 preprocess identically and 660 identically apart from line order; no object comparison was needed. 1.5 minutes on 8 cores. A deliberately wrong GPIO port guard (`MSDK_IMPL_GPIO == 2`) is caught on the ATSAME70Q21 devices. |
 | The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
 | Config tests | 31 of 31 pass |
 | Generated headers, guards, redirects, manifests, profiles: `--check` | clean |
