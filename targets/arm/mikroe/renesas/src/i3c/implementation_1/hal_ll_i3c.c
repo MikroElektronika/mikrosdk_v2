@@ -41,6 +41,9 @@
  * @brief I3C HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_RENESAS == 1) && (MSDK_CFG_USE_I2C == 1) && (MSDK_IMPL_I3C == 1)) /* MSDK_SOURCE_GUARD */
+
 #include <math.h>
 #include "hal_ll_bit_control.h"
 #include "hal_ll_gpio.h"
@@ -565,3 +568,4 @@ static void hal_ll_i3c_i2c_hw_init( hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

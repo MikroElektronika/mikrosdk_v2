@@ -25,6 +25,10 @@ LICENSE = (SDK_ROOT / 'msdk' / 'include' / 'msdk_defaults.h').read_text(encoding
 TARGETS = {
     'targets/arm/mikroe/renesas': ('Renesas RA', {
         'hal_ll_uart_pin_map.h': ('uart', 'UART_PIN_MAP', [(1, None), (2, None)]),
+        'hal_ll_i2c_pin_map.h': ('i2c', 'I2C_PIN_MAP', [(1, None), (2, None)]),
+        'hal_ll_spi_master_pin_map.h': ('spi_master', 'SPI_PIN_MAP', [(1, None), (2, None)]),
+        'hal_ll_tim_pin_map.h': ('tim', 'PWM_PIN_MAP', [(1, None), (2, None)]),
+        'hal_ll_adc_pin_map.h': ('adc', 'ADC_PIN_MAP', [(1, None), (2, None)]),
     }),
     'targets/arm/mikroe/stm32': ('STM32', {
         'hal_ll_uart_pin_map.h': ('uart', 'UART_PIN_MAP', [(1, None), (2, None)]),

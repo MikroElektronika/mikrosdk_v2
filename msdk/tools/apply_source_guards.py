@@ -81,8 +81,17 @@ GUARDS = {
         RENESAS + ' && ' + SCI_USERS + ' && (MSDK_IMPL_SCI == 1)',
     'targets/arm/mikroe/renesas/src/sci/implementation_2/hal_ll_sci.c':
         RENESAS + ' && ' + SCI_USERS + ' && (MSDK_IMPL_SCI == 2)',
+    # SAU (RA0 serial array unit): only RA0 UART and I2C use it, not SPI.
     'targets/arm/mikroe/renesas/src/sau/implementation_1/hal_ll_sau.c':
-        RENESAS + ' && ' + SCI_USERS + ' && (MSDK_IMPL_SAU == 1)',
+        RENESAS + ' && ((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1)) && (MSDK_IMPL_SAU == 1)',
+    **impl_guards(RENESAS, 'I2C', 'I2C', 'targets/arm/mikroe/renesas/src/i2c/implementation_{}/hal_ll_i2c_master.c', 3),
+    # I3C: compiled with I2C on every RA except RA0.
+    **impl_guards(RENESAS, 'I3C', 'I2C', 'targets/arm/mikroe/renesas/src/i3c/implementation_{}/hal_ll_i3c.c', 1),
+    **impl_guards(RENESAS, 'SPI', 'SPI', 'targets/arm/mikroe/renesas/src/spi_master/implementation_{}/hal_ll_spi_master.c', 3),
+    **impl_guards(RENESAS, 'PWM', 'PWM', 'targets/arm/mikroe/renesas/src/tim/implementation_{}/hal_ll_tim.c', 2),
+    **impl_guards(RENESAS, 'ADC', 'ADC', 'targets/arm/mikroe/renesas/src/adc/implementation_{}/hal_ll_adc.c', 3),
+    'targets/arm/mikroe/renesas/src/one_wire/hal_ll_one_wire.c':
+        RENESAS + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # STM32 core ports: the CMake build picks m0/m3/m4/m7 from the 6th
     # character of the MCU name, which always matches the profile's core.
@@ -190,10 +199,28 @@ def guard_text(condition, eol):
     )
 
 
+def guard_line(condition):
+    return '#if (MSDK_LEGACY_CMAKE_BUILD == 1) || (' + condition + ') ' + GUARD_MARK
+
+
+def current_guard(raw):
+    """The file's '#if ... MSDK_SOURCE_GUARD' line, or None if unguarded."""
+    for line in raw.splitlines():
+        if line.startswith('#if ') and line.endswith(GUARD_MARK):
+            return line
+    return None
+
+
 def apply(path, condition):
+    """Add the guard, or rewrite it when the condition changed.
+    Returns 'guarded', 'updated' or None (already up to date)."""
     raw = path.read_bytes().decode('utf-8')
-    if GUARD_MARK in raw:
-        return False
+    have = current_guard(raw)
+    if have is not None:
+        if have == guard_line(condition):
+            return None
+        path.write_bytes(raw.replace(have, guard_line(condition), 1).encode('utf-8'))
+        return 'updated'
     eol = '\r\n' if '\r\n' in raw else '\n'
     lines = raw.split(eol)
     for i, line in enumerate(lines):
@@ -206,30 +233,35 @@ def apply(path, condition):
         body += eol
     body += '#endif ' + GUARD_MARK + eol
     path.write_bytes(body.encode('utf-8'))
-    return True
+    return 'guarded'
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--check', action='store_true',
-                        help='only report files without a guard')
+                        help='only report files whose guard is missing or out of date')
     args = parser.parse_args()
 
-    missing = []
+    stale = []
     for rel, condition in GUARDS.items():
         path = SDK_ROOT / rel
         if not path.is_file():
             raise SystemExit(f'missing source file: {rel}')
         if args.check:
-            if GUARD_MARK not in path.read_text(encoding='utf-8'):
-                missing.append(rel)
-        elif apply(path, condition):
-            print(f'guarded: {rel}')
+            have = current_guard(path.read_text(encoding='utf-8'))
+            if have is None:
+                stale.append(f'{rel} (no guard)')
+            elif have != guard_line(condition):
+                stale.append(f'{rel} (guard differs from GUARDS)')
+        else:
+            result = apply(path, condition)
+            if result:
+                print(f'{result}: {rel}')
 
-    if args.check and missing:
-        print('files without a source guard:')
-        for rel in missing:
-            print(f'  {rel}')
+    if args.check and stale:
+        print('source guards missing or out of date (run apply_source_guards.py):')
+        for item in stale:
+            print(f'  {item}')
         return 1
     return 0
 

@@ -41,6 +41,9 @@
  * @brief Low level HAL ADC source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_RENESAS == 1) && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "delays.h"
 #include "hal_ll_adc.h"
 #include "hal_ll_gpio.h"
@@ -597,3 +600,4 @@ static void hal_ll_adc_init( hal_ll_adc_hw_specifics_map_t *map ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
