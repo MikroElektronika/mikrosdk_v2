@@ -41,6 +41,9 @@
  * @brief DMA HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_PIC32 == 1) && (MSDK_CFG_USE_DMA == 1) && (MSDK_IMPL_DMA == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_dma.h"
 
 // ------------------------------------------------------------- PRIVATE MACROS
@@ -621,3 +624,4 @@ static inline void hal_ll_dma_clear_interrupt_flags( hal_ll_dma_stream_handle_t 
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -74,7 +74,7 @@ def i2c(dev, b):
     mcu = dev.mcu
     defs = start(dev)
     impl = 'implementation_1/hal_ll_i2c_master.c' if matches(mcu, ALL) else ''
-    # list(APPEND "HAL_LL_PERIPHERAL_MODULE_DISABLE") names no list: a no-op.
+    defs += pmd(dev)
     if matches(mcu, r'^PIC32.+EC.+$'):
         defs.append('PIC32MZEC')
     b.lib('lib_hal_ll_i2c_master', f'{BASE}/i2c', defs=defs + ['MACRO_USAGE_I2C', tft_def(dev)], sources=[impl],

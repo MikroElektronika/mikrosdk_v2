@@ -41,6 +41,9 @@
 * @brief ERRATA HAL LOW LEVEL layer implementation.
 */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_PIC32 == 1) && (MSDK_CFG_USE_I2C == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_errata.h"
 #include "delays.h"
 
@@ -133,3 +136,4 @@ static inline void delay_microsecond( uint32_t delay_microseconds ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

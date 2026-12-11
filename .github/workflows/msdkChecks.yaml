@@ -119,6 +119,7 @@ jobs:
       fail-fast: false
       matrix:
         # About 10 s of CPU per device (2 cores per runner): large targets are split into shards.
+        # toolchain: clang (ARM) or xc32 (PIC32: Microchip XC32, downloaded below).
         include:
           - { manifest: arm_stm32, shard: 1, shards: 4 }
           - { manifest: arm_stm32, shard: 2, shards: 4 }
@@ -132,6 +133,10 @@ jobs:
           - { manifest: arm_toshiba, shard: 1, shards: 1 }
           - { manifest: arm_nuvoton, shard: 1, shards: 1 }
           - { manifest: arm_adi, shard: 1, shards: 1 }
+          - { manifest: pic_32bit_pic32, shard: 1, shards: 4, toolchain: xc32 }
+          - { manifest: pic_32bit_pic32, shard: 2, shards: 4, toolchain: xc32 }
+          - { manifest: pic_32bit_pic32, shard: 3, shards: 4, toolchain: xc32 }
+          - { manifest: pic_32bit_pic32, shard: 4, shards: 4, toolchain: xc32 }
     steps:
       - uses: actions/checkout@v7
 
@@ -142,11 +147,40 @@ jobs:
       - name: Install clang, Ninja and newlib headers
         run: sudo apt-get update && sudo apt-get install -y clang ninja-build libnewlib-arm-none-eabi
 
+      # PIC32: Microchip's MPLAB XC32 for Linux (free, no licence restrictions since v5).
+      # Each check compares both builds with the same compiler, so this version need
+      # not match NECTO's.
+      - name: Cache XC32
+        if: matrix.toolchain == 'xc32'
+        id: xc32-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/xc32
+          key: xc32-v6.00-linux-x64
+
+      - name: Download XC32
+        if: matrix.toolchain == 'xc32' && steps.xc32-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xc32.tar.xz" \
+            https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc32-v6.00-full-install-linux-x64.tar.xz
+          echo "a87e747a9df5cdc33069cd2bdcbac7e8d67e14fcaf3e75c46da831817f204eb4  $RUNNER_TEMP/xc32.tar.xz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/xc32"
+          tar -xJf "$RUNNER_TEMP/xc32.tar.xz" -C "$RUNNER_TEMP/xc32" --strip-components=1
+          rm "$RUNNER_TEMP/xc32.tar.xz"
+
+      - name: Select the compiler
+        run: |
+          if [ "${{ matrix.toolchain }}" = "xc32" ]; then
+            echo "MSDK_CC_ARGS=--cc $RUNNER_TEMP/xc32/bin/xc32-gcc" >> "$GITHUB_ENV"
+          else
+            echo "MSDK_CC_ARGS=--cc clang --sysroot /usr/lib/arm-none-eabi" >> "$GITHUB_ENV"
+          fi
+
       - name: Same sources, same code as the CMake build (${{ matrix.manifest }}, shard ${{ matrix.shard }}/${{ matrix.shards }})
         run: >
           python msdk/tests/targets/check_targets.py --manifest ${{ matrix.manifest }}
           --shard ${{ matrix.shard }}/${{ matrix.shards }}
-          --cc clang --cmake cmake --ninja ninja --sysroot /usr/lib/arm-none-eabi
+          $MSDK_CC_ARGS --cmake cmake --ninja ninja
           --out "$RUNNER_TEMP/targets"
 
       - name: Upload differences

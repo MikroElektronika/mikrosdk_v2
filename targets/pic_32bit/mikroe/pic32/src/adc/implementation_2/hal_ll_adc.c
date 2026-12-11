@@ -42,6 +42,9 @@
  * @brief Low level HAL ADC source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_PIC32 == 1) && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 2)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_adc.h"
 #include "hal_ll_gpio.h"
 #include "hal_ll_analog_in_map.h"
@@ -715,3 +718,4 @@ static void _hal_ll_adc_init( hal_ll_adc_hw_specifics_map_t *map ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

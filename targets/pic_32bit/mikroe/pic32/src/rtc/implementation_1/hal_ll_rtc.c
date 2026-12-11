@@ -41,6 +41,9 @@
  * @brief RTC HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_PIC32 == 1) && (MSDK_CFG_USE_RTC == 1) && (MSDK_IMPL_RTC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rtc.h"
 #include "assembly.h"
 
@@ -335,3 +338,4 @@ static uint32_t set_time_register( hal_ll_rtc_time_t *time ) {
 
     return new_time;
 }
+#endif /* MSDK_SOURCE_GUARD */
