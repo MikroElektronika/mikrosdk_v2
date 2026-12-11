@@ -2,12 +2,13 @@
 
 Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
 
-**Status:** in progress. STM32 and NXP are done.
+**Status:** in progress. STM32, NXP and TIVA are done.
 
 | Target | Manifest | Devices | Result |
 |---|---|---|---|
 | STM32 (ARM) | `msdk/manifest/arm_stm32.json` | 1,291 | ✅ all identical |
 | NXP Kinetis (ARM) | `msdk/manifest/arm_nxp.json` | 140 | ✅ all identical |
+| TI Tiva C (ARM) | `msdk/manifest/arm_tiva.json` | 86 | ✅ all identical |
 | Renesas RA (ARM) | `msdk/manifest/arm_renesas.json` | — | Phase 0 slice only (GPIO, UART); to be completed |
 
 Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
@@ -36,6 +37,14 @@ Sources keep testing the legacy macro names (`STM32F4xx`, `__hal_ll_gpio_subset_
 | File list: 27 include folders, 23 sources. NXP has one pin-map folder per module, so its folders go straight on the include path and no redirects are needed | `msdk/manifest/arm_nxp.json` |
 | CI: `arm_nxp` in the `targets` job; the matrix now lists a shard count per manifest | `.github/workflows/msdkChecks.yaml` |
 
+## What was added (TIVA)
+
+| Item | Where |
+|---|---|
+| Source guards on every Tiva HAL_LL source and the Tiva core port (m4): 13 files. RTC has two implementations (1 for TM4C129, 2 for TM4C123[137BG]); every other module has one | `msdk/tools/apply_source_guards.py`, sources under `targets/arm/mikroe/tiva/src/` and `targets/arm/mikroe/core/src/tiva/` |
+| File list: 27 include folders, 21 sources. Each module has a single pin-map variant, so its `implementation_1` folder goes straight on the include path and no redirects are needed | `msdk/manifest/arm_tiva.json` |
+| CI: `arm_tiva` in the `targets` job | `.github/workflows/msdkChecks.yaml` |
+
 ## How the check works
 
 For every device whose profile names the manifest, `check_targets.py` builds two versions of the `targets/` layer:
@@ -58,6 +67,7 @@ MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `
 |---|---|
 | STM32: selection and code, every device + package (`check_targets.py --manifest arm_stm32`) | ✅ 1,291 of 1,291 devices: the same sources, and of 16,160 source comparisons 2,582 preprocess identically, 5,164 identically apart from line order, 8,414 to byte-identical objects (finding 2). 52 minutes on 8 cores; CI splits it over 4 runners. Same result in CI (Ubuntu clang, newlib headers). |
 | NXP: selection and code, every device + package (`check_targets.py --manifest arm_nxp`) | ✅ 140 of 140 devices: the same sources, and of 1,697 source comparisons 756 preprocess identically and 941 identically apart from line order; no object comparison was needed. 2.5 minutes on 8 cores. A deliberately wrong UART guard (`MSDK_IMPL_UART == 2` on implementation 1) is caught on MK64FN1M0VLL12. |
+| TIVA: selection and code, every device + package (`check_targets.py --manifest arm_tiva`) | ✅ 86 of 86 devices: the same sources, and of 1,103 source comparisons 516 preprocess identically, 555 identically apart from line order and 32 to byte-identical objects (finding 10). 1.5 minutes on 8 cores. A deliberately wrong RTC guard (`MSDK_IMPL_RTC == 2` on implementation 1) is caught on TM4C1294NCPDT. |
 | The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
 | Config tests | 31 of 31 pass |
 | Generated headers, guards, redirects, manifests, profiles: `--check` | clean |
@@ -75,6 +85,7 @@ Locally the check runs with NECTO's Clang 18 (LLVM Embedded Toolchain for Arm). 
 7. **The STM32 core port follows the MCU name, not the core.** CMake picks `m0/m3/m4/m7` from the 6th character of the MCU name. For all 1,291 STM32 profiles this matches the database core, so the guards use `MSDK_MCU_CORE_*`.
 8. **No STM32 MikroC.Core on the development machine.** Only the RA4M2 GCC/Clang core is installed, so STM32 was not linked or size-compared as RA4M2 was in Phase 0. The object comparison covers the SDK code; a link test needs an STM32 core package (NECTO setup) and is a follow-up. The same holds for NXP.
 9. **NXP's per-module definitions are harmless when global.** The NXP CMake files give single modules extra definitions (`HAL_LL_RCC_CLOCK_OUTPUT`, `I2C_MASTER_CHIP_SELECT`, `UART_STOP_BIT_NUMBER_SELECT`, `__mk__`/`__mkv__`, `__MKX_CHIPS__` for CAN only, `MKV5xHSADC`, `MK8xLPUART`, ...). In the new build they come from the profile's legacy section for every file; no NXP source changes even its preprocessed text because of it.
+10. **Today's Tiva I2C build uses the TM4C123 register layout on TM4C129.** The Tiva GPIO CMake file defines the first 7 characters of the MCU name (`TM4C129` or `TM4C123`) for GPIO and every library that links GPIO (SPI, PWM, one-wire), but not for I2C. `hal_ll_i2c_master.c` tests `#ifdef TM4C129` to choose the last fields of its register struct (`mblen`, `mbcnt` versus `mcr2`), so the CMake build gets the TM4C123 layout on all 32 TM4C129 devices. The new build defines `TM4C129` for every file and gets the TM4C129 layout. The fields are at the end of the struct and unused, so the objects are byte-identical; the new build is the correct one.
 
 ## How to run
 

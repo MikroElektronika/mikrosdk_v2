@@ -41,6 +41,9 @@
  * @brief Rtc HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_TIVA == 1) && (MSDK_CFG_USE_RTC == 1) && (MSDK_IMPL_RTC == 2)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rtc.h"
 
 /**
@@ -263,3 +266,4 @@ err_t hal_ll_rtc_get_time( hal_ll_rtc_time_t *time ) {
 void hal_ll_rtc_system_reset() {
     write_reg( registers.nvic_apint, SOFTWARE_RESET_KEY );
 }
+#endif /* MSDK_SOURCE_GUARD */
