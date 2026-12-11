@@ -35,6 +35,7 @@ RENESAS = '(MSDK_MCU_VENDOR_RENESAS == 1)'
 STM32 = '(MSDK_MCU_VENDOR_STM32 == 1)'
 NXP = '(MSDK_MCU_VENDOR_NXP == 1)'
 TIVA = '(MSDK_MCU_VENDOR_TIVA == 1)'
+SAM = '(MSDK_MCU_VENDOR_SAM == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -153,6 +154,22 @@ GUARDS = {
     **impl_guards(TIVA, 'RTC', 'RTC', 'targets/arm/mikroe/tiva/src/rtc/implementation_{}/hal_ll_rtc.c', 2),
     'targets/arm/mikroe/tiva/src/one_wire/hal_ll_one_wire.c':
         TIVA + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # Microchip SAM core port: every supported SAM (E70, S70, V7x) is Cortex-M7.
+    'targets/arm/mikroe/core/src/sam/m7/hal_ll_core_port.c':
+        SAM + ' && (MSDK_MCU_CORE_CM7 == 1)',
+
+    # Microchip SAM low level: one implementation per module (ATSAM[ESV]7),
+    # in implementations/implementation_N folders, one-wire included.
+    'targets/arm/mikroe/sam/src/gpio/hal_ll_gpio.c':
+        SAM,
+    **impl_guards(SAM, 'GPIO', None, 'targets/arm/mikroe/sam/src/gpio/implementations/implementation_{}/hal_ll_gpio_port.c', 1),
+    **impl_guards(SAM, 'UART', 'UART', 'targets/arm/mikroe/sam/src/uart/implementations/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(SAM, 'I2C', 'I2C', 'targets/arm/mikroe/sam/src/i2c/implementations/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(SAM, 'SPI', 'SPI', 'targets/arm/mikroe/sam/src/spi_master/implementations/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(SAM, 'PWM', 'PWM', 'targets/arm/mikroe/sam/src/tim/implementations/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(SAM, 'ADC', 'ADC', 'targets/arm/mikroe/sam/src/adc/implementations/implementation_{}/hal_ll_adc.c', 1),
+    **impl_guards(SAM, 'ONEWIRE', 'ONEWIRE', 'targets/arm/mikroe/sam/src/one_wire/implementations/implementation_{}/hal_ll_one_wire.c', 1),
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',
