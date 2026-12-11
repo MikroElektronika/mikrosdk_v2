@@ -126,6 +126,7 @@ jobs:
           - { manifest: arm_stm32, shard: 4, shards: 4 }
           - { manifest: arm_nxp, shard: 1, shards: 1 }
           - { manifest: arm_tiva, shard: 1, shards: 1 }
+          - { manifest: arm_sam, shard: 1, shards: 1 }
     steps:
       - uses: actions/checkout@v7
 
