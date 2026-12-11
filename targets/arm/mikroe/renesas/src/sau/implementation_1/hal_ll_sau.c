@@ -42,7 +42,7 @@
  */
 
 #include "msdk_config.h"
-#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_RENESAS == 1) && ((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1)) && (MSDK_IMPL_SAU == 1)) /* MSDK_SOURCE_GUARD */
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_RENESAS == 1) && ((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1)) && (MSDK_IMPL_SAU == 1)) /* MSDK_SOURCE_GUARD */
 
 #include <math.h>
 #include "hal_ll_sau.h"
