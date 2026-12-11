@@ -42,6 +42,9 @@
  * @note  Refers to all M4 cortex chips.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_ADI == 1) && (MSDK_MCU_CORE_CM4 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_core_defines.h"
 #include "hal_ll_bit_control.h"
 
@@ -109,3 +112,4 @@ void hal_ll_core_port_nvic_set_priority_irq( uint8_t IRQn,
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
