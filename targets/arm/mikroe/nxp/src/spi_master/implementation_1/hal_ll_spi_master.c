@@ -41,6 +41,9 @@
  * @brief SPI Master HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_NXP == 1) && (MSDK_CFG_USE_SPI == 1) && (MSDK_IMPL_SPI == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_spi_master.h"
 #include "hal_ll_spi_master_pin_map.h"
 #include "hal_ll_rcc.h"
@@ -1148,3 +1151,4 @@ static void _hal_ll_spi_master_init(hal_ll_spi_master_hw_specifics_map_t *map) {
     _hal_ll_spi_master_hw_init(map);
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

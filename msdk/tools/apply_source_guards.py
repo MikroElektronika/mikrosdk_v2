@@ -33,6 +33,7 @@ GUARD_MARK = '/* MSDK_SOURCE_GUARD */'
 
 RENESAS = '(MSDK_MCU_VENDOR_RENESAS == 1)'
 STM32 = '(MSDK_MCU_VENDOR_STM32 == 1)'
+NXP = '(MSDK_MCU_VENDOR_NXP == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -110,6 +111,27 @@ GUARDS = {
        for i, n in ((1, 3), (3, 2), (4, 2)) for s in range(1, n + 1)},
     'targets/arm/mikroe/stm32/src/one_wire/hal_ll_one_wire.c':
         STM32 + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # NXP Kinetis core ports: CMake picks m4 (M4EF, M4DSP) or m7 from CORE_NAME.
+    'targets/arm/mikroe/core/src/nxp/m4/hal_ll_core_port.c':
+        NXP + ' && (MSDK_MCU_CORE_CM4 == 1)',
+    'targets/arm/mikroe/core/src/nxp/m7/hal_ll_core_port.c':
+        NXP + ' && (MSDK_MCU_CORE_CM7 == 1)',
+
+    # NXP Kinetis low level. One pin-map folder per module (no variants).
+    'targets/arm/mikroe/nxp/src/gpio/hal_ll_gpio.c':
+        NXP,
+    **impl_guards(NXP, 'GPIO', None, 'targets/arm/mikroe/nxp/src/gpio/implementation_{}/hal_ll_gpio_port.c', 1),
+    **impl_guards(NXP, 'UART', 'UART', 'targets/arm/mikroe/nxp/src/uart/implementation_{}/hal_ll_uart.c', 2),
+    **impl_guards(NXP, 'I2C', 'I2C', 'targets/arm/mikroe/nxp/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(NXP, 'SPI', 'SPI', 'targets/arm/mikroe/nxp/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(NXP, 'PWM', 'PWM', 'targets/arm/mikroe/nxp/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(NXP, 'ADC', 'ADC', 'targets/arm/mikroe/nxp/src/adc/implementation_{}/hal_ll_adc.c', 2),
+    **impl_guards(NXP, 'CAN', 'CAN', 'targets/arm/mikroe/nxp/src/can/implementation_{}/hal_ll_can.c', 1),
+    **impl_guards(NXP, 'DMA', 'DMA', 'targets/arm/mikroe/nxp/src/dma/implementation_{}/hal_ll_dma.c', 1),
+    **impl_guards(NXP, 'RTC', 'RTC', 'targets/arm/mikroe/nxp/src/rtc/implementation_{}/hal_ll_rtc.c', 1),
+    'targets/arm/mikroe/nxp/src/one_wire/hal_ll_one_wire.c':
+        NXP + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',
