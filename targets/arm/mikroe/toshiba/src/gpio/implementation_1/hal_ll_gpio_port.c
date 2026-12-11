@@ -41,6 +41,9 @@
  * @brief GPIO HAL LOW LEVEL ported layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_TOSHIBA == 1) && (MSDK_IMPL_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio_port.h"
 #include "hal_ll_cg.h"
 #include "hal_ll_gpio_constants.h"
@@ -485,3 +488,4 @@ static void hal_ll_gpio_clock_enable( uint32_t port ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
