@@ -223,6 +223,9 @@
 #if ((MSDK_CFG_RING_ASSERT != 0) && (MSDK_CFG_RING_ASSERT != 1))
 #error "MSDK_CFG_RING_ASSERT must be 0 or 1."
 #endif
+#if ((MSDK_CFG_TP_TSC2003 != 0) && (MSDK_CFG_TP_TSC2003 != 1))
+#error "MSDK_CFG_TP_TSC2003 must be 0 or 1."
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Modules the MCU must support                                             */

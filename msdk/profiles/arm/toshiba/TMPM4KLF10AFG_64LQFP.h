@@ -164,7 +164,6 @@
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
 #define TMPM4K 1
 #define TMPM4KLF10AFG 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_TMPM4KLF10AFG_64LQFP_H */

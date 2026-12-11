@@ -92,6 +92,10 @@ class Contract:
         # Names msdk_legacy_map.h defines from profile values or MSDK_CFG_* switches.
         self.usage = {m['legacy_usage'] for m in c['modules'] if m.get('legacy_usage')}
         self.option_legacy = {o['legacy'] for o in c['options'] if o.get('legacy')}
+        # Names chosen by an option's value (e.g. the TSC2003 touch panel): set
+        # by NECTO, not by the MCU, so they never go into a profile.
+        self.option_legacy |= {n for o in c['options'] for names in o.get('legacy_values', {}).values()
+                               for n in names}
 
     def map_names(self, vendor, core):
         names = set(self.usage) | self.option_legacy | {'code'}

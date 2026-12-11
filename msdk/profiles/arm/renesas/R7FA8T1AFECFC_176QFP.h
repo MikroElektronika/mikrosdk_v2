@@ -172,7 +172,6 @@
 #define R7FA8T1AFECFC 1
 #define RA8 1
 #define RA8T1 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7FA8T1AFECFC_176QFP_H */

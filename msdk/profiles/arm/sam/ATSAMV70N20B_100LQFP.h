@@ -166,7 +166,6 @@
 /* ------------------------------------------------------------------------ */
 #define ATSAMV70N20B 1
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_ATSAMV70N20B_100LQFP_H */

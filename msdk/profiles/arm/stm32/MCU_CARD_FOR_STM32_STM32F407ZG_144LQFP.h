@@ -189,7 +189,6 @@
 #define STM32F407xx 1
 #define STM32F40x 1
 #define STM32F4xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_MCU_CARD_FOR_STM32_STM32F407ZG_144LQFP_H */

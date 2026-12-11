@@ -1,0 +1,87 @@
+# Phase 3 results: `targets/` layer
+
+Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
+
+**Status:** in progress. STM32 is done.
+
+| Target | Manifest | Devices | Result |
+|---|---|---|---|
+| STM32 (ARM) | `msdk/manifest/arm_stm32.json` | 1,291 | ✅ all identical |
+| Renesas RA (ARM) | `msdk/manifest/arm_renesas.json` | — | Phase 0 slice only (GPIO, UART); to be completed |
+
+Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
+
+## What was added (STM32)
+
+| Item | Where |
+|---|---|
+| Source guards on every STM32 HAL_LL source (GPIO, UART, I2C, SPI, PWM, ADC, CAN, DMA, RTC, one-wire) and the STM32 core ports (m0, m3, m4, m7): 36 files | `msdk/tools/apply_source_guards.py` (conditions), the sources under `targets/arm/mikroe/stm32/src/` and `targets/arm/mikroe/core/src/stm32/` |
+| Pin-map redirects (UART, I2C, SPI, PWM, ADC), generated; the Phase 0 Renesas redirect is now generated too | `msdk/tools/gen_pin_map_redirects.py` → `targets/arm/mikroe/<vendor>/include/msdk_compat/` |
+| File list: 23 include folders, 43 sources | `msdk/manifest/arm_stm32.json` |
+| Contract: `MSDK_CFG_TP_TSC2003` (finding 1) | `msdk/contract/contract.json`, generated headers, profiles regenerated (4,727 changed) |
+| Target equivalence check, against a reference CMake project that configures today's `targets/` CMake files | `msdk/tests/targets/check_targets.py`, `msdk/tests/targets/reference/` |
+| CI: redirect `--check` in `checks`; new `targets` job (matrix of converted manifests) | `.github/workflows/msdkChecks.yaml` |
+| Config tests for the touch-panel option (31 tests now) | `msdk/tests/config/run_config_tests.py` |
+
+The STM32 manifest also lists the upper layers already converted in Phase 0 (HAL and DRV for GPIO and UART, ring buffer), so a GPIO/UART project can be built. The other HAL and DRV libraries have toolchain-dependent CMake definitions (`TOOLCHAIN_ID_ONE_WIRE_SPECIFICS`, `API_EXISTS`, the MikroC RTC variant) and belong to Phase 4.
+
+Sources keep testing the legacy macro names (`STM32F4xx`, `__hal_ll_gpio_subset_1__`, ...), which the profile's legacy section and `msdk_legacy_map.h` provide. Renaming them to `MSDK_*` is only possible once the CMake build is gone, because the CMake build still compiles the same files with `-D` flags.
+
+## How the check works
+
+For every device whose profile names the manifest, `check_targets.py` builds two versions of the `targets/` layer:
+
+- **Reference.** `msdk/tests/targets/reference/` is a small CMake project that runs today's `platform/ring`, `hal/interface` and `targets/` CMake files with the SDK's own `cmake/utils.cmake`, with the device's NECTO inputs from `devices.json`. CMake writes `compile_commands.json`: the exact sources, `-D` flags and include folders of today's build. Nothing is compiled by CMake. (A full SDK configure also needs a board, a display and other NECTO inputs that do not affect `targets/`.)
+- **New.** The manifest's include folders and sources, plus a `config/` folder that selects the device's profile and switches on every module the profile says the MCU has.
+
+Then, per device:
+
+1. **Selection.** The manifest sources whose guard is on must be exactly the `targets/` sources the reference compiles.
+2. **Code.** Each of those sources is preprocessed (`-E -P`) in both builds. It passes if the text is identical, or identical apart from the order of top-level lines (the new build includes `<stdint.h>` first). Otherwise both builds compile it at `-Os` and `-O0`, and the object files must be byte-identical.
+
+The second criterion is needed because some `-D` flags that CMake gives to one library become global in the new build (finding 2): a source may then see a declaration it does not use. That cannot change its code, and the object comparison proves it did not.
+
+MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `delays.h`, `mcu.h`). The comparison is about what the SDK selects and compiles, not the core package.
+
+## Verification
+
+| Check | Result |
+|---|---|
+| STM32: selection and code, every device + package (`check_targets.py --manifest arm_stm32`) | ✅ 1,291 of 1,291 devices: the same sources, and of 16,160 source comparisons 2,582 preprocess identically, 5,164 identically apart from line order, 8,414 to byte-identical objects (finding 2). 52 minutes on 8 cores; CI splits it over 4 runners. |
+| The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
+| Config tests | 31 of 31 pass |
+| Generated headers, guards, redirects, manifests, profiles: `--check` | clean |
+
+Locally the check runs with NECTO's Clang 18 (LLVM Embedded Toolchain for Arm). CI runs it with Ubuntu's clang and newlib headers.
+
+## Findings
+
+1. **The profiles baked in a display setting (Phase 2 bug, fixed).** Every vendor's I2C CMake file defines `__TFT_RESISTIVE_TSC2003__` or `__TFT_NON_TSC2003__` from NECTO's display selection (`_MSDK_TFT_TP_`), not from the MCU. The oracle ran without a display, so all 4,727 profiles with I2C carried `__TFT_NON_TSC2003__`, and a setup with a TSC2003 touch panel would have lost the I2C delays the panel needs. The value is now the NECTO option `MSDK_CFG_TP_TSC2003` (default 0); `msdk_legacy_map.h` defines the matching legacy name, and the profiles no longer contain either.
+2. **Per-library definitions become global.** CMake defines `__hal_ll_gpio_subset_N__` only for the GPIO library and `MACRO_USAGE_<X>` only for library X; the new build defines them for every file. In STM32 this only adds an unused `hal_ll_gpio_base_handle_t` typedef to the other modules' files (objects byte-identical). Each vendor's check shows whether this stays harmless.
+3. **Generic macro names in STM32 profiles.** The DMA CMake file defines `IMPL_2` (STM32F0x0, STM32L0) or `IMPL_3` (STM32L4R/S, STM32G, STM32H). They are global in the new build, through the profile's legacy section, and could clash with user code. They go away when the DMA source tests an `MSDK_*` value instead, after the CMake build is removed.
+4. **`find_mcu_header_path()` drops earlier definitions.** It sets the caller's list to the family names only (`STM32F407xx`, `STM32F40x`, `STM32F4xx`), discarding what was appended before the call: the `find_cortex()` result in every STM32 module, the MCU name in ADC and GPIO, `MACRO_USAGE_GPIO` in GPIO and `MACRO_USAGE_RTC` in RTC. The core library supplies the cortex and vendor names anyway, and nothing tests the lost names, so this has no effect today; the profiles reproduce what CMake actually passes.
+5. **Junk include folders in the STM32 PWM library.** `src/tim/CMakeLists.txt` uses `::` as a comment inside `target_include_directories`, so CMake adds the folders `::`, `BEGIN`, `TIM` and `END`. They do not exist and change nothing.
+6. **Dead file.** `targets/arm/mikroe/core/src/hal_ll_core.c` is never compiled by any CMake file. It is left out of the manifests.
+7. **The STM32 core port follows the MCU name, not the core.** CMake picks `m0/m3/m4/m7` from the 6th character of the MCU name. For all 1,291 STM32 profiles this matches the database core, so the guards use `MSDK_MCU_CORE_*`.
+8. **No STM32 MikroC.Core on the development machine.** Only the RA4M2 GCC/Clang core is installed, so STM32 was not linked or size-compared as RA4M2 was in Phase 0. The object comparison covers the SDK code; a link test needs an STM32 core package (NECTO setup) and is a follow-up.
+
+## How to run
+
+```sh
+python msdk/tools/apply_source_guards.py --check
+python msdk/tools/gen_pin_map_redirects.py --check
+python msdk/tools/check_manifests.py
+python msdk/tests/targets/check_targets.py --manifest arm_stm32 \
+    --cc <clang> --cmake <cmake> --ninja <ninja> [--sysroot <arm-none-eabi headers>] \
+    [-k TEXT] [-j N] [--out DIR [--keep]]
+```
+
+`--cc` must be a clang with the ARM backend. NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
+
+To convert the next vendor:
+
+1. Add its sources and conditions to `msdk/tools/apply_source_guards.py`, then run it.
+2. Add its pin-map folders to `msdk/tools/gen_pin_map_redirects.py`, then run it.
+3. Write `msdk/manifest/<arch>_<vendor>.json` and run `msdk/tools/check_manifests.py`.
+4. Run `check_targets.py --manifest <arch>_<vendor>` until every device passes.
+5. Add the manifest to the `targets` job matrix in `.github/workflows/msdkChecks.yaml`.

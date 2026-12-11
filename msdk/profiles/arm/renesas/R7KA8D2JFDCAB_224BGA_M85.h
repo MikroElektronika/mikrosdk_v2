@@ -172,7 +172,6 @@
 #define R7KA8D2JFDCAB 1
 #define RA8 1
 #define RA8D2 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7KA8D2JFDCAB_224BGA_M85_H */

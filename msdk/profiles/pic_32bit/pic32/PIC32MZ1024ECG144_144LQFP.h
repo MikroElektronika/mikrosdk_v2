@@ -181,7 +181,6 @@
 #define PIC32MZxx 1
 #define PIC32xx 1
 #define SPI_BAUD_REG_9_AND_13_BIT_RESOLUTION_MZ 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 #define __pic32__ 1
 

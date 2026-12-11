@@ -167,7 +167,6 @@
 #define ATSAMS70J20B 1
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
 #define QSPI_SPI 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_ATSAMS70J20B_64LQFP_H */

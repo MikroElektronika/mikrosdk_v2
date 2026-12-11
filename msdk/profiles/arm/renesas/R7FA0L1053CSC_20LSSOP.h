@@ -169,7 +169,6 @@
 #define R7FA0L1053CSC 1
 #define RA0 1
 #define RA0L1 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7FA0L1053CSC_20LSSOP_H */

@@ -181,7 +181,6 @@
 #define STM32H743xx 1
 #define STM32H74x 1
 #define STM32H7xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_SIBRAIN_FOR_STM32H743ZI_144LQFP_H */

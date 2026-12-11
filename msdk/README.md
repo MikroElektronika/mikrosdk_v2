@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 2 — generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices. The build works end to end on Renesas RA4M2 (GPIO, UART) with Clang ARM; other targets are converted in Phase 3.
+**Status:** Phase 3 (in progress) — the `targets/` layer is converted vendor by vendor. Done: STM32 (ARM core and every STM32 HAL_LL module, `manifest/arm_stm32.json`), proven to compile the same sources to the same code as today's CMake build for every STM32 device (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -25,10 +25,12 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `manifest/schema.json` | JSON Schema of the manifest format. |
 | `tools/gen_contract.py` | Writes the generated headers from the contract; `--check` fails if one is out of date. |
 | `tools/apply_source_guards.py` | Adds or checks the source guard in SDK `.c` files. |
+| `tools/gen_pin_map_redirects.py` | Writes or checks the pin-map redirect headers in `targets/<arch>/mikroe/<vendor>/include/msdk_compat/`. |
 | `tools/check_manifests.py` | Validates every manifest (schema, files exist, sources guarded). |
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
+| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/` sources and same code as today's CMake build. `tests/targets/reference/` is the CMake project it compares against. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -100,6 +102,7 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 | `MSDK_CFG_USE_<MODULE>` | no (default `0`) | `0`/`1` | Library Manager selection |
 | `MSDK_CFG_FLATTEN_LEVEL` | no (default `0`) | `0`–`3` | `sdk.flatten_level` |
 | `MSDK_CFG_DRV_TO_HAL` | no (default `0`) | `0`/`1` | `REDUCE_LAYER` (true → 0) |
+| `MSDK_CFG_TP_TSC2003` | no (default `0`) | `0`/`1` | display touch panel: `_MSDK_TFT_TP_` is `__TP_TSC2003__` → 1 |
 
 `<MODULE>` is one of `GPIO`, `UART`, `I2C`, `SPI`, `ADC`, `PWM`, `ONEWIRE`, `CAN`, `DMA`, `RTC`, `RING`.
 
@@ -182,6 +185,7 @@ CI (`.github/workflows/msdkChecks.yaml`) runs these on every pull request that t
 ```sh
 python msdk/tools/gen_contract.py --check
 python msdk/tools/apply_source_guards.py --check
+python msdk/tools/gen_pin_map_redirects.py --check
 python msdk/tools/check_manifests.py
 python msdk/tests/config/run_config_tests.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
 python msdk/tools/profile_gen/generate_profiles.py --check
@@ -190,7 +194,7 @@ python msdk/tests/config/check_profiles.py --cc gcc --cflags="-Wall -Wextra -Wer
 python msdk/tests/config/check_board_headers.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
 ```
 
-The `equivalence` job also runs the CMake oracle and compares it with the Python port (`PHASE2_RESULTS.md`, "How to run").
+The `equivalence` job also runs the CMake oracle and compares it with the Python port (`PHASE2_RESULTS.md`, "How to run"). The `targets` job runs `tests/targets/check_targets.py` for every converted target (`PHASE3_RESULTS.md`, "How to run").
 
 `-Wundef` makes a macro tested in `#if` without being defined an error (Rule 20.9). Any C99 compiler works for the configuration tests; pass a cross compiler with its target flags, e.g. `--cc clang --cflags="--target=arm-none-eabi -Wundef"`.
 
@@ -199,6 +203,7 @@ The `equivalence` job also runs the CMake oracle and compares it with the Python
 - **`include/msdk_legacy_map.h`** defines `code`, vendor and core names (`RENESAS`/`renesas`, `__cortex_m33__`), `MACRO_USAGE_*`, the board's `MikroSDKDriver*` names and `DRV_TO_HAL` from the new configuration, as the CMake `-D` flags did.
 - **The profile's "legacy" section** defines every other `-D` definition the CMake build passes to the HAL_LL libraries (MCU and family names such as `R7FA4M2AD3CFP`, `RA4M2`, variant macros, and the dsPIC core macros).
 - **`tools/profile_gen/` oracle scripts** (`cmake_oracle.cmake`, `oracle.py`, `board_oracle.py`, `check_rules.py`, `check_boards.py`) exist only to prove the port against the CMake build.
+- **`tests/targets/`** compares converted targets with the CMake build.
 - **`MSDK_LEGACY_CMAKE_BUILD`** stays until the CMake build of the SDK is deleted.
 
 These carry reserved identifiers (MISRA C:2012 Rules 21.1 and 21.2) and go away in Phases 3–4.

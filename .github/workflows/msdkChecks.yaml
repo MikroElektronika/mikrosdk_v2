@@ -8,7 +8,9 @@ name: mikroSDK header configuration checks
 #   - the configuration chain behaves as specified (precedence, defaults, #error cases) on gcc and clang;
 #   - the MCU profiles and board headers are up to date, and each one passes the configuration chain;
 #   - equivalence (job "equivalence"): the Python port of the CMake rules gives what today's CMake files
-#     give, for every device and every board + device pair (CMake runs in script mode, no toolchain).
+#     give, for every device and every board + device pair (CMake runs in script mode, no toolchain);
+#   - converted targets (job "targets"): for every device, the header-configured build compiles the
+#     same targets/ sources as today's CMake build, to the same code (clang for ARM, stub MikroC.Core).
 on:
   pull_request:
     paths:
@@ -60,6 +62,9 @@ jobs:
       - name: Source guards present
         run: python msdk/tools/apply_source_guards.py --check
 
+      - name: Pin-map redirects up to date
+        run: python msdk/tools/gen_pin_map_redirects.py --check
+
       - name: Manifests valid
         run: python msdk/tools/check_manifests.py
 
@@ -103,3 +108,40 @@ jobs:
 
       - name: Port equals CMake for every board + device pair
         run: python msdk/tools/profile_gen/check_boards.py --oracle "$RUNNER_TEMP/oracle/board_oracle.json"
+
+  targets:
+    # TRANSITIONAL: removed together with the CMake build.
+    # For every device of each converted target: the header-configured build compiles the same
+    # targets/ sources as today's CMake build, to the same code (msdk/tests/targets/check_targets.py).
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        manifest: [arm_stm32]
+        # About 10 s of CPU per device: 1,291 STM32 devices are split over 4 runners.
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Install clang, Ninja and newlib headers
+        run: sudo apt-get update && sudo apt-get install -y clang ninja-build libnewlib-arm-none-eabi
+
+      - name: Same sources, same code as the CMake build (${{ matrix.manifest }}, shard ${{ matrix.shard }}/4)
+        run: >
+          python msdk/tests/targets/check_targets.py --manifest ${{ matrix.manifest }}
+          --shard ${{ matrix.shard }}/4
+          --cc clang --cmake cmake --ninja ninja --sysroot /usr/lib/arm-none-eabi
+          --out "$RUNNER_TEMP/targets"
+
+      - name: Upload differences
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: targets-${{ matrix.manifest }}-${{ matrix.shard }}
+          path: ${{ runner.temp }}/targets
+          if-no-files-found: ignore

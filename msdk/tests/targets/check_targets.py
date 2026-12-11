@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+"""Prove that a converted HAL_LL target builds the same code as today's CMake build.
+
+For every device whose MCU profile names the given manifest (msdk/manifest/),
+this compares two builds of the targets/ layer:
+
+  reference  today's CMake files, configured with the device's NECTO inputs
+             (msdk/tests/targets/reference/), which write compile_commands.json;
+  new        the header-configured build: the manifest's include folders and
+             sources, a config/ folder selecting the device's profile, and
+             every module the profile says the MCU has switched on.
+
+Checks, per device:
+  1. Selection: the manifest sources whose guard is on are exactly the
+     targets/ sources the reference compiles.
+  2. Code: each of those sources preprocesses (-E -P) to the same text in
+     both builds. Only the order of top-level lines may differ, because the
+     new build includes <stdint.h> earlier (msdk_config.h). Where the text
+     differs otherwise, both builds compile the source (-Os and -O0) and
+     the object files must be byte-identical: today's per-library -D flags
+     become global in the new build, so a translation unit may see extra
+     declarations (e.g. a typedef it does not use) but its code must not
+     change.
+
+MikroC.Core is replaced by empty stub headers in both builds: the
+comparison is about what the SDK selects, not about the core package.
+
+Usage:
+    python msdk/tests/targets/check_targets.py --manifest arm_stm32 \\
+        --cc PATH/clang --cmake PATH/cmake --ninja PATH/ninja [--sysroot DIR] \\
+        [-k TEXT] [--shard I/N] [-j N] [--out DIR [--keep]]
+Exit code 1 if any device differs. With --out, differences are written there.
+
+TRANSITIONAL: deleted together with the CMake build.
+"""
+
+import argparse
+import concurrent.futures
+import difflib
+import json
+import os
+import pathlib
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+SDK_ROOT = HERE.parents[2]
+MSDK = SDK_ROOT / 'msdk'
+REFERENCE = HERE / 'reference'
+CONTRACT = json.loads((MSDK / 'contract' / 'contract.json').read_text(encoding='utf-8'))
+HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
+GUARD_RE = re.compile(r'^#if \(MSDK_LEGACY_CMAKE_BUILD == 1\) \|\| \((.*)\) /\* MSDK_SOURCE_GUARD \*/\s*$', re.M)
+
+# Profile core -> -mcpu. Both builds use the same flags; they only set the
+# compiler's predefined macros.
+CPU = {'CM0': 'cortex-m0', 'CM0PLUS': 'cortex-m0plus', 'CM3': 'cortex-m3', 'CM4': 'cortex-m4',
+       'CM7': 'cortex-m7', 'CM23': 'cortex-m23', 'CM33': 'cortex-m33', 'CM55': 'cortex-m55',
+       'CM85': 'cortex-m85'}
+
+STUB_CONFIG = '''# Stub MikroC.Core: headers only (see check_targets.py).
+if(NOT TARGET MikroC.Core)
+    add_library(MikroC.Core INTERFACE IMPORTED)
+    set_target_properties(MikroC.Core PROPERTIES
+        INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/../../../include")
+endif()
+'''
+STUB_HEADERS = {
+    'core_header.h': '#define FOSC_KHZ_VALUE (100000)\n',
+    'delays.h': '',
+    'mcu.h': '',
+}
+
+
+def norm(p):
+    return os.path.normcase(os.path.abspath(p)).replace('\\', '/')
+
+
+def rel(p):
+    return pathlib.Path(p).resolve().relative_to(SDK_ROOT).as_posix()
+
+
+def make_stub_core(root):
+    (root / 'include').mkdir(parents=True, exist_ok=True)
+    for h, body in STUB_HEADERS.items():
+        (root / 'include' / h).write_text('/* stub MikroC.Core header */\n' + body, encoding='utf-8')
+    cfg = root / 'lib' / 'cmake' / 'MikroC.Core'
+    cfg.mkdir(parents=True, exist_ok=True)
+    (cfg / 'MikroC.CoreConfig.cmake').write_text(STUB_CONFIG, encoding='utf-8')
+
+
+def args_of(entry):
+    if 'arguments' in entry:
+        return list(entry['arguments'])
+    return shlex.split(entry['command'].replace('\\', '/'), posix=True)
+
+
+def strip_output(args):
+    """Compile command without -c, -o FILE and the source file."""
+    out, skip = [], False
+    for a in args[:-1]:
+        if skip:
+            skip = False
+            continue
+        if a in ('-o', '-MF', '-MT', '-MQ'):
+            skip = True
+            continue
+        if a in ('-c', '-MD', '-MMD'):
+            continue
+        out.append(a)
+    return out
+
+
+def machine_flags(args):
+    """The reference command's compiler and target flags: no -D, -I or -isystem."""
+    out, skip = [], False
+    for a in strip_output(args):
+        if skip:
+            skip = False
+            continue
+        if a in ('-isystem', '-I', '-D'):
+            skip = True
+            continue
+        if a.startswith(('-D', '-I', '-isystem')):
+            continue
+        out.append(a)
+    return out
+
+
+def preprocess(args, src, cwd):
+    r = subprocess.run(args + ['-E', '-P', '-w', src], cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        return None, r.stderr.strip()
+    text = re.sub(r'[ \t]+', ' ', r.stdout)
+    return [ln.strip() for ln in text.splitlines() if ln.strip()], ''
+
+
+def compile_object(args, src, cwd, obj, opt):
+    r = subprocess.run(args + [opt, '-c', src, '-o', str(obj)], cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        return None, r.stderr.strip()
+    return obj.read_bytes(), ''
+
+
+def same_objects(ref_args, new_args, src, ref_cwd, work):
+    """Compile the source in both builds at -Os and -O0; None if identical, else why not."""
+    for opt in ('-Os', '-O0'):
+        a, err_a = compile_object(ref_args, src, ref_cwd, work / 'ref.o', opt)
+        b, err_b = compile_object(new_args, src, SDK_ROOT, work / 'new.o', opt)
+        if a is None or b is None:
+            return f'compile failed ({opt}): {(err_a or err_b)[:600]}'
+        if a != b:
+            return f'object code differs ({opt})'
+    return None
+
+
+def profile_values(path):
+    text = path.read_text(encoding='utf-8')
+    has = [m for m in HW_MODULES if re.search(rf'#define MSDK_MCU_HAS_{m} \(1\)', text)]
+    core = re.search(r'#define MSDK_MCU_CORE_(\w+) \(1\)', text).group(1)
+    return has, core
+
+
+def check_device(dev, prof, manifest, guards, args, tmp, stub):
+    key = '|'.join(x for x in (dev['uid'], dev['package'], dev.get('core')) if x)
+    work = tmp / re.sub(r'[^A-Za-z0-9]', '_', key)
+    work.mkdir(parents=True, exist_ok=True)
+    problems = []
+    has, core = profile_values(SDK_ROOT / prof['profile'])
+
+    # --- reference: today's CMake files -> compile_commands.json
+    build = work / 'ref'
+    cmd = [args.cmake, '-G', 'Ninja', f'-DCMAKE_MAKE_PROGRAM={args.ninja}',
+           f'-DCMAKE_TOOLCHAIN_FILE={(REFERENCE / "toolchain-clang-arm.cmake").as_posix()}',
+           f'-DMSDK_TEST_CC={args.cc}', f'-DMSDK_TEST_CPU={CPU[core]}',
+           '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON', f'-DCMAKE_PREFIX_PATH={stub.as_posix()}',
+           f'-DMSDK_ROOT={SDK_ROOT.as_posix()}']
+    if args.sysroot:
+        cmd.append(f'-DMSDK_TEST_SYSROOT={args.sysroot}')
+    cmd += [f'-D{k}={v}' for k, v in dev['sdk_config'].items()]
+    cmd += ['-S', str(REFERENCE), '-B', str(build)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        errs = [ln for ln in (r.stdout + r.stderr).splitlines() if 'Error' in ln]
+        return key, [f'reference configure failed: {errs[:3] or r.stderr[-400:]}'], {}
+    ref = {}
+    for e in json.loads((build / 'compile_commands.json').read_text(encoding='utf-8')):
+        f = norm(os.path.join(e['directory'], e['file']))
+        if f.startswith(norm(SDK_ROOT / 'targets') + '/'):
+            ref[rel(f)] = e
+
+    # --- new: config/ folder for this device
+    cfg = work / 'config'
+    cfg.mkdir(exist_ok=True)
+    (cfg / 'msdk_user_config.h').write_text(
+        ''.join(f'#define MSDK_CFG_USE_{m} (1)\n' for m in has), encoding='utf-8')
+    (cfg / 'msdk_necto_config.h').write_text(
+        f'#ifndef MSDK_CFG_MCU_PROFILE\n#define MSDK_CFG_MCU_PROFILE "{prof["profile"]}"\n#endif\n',
+        encoding='utf-8')
+    machine = machine_flags(args_of(next(iter(ref.values())))) if ref else [args.cc]
+    new_flags = machine + ['-I', str(cfg)] + [x for d in manifest['include_dirs']
+                                              for x in ('-I', str(SDK_ROOT / d))]
+    new_flags += ['-isystem', str(stub / 'include')]
+
+    # 1. Selection: evaluate every guard of the manifest's targets/ sources at once.
+    targets_srcs = [s for s in manifest['sources'] if s.startswith('targets/')]
+    probe = ['#include "msdk_config.h"']
+    for i, s in enumerate(targets_srcs):
+        probe.append(f'#if {guards[s]}\nMSDK_ACTIVE_SOURCE_{i}\n#endif')
+    (work / 'probe.c').write_text('\n'.join(probe) + '\n', encoding='utf-8')
+    lines, err = preprocess(new_flags, str(work / 'probe.c'), SDK_ROOT)
+    if lines is None:
+        return key, [f'config chain failed: {err[:600]}'], {}
+    active = {targets_srcs[int(m.group(1))] for ln in lines for m in [re.fullmatch(r'MSDK_ACTIVE_SOURCE_(\d+)', ln)] if m}
+    for s in sorted(set(ref) - active):
+        problems.append(f'reference compiles {s}, the new build does not')
+    for s in sorted(active - set(ref)):
+        problems.append(f'new build compiles {s}, the reference does not')
+
+    # 2. Code: same preprocessed text, or else byte-identical objects.
+    stats = {'identical': 0, 'reordered': 0, 'same object': 0}
+    for s in sorted(active & set(ref)):
+        e = ref[s]
+        ref_args = strip_output(args_of(e))
+        a, err_a = preprocess(ref_args, str(SDK_ROOT / s), e['directory'])
+        b, err_b = preprocess(new_flags, str(SDK_ROOT / s), SDK_ROOT)
+        if a is None or b is None:
+            problems.append(f'{s}: preprocessing failed: {(err_a or err_b)[:600]}')
+        elif a == b:
+            stats['identical'] += 1
+        elif sorted(a) == sorted(b):
+            stats['reordered'] += 1
+        else:
+            why = same_objects(ref_args, new_flags, str(SDK_ROOT / s), e['directory'], work)
+            if why is None:
+                stats['same object'] += 1
+                kind = 'same-object'
+            else:
+                kind = 'DIFF'
+            # difflib is slow on whole translation units and holds the GIL:
+            # only diff what is reported or written.
+            if kind == 'DIFF' or (args.out and args.keep):
+                d = list(difflib.unified_diff(a, b, 'reference', 'header-config', lineterm='', n=1))
+                if kind == 'DIFF':
+                    changed = sum(1 for ln in d if ln[:1] in '+-' and ln[:3] not in ('+++', '---'))
+                    problems.append(f'{s}: {why}; preprocessed output differs ({changed} lines)')
+                if args.out:
+                    name = f'{kind}__' + re.sub(r'[^A-Za-z0-9]', '_', key) + '__' + s.replace('/', '__') + '.diff'
+                    (pathlib.Path(args.out) / name).write_text('\n'.join(d) + '\n', encoding='utf-8')
+    if not args.keep:
+        shutil.rmtree(work, ignore_errors=True)
+    return key, problems, stats
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('--manifest', required=True, help='manifest name, e.g. arm_stm32')
+    parser.add_argument('--cc', required=True, help='clang with the ARM backend')
+    parser.add_argument('--cmake', default='cmake')
+    parser.add_argument('--ninja', default='ninja')
+    parser.add_argument('--sysroot', help='arm-none-eabi C library headers, if clang does not find them')
+    parser.add_argument('-k', dest='only', help='only devices whose uid contains this text')
+    parser.add_argument('-j', type=int, default=os.cpu_count() or 4)
+    parser.add_argument('--shard', help='I/N: check only every N-th device, starting at the I-th (CI)')
+    parser.add_argument('--out', help='write .diff files for differing sources here')
+    parser.add_argument('--keep', action='store_true', help='keep the per-device work folders')
+    args = parser.parse_args()
+    args.cc = shutil.which(args.cc) or args.cc
+    args.cmake = shutil.which(args.cmake) or args.cmake
+    args.ninja = shutil.which(args.ninja) or args.ninja
+    if args.out:
+        pathlib.Path(args.out).mkdir(parents=True, exist_ok=True)
+
+    manifest = json.loads((MSDK / 'manifest' / f'{args.manifest}.json').read_text(encoding='utf-8'))
+    guards = {}
+    for s in manifest['sources']:
+        m = GUARD_RE.search((SDK_ROOT / s).read_text(encoding='utf-8'))
+        if not m:
+            raise SystemExit(f'{s}: no MSDK source guard')
+        guards[s] = m.group(1)
+
+    index = json.loads((MSDK / 'profiles' / 'index.json').read_text(encoding='utf-8'))
+    profiles = {(p['uid'], p['package'], p.get('core')): p for p in index['profiles']
+                if p['manifest'] == args.manifest}
+    devices = json.loads((MSDK / 'tools' / 'profile_gen' / 'devices.json').read_text(encoding='utf-8'))['devices']
+    jobs = [(d, profiles[(d['uid'], d['package'], d.get('core'))]) for d in devices
+            if (d['uid'], d['package'], d.get('core')) in profiles and (not args.only or args.only in d['uid'])]
+    if args.shard:
+        i, n = (int(x) for x in args.shard.split('/'))
+        jobs = jobs[i - 1::n]
+    if not jobs:
+        raise SystemExit('no devices selected')
+
+    failed = {}
+    totals = {}
+    with tempfile.TemporaryDirectory(prefix='msdk_targets_') as tmp:
+        tmp = pathlib.Path(args.out) / 'work' if args.keep and args.out else pathlib.Path(tmp)
+        stub = tmp / 'stub_core'
+        make_stub_core(stub)
+
+        def run(d, p):
+            return check_device(d, p, manifest, guards, args, tmp, stub)
+
+        # The first device alone: its configure writes the shared flatten_me.h
+        # into the source tree (see reference/cmake/utils.cmake).
+        def record(n, result):
+            key, problems, stats = result
+            for k, v in stats.items():
+                totals[k] = totals.get(k, 0) + v
+            if problems:
+                failed[key] = problems
+                print(f'FAIL  {key}: {problems[0][:300]}', flush=True)
+            if n % 100 == 0:
+                print(f'{n}/{len(jobs)}', flush=True)
+
+        record(1, run(*jobs[0]))
+        with concurrent.futures.ThreadPoolExecutor(args.j) as pool:
+            futs = [pool.submit(run, d, p) for d, p in jobs[1:]]
+            for n, fut in enumerate(concurrent.futures.as_completed(futs), 2):
+                record(n, fut.result())
+    for key in sorted(failed)[:20]:
+        print(f'FAIL  {key}')
+        for p in failed[key][:8]:
+            print(f'    {p}')
+    print('sources compared: ' + ', '.join(f'{v} {k}' for k, v in totals.items()))
+    print(f'{len(jobs) - len(failed)} of {len(jobs)} devices identical, {len(failed)} differ')
+    return 1 if failed else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

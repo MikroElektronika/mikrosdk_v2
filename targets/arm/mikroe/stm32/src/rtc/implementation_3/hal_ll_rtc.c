@@ -42,6 +42,9 @@
  */
 
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_STM32 == 1) && (MSDK_CFG_USE_RTC == 1) && (MSDK_IMPL_RTC == 3)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rtc.h"
 #include "delays.h"
 
@@ -345,3 +348,4 @@ void hal_ll_rtc_system_reset() {
     write_reg( registers.iwdg_kr, WDG_LAUNCH );
     Delay_100ms();
 }
+#endif /* MSDK_SOURCE_GUARD */

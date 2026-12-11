@@ -186,7 +186,6 @@
 #define STM32F205xx 1
 #define STM32F20x 1
 #define STM32F2xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_STM32F205RB_64LQFP_H */

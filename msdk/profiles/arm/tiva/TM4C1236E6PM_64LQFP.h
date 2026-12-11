@@ -173,7 +173,6 @@
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
 #define TM4C123 1
 #define TM4C1236E6PM 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_TM4C1236E6PM_64LQFP_H */

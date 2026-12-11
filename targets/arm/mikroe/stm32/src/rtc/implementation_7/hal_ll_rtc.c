@@ -40,6 +40,9 @@
  * @file  hal_ll_rtc.c
  * @brief RTC HAL LOW LEVEL layer implementation.
  */
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_STM32 == 1) && (MSDK_CFG_USE_RTC == 1) && (MSDK_IMPL_RTC == 7)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rtc.h"
 #include "delays.h"
 
@@ -282,3 +285,4 @@ void hal_ll_rtc_system_reset() {
     write_reg( registers.iwdg_kr, SOFTWARE_RESET_KEY );
     Delay_ms(1000);
 }
+#endif /* MSDK_SOURCE_GUARD */

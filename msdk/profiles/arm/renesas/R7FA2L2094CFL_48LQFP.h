@@ -173,7 +173,6 @@
 #define R7FA2L2094CFL 1
 #define RA2 1
 #define RA2L2 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_R7FA2L2094CFL_48LQFP_H */

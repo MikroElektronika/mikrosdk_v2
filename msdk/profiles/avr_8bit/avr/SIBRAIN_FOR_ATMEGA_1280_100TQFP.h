@@ -162,7 +162,6 @@
 #define HAL_LL_SPI1_STATUS_REG_ADDRESS HAL_LL_SPI1_SPSR_REG_ADDRESS
 #define HAS_ADC_MUX5_BIT 1
 #define __ATMEGA__ 1
-#define __TFT_NON_TSC2003__ 1
 #define __avr_8_bit__ 1
 #define __avr__ 1
 #define __hal_ll_spi_master_subset_atmega__ 1

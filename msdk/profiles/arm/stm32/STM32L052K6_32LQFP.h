@@ -184,7 +184,6 @@
 #define STM32L052xx 1
 #define STM32L05x 1
 #define STM32L0xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_STM32L052K6_32LQFP_H */

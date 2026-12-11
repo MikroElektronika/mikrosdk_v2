@@ -189,7 +189,6 @@
 #define STM32F207xx 1
 #define STM32F20x 1
 #define STM32F2xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_EASYMX_PRO_V7_FOR_STM32_MCUCARD_WITH_STM32F207VGT6_100LQFP_H */

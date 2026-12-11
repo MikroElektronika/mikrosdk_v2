@@ -164,7 +164,6 @@
 #define MK65FN2M0VMI18 1
 #define UART_STOP_BIT_NUMBER_SELECT 1
 #define __MKX_RCC__ 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 #define __mk__ 1
 /* Not a macro name, left out: CMake passes -Dhal_ll_rtc.h */

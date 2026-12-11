@@ -186,7 +186,6 @@
 #define STM32L471xx 1
 #define STM32L47x 1
 #define STM32L4xx 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 
 #endif /* MSDK_PROFILE_STM32L471RG_64LQFP_H */

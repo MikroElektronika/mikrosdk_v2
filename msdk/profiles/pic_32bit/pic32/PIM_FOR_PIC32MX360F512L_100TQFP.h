@@ -180,7 +180,6 @@
 #define PIC32MXxx 1
 #define PIC32xx 1
 #define SPI_BAUD_REG_9_BIT_RESOLUTION 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_gpio_subset_1__ 1
 #define __pic32__ 1
 #define interrupt_case_1 1

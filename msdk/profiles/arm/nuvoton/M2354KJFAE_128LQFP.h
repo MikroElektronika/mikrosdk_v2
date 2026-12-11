@@ -164,7 +164,6 @@
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
 #define M2354KJ 1
 #define M2354KJFAE 1
-#define __TFT_NON_TSC2003__ 1
 #define __cortex_not_supported__ 1
 
 #endif /* MSDK_PROFILE_M2354KJFAE_128LQFP_H */

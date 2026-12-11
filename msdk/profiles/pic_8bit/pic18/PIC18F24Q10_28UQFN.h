@@ -170,7 +170,6 @@
 #define MACRO_USAGE_PPS 1
 #define PIC18F24Q10 1
 #define _I2C_BRG_FORMULA_ALTERNATE_ 1
-#define __TFT_NON_TSC2003__ 1
 #define __hal_ll_core_subimplementation_2__ 1
 #define __hal_ll_gpio_subset_1__ 1
 #define __hal_ll_pps_i2c_in_out__ 1
