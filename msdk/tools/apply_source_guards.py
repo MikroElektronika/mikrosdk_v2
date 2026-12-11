@@ -34,6 +34,7 @@ GUARD_MARK = '/* MSDK_SOURCE_GUARD */'
 RENESAS = '(MSDK_MCU_VENDOR_RENESAS == 1)'
 STM32 = '(MSDK_MCU_VENDOR_STM32 == 1)'
 NXP = '(MSDK_MCU_VENDOR_NXP == 1)'
+TIVA = '(MSDK_MCU_VENDOR_TIVA == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -132,6 +133,26 @@ GUARDS = {
     **impl_guards(NXP, 'RTC', 'RTC', 'targets/arm/mikroe/nxp/src/rtc/implementation_{}/hal_ll_rtc.c', 1),
     'targets/arm/mikroe/nxp/src/one_wire/hal_ll_one_wire.c':
         NXP + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # TI Tiva C core port: every Tiva device is Cortex-M4.
+    'targets/arm/mikroe/core/src/tiva/m4/hal_ll_core_port.c':
+        TIVA + ' && (MSDK_MCU_CORE_CM4 == 1)',
+
+    # TI Tiva C low level. One pin-map folder per module (no variants).
+    # RTC: implementation 1 for TM4C129, 2 for TM4C123[137BG].
+    'targets/arm/mikroe/tiva/src/gpio/hal_ll_gpio.c':
+        TIVA,
+    **impl_guards(TIVA, 'GPIO', None, 'targets/arm/mikroe/tiva/src/gpio/implementation_{}/hal_ll_gpio_port.c', 1),
+    **impl_guards(TIVA, 'UART', 'UART', 'targets/arm/mikroe/tiva/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(TIVA, 'I2C', 'I2C', 'targets/arm/mikroe/tiva/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(TIVA, 'SPI', 'SPI', 'targets/arm/mikroe/tiva/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(TIVA, 'PWM', 'PWM', 'targets/arm/mikroe/tiva/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(TIVA, 'ADC', 'ADC', 'targets/arm/mikroe/tiva/src/adc/implementation_{}/hal_ll_adc.c', 1),
+    **impl_guards(TIVA, 'CAN', 'CAN', 'targets/arm/mikroe/tiva/src/can/implementation_{}/hal_ll_can.c', 1),
+    **impl_guards(TIVA, 'DMA', 'DMA', 'targets/arm/mikroe/tiva/src/dma/implementation_{}/hal_ll_dma.c', 1),
+    **impl_guards(TIVA, 'RTC', 'RTC', 'targets/arm/mikroe/tiva/src/rtc/implementation_{}/hal_ll_rtc.c', 2),
+    'targets/arm/mikroe/tiva/src/one_wire/hal_ll_one_wire.c':
+        TIVA + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',
