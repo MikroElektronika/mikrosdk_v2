@@ -37,6 +37,7 @@ NXP = '(MSDK_MCU_VENDOR_NXP == 1)'
 TIVA = '(MSDK_MCU_VENDOR_TIVA == 1)'
 SAM = '(MSDK_MCU_VENDOR_SAM == 1)'
 TOSHIBA = '(MSDK_MCU_VENDOR_TOSHIBA == 1)'
+NUVOTON = '(MSDK_MCU_VENDOR_NUVOTON == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -197,6 +198,22 @@ GUARDS = {
     **impl_guards(TOSHIBA, 'ADC', 'ADC', 'targets/arm/mikroe/toshiba/src/adc/implementation_{}/hal_ll_adc.c', 1),
     'targets/arm/mikroe/toshiba/src/one_wire/hal_ll_one_wire.c':
         TOSHIBA + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # Nuvoton core port: every supported Nuvoton (M2354) is Cortex-M23.
+    'targets/arm/mikroe/core/src/nuvoton/m23/hal_ll_core_port.c':
+        NUVOTON + ' && (MSDK_MCU_CORE_CM23 == 1)',
+
+    # Nuvoton low level: one implementation and one pin-map variant per module.
+    'targets/arm/mikroe/nuvoton/src/gpio/hal_ll_gpio.c':
+        NUVOTON,
+    **impl_guards(NUVOTON, 'GPIO', None, 'targets/arm/mikroe/nuvoton/src/gpio/implementation_{}/hal_ll_gpio_port.c', 1),
+    **impl_guards(NUVOTON, 'UART', 'UART', 'targets/arm/mikroe/nuvoton/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(NUVOTON, 'I2C', 'I2C', 'targets/arm/mikroe/nuvoton/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(NUVOTON, 'SPI', 'SPI', 'targets/arm/mikroe/nuvoton/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(NUVOTON, 'PWM', 'PWM', 'targets/arm/mikroe/nuvoton/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(NUVOTON, 'ADC', 'ADC', 'targets/arm/mikroe/nuvoton/src/adc/implementation_{}/hal_ll_adc.c', 1),
+    'targets/arm/mikroe/nuvoton/src/one_wire/hal_ll_one_wire.c':
+        NUVOTON + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',
