@@ -41,6 +41,9 @@
  * @brief GPIO HAL LOW LEVEL ported layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_GIGADEVICE == 1) && (MSDK_IMPL_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio_port.h"
 #include "hal_ll_rcu.h"
 
@@ -345,3 +348,4 @@ static void _hal_ll_gpio_config_pin_alternate_enable( uint32_t module_pin, uint3
     hal_ll_gpio_config( ( uint32_t*)port_ptr, hal_ll_gpio_pin_mask( pin_name ), module_config );
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

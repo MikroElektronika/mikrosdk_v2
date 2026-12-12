@@ -41,6 +41,9 @@
  * @brief Low level HAL ADC source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_GIGADEVICE == 1) && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_adc.h"
 #include "hal_ll_gpio.h"
 #include "hal_ll_adc_pin_map.h"
@@ -525,3 +528,4 @@ static void hal_ll_adc_init( hal_ll_adc_hw_specifics_map_t *map ) {
     hal_ll_adc_hw_init(( hal_ll_adc_base_handle_t *)map->base, map->resolution );
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
