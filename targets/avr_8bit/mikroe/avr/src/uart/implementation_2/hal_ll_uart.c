@@ -41,6 +41,9 @@
  * @brief UART HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_AVR == 1) && (MSDK_CFG_USE_UART == 1) && (MSDK_IMPL_UART == 2)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio.h"
 #include "hal_ll_core.h"
 #include "hal_ll_uart.h"
@@ -1186,3 +1189,4 @@ static void hal_ll_uart_init( hal_ll_uart_hw_specifics_map_t *map ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

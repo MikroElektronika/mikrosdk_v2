@@ -42,6 +42,7 @@ ADI = '(MSDK_MCU_VENDOR_ADI == 1)'
 PIC32 = '(MSDK_MCU_VENDOR_PIC32 == 1)'
 DSPIC = '(MSDK_MCU_VENDOR_DSPIC == 1)'
 PIC18 = '(MSDK_MCU_VENDOR_PIC18 == 1)'
+AVR = '(MSDK_MCU_VENDOR_AVR == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -325,6 +326,24 @@ GUARDS = {
     **impl_guards(PIC18, 'DMA', 'DMA', 'targets/pic_8bit/mikroe/pic18/src/dma/implementation_{}/hal_ll_dma.c', 2),
     'targets/pic_8bit/mikroe/pic18/src/one_wire/hal_ll_one_wire.c':
         PIC18 + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # AVR core layer (core/src/hal_ll_core.c is not compiled by CMake either).
+    'targets/avr_8bit/mikroe/core/src/implementation_1/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_AVR8 == 1) && (MSDK_IMPL_CORE == 1)',
+    'targets/avr_8bit/mikroe/core/src/implementation_2/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_AVR8 == 1) && (MSDK_IMPL_CORE == 2)',
+
+    # AVR low level.
+    **impl_guards(AVR, 'GPIO', None, 'targets/avr_8bit/mikroe/avr/src/gpio/implementation_{}/hal_ll_gpio.c', 1),
+    'targets/avr_8bit/mikroe/avr/src/gpio/implementation_1/subimplementation_1/hal_ll_gpio_port.c':
+        AVR + ' && (MSDK_IMPL_GPIO == 1) && (MSDK_SUBIMPL_GPIO == 1)',
+    **impl_guards(AVR, 'UART', 'UART', 'targets/avr_8bit/mikroe/avr/src/uart/implementation_{}/hal_ll_uart.c', 2),
+    **impl_guards(AVR, 'I2C', 'I2C', 'targets/avr_8bit/mikroe/avr/src/i2c/implementation_{}/hal_ll_i2c_master.c', 3),
+    **impl_guards(AVR, 'SPI', 'SPI', 'targets/avr_8bit/mikroe/avr/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(AVR, 'PWM', 'PWM', 'targets/avr_8bit/mikroe/avr/src/tim/implementation_{}/hal_ll_tim.c', 3),
+    **impl_guards(AVR, 'ADC', 'ADC', 'targets/avr_8bit/mikroe/avr/src/adc/implementation_{}/hal_ll_adc.c', 2),
+    'targets/avr_8bit/mikroe/avr/src/one_wire/hal_ll_one_wire.c':
+        AVR + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',

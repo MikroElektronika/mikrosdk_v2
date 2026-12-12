@@ -41,6 +41,9 @@
  * @brief CORE HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_ARCH_AVR8 == 1) && (MSDK_IMPL_CORE == 2)) /* MSDK_SOURCE_GUARD */
+
 #include "mcu_definitions.h"
 #include "hal_ll_core_defines.h"
 #include "hal_ll_bit_control.h"
@@ -66,3 +69,4 @@ void hal_ll_core_disable_irq(uint8_t IRQn) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

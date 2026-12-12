@@ -41,6 +41,9 @@
  * @brief TIMER HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_AVR == 1) && (MSDK_CFG_USE_PWM == 1) && (MSDK_IMPL_PWM == 3)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_tim.h"
 #include "hal_ll_gpio.h"
 #include "hal_ll_tim_pin_map.h"
@@ -904,3 +907,4 @@ static inline void ptr_function_timer_counter_set_duty_ch_d( hal_ll_tim_base_han
     }
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
