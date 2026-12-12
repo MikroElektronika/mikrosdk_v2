@@ -106,7 +106,7 @@ The first architecture other than ARM.
 | File list: 24 include folders, 23 sources. The per-MCU PPS connection header (about 190 folders) is reached through the Phase 1 redirect `msdk/compat/hal_ll_pps_connection_defs.h` and the profile's `MSDK_PPS_CONNECTION_DEFS_HEADER`; no pin-map redirects are needed | `msdk/manifest/pic_32bit_pic32.json` |
 | `check_targets.py` takes the toolchain from the manifest's architecture: clang for `arm_*`, Microchip XC32 for `pic_32bit_*` (new `reference/toolchain-xc32.cmake`, NECTO's XC32 flags). The stub MikroC.Core now also exports `OSC_KHZ`, as the real package does (`INTERFACE_COMPILE_DEFINITIONS`); the PIC32 clock macros need it | `msdk/tests/targets/` |
 | CMake typo fixed in the PIC32 I2C library (finding 12), and the Phase 2 rule that copied it | `targets/pic_32bit/mikroe/pic32/src/i2c/CMakeLists.txt`, `msdk/tools/profile_gen/rules/pic32.py` |
-| CI: `pic_32bit_pic32` in the `targets` job, 4 shards, with Microchip's free XC32 v6.00 for Linux (downloaded, SHA-256 checked, cached). Each check compares both builds with the same compiler, so the version need not match NECTO's (v4.35) | `.github/workflows/msdkChecks.yaml` |
+| CI: `pic_32bit_pic32` in the `targets` job, 4 shards, with Microchip's free XC32 v6.00 for Linux (downloaded, SHA-256 checked, cached). XC32 v5 and newer ship without PIC32MX/MZ device files, so CI also downloads Microchip's device packs (PIC32MX, PIC32MZ-EC, PIC32MZ-EF; Apache 2.0) and passes them with `check_targets.py --dfp`. Three MCUs with a trailing B (bootloader variants, e.g. PIC32MX270F256DB) are not in the packs and use the base device. Each check compares both builds with the same compiler, so the version need not match NECTO's (v4.35) | `.github/workflows/msdkChecks.yaml` |
 
 ## How the check works
 
@@ -172,7 +172,8 @@ python msdk/tools/check_manifests.py
 python msdk/tests/targets/check_targets.py --manifest arm_stm32 \
     --cc <clang> --cmake <cmake> --ninja <ninja> [--sysroot <arm-none-eabi headers>] \
     [-k TEXT] [-j N] [--out DIR [--keep]]
-python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc <xc32-gcc> --cmake <cmake> --ninja <ninja>
+python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc <xc32-gcc> --cmake <cmake> --ninja <ninja> \
+    [--dfp <folder with unpacked device packs>]   # needed for XC32 v5 and newer
 ```
 
 For `arm_*` manifests `--cc` must be a clang with the ARM backend; for `pic_32bit_*` it is Microchip's `xc32-gcc` (NECTO: `packages/compilers/xc32/XC32/bin/xc32-gcc.exe`). NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
