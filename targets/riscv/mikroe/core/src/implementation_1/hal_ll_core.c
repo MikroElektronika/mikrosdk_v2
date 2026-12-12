@@ -41,6 +41,9 @@
  * @brief This file contains all CORE functionalities for RISC-V chips.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_ARCH_RISCV == 1) && (MSDK_IMPL_CORE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_core_defines.h"
 #include "hal_ll_core_port.h"
 #include "hal_ll_bit_control.h"
@@ -75,3 +78,4 @@ void hal_ll_core_set_priority_irq( uint8_t IRQn, uint8_t IRQn_priority )
     hal_ll_core_port_eclic_set_priority_irq( IRQn, IRQn_priority );
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

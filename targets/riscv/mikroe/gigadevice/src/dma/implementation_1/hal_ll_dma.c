@@ -41,6 +41,9 @@
  * @brief DMA HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_GIGADEVICE == 1) && (MSDK_CFG_USE_DMA == 1) && (MSDK_IMPL_DMA == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rcu.h"
 #include "hal_ll_dma.h"
 #include "hal_ll_gpio.h"
@@ -617,3 +620,4 @@ static inline uint32_t hal_ll_dma_get_reg_value_priority( hal_ll_dma_priority_t 
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

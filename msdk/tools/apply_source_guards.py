@@ -43,6 +43,7 @@ PIC32 = '(MSDK_MCU_VENDOR_PIC32 == 1)'
 DSPIC = '(MSDK_MCU_VENDOR_DSPIC == 1)'
 PIC18 = '(MSDK_MCU_VENDOR_PIC18 == 1)'
 AVR = '(MSDK_MCU_VENDOR_AVR == 1)'
+GIGADEVICE = '(MSDK_MCU_VENDOR_GIGADEVICE == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -344,6 +345,28 @@ GUARDS = {
     **impl_guards(AVR, 'ADC', 'ADC', 'targets/avr_8bit/mikroe/avr/src/adc/implementation_{}/hal_ll_adc.c', 2),
     'targets/avr_8bit/mikroe/avr/src/one_wire/hal_ll_one_wire.c':
         AVR + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # RISC-V core layer (core/src/hal_ll_core.c is not compiled by CMake either).
+    'targets/riscv/mikroe/core/src/implementation_1/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_RISCV == 1) && (MSDK_IMPL_CORE == 1)',
+    'targets/riscv/mikroe/core/src/implementation_2/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_RISCV == 1) && (MSDK_IMPL_CORE == 2)',
+    'targets/riscv/mikroe/core/src/gigadevice/bumblebee/hal_ll_core_port.c':
+        GIGADEVICE,
+
+    # GigaDevice GD32VF (RISC-V) low level: one implementation per module.
+    'targets/riscv/mikroe/gigadevice/src/gpio/hal_ll_gpio.c': GIGADEVICE,
+    **impl_guards(GIGADEVICE, 'GPIO', None, 'targets/riscv/mikroe/gigadevice/src/gpio/implementation_{}/hal_ll_gpio_port.c', 1),
+    **impl_guards(GIGADEVICE, 'UART', 'UART', 'targets/riscv/mikroe/gigadevice/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(GIGADEVICE, 'I2C', 'I2C', 'targets/riscv/mikroe/gigadevice/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(GIGADEVICE, 'SPI', 'SPI', 'targets/riscv/mikroe/gigadevice/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(GIGADEVICE, 'PWM', 'PWM', 'targets/riscv/mikroe/gigadevice/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(GIGADEVICE, 'ADC', 'ADC', 'targets/riscv/mikroe/gigadevice/src/adc/implementation_{}/hal_ll_adc.c', 1),
+    **impl_guards(GIGADEVICE, 'CAN', 'CAN', 'targets/riscv/mikroe/gigadevice/src/can/implementation_{}/hal_ll_can.c', 1),
+    **impl_guards(GIGADEVICE, 'DMA', 'DMA', 'targets/riscv/mikroe/gigadevice/src/dma/implementation_{}/hal_ll_dma.c', 1),
+    **impl_guards(GIGADEVICE, 'RTC', 'RTC', 'targets/riscv/mikroe/gigadevice/src/rtc/implementation_{}/hal_ll_rtc.c', 1),
+    'targets/riscv/mikroe/gigadevice/src/one_wire/hal_ll_one_wire.c':
+        GIGADEVICE + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',

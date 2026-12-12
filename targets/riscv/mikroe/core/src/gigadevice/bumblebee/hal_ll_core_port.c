@@ -42,6 +42,9 @@
  * @note  Refers to all BumbleBee RISC-V core chips.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_GIGADEVICE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_core_defines.h"
 #include "hal_ll_bit_control.h"
 
@@ -141,3 +144,4 @@ void hal_ll_core_port_eclic_priority_group_set( uint32_t prigroup ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

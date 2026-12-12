@@ -2,7 +2,7 @@
 
 Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
 
-**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba, Nuvoton and ADI are done (every ARM vendor), and PIC32, dsPIC/PIC24, PIC18 and AVR.
+**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba, Nuvoton and ADI are done (every ARM vendor), and PIC32, dsPIC/PIC24, PIC18, AVR and RISC-V. RX is left.
 
 | Target | Manifest | Devices | Result |
 |---|---|---|---|
@@ -18,6 +18,7 @@ Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to 
 | Microchip dsPIC30/dsPIC33/PIC24 (16-bit) | `msdk/manifest/pic_16bit_dspic.json` | 921 | ✅ all identical (after fixing an ADC register layout bug, finding 14) |
 | Microchip PIC18 (8-bit) | `msdk/manifest/pic_8bit_pic18.json` | 717 | ✅ all identical |
 | Microchip AVR (8-bit) | `msdk/manifest/avr_8bit_avr.json` | 202 | ✅ all identical, checked with avr-gcc; not usable in NECTO before the mikroC iteration (finding 19) |
+| GigaDevice GD32VF103 (RISC-V) | `msdk/manifest/riscv_gigadevice.json` | 15 | ✅ all identical |
 
 Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
 
@@ -139,6 +140,15 @@ The first architecture other than ARM.
 | `check_targets.py`: avr-gcc for `avr_8bit_*` (new `reference/toolchain-gcc-avr.cmake`), standing in for mikroC, the only compiler NECTO offers for AVR. A new `--define` option adds a macro to both builds, so the code that mikroC's macros select is compared too | `msdk/tests/targets/` |
 | CI: `avr_8bit_avr` in the `targets` job, with Ubuntu's `gcc-avr` and mikroC's macros | `.github/workflows/msdkChecks.yaml` |
 
+## What was added (RISC-V)
+
+| Item | Where |
+|---|---|
+| Source guards on 14 sources: RISC-V core (2 implementations; every device uses 1) and the Bumblebee core port, GPIO (2 files), UART, I2C, SPI, PWM, ADC, CAN, DMA, RTC, one-wire. One implementation per module | `msdk/tools/apply_source_guards.py`, sources under `targets/riscv/mikroe/` |
+| File list: 27 include folders, 20 sources. Each module has a single pin-map variant, so its `implementation_1` folder goes straight on the include path and no redirects are needed | `msdk/manifest/riscv_gigadevice.json` |
+| `check_targets.py`: GCC or clang for `riscv_*` (new `reference/toolchain-riscv.cmake`, NECTO's RISC-V flags). The stub MikroC.Core also has `rcu_typedef.h`, which the real RISC-V core package provides | `msdk/tests/targets/` |
+| CI: `riscv_gigadevice` in the `targets` job, with Ubuntu's clang and picolibc's RISC-V headers | `.github/workflows/msdkChecks.yaml` |
+
 ## How the check works
 
 For every device whose profile names the manifest, `check_targets.py` builds two versions of the `targets/` layer:
@@ -179,6 +189,8 @@ MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `
 | AVR: selection and code, every device + package (`check_targets.py --manifest avr_8bit_avr`, avr-gcc 5.4 from XC8 v2.46) | ✅ 202 of 202 devices: the same sources, and of 1,818 source comparisons 404 preprocess identically and 1,414 identically apart from line order; no object comparison was needed. A wrong I2C guard and a wrong SPI register in a profile are both caught on ATXMEGA128A1U and ATMEGA328PB. |
 | AVR: the same with mikroC's macros (`--define __MIKROC__ --define __MIKROC_AI__ --define __MIKROC_AI_FOR_AVR__`) | ✅ 202 of 202 devices, with the same counts. 11 minutes on 8 cores. |
 | AVR: link test | Not possible: there is no AVR project without mikroC. |
+| RISC-V: selection and code, every device + package (`check_targets.py --manifest riscv_gigadevice`), with both compilers NECTO offers: GCC 10.2 and Clang 18 | ✅ 15 of 15 devices with each: the same sources, and of 195 source comparisons 105 preprocess identically and 90 identically apart from line order; no object comparison was needed. 20 seconds. A wrong DMA guard and a wrong MCU definitions header in a profile are both caught on GD32VF103VBT6. |
+| RISC-V: every source of the manifest compiled for GD32VF103VBT6 with GCC 10.2, all modules on, stub MikroC.Core | ✅ 20 of 20 compile. Not linked: this PC has no RISC-V MikroC.Core. |
 | Renesas RA: Phase 0 example (RA4M2, Clang, linked) with the extended file list | ✅ Builds and links; `-Os` size unchanged from Phase 0 (text 9,446, data 375, bss 1,516): the added modules are off and cost nothing. |
 | The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
 | Config tests | 31 of 31 pass |
@@ -208,6 +220,7 @@ Locally the check runs with NECTO's Clang 18 (LLVM Embedded Toolchain for Arm). 
 17. **PIC18 projects must call `preinit()`.** On parts with vectored interrupts (PIC18F47K42), the interrupt handlers link only if the configuration bit `MVECEN` is off. MikroC.Core sets it in the object file that holds `preinit()`, so without that call XC8 reports that `UART_IRQHandler` "does not service any interrupt sources". The `main()` NECTO generates already calls it.
 18. **Unused macro.** The PIC18 DMA CMake file defines `HAL_LL_DMA_GPR_END_ADDRESS`, but no source uses it. The profiles reproduce it.
 19. **AVR works only with mikroC, so the new build cannot be used for it yet.** In the NECTO database, all 202 AVR device + package combinations support mikroC for AVR and nothing else. The sources depend on it: on ATMEGA328PB and ATXMEGA128A1U, avr-gcc rejects every source the devices use except the GPIO port file, mostly because of mikroC's `asm` syntax and `->` on structs. This conversion makes the AVR sources ready, and the checks show that the selection and the preprocessed code match today's build. It has not been compiled with mikroC. AVR projects can move to the new build in the mikroC iteration, once mikroC is shown to handle the computed `#include` (decision 6 in `HANDOFF.md`).
+20. **The `targets/` check does not cover `HAL_LL_ADC_RESOLUTION_CMAKE` on RISC-V.** It only sets the enum constant `HAL_LL_ADC_RESOLUTION_DEFAULT`, which no RISC-V `targets/` source reads, so a wrong value gives the same objects here. The Phase 2 rules check compares the value itself with CMake's. The matching DRV value (`ANALOG_IN_RESOLUTION_CMAKE`) is used in `drv_analog_in.c`, so the Phase 4 check has to cover it.
 
 ## How to run
 
@@ -225,9 +238,10 @@ python msdk/tests/targets/check_targets.py --manifest pic_8bit_pic18 --cc <xc8-c
     [--dfp <folder with unpacked device packs>]   # needed for XC8 v4 and newer
 python msdk/tests/targets/check_targets.py --manifest avr_8bit_avr --cc <avr-gcc> --cmake <cmake> --ninja <ninja> \
     [--define __MIKROC__ --define __MIKROC_AI__ --define __MIKROC_AI_FOR_AVR__]   # compare the code mikroC would see
+python msdk/tests/targets/check_targets.py --manifest riscv_gigadevice --cc <riscv32-unknown-elf-gcc> --cmake <cmake> --ninja <ninja>
 ```
 
-For `arm_*` manifests `--cc` must be a clang with the ARM backend; for `pic_32bit_*` it is Microchip's `xc32-gcc` (NECTO: `packages/compilers/xc32/XC32/bin/xc32-gcc.exe`), for `pic_16bit_*` `xc16-gcc` (`packages/compilers/xc16/XC16/bin/xc16-gcc.exe`), for `pic_8bit_*` `xc8-cc` (`packages/compilers/xc8/XC8/bin/xc8-cc.exe`), and for `avr_8bit_*` any `avr-gcc` with avr-libc (`packages/compilers/xc8/XC8/avr/bin/avr-gcc.exe`). NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
+For `arm_*` manifests `--cc` must be a clang with the ARM backend; for `pic_32bit_*` it is Microchip's `xc32-gcc` (NECTO: `packages/compilers/xc32/XC32/bin/xc32-gcc.exe`), for `pic_16bit_*` `xc16-gcc` (`packages/compilers/xc16/XC16/bin/xc16-gcc.exe`), for `pic_8bit_*` `xc8-cc` (`packages/compilers/xc8/XC8/bin/xc8-cc.exe`), and for `avr_8bit_*` any `avr-gcc` with avr-libc (`packages/compilers/xc8/XC8/avr/bin/avr-gcc.exe`). For `riscv_*` it is RISC-V GCC (`packages/compilers/gcc/riscv/riscv32-unknown-elf-gcc/bin/riscv32-unknown-elf-gcc.exe`), or a clang with the RISC-V backend plus `--sysroot` (the GCC package's `riscv-none-embed` folder, or `/usr/lib/picolibc/riscv64-unknown-elf` on Debian/Ubuntu). NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
 
 To convert the next vendor:
 
