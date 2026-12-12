@@ -119,7 +119,8 @@ jobs:
       fail-fast: false
       matrix:
         # About 10 s of CPU per device (2 cores per runner): large targets are split into shards.
-        # toolchain: clang (ARM) or xc32 (PIC32: Microchip XC32, downloaded below).
+        # toolchain: clang (ARM), xc32 (PIC32) or xc8 (PIC18): Microchip's, downloaded below.
+        # dsPIC/PIC24 is not here: XC16 for Linux comes only as an installer with a licence prompt.
         include:
           - { manifest: arm_stm32, shard: 1, shards: 4 }
           - { manifest: arm_stm32, shard: 2, shards: 4 }
@@ -137,6 +138,10 @@ jobs:
           - { manifest: pic_32bit_pic32, shard: 2, shards: 4, toolchain: xc32 }
           - { manifest: pic_32bit_pic32, shard: 3, shards: 4, toolchain: xc32 }
           - { manifest: pic_32bit_pic32, shard: 4, shards: 4, toolchain: xc32 }
+          - { manifest: pic_8bit_pic18, shard: 1, shards: 4, toolchain: xc8 }
+          - { manifest: pic_8bit_pic18, shard: 2, shards: 4, toolchain: xc8 }
+          - { manifest: pic_8bit_pic18, shard: 3, shards: 4, toolchain: xc8 }
+          - { manifest: pic_8bit_pic18, shard: 4, shards: 4, toolchain: xc8 }
     steps:
       - uses: actions/checkout@v7
 
@@ -184,10 +189,46 @@ jobs:
           cc6d6601edf60f956390a94112acb1dbcb8dd5e9c8da720f091548528ac851ae PIC32MZ-EF_DFP.1.6.179
           EOP
 
+      # PIC18: Microchip's MPLAB XC8 for Linux, and its device packs (v4 has no PIC18 device files).
+      - name: Cache XC8
+        if: matrix.toolchain == 'xc8'
+        id: xc8-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/xc8
+          key: xc8-v4.00-linux-x64
+
+      - name: Download XC8
+        if: matrix.toolchain == 'xc8' && steps.xc8-cache.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xc8.tar.xz" \
+            https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc8-v4.00-full-install-linux-x64.tar.xz
+          echo "a24104a8f1fa3dcd2e18d8e42c08485a6c26d5789960ed8bcc7e6bdc2c6b46c6  $RUNNER_TEMP/xc8.tar.xz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/xc8"
+          tar -xJf "$RUNNER_TEMP/xc8.tar.xz" -C "$RUNNER_TEMP/xc8" --strip-components=1
+          rm "$RUNNER_TEMP/xc8.tar.xz"
+
+      - name: Download PIC18 device packs
+        if: matrix.toolchain == 'xc8'
+        run: |
+          mkdir -p "$RUNNER_TEMP/dfp"
+          while read -r sum pack; do
+            curl -fsSL -o "$RUNNER_TEMP/pack.zip" "https://packs.download.microchip.com/Microchip.$pack.atpack"
+            echo "$sum  $RUNNER_TEMP/pack.zip" | sha256sum -c -
+            python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2], [n for n in z.namelist() if n.startswith('xc8/')])" "$RUNNER_TEMP/pack.zip" "$RUNNER_TEMP/dfp/$pack"
+          done <<'EOP'
+          1b60f39e7b5ae81b66f2bec38da27460e6d2a8d4dd54b18cd775ceb230f07433 PIC18F-J_DFP.1.11.178
+          9d213d2dab355134670101250ed00772d87d2e5ab9a6cb6e6b9e8db317188105 PIC18F-K_DFP.1.17.312
+          fd739b8fa2e90a2bef7748cf4bb9e010a5a3f75196dc60a4c30d7ba15a8bbee5 PIC18F-Q_DFP.1.31.492
+          951886c4987e862dd62e3af9ddcac65fccbcc29e42dff3e50eb1b611a2176a4a PIC18Fxxxx_DFP.1.8.178
+          EOP
+
       - name: Select the compiler
         run: |
           if [ "${{ matrix.toolchain }}" = "xc32" ]; then
             echo "MSDK_CC_ARGS=--cc $RUNNER_TEMP/xc32/bin/xc32-gcc --dfp $RUNNER_TEMP/dfp" >> "$GITHUB_ENV"
+          elif [ "${{ matrix.toolchain }}" = "xc8" ]; then
+            echo "MSDK_CC_ARGS=--cc $RUNNER_TEMP/xc8/bin/xc8-cc --dfp $RUNNER_TEMP/dfp" >> "$GITHUB_ENV"
           else
             echo "MSDK_CC_ARGS=--cc clang --sysroot /usr/lib/arm-none-eabi" >> "$GITHUB_ENV"
           fi

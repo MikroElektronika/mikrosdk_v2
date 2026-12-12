@@ -41,6 +41,9 @@
  * @brief This file contains low level HAL PPS function definitions.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_PIC18 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_pps_port.h"
 
 hal_ll_pps_err_t hal_ll_pps_map( hal_ll_port_name_t port_name, hal_ll_pin_name_t pin_num, hal_ll_gpio_direction_t direction, hal_ll_pps_functionality_t pps_func, hal_ll_pps_module_index_t module_num, bool hal_ll_state ) {
@@ -72,3 +75,4 @@ hal_ll_pps_err_t hal_ll_pps_map( hal_ll_port_name_t port_name, hal_ll_pin_name_t
     return HAL_LL_PPS_SUCCESS;
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

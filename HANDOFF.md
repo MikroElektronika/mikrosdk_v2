@@ -1,6 +1,6 @@
 # Handoff: header-configured mikroSDK build (Phases 0–3)
 
-State as of 2026-12-11. Read this first, then `sdk_restructure_analysis_report.md` (the plan) and `msdk/PHASE{0,1,2,3}_RESULTS.md` (what each phase did and found).
+State as of 2026-12-12. Read this first, then `sdk_restructure_analysis_report.md` (the plan) and `msdk/PHASE{0,1,2,3}_RESULTS.md` (what each phase did and found).
 
 ## Goal in one paragraph
 
@@ -22,8 +22,9 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, Toshiba | `spike/phase3-toshiba` | #899 | `spike/phase3-renesas` | see the PR |
 | 3: `targets/` layer, Nuvoton | `spike/phase3-nuvoton` | #900 | `spike/phase3-toshiba` | see the PR |
 | 3: `targets/` layer, ADI | `spike/phase3-adi` | #901 | `spike/phase3-nuvoton` | see the PR |
-| 3: `targets/` layer, PIC32 | `spike/phase3-pic32` | #902 | `spike/phase3-adi` | see the PR |
-| 3: `targets/` layer, dsPIC/PIC24 | `spike/phase3-dspic` | #903 | `spike/phase3-pic32` | see the PR |
+| 3: `targets/` layer, PIC32 | `spike/phase3-pic32` | #902 | `spike/phase3-adi` | passed |
+| 3: `targets/` layer, dsPIC/PIC24 | `spike/phase3-dspic` | #903 | `spike/phase3-pic32` | passed |
+| 3: `targets/` layer, PIC18 | `spike/phase3-pic18` | not opened yet | `spike/phase3-dspic` | — |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -36,6 +37,8 @@ Each new phase gets its own branch off the previous one, and its PR targets the 
 | Ninja | `C:/MikroElektronika/NECTOStudio/bin/ninja.exe` | `check_targets.py --ninja` |
 | XC32 v4.35 | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/compilers/xc32/XC32/bin/xc32-gcc.exe` | `check_targets.py --manifest pic_32bit_pic32 --cc` |
 | XC16 v2.10 | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/compilers/xc16/XC16/bin/xc16-gcc.exe` | `check_targets.py --manifest pic_16bit_dspic --cc` |
+| XC8 v2.46 | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/compilers/xc8/XC8/bin/xc8-cc.exe` | `check_targets.py --manifest pic_8bit_pic18 --cc` |
+| PIC18 NECTO setup (PIC18F47K42, XC8, EasyPIC v8) | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/setups/044aa47f-b1fe-42c5-a971-778afee30945` | PIC18 link test (MikroC.Core) |
 | dsPIC30 NECTO setup (dsPIC30F4013, XC16, EasyPIC v8 for dsPIC30) | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/setups/b13e96ae-538b-4dfb-818a-6daa172d7f24` | dsPIC link test (MikroC.Core) |
 | PIC32 NECTO setup (PIC32MX795F512L, XC32, Fusion for PIC32 v8) | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/setups/01861621-d399-4d40-b393-12ba338db7bd` | PIC32 link test (MikroC.Core, linker script) |
 | Clang with ARM backend | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/compilers/clang/clang/bin/clang.exe` | config checks, `check_targets.py --cc` |
@@ -68,7 +71,7 @@ python msdk/tools/check_manifests.py
 python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp|arm_tiva|arm_sam|arm_renesas|arm_toshiba|arm_nuvoton|arm_adi --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
 ```
 
-`check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). NXP (140 devices) takes about 2.5 minutes, TIVA (86) and SAM (132) about 1.5 each. PIC32 (403, `--manifest pic_32bit_pic32 --cc <xc32-gcc>`) takes about 17 minutes, dsPIC/PIC24 (921, `--manifest pic_16bit_dspic --cc <xc16-gcc>`) about 33. Use `-k STM32F407` for a quick run.
+`check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). NXP (140 devices) takes about 2.5 minutes, TIVA (86) and SAM (132) about 1.5 each. PIC32 (403, `--manifest pic_32bit_pic32 --cc <xc32-gcc>`) takes about 17 minutes, dsPIC/PIC24 (921, `--manifest pic_16bit_dspic --cc <xc16-gcc>`) about 33, PIC18 (717, `--manifest pic_8bit_pic18 --cc <xc8-cc>`) about 20. Use `-k STM32F407` for a quick run.
 
 ## Where Phase 3 is
 
@@ -99,17 +102,18 @@ Done for PIC32 (committed on `spike/phase3-pic32`, PR #902): guards on 17 source
 
 Done for dsPIC/PIC24 (committed on `spike/phase3-dspic`, PR #903): guards on 13 sources, `msdk/manifest/pic_16bit_dspic.json`, a redirect for the generated `hal_ll_core_macros.h`, XC16 in `check_targets.py`; 921 of 921 devices identical after fixing the ADC register layout on 15 PIC24FJ GB606/GB610 profiles (finding 14, decided: fix it); a GPIO + UART project links with XC16 and the real MikroC.Core. Not in CI (decided): run the check locally.
 
-Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
+Done for PIC18 (`spike/phase3-pic18`): guards on 28 sources, `msdk/manifest/pic_8bit_pic18.json` (no redirects needed), XC8 in `check_targets.py`; 717 of 717 devices identical; a GPIO + UART project links with XC8 v2.46 and the real MikroC.Core. CI uses XC8 v4.00 with Microchip's device packs. Finding 15: the SDK's PIC18 code needs pointer casts before it can move to XC8 v4.
+
+Not done: AVR, RISC-V, RX; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. dsPIC/PIC24 is in draft PR #903 (base `spike/phase3-pic32`).
-2. PR #902: the PIC32 CI shards failed at first because XC32 v6.00 ships without PIC32MX/MZ device files. CI now downloads Microchip's device packs (`check_targets.py --dfp`); locally 403 of 403 devices pass with that combination. Jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Next architectures, in order: PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
+1. PIC18 is in a draft PR (base `spike/phase3-dspic`); check its first CI run with XC8 v4.00.
+2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
+3. Next architectures, in order: AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
-   - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6);
-   - check whether `#pragma optimize` in PIC18 UART is for XC8 or mikroC (Phase 1 finding 4).
+   - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
 
 ## Decisions
 
