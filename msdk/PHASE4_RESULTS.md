@@ -9,7 +9,7 @@ Phase 4 converts the layers above `targets/` to the header-configured build, in 
 | HAL and DRV | every PIC32 (403), PIC18 (717) and dsPIC/PIC24 (921) device |
 | HAL, DRV, platform, LOG and display stack | sample devices of every architecture |
 
-These runs were made before the work moved to the 2.21.2 release branch. The two bases differ only in board files, not in the sources of these layers.
+These two runs were made before the work moved to the 2.21.2 release branch. The two bases differ only in board files, not in the sources of these layers. On the release branch, all layers together are identical on every ADI (3), Nuvoton (6), Toshiba (26) and TIVA (86) device so far. `HANDOFF.md` says how to run the rest.
 
 ## What was added (HAL and DRV)
 

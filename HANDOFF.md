@@ -136,9 +136,59 @@ Third slice, display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT and IPS comp
 
 Still to do: the other components and middleware, board support, and the files CMake generates (they become static headers).
 
+## Full device comparison (to do)
+
+It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC.
+
+| Target | Devices | Result |
+|---|---|---|
+| `arm_adi` | 3 | identical |
+| `arm_nuvoton` | 6 | identical |
+| `arm_toshiba` | 26 | identical |
+| `arm_tiva` | 86 | identical |
+| `arm_sam` | 132 | to do (was running, no difference seen) |
+| `arm_nxp` | 140 | to do |
+| `riscv_gigadevice` | 15 | to do |
+| `rx_renesas` | 132 | to do |
+| `arm_renesas` | 668 | to do |
+| `avr_8bit_avr` | 202 | to do |
+| `pic_32bit_pic32` | 403 | to do |
+| `pic_8bit_pic18` | 717 | to do |
+| `pic_16bit_dspic` | 921 | to do |
+| `arm_stm32` | 1,291 | to do |
+
+Before the run: pull this branch, install the compilers listed under "Machine-specific paths" through NECTO, and set the four values at the top of the script. Run it in Git Bash from the repo root. Do not edit or switch the repo while it runs (use a separate `git worktree` if you need to work), and keep the PC from going to sleep.
+
+```sh
+P=C:/Users/<user>/AppData/Local/MIKROE/NECTOStudio7/packages   # NECTO packages
+NINJA=C:/MikroElektronika/NECTOStudio/bin/ninja.exe
+OUT=C:/msdk_compare                                            # outside the repo
+JOBS=$(nproc)
+
+mkdir -p "$OUT"
+CL=$P/compilers/clang/clang/bin/clang.exe
+run() {
+  m=$1; cc=$2; shift 2
+  python msdk/tests/targets/check_targets.py --manifest $m --cc "$cc" --cmake "$P/CMake/bin/cmake.exe" \
+    --ninja "$NINJA" -j $JOBS --out "$OUT/diff_$m" "$@" > "$OUT/$m.log" 2>&1
+  echo "$m: $(tail -1 "$OUT/$m.log")" | tee -a "$OUT/summary.txt"
+}
+for m in arm_adi arm_nuvoton arm_toshiba arm_tiva arm_sam arm_nxp arm_renesas arm_stm32; do run $m "$CL"; done
+run riscv_gigadevice "$P/compilers/gcc/riscv/riscv32-unknown-elf-gcc/bin/riscv32-unknown-elf-gcc.exe"
+run rx_renesas "$P/compilers/gcc/rx/rx-elf-gcc/bin/rx-elf-gcc.exe"
+run avr_8bit_avr "$P/compilers/xc8/XC8/avr/bin/avr-gcc.exe" --define __MIKROC__ --define __MIKROC_AI__ --define __MIKROC_AI_FOR_AVR__
+run pic_32bit_pic32 "$P/compilers/xc32/XC32/bin/xc32-gcc.exe"
+run pic_8bit_pic18 "$P/compilers/xc8/XC8/bin/xc8-cc.exe"
+run pic_16bit_dspic "$P/compilers/xc16/XC16/bin/xc16-gcc.exe"
+```
+
+On the home PC (8 cores) the ARM targets took about 5 seconds per device, and the whole run was estimated at 7 to 9 hours.
+
+It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the numbers in `msdk/PHASE4_RESULTS.md` (status and the two "Devices" lines under Verification) and delete this section. If a device differs, its log names the file and `diff_<target>/` holds the difference. Repeat one target alone with its `run` line, or a few devices with `-k <device>`.
+
 ## Next work
 
-1. Run `check_targets.py` over every device of every target on this branch, and put the results in `msdk/PHASE4_RESULTS.md`.
+1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
 3. The next Phase 4 slice: the other components and middleware. The generic board fallback (decision 10) is needed for board support.
 4. Items already flagged for Phase 3:
