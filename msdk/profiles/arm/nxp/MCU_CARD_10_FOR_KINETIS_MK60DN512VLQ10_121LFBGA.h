@@ -151,6 +151,18 @@
 #ifndef MSDK_ETH_DRIVER_HEADER
 #define MSDK_ETH_DRIVER_HEADER "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/mk6x_eth_driver.h"
 #endif
+#ifndef MSDK_ETH_DRIVER_SOURCE
+#define MSDK_ETH_DRIVER_SOURCE "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/mk6x_eth_driver.c"
+#endif
+#ifndef MSDK_ETH_HW_HEADER
+#define MSDK_ETH_HW_HEADER "middleware/hw/hw_eth/include/arm/nxp/implementation_1/hw_eth.h"
+#endif
+#ifndef MSDK_ETH_FSL_HEADER
+#define MSDK_ETH_FSL_HEADER "thirdparty/ethernet/cyclonetcp/config/arm/nxp/mk60/fsl_device_registers.h"
+#endif
+#ifndef MSDK_MCU_CARD_ETH_PHY
+#define MSDK_MCU_CARD_ETH_PHY lan8720PhyDriver
+#endif
 
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION
@@ -194,6 +206,7 @@
 /* today's sources test. Names msdk_legacy_map.h derives from the values    */
 /* above are left out. Removed when the targets are converted.              */
 /* ------------------------------------------------------------------------ */
+#define CPU_MK60DN512VLQ10 1
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
 #define MK60 1
 #define MK60DN512VLQ10 1

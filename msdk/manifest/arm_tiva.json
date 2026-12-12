@@ -161,6 +161,8 @@
     ],
     "groups": [
         "file_system",
-        "usb"
+        "usb",
+        "ethernet",
+        "ethernet_tiva"
     ]
 }

@@ -292,6 +292,9 @@
 #if ((MSDK_CFG_USE_USB != 0) && (MSDK_CFG_USE_USB != 1))
 #error "MSDK_CFG_USE_USB must be 0 or 1."
 #endif
+#if ((MSDK_CFG_USE_ETH != 0) && (MSDK_CFG_USE_ETH != 1))
+#error "MSDK_CFG_USE_ETH must be 0 or 1."
+#endif
 #if ((MSDK_CFG_USE_ETH_TRANSPORT != 0) && (MSDK_CFG_USE_ETH_TRANSPORT != 1))
 #error "MSDK_CFG_USE_ETH_TRANSPORT must be 0 or 1."
 #endif
@@ -370,6 +373,9 @@
 #if ((MSDK_MCU_HAS_ETH != 0) && (MSDK_MCU_HAS_ETH != 1))
 #error "MSDK_MCU_HAS_ETH must be 0 or 1."
 #endif
+#if ((MSDK_ETH_STM32_FAMILY != 0) && (MSDK_ETH_STM32_FAMILY != 1) && (MSDK_ETH_STM32_FAMILY != 2) && (MSDK_ETH_STM32_FAMILY != 4) && (MSDK_ETH_STM32_FAMILY != 7))
+#error "MSDK_ETH_STM32_FAMILY must be 0, 1, 2, 4 or 7."
+#endif
 #if ((MSDK_BOARD_TFT7_BUS != 8) && (MSDK_BOARD_TFT7_BUS != 16))
 #error "MSDK_BOARD_TFT7_BUS must be 8 or 16."
 #endif
@@ -436,6 +442,16 @@
 #endif
 #if ((MSDK_CFG_USE_USB == 1) && ((MSDK_MCU_FLASH_SIZE < 10239UL) || (MSDK_MCU_RAM_SIZE < 3071UL)))
 #error "MSDK_CFG_USE_USB is 1, but the selected MCU does not have enough memory for it."
+#endif
+#if ((MSDK_CFG_USE_ETH == 1) && (MSDK_MCU_HAS_ETH != 1))
+#error "MSDK_CFG_USE_ETH is 1, but the selected MCU has no supported ETH module."
+#endif
+#if ((MSDK_CFG_USE_ETH == 1) && ((MSDK_MCU_FLASH_SIZE < 10239UL) || (MSDK_MCU_RAM_SIZE < 3071UL)))
+#error "MSDK_CFG_USE_ETH is 1, but the selected MCU does not have enough memory for it."
+#endif
+#if ((MSDK_CFG_USE_ETH == 1) && (MSDK_MCU_ARCH_PIC32 == 1) && \
+     ((MSDK_MCU_FLASH_SIZE < 307200UL) || (MSDK_MCU_RAM_SIZE < 49152UL)))
+#error "MSDK_CFG_USE_ETH is 1, but the selected MCU does not have enough memory for it."
 #endif
 
 /* ------------------------------------------------------------------------ */
@@ -649,6 +665,9 @@
 #endif
 #if ((MSDK_CFG_USE_FILE_SYSTEM == 1) && (MSDK_CFG_USE_PHYSICAL_DRIVE != 1))
 #error "MSDK_CFG_USE_FILE_SYSTEM needs MSDK_CFG_USE_PHYSICAL_DRIVE = 1."
+#endif
+#if ((MSDK_CFG_USE_ETH == 1) && (MSDK_CFG_USE_LOG != 1))
+#error "MSDK_CFG_USE_ETH needs MSDK_CFG_USE_LOG = 1."
 #endif
 #if ((MSDK_CFG_USE_ETH_TRANSPORT == 1) && (MSDK_CFG_USE_GPIO != 1))
 #error "MSDK_CFG_USE_ETH_TRANSPORT needs MSDK_CFG_USE_GPIO = 1."

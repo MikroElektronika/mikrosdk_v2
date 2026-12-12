@@ -145,6 +145,12 @@
 #ifndef MSDK_ETH_DRIVER_HEADER
 #define MSDK_ETH_DRIVER_HEADER "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/tm4c129_eth_driver.h"
 #endif
+#ifndef MSDK_ETH_DRIVER_SOURCE
+#define MSDK_ETH_DRIVER_SOURCE "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/tm4c129_eth_driver.c"
+#endif
+#ifndef MSDK_ETH_HW_HEADER
+#define MSDK_ETH_HW_HEADER "middleware/hw/hw_eth/include/arm/ti/implementation_1/hw_eth.h"
+#endif
 
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION
@@ -204,6 +210,7 @@
 /* above are left out. Removed when the targets are converted.              */
 /* ------------------------------------------------------------------------ */
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
+#define PART_TM4C129XKCZAD 1
 #define TM4C129 1
 #define TM4C129XKCZAD 1
 #define __cortex_not_supported__ 1

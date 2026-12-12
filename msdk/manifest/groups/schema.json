@@ -24,7 +24,7 @@
             "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
         },
         "module": {
-            "description": "Module ID from msdk/contract/contract.json. The build adds the group when MSDK_CFG_USE_<module> is 1.",
+            "description": "Module ID from msdk/contract/contract.json. The build adds the group when MSDK_CFG_USE_<module> is 1. Several groups can name the same module.",
             "type": "string",
             "pattern": "^[A-Z0-9]+(_[A-Z0-9]+)*$"
         },
@@ -49,9 +49,8 @@
             }
         },
         "sources": {
-            "description": "C sources relative to the SDK root.",
+            "description": "C sources relative to the SDK root. Empty when the group only adds include folders.",
             "type": "array",
-            "minItems": 1,
             "uniqueItems": true,
             "items": {
                 "allOf": [

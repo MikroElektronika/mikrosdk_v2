@@ -271,6 +271,10 @@ def gen_check(c):
         if m.get('min_flash'):
             out.append(f"#if (({n} == 1) && ((MSDK_MCU_FLASH_SIZE < {m['min_flash']}UL) || (MSDK_MCU_RAM_SIZE < {m['min_ram']}UL)))\n"
                        f'#error "{n} is 1, but the selected MCU does not have enough memory for it."\n#endif\n')
+        for arch, memory in m.get('min_memory_by_arch', {}).items():
+            out.append(f"#if (({n} == 1) && (MSDK_MCU_ARCH_{arch} == 1) && \\\n"
+                       f"     ((MSDK_MCU_FLASH_SIZE < {memory['min_flash']}UL) || (MSDK_MCU_RAM_SIZE < {memory['min_ram']}UL)))\n"
+                       f'#error "{n} is 1, but the selected MCU does not have enough memory for it."\n#endif\n')
 
     out.append('\n' + section('Display: modules that fit it, and settings that belong together'))
     for m in c['modules']:

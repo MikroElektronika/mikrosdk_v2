@@ -42,6 +42,7 @@ The older branches were based on `master`, which has 433 board files that the 2.
 | 4: generated files | only on `feature/header-config-2.21.2` | none | — | — |
 | 5: optional groups, file system (FatFs) | only on `feature/header-config-2.21.2` | none | — | — |
 | 5: USB (TinyUSB) | only on `feature/header-config-2.21.2` | none | — | — |
+| 5: Ethernet (CycloneTCP) | only on `feature/header-config-2.21.2` | none | — | — |
 
 
 ## Machine-specific paths (home PC values; adjust)
@@ -154,11 +155,13 @@ First slice, the group format and the file system with FatFs: done (results in `
 
 Second slice, USB with TinyUSB (group `usb`): done. NECTO must add the group and set `MSDK_CFG_MCU_CLOCK_MHZ`. `check_targets.py` compares it too.
 
-Still to do: Ethernet MAC and LVGL (see "Next work").
+Third slice, Ethernet with CycloneTCP (module `ETH`, groups `ethernet` and `ethernet_<vendor>`): done. NECTO must add every group of the manifest whose module is on. The release step that renames `code` to `_code` in CycloneTCP must stay (finding 31). `check_targets.py` compares it too.
+
+Still to do: LVGL (see "Next work").
 
 ## Full device comparison (to do)
 
-It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers, the file system and USB were added after that, so run all 14 targets, including the four that had finished.
+It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers, the file system, USB and Ethernet were added after that, so run all 14 targets, including the four that had finished.
 
 | Target | Devices | Result |
 |---|---|---|
@@ -218,7 +221,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log 
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Phase 5, third-party code, each as an optional group: `hw_eth` with CycloneTCP, and LVGL.
+3. Phase 5, third-party code, each as an optional group: LVGL is left. It has the same `code` problem as CycloneTCP (finding 31).
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).

@@ -173,6 +173,11 @@
 #if (MSDK_CFG_USE_USB == 1)
 #include "tusb.h"
 #endif
+#if (MSDK_CFG_USE_ETH == 1)
+#include "core/net.h"
+#include "eth_driver.h"
+#include "drivers/phy/lan8720_driver.h"
+#endif
 #if (MSDK_CFG_USE_ETH_TRANSPORT == 1)
 #include "eth_transport.h"
 #endif

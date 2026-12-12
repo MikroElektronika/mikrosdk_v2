@@ -145,9 +145,6 @@
 #ifndef MSDK_CFG_USE_SIM_BUTTON
 #define MSDK_CFG_USE_SIM_BUTTON (0)
 #endif
-#ifndef MSDK_CFG_USE_LOG
-#define MSDK_CFG_USE_LOG (0)
-#endif
 #ifndef MSDK_CFG_USE_TRACE
 #define MSDK_CFG_USE_TRACE (0)
 #endif
@@ -175,6 +172,9 @@
 #ifndef MSDK_CFG_USE_USB
 #define MSDK_CFG_USE_USB (0)
 #endif
+#ifndef MSDK_CFG_USE_ETH
+#define MSDK_CFG_USE_ETH (0)
+#endif
 #ifndef MSDK_CFG_USE_ETH_NET
 #define MSDK_CFG_USE_ETH_NET (0)
 #endif
@@ -193,20 +193,20 @@
 #ifndef MSDK_CFG_USE_W6100
 #define MSDK_CFG_USE_W6100 (0)
 #endif
-/* On whenever a module that needs it is on: LOG. */
-#ifndef MSDK_CFG_USE_UART
-#if ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0))
-#define MSDK_CFG_USE_UART (1)
-#else
-#define MSDK_CFG_USE_UART (0)
-#endif
-#endif
 /* On whenever a module that needs it is on: SPRINT, VTFT. */
 #ifndef MSDK_CFG_USE_CONVERSIONS
 #if (MSDK_CFG_USE_SPRINT == 1) || (MSDK_CFG_USE_VTFT == 1)
 #define MSDK_CFG_USE_CONVERSIONS (1)
 #else
 #define MSDK_CFG_USE_CONVERSIONS (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: ETH. */
+#ifndef MSDK_CFG_USE_LOG
+#if (MSDK_CFG_USE_ETH == 1)
+#define MSDK_CFG_USE_LOG (1)
+#else
+#define MSDK_CFG_USE_LOG (0)
 #endif
 #endif
 /* On whenever a module that needs it is on: TOUCH_CONTROLLER. */
@@ -273,20 +273,20 @@
 #define MSDK_CFG_USE_ETH_BUS_SPI (0)
 #endif
 #endif
+/* On whenever a module that needs it is on: LOG. */
+#ifndef MSDK_CFG_USE_UART
+#if ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0))
+#define MSDK_CFG_USE_UART (1)
+#else
+#define MSDK_CFG_USE_UART (0)
+#endif
+#endif
 /* On whenever a module that needs it is on: FT5XX6, STMPE811, TSC2003. */
 #ifndef MSDK_CFG_USE_I2C
 #if (MSDK_CFG_USE_FT5XX6 == 1) || (MSDK_CFG_USE_STMPE811 == 1) || (MSDK_CFG_USE_TSC2003 == 1)
 #define MSDK_CFG_USE_I2C (1)
 #else
 #define MSDK_CFG_USE_I2C (0)
-#endif
-#endif
-/* On whenever a module that needs it is on: UART. */
-#ifndef MSDK_CFG_USE_RING
-#if (MSDK_CFG_USE_UART == 1)
-#define MSDK_CFG_USE_RING (1)
-#else
-#define MSDK_CFG_USE_RING (0)
 #endif
 #endif
 /* On whenever a module that needs it is on: TFT8. */
@@ -335,6 +335,14 @@
 #define MSDK_CFG_USE_PWM (1)
 #else
 #define MSDK_CFG_USE_PWM (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: UART. */
+#ifndef MSDK_CFG_USE_RING
+#if (MSDK_CFG_USE_UART == 1)
+#define MSDK_CFG_USE_RING (1)
+#else
+#define MSDK_CFG_USE_RING (0)
 #endif
 #endif
 /* On whenever a module that needs it is on: ILI9341. */
@@ -654,9 +662,13 @@
 #ifndef MSDK_USB_HXTAL_HZ
 #define MSDK_USB_HXTAL_HZ (0)
 #endif
-/* 1: the MCU has an Ethernet MAC CycloneTCP supports (check_eth_components() in cmake/ethUtils.cmake). The profile then also sets MSDK_ETH_DRIVER and MSDK_ETH_DRIVER_HEADER. */
+/* 1: the MCU has an Ethernet MAC CycloneTCP supports (check_eth_components() in cmake/ethUtils.cmake). The profile then also sets MSDK_ETH_DRIVER, MSDK_ETH_DRIVER_HEADER, MSDK_ETH_DRIVER_SOURCE and MSDK_ETH_HW_HEADER, and MSDK_ETH_FSL_HEADER for Kinetis. */
 #ifndef MSDK_MCU_HAS_ETH
 #define MSDK_MCU_HAS_ETH (0)
+#endif
+/* STM32F family of the vendor HAL that CycloneTCP's MAC driver uses: 1, 2, 4 or 7, 0 = none (ethernet_get_device_lib_files() in cmake/ethUtils.cmake). */
+#ifndef MSDK_ETH_STM32_FAMILY
+#define MSDK_ETH_STM32_FAMILY (0)
 #endif
 
 /* ------------------------------------------------------------------------ */

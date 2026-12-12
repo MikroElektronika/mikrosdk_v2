@@ -52,6 +52,11 @@ macro(usb_generate_isr_header fileDestination fileList)
     _usb_generate_isr_header("${CMAKE_BINARY_DIR}/usb_isr" "${fileList}")
 endmacro()
 
+## cmake/ethUtils.cmake writes eth_driver.h into the source tree: the same as above.
+function(set_active_driver fileDestination fileList)
+    _set_active_driver("${CMAKE_BINARY_DIR}/eth_config" "${fileList}")
+endfunction()
+
 ## cmake/dsPicUtils.cmake writes the dsPIC core's hal_ll_core_macros.h into
 ## the source tree (targets/pic_16bit/mikroe/core/include), with values that
 ## differ per device. Parallel configures would overwrite each other, so this

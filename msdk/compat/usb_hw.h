@@ -67,6 +67,12 @@
 #define HXTAL_VALUE ((uint32_t)MSDK_USB_HXTAL_HZ)
 #endif
 
+/* TinyUSB's Kinetis and TIVA drivers call __NOP() of CMSIS, which mcu.h of
+ * these two vendors does not include. */
+#if ((MSDK_MCU_VENDOR_NXP == 1) || (MSDK_MCU_VENDOR_TIVA == 1)) && !defined(__NOP)
+#define __NOP() __asm volatile ("nop")
+#endif
+
 #include MSDK_USB_HW_HEADER
 
 #endif /* MSDK_COMPAT_USB_HW_H */

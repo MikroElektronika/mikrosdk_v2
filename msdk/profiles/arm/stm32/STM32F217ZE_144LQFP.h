@@ -148,6 +148,15 @@
 #ifndef MSDK_ETH_DRIVER_HEADER
 #define MSDK_ETH_DRIVER_HEADER "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/stm32f2xx_eth_driver.h"
 #endif
+#ifndef MSDK_ETH_DRIVER_SOURCE
+#define MSDK_ETH_DRIVER_SOURCE "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/stm32f2xx_eth_driver.c"
+#endif
+#ifndef MSDK_ETH_HW_HEADER
+#define MSDK_ETH_HW_HEADER "middleware/hw/hw_eth/include/arm/st/implementation_2/hw_eth.h"
+#endif
+#ifndef MSDK_ETH_STM32_FAMILY
+#define MSDK_ETH_STM32_FAMILY (2)
+#endif
 
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION

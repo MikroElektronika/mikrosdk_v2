@@ -72,6 +72,11 @@
 #define MSDK_BOARD_TFT8_BUS (8)
 #endif
 
+/* Ethernet on the board (middleware/hw/hw_eth, _MSDK_ETH_PHY_CHIP_) */
+#ifndef MSDK_BOARD_ETH_PHY
+#define MSDK_BOARD_ETH_PHY lan8720PhyDriver
+#endif
+
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/mikromedia_5_pic32mz_resistive/board.h"
 #if defined(MSDK_CFG_SHIELD_HEADER)

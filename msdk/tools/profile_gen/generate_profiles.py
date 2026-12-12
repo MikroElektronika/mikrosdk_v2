@@ -204,6 +204,10 @@ def derive(dev, con):
     if device_macro:
         legacy.setdefault(device_macro, '1')  # CMake writes it into tusb_config.h
 
+    eth = connectivity.has_eth(mcu)
+    if eth and connectivity.eth_device_macro(mcu):
+        legacy.setdefault(connectivity.eth_device_macro(mcu), '1')  # for the vendor headers CycloneTCP uses
+
     dip = re.fullmatch(r'DIP(\d+)', cfg.get('_MSDK_DIP_SOCKET_TYPE_', '').upper())
 
     card = cfg.get('_MSDK_MCU_CARD_NAME_', '')
@@ -220,7 +224,10 @@ def derive(dev, con):
         'usb_hw': f'{connectivity.USB_HW_DIR}/{connectivity.usb_hw_folder(mcu)}/usb_hw.h',
         'usb_pic32mx460': connectivity.usb_pic32mx460_driver(mcu),
         'usb_hxtal': connectivity.usb_hxtal_hz(card),
-        'eth': connectivity.eth_driver(mcu) if connectivity.has_eth(mcu) else None,
+        'eth': connectivity.eth_driver(mcu) if eth else None,
+        'eth_hw': f'{connectivity.HW_ETH_DIR}/{connectivity.eth_hw_folder(mcu)}/hw_eth.h',
+        'eth_stm32': connectivity.eth_stm32_family(mcu), 'eth_fsl': connectivity.eth_fsl_folder(mcu),
+        'eth_phy': connectivity.eth_phy(cfg),
         'legacy': legacy, 'skipped': skipped, 'core_macros': f['core_macros'],
         'sdk_dirs': (f['arch'], f['vendor']),
     }
@@ -292,6 +299,14 @@ def render(dev, p, stem):
         o.append(value('MSDK_MCU_HAS_ETH', num(1)))
         o.append(value('MSDK_ETH_DRIVER', f"{p['eth']}EthDriver"))
         o.append(value('MSDK_ETH_DRIVER_HEADER', f'"{connectivity.MAC_DRIVER_DIR}/{p["eth"]}_eth_driver.h"'))
+        o.append(value('MSDK_ETH_DRIVER_SOURCE', f'"{connectivity.MAC_DRIVER_DIR}/{p["eth"]}_eth_driver.c"'))
+        o.append(value('MSDK_ETH_HW_HEADER', f'"{p["eth_hw"]}"'))
+        if p['eth_stm32']:
+            o.append(value('MSDK_ETH_STM32_FAMILY', num(p['eth_stm32'])))
+        if p['eth_fsl']:
+            o.append(value('MSDK_ETH_FSL_HEADER', f'"{p["eth_fsl"]}/fsl_device_registers.h"'))
+        if p['eth_phy']:
+            o.append(value('MSDK_MCU_CARD_ETH_PHY', p['eth_phy']))
     o.append('\n/* Default ADC resolution of the HAL and DRV layers (bits) */\n')
     o.append(value('MSDK_MCU_ADC_RESOLUTION', num(p['adc_resolution'])))
     o.append('\n/* Implementation variants (folders implementation_N / subimplementation_M) */\n')

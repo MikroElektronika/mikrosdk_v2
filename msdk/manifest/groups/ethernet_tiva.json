@@ -1,0 +1,19 @@
+{
+    "manifest_version": 1,
+    "group": "ethernet_tiva",
+    "module": "ETH",
+    "description": "TI's DriverLib and headers for CycloneTCP on TM4C129.",
+    "third_party": [
+        "thirdparty/ethernet/cyclonetcp/config"
+    ],
+    "include_dirs": [
+        "thirdparty/ethernet/cyclonetcp/config/arm/core",
+        "thirdparty/ethernet/cyclonetcp/config/arm/ti"
+    ],
+    "sources": [
+        "msdk/src/eth_tiva_gpio.c",
+        "msdk/src/eth_tiva_interrupt.c",
+        "msdk/src/eth_tiva_sysctl.c",
+        "thirdparty/ethernet/cyclonetcp/config/arm/ti/driverlib/cpu.c"
+    ]
+}

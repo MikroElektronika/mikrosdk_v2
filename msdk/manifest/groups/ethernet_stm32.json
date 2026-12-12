@@ -1,0 +1,24 @@
+{
+    "manifest_version": 1,
+    "group": "ethernet_stm32",
+    "module": "ETH",
+    "description": "ST's HAL and headers for CycloneTCP on STM32. The sources in msdk/src pick the files of the MCU's family.",
+    "third_party": [
+        "thirdparty/ethernet/cyclonetcp/config"
+    ],
+    "include_dirs": [
+        "thirdparty/ethernet/cyclonetcp/config/arm/core",
+        "thirdparty/ethernet/cyclonetcp/config/arm/st",
+        "thirdparty/ethernet/cyclonetcp/config/arm/st/f1xx",
+        "thirdparty/ethernet/cyclonetcp/config/arm/st/f2xx",
+        "thirdparty/ethernet/cyclonetcp/config/arm/st/f4xx",
+        "thirdparty/ethernet/cyclonetcp/config/arm/st/f7xx"
+    ],
+    "sources": [
+        "msdk/src/eth_stm32_hal.c",
+        "msdk/src/eth_stm32_hal_gpio.c",
+        "msdk/src/eth_stm32_hal_rcc.c",
+        "msdk/src/eth_stm32_hal_rcc_ex.c",
+        "msdk/src/eth_stm32_system.c"
+    ]
+}

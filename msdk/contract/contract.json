@@ -110,6 +110,8 @@
         { "id": "PHYSICAL_DRIVE", "legacy_usage": null, "drv_headers": ["physical_drive.h", "sdspi_physical_drive.h"], "platform": true, "requires": ["GPIO", "SPI"], "min_flash": 65535, "min_ram": 3071 },
         { "id": "FILE_SYSTEM", "legacy_usage": null, "drv_headers": ["file_system.h", "file.h", "dir.h", "fatfs.h"], "platform": true, "requires": ["PHYSICAL_DRIVE"], "min_flash": 65535, "min_ram": 3071 },
         { "id": "USB", "legacy_usage": null, "drv_headers": ["tusb.h"], "platform": true, "needs_profile": "MSDK_MCU_HAS_USB", "min_flash": 10239, "min_ram": 3071 },
+        { "id": "ETH", "legacy_usage": null, "drv_headers": ["core/net.h", "eth_driver.h", "drivers/phy/lan8720_driver.h"], "platform": true, "requires": ["LOG"], "needs_profile": "MSDK_MCU_HAS_ETH", "min_flash": 10239, "min_ram": 3071,
+          "min_memory_by_arch": { "PIC32": { "min_flash": 307200, "min_ram": 49152 } } },
         { "id": "ETH_TRANSPORT", "legacy_usage": null, "drv_headers": ["eth_transport.h"], "platform": true, "requires": ["GPIO"] },
         { "id": "ETH_BUS_SPI", "legacy_usage": null, "drv_headers": ["eth_bus_spi.h"], "platform": true, "requires": ["SPI", "ETH_TRANSPORT"] },
         { "id": "ETH_NET", "legacy_usage": null, "drv_headers": ["eth_net.h"], "platform": true, "requires": ["ETH_TRANSPORT"] },
@@ -182,7 +184,9 @@
         { "name": "MSDK_USB_HXTAL_HZ", "default": 0,
           "doc": "Frequency of the board's high speed crystal in Hz, for the USB clock of GD32VF103 MCUs. 0: what usb_hw.h assumes (8 MHz)." },
         { "name": "MSDK_MCU_HAS_ETH", "default": 0, "values": [0, 1],
-          "doc": "1: the MCU has an Ethernet MAC CycloneTCP supports (check_eth_components() in cmake/ethUtils.cmake). The profile then also sets MSDK_ETH_DRIVER and MSDK_ETH_DRIVER_HEADER." }
+          "doc": "1: the MCU has an Ethernet MAC CycloneTCP supports (check_eth_components() in cmake/ethUtils.cmake). The profile then also sets MSDK_ETH_DRIVER, MSDK_ETH_DRIVER_HEADER, MSDK_ETH_DRIVER_SOURCE and MSDK_ETH_HW_HEADER, and MSDK_ETH_FSL_HEADER for Kinetis." },
+        { "name": "MSDK_ETH_STM32_FAMILY", "default": 0, "values": [0, 1, 2, 4, 7],
+          "doc": "STM32F family of the vendor HAL that CycloneTCP's MAC driver uses: 1, 2, 4 or 7, 0 = none (ethernet_get_device_lib_files() in cmake/ethUtils.cmake)." }
     ],
     "board_values": [
         { "name": "MSDK_BOARD_TFT7_BUS", "default": 16, "values": [8, 16],

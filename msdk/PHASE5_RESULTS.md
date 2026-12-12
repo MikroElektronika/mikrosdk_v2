@@ -1,6 +1,6 @@
 # Phase 5 results: third-party code
 
-**Status:** the group format, the file system (FatFs) and USB (TinyUSB) are done. Next: Ethernet MAC (CycloneTCP) and LVGL.
+**Status:** the group format, the file system (FatFs), USB (TinyUSB) and Ethernet (CycloneTCP) are done. Next: LVGL.
 
 Branch `feature/header-config-2.21.2`. Findings continue the numbering of `PHASE4_RESULTS.md`.
 
@@ -10,7 +10,7 @@ Third-party sources stay as their authors wrote them, so they cannot have a sour
 
 - **One file per group,** `msdk/manifest/groups/<group>.json`, shared by all targets. It names the module that needs it, the folders that hold third-party code, and its include folders and sources.
 - **A manifest only lists the groups its target offers:** `"groups": ["file_system"]`.
-- **The rule for NECTO:** when `MSDK_CFG_USE_<module>` is 1, add the group's `include_dirs` and `sources` after the manifest's. Otherwise add nothing.
+- **The rule for NECTO:** when `MSDK_CFG_USE_<module>` is 1, add the group's `include_dirs` and `sources` after the manifest's. Otherwise add nothing. Several groups can belong to one module; add them all.
 - **Mixed groups:** MikroE's own sources in a group keep their guard. Only the sources under the group's `third_party` folders have none.
 
 Two consequences:
@@ -82,3 +82,51 @@ Only a small number of devices was run here. The full runs are in `HANDOFF.md`.
 27. **`usb_hw.h` of TIVA implementations 3 and 4 did not include `interrupts.h` (fixed).** They call `interrupt_enable()`. Implementations 1 and 2 already include it. The fix also applies to today's build.
 28. **The RISC-V MCU card has its own crystal.** `usb_hw.h` of GD32VF103 assumes 8 MHz, and 25 MHz when CMake defines the name of this MCU card. Without it the USB clock would be wrong. The profile now says so (`MSDK_USB_HXTAL_HZ`), and a user with another crystal can set the value.
 29. **TinyUSB's classes cannot be switched off one by one,** as today: `tusb_config.h` turns them all on except USBTMC and NCM. Only buffer sizes and similar options can be set in `msdk_user_config.h`. Making the classes optional would save flash and RAM.
+30. **TinyUSB's Kinetis and TIVA drivers need `__NOP()` (fixed).** MikroC.Core's `mcu.h` does not give it to them on these two vendors. GCC 14 stops with an error, which CMake lowers to a warning for TinyUSB. A program that calls `tud_remote_wakeup()` then fails to link, today as well. `msdk/compat/usb_hw.h` now defines it. Found during the Ethernet slice.
+
+## Ethernet
+
+This is the Ethernet module inside the MCU, with CycloneTCP. The SPI Ethernet chips were done in Phase 4.
+
+### What was added
+
+| Item | Where |
+|---|---|
+| Group `ethernet`: CycloneTCP's folders and 116 sources, and the wrapper of the MAC driver; offered by STM32, NXP, TIVA and PIC32 | `msdk/manifest/groups/ethernet.json` |
+| Groups `ethernet_stm32`, `ethernet_nxp`, `ethernet_tiva`: the vendor files CycloneTCP needs. They belong to the same module | `msdk/manifest/groups/` |
+| Module `ETH`: turns `LOG` on; today's memory limits, with a higher one for PIC32 (300 KB of flash, 48 KB of RAM), otherwise `#error` | `msdk/contract/contract.json` |
+| Wrapper sources that include the one file the MCU needs: the MAC driver, ST's HAL files and TI's driver library | `msdk/src/eth_*.c` |
+| `hw_eth.h`, `os_port_config.h`, `fsl_device_registers.h`: replace include folders and definitions that CMake picks per MCU | `msdk/compat/` |
+| MAC driver, pin setup header, vendor names and the PHY chip of the MCU card | 460 profiles |
+| PHY chip, and the pin setup header where the board wires the PHY differently | 18 board headers |
+| `check_targets.py` compares all Ethernet sources with CMake | `msdk/tests/targets/` |
+| 6 config tests (78 in all) | `msdk/tests/config/run_config_tests.py` |
+
+CycloneTCP's sources are not changed.
+
+**What NECTO has to do:** add *every* group of the manifest whose module is on. `ETH` has two groups on STM32, NXP and TIVA.
+
+**What the application has to do, as today:**
+
+- Include `hw_eth.h` in exactly one source file. It defines the function that sets up the Ethernet pins, so `mikrosdk.h` does not include it.
+- Define a logger named `console` (`log_t console;`). CycloneTCP prints to it.
+- On PIC32, define `uint32_t timeout;` and count it up every millisecond. The pin setup waits on it.
+
+### Verification
+
+Only a small number of devices was run here. The full runs are in `HANDOFF.md`.
+
+- **Same code as today's CMake build:** one device each of STM32F107VC, STM32F207ZG, STM32F407ZG, STM32F746ZG, MK64FN1M0VDC12, MK60DN512VLQ10, MKV58F1M0VLQ24, TM4C129XNCZAD, PIC32MX795F512L and PIC32MZ2048EFH144 compiles the same sources to the same code.
+- **Real MikroC.Core headers:** every Ethernet source and a user file compile for the same MCUs with GCC for ARM 14.2 and XC32, without extra flags.
+- **Links:** a program with the TCP/IP stack, DHCP, IPv6 and the HTTP client links on PIC32MX795F512L with its real MikroC.Core. On STM32F107VC, STM32F407ZG, STM32F746ZG (also with the Mikromedia 7 board), MK64FN1M0VDC12 and TM4C129XNCZAD it was linked without MikroC.Core: no symbol is defined twice, and the only missing ones are MikroC.Core's clock functions.
+- **Module combinations:** the same program links on the STM32F407ZG, MK64FN1M0VDC12 and TM4C129XNCZAD MCU cards with USB, the file system, the LCD and the basic modules on.
+- **The checks notice mistakes:** on a copy of the SDK, the HAL file of another STM32 family, a source missing from the group, a wrong CycloneTCP setting and a wrong PHY chip each made `check_targets.py` fail.
+- **Nothing was run on hardware.**
+
+### Findings
+
+31. **CycloneTCP only compiles after the packaging step.** It has structure fields named `code`, and the SDK defines `code` as empty for every compiler other than mikroC. The release workflow renames the fields to `_code` (`scripts/keyword_replace.py`). In the repository itself 5 files do not compile, in either build. The step must stay in the release workflow. The compile and link checks above were made on a copy with that step done.
+32. **CycloneTCP is under the GPL, or a commercial licence from Oryx Embedded.** Today's build accepts the GPL terms for the user without saying so (`GPL_LICENSE_TERMS_ACCEPTED`), and the new one does the same. MikroE should decide whether that is right.
+33. **Today NECTO's build offers Ethernet only with GCC for ARM and XC32.** The new build does not check the compiler. With Clang the sources compile on STM32F407ZG, but no program was linked.
+34. **MK65 has no pin setup.** Its `hw_eth.h` is a placeholder, as today.
+35. **CycloneTCP's options cannot be set in `msdk_user_config.h`,** as today. `net_config.h` defines them without `#ifndef`.

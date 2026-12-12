@@ -80,14 +80,23 @@ LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/', 'components/tft7/', '
           *(f'middleware/{d}/' for d in ('ssd1963', 'ili9341', 'st7789', 'ft5xx6', 'ft800', 'stmpe811', 'tsc2003',
                                          'tp_mikroe', 'touch_controller', 'lcd', 'glcd', 'physical_drive', 'filesystem',
                                          'ethernet')),
-          'components/ethernet/', 'thirdparty/usb/', 'msdk/src/',
+          'components/ethernet/', 'thirdparty/usb/', 'thirdparty/ethernet/', 'msdk/src/',
           'msdk/tests/targets/reference/')
 LVGL_USER = 'msdk/tests/targets/reference/lvgl_common_user.c'
+ETH_USER = 'msdk/tests/targets/reference/eth_user.c'
+CYCLONE = 'thirdparty/ethernet/cyclonetcp'
 NEEDS_SETUP = ('GL', 'TP', 'VTFT', 'LCD', 'GLCD', 'PHYSICAL_DRIVE', 'FILE_SYSTEM')
 # Fixed SDK sources -> what CMake builds in their place: a file it generates, or one of two drivers.
 REPLACED = {
     'msdk/src/usb_isr_routines.c': ('usb_isr/usb_isr_routines.c',),
     'msdk/src/usb_dcd_pic.c': tuple(f'thirdparty/usb/tinyusb/lib/portable/microchip/{d}/dcd_{d}.c' for d in ('pic', 'pic32mx460')),
+    'msdk/src/eth_mac_driver.c': tuple(f'{CYCLONE}/lib/cyclone_tcp/drivers/mac/{d}_eth_driver.c' for d in (
+        'stm32f1xx', 'stm32f2xx', 'stm32f4xx', 'stm32f7xx', 'tm4c129', 'mk6x', 'mkv5x', 'pic32mx', 'pic32mz')),
+    'msdk/src/eth_stm32_system.c': tuple(f'{CYCLONE}/config/arm/st/f{n}xx/system_stm32f{n}xx.c' for n in (1, 7)),
+    **{f'msdk/src/eth_stm32_{part}.c': tuple(f'{CYCLONE}/config/arm/st/f{n}xx/stm32f{n}xx_{part}.c' for n in (1, 2, 4, 7))
+       for part in ('hal', 'hal_gpio', 'hal_rcc', 'hal_rcc_ex')},
+    **{f'msdk/src/eth_tiva_{part}.c': (f'{CYCLONE}/config/arm/ti/driverlib/{part}.c',)
+       for part in ('gpio', 'interrupt', 'sysctl')},
 }
 KNOWN_DIR_CLASH = "redefinition of 'DIR' as different kind of symbol"
 HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
@@ -173,7 +182,9 @@ STUB_HEADERS = {
                 'int printf_me( const char *f, ... );\n'
                 'int vfprintf_me( void (*out)( char ch ), const char *f, va_list ap );\n',
     # STM32 FSDEV: TinyUSB stops without the addresses of the USB registers and memory.
-    'mcu.h': '#define USB_BASE (0x40005C00UL)\n#define USB_PMAADDR (0x40006000UL)\n',
+    # __NOP: msdk/compat/usb_hw.h adds it for Kinetis and TIVA, whose real mcu.h has none (a fix CMake does not have).
+    'mcu.h': '#define USB_BASE (0x40005C00UL)\n#define USB_PMAADDR (0x40006000UL)\n'
+             '#ifndef __NOP\n#define __NOP() __asm volatile ("nop")\n#endif\n',
     'interrupts.h': '',
     # GD32VF: clock values.
     'rcu_typedef.h': '#include <stdint.h>\n'
@@ -250,6 +261,8 @@ def preprocess(args, src, cwd):
     text = re.sub(r'[ \t]+', ' ', r.stdout)
     if not no_markers:
         text = re.sub(r'^# \d+ ".*$', '', text, flags=re.M)
+    # Warning levels are no code, and the wrappers of msdk/src set them in the file instead of in CMake.
+    text = re.sub(r'^ ?# ?pragma GCC diagnostic .*$', '', text, flags=re.M)
     return [ln.strip() for ln in text.splitlines() if ln.strip()], ''
 
 
@@ -327,9 +340,10 @@ def platform_modules(has, arch, kind, log, flash, ram, flags):
         for m in PLATFORM_MODULES:
             needs = m.get('requires', []) + [r['module'] for r in m.get('requires_if', [])
                                              if options.get(r['option']) == r['value']]
+            memory = m.get('min_memory_by_arch', {}).get(arch, m)
             if (m['id'] not in on and m.get('needs_profile') in (None, *flags) and arch in m.get('archs', [arch]) and set(needs) <= on
                     and kind in m.get('displays', [kind])
-                    and flash >= m.get('min_flash', 0) and ram >= m.get('min_ram', 0)
+                    and flash >= memory.get('min_flash', 0) and ram >= memory.get('min_ram', 0)
                     and not (kind is None and ('displays' in m or m['id'] in NEEDS_SETUP))):
                 on.add(m['id'])
                 changed = True
@@ -459,8 +473,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     if lines is None:
         return key, [f'config chain failed: {err[:600]}'], {}
     active = {srcs[int(m.group(1))] for ln in lines for m in [re.fullmatch(r'MSDK_ACTIVE_SOURCE_(\d+)', ln)] if m}
-    if LVGL_USER in ref:
-        active.add(LVGL_USER)  # not an SDK source: only its preprocessed text is compared
+    active |= {LVGL_USER, ETH_USER} & set(ref)  # not SDK sources: only their preprocessed text is compared
     # Compare a fixed source with what CMake builds in its place.
     replaced = {}
     for s, originals in REPLACED.items():

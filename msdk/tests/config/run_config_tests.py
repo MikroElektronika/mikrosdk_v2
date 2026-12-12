@@ -30,6 +30,7 @@ SDK_ROOT = pathlib.Path(__file__).resolve().parents[3]
 RA4M2 = '"msdk/profiles/arm/renesas/R7FA4M2AD3CFP_100LQFP.h"'
 
 STM32F4 = '"msdk/profiles/arm/stm32/STM32F407ZG_144LQFP.h"'
+PIC32MX = '"msdk/profiles/pic_32bit/pic32/PIC32MX795F512L_100TQFP.h"'
 
 
 def necto(*lines, profile=RA4M2):
@@ -265,6 +266,28 @@ CASES = [
          user=user('MSDK_MCU_RAM_SIZE (2048UL)'),
          necto=necto('MSDK_CFG_USE_USB (1)', 'MSDK_CFG_MCU_CLOCK_MHZ (48)', profile=STM32F4),
          error='MSDK_CFG_USE_USB is 1, but the selected MCU does not have enough memory'),
+    # ---------------------------------------------------------------- Ethernet MAC
+    dict(name='ethernet_is_off_by_default',
+         necto=necto(profile=STM32F4),
+         expect=['MSDK_CFG_USE_ETH == 0', 'MSDK_MCU_HAS_ETH == 1']),
+    dict(name='ethernet_turns_on_the_log_and_gets_its_settings_from_the_profile',
+         necto=necto('MSDK_CFG_USE_ETH (1)', profile=STM32F4),
+         expect=['MSDK_CFG_USE_ETH == 1', 'MSDK_CFG_USE_LOG == 1', 'MSDK_ETH_STM32_FAMILY == 4']),
+    dict(name='ethernet_with_the_log_off_fails',
+         user=user('MSDK_CFG_USE_LOG (0)'),
+         necto=necto('MSDK_CFG_USE_ETH (1)', profile=STM32F4),
+         error='MSDK_CFG_USE_ETH needs MSDK_CFG_USE_LOG = 1'),
+    dict(name='ethernet_without_a_mac_fails',
+         necto=necto('MSDK_CFG_USE_ETH (1)'),
+         error='MSDK_CFG_USE_ETH is 1, but the selected MCU has no supported ETH module'),
+    dict(name='ethernet_without_memory_fails',
+         user=user('MSDK_MCU_RAM_SIZE (2048UL)'),
+         necto=necto('MSDK_CFG_USE_ETH (1)', profile=STM32F4),
+         error='MSDK_CFG_USE_ETH is 1, but the selected MCU does not have enough memory'),
+    dict(name='ethernet_on_pic32_needs_more_memory',
+         user=user('MSDK_MCU_RAM_SIZE (32768UL)'),
+         necto=necto('MSDK_CFG_USE_ETH (1)', profile=PIC32MX),
+         error='MSDK_CFG_USE_ETH is 1, but the selected MCU does not have enough memory'),
     # ---------------------------------------------------------------- board
     dict(name='custom_board_outside_the_sdk',
          files={'my board/board.h': '#ifndef MY_BOARD_H\n#define MY_BOARD_H\n#define BOARD_NAME "My board"\n'

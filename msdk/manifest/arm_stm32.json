@@ -179,6 +179,8 @@
     ],
     "groups": [
         "file_system",
-        "usb"
+        "usb",
+        "ethernet",
+        "ethernet_stm32"
     ]
 }

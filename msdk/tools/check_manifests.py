@@ -15,8 +15,8 @@ needing the jsonschema package), and also what a schema cannot express:
     manifest or another of its groups already has;
   - a group's module is in the contract, and no other module turns it on (the
     build would not know that it has to add the group);
-  - only third-party sources of a group have no guard, and no manifest offers
-    two groups for the same module.
+  - only third-party sources of a group have no guard.
+A module can have several groups: the build adds all the ones the manifest offers.
 
 Usage:
     python msdk/tools/check_manifests.py            # all manifests and groups
@@ -166,7 +166,9 @@ def check_group(path, modules):
             err(f'module {m["id"]} turns {module} on, but the build adds this group only for {module} itself')
     check_paths(g, 'third_party', err, may_be_empty=True)
     check_paths(g, 'include_dirs', err, may_be_empty=True)
-    check_paths(g, 'sources', err)
+    check_paths(g, 'sources', err, may_be_empty=True)
+    if not (g['sources'] or g['include_dirs']):
+        err('adds no source and no include folder')
     check_sources(g['sources'], err, g['third_party'])
     for d in g['third_party']:
         if not any(x == d or x.startswith(d + '/') for x in g['sources'] + g['include_dirs']):
@@ -206,7 +208,6 @@ def check_manifest(path, targets, groups):
         err('groups must be a list of strings')
         names = []
     owner = {(key, x): 'the manifest' for key in ('include_dirs', 'sources') for x in m[key]}
-    by_module = {}
     for name in names:
         if names.count(name) > 1:
             err(f'groups: duplicate "{name}"')
@@ -216,9 +217,6 @@ def check_manifest(path, targets, groups):
         g = groups[name]
         if g is None:
             continue  # its own problems are reported by check_group
-        other = by_module.setdefault(g.get('module'), name)
-        if other != name:
-            err(f'groups: "{other}" and "{name}" are both for module {g.get("module")}')
         for key in ('include_dirs', 'sources'):
             for x in g[key]:
                 first = owner.setdefault((key, x), f'group "{name}"')

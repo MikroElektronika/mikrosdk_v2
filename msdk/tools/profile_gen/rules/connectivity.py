@@ -5,7 +5,8 @@ that decide what CMake writes into tusb_config.h, usb_isr_routines.c/.h and
 eth_driver.h, and which usb_hw.h and TinyUSB device driver it uses, in the
 same order. check_generated.py proves them against CMake.
 
-Which sources of CycloneTCP are built is not here (Phase 5).
+The Ethernet part also has CMake's choice of hw_eth.h and of the vendor files
+CycloneTCP's MAC drivers need; check_targets.py proves it.
 """
 
 from .base import matches
@@ -47,6 +48,10 @@ ETH_DRIVERS = (
     ('^STM32F2.+$', 'stm32f2xx'), ('^TM4C129.+$', 'tm4c129'), ('^MKV58.+$', 'mkv5x'), ('^MK6.+$', 'mk6x'),
     ('^PIC32MX.+$', 'pic32mx'), ('^PIC32MZ.+$', 'pic32mz'),
 )
+
+
+HW_ETH_DIR = 'middleware/hw/hw_eth/include'
+ETH_CONFIG_DIR = 'thirdparty/ethernet/cyclonetcp/config'
 
 
 def has_usb(mcu):
@@ -145,3 +150,48 @@ def eth_driver(mcu):
         if matches(mcu, pattern):
             return name
     raise ValueError(f'no Ethernet MAC driver for {mcu}')
+
+
+def eth_hw_folder(mcu):
+    """eth_get_files(HW): folder of hw_eth.h in HW_ETH_DIR. The board can change it (board_eth_hw_folder())."""
+    for pattern, folder in (('^STM32F107.+$', 'arm/st/implementation_3'), ('^STM32F2[01]7.+', 'arm/st/implementation_2'),
+                            ('^STM32.+', 'arm/st/implementation_1'), ('^MKV58.+$', 'arm/nxp/implementation_3'),
+                            ('^MK6(0|4).+$', 'arm/nxp/implementation_1'), ('^MK66.+$', 'arm/nxp/implementation_2'),
+                            ('^TM4C129.+$', 'arm/ti/implementation_1'), ('^PIC32MX.+$', 'pic32/implementation_1'),
+                            ('^PIC32MZ.+$', 'pic32/implementation_2')):
+        if matches(mcu, pattern):
+            return folder
+    return 'unimplemented'
+
+
+def board_eth_hw_folder(board):
+    """The same function: these boards wire the PHY chip differently. They have STM32F4 and STM32F7 MCUs only."""
+    return 'arm/st/implementation_4' if matches(board, '^MIKROMEDIA(7|PLUS)FORSTM32(F4|F7)?') else None
+
+
+def eth_stm32_family(mcu):
+    """ethernet_get_device_lib_files(): which of ST's HAL copies is used: 1, 2, 4 or 7; 0 = none."""
+    return int(mcu[6]) if matches(mcu, '^STM32F[1247].+$') else 0
+
+
+def eth_fsl_folder(mcu):
+    """ethernet_get_device_lib_include_directories(): folder of NXP's fsl_device_registers.h, or None."""
+    if not matches(mcu, '^MK.+$'):
+        return None
+    return next((f'{ETH_CONFIG_DIR}/arm/nxp/{f}' for f in ('mkv58', 'mk60', 'mk64', 'mk65', 'mk66')
+                 if matches(mcu, f'^{f.upper()}.+$')), None)
+
+
+def eth_device_macro(mcu):
+    """get_plds(): the device name the vendor headers test, or None."""
+    if matches(mcu, '^STM32.+'):
+        return mcu[:9] + ('xC' if matches(mcu, '^STM32F107.+') else 'xx')
+    if matches(mcu, '^MK.+$'):
+        return f'CPU_{mcu}'
+    return f'PART_{mcu}' if matches(mcu, '^TM4C129.+$') else None
+
+
+def eth_phy(sdk_config):
+    """_MSDK_ETH_PHY_CHIP_: CycloneTCP's PHY driver for the chip on the MCU card or the board, or None."""
+    chip = sdk_config.get('_MSDK_ETH_PHY_CHIP_', 'NULL')
+    return None if chip == 'NULL' else chip.removeprefix('&')

@@ -38,7 +38,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from generate_profiles import LICENSE, SDK_ROOT  # noqa: E402
-from rules import board, display  # noqa: E402
+from rules import board, connectivity, display  # noqa: E402
 
 OUT_DIR = SDK_ROOT / 'msdk' / 'boards'
 DIP_PINS = (14, 18, 20, 28, 40)
@@ -136,6 +136,15 @@ def render(b):
             o.append(f'#ifndef {n}\n#define {n} ({v})\n#endif\n')
     if o[-1].startswith('\n/* Display'):
         o.pop()
+
+    folder, phy = connectivity.board_eth_hw_folder(name), connectivity.eth_phy(cfg)
+    if folder or phy:
+        o.append('\n/* Ethernet on the board (middleware/hw/hw_eth, _MSDK_ETH_PHY_CHIP_) */\n')
+    if folder:
+        n = 'MSDK_BOARD_ETH_HW_HEADER'
+        o.append(f'#ifndef {n}\n#define {n} "{connectivity.HW_ETH_DIR}/{folder}/hw_eth.h"\n#endif\n')
+    if phy:
+        o.append(f'#ifndef MSDK_BOARD_ETH_PHY\n#define MSDK_BOARD_ETH_PHY {phy}\n#endif\n')
 
     board_h = f"{board.BOARD_DIR}/{flags['board_path']}/board.h" if flags['board_path'] else None
     if board_h is None or not exists(board_h):

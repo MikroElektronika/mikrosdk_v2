@@ -1,0 +1,14 @@
+{
+    "manifest_version": 1,
+    "group": "ethernet_nxp",
+    "module": "ETH",
+    "description": "NXP's headers for CycloneTCP on Kinetis. msdk/compat/fsl_device_registers.h picks the ones of the MCU's family.",
+    "third_party": [
+        "thirdparty/ethernet/cyclonetcp/config"
+    ],
+    "include_dirs": [
+        "thirdparty/ethernet/cyclonetcp/config/arm/core",
+        "thirdparty/ethernet/cyclonetcp/config/arm/nxp"
+    ],
+    "sources": []
+}
