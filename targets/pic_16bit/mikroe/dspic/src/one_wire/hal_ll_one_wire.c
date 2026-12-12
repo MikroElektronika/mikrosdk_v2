@@ -40,6 +40,9 @@
  * @file  hal_ll_one_wire.c
  * @brief One Wire HAL LOW LEVEL layer implementation.
  */
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_DSPIC == 1) && (MSDK_CFG_USE_ONEWIRE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_one_wire.h"
 #include "delays.h"
 
@@ -572,3 +575,4 @@ static void hal_ll_one_wire_read_bit( uint8_t *read_data_buffer ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

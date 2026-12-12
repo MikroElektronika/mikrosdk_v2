@@ -34,3 +34,22 @@ macro(flatten_code_level_selection fileDestination fileList)
         configure_file(${MSDK_ROOT}/cmake/InstallHeadersFlatten.cmake.in ${fileDestination}/${fileList})
     endif()
 endmacro()
+
+## cmake/dsPicUtils.cmake writes the dsPIC core's hal_ll_core_macros.h into
+## the source tree (targets/pic_16bit/mikroe/core/include), with values that
+## differ per device. Parallel configures would overwrite each other, so this
+## build writes it into its own build folder instead, which comes first on the
+## include path of every target (include_directories(BEFORE) in the directory
+## that adds targets/). The body is cmake/dsPicUtils.cmake's, apart from the
+## destination.
+macro(dspic_core_generate_macros fileDestination fileList)
+    set(extra_args ${ARGN})
+    list(LENGTH extra_args extra_count)
+    if(${extra_count} GREATER 0)
+        set(MACRO_LIST "")
+        foreach(ARGUMENT ${extra_args})
+            string(APPEND MACRO_LIST "#define ${ARGUMENT}\n")
+        endforeach()
+        configure_file(${MSDK_ROOT}/cmake/InstallHeadersCore.cmake.in ${MSDK_DSPIC_CORE_MACROS_DIR}/${fileList})
+    endif()
+endmacro()

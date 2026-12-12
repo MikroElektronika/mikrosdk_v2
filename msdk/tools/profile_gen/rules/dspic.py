@@ -38,10 +38,10 @@ def adc(dev, b):
     defs = start(dev) + ['HAL_LL_ADC_RESOLUTION_MEMAKE=HAL_LL_ADC_RESOLUTION_12_BIT']
     if matches(mcu, 'dsPIC30.+'):
         defs += ['OFFSET=15']
-    elif matches(mcu, '(ds)?PIC(24|33)(E[PV]|[FH]J|F)[0-9][1-9][268]?([GM][BCMPU]|KA1|DA|GA[01]).+'):
-        defs += ['OFFSET=15', 'MORE_REGS']
     elif matches(mcu, 'PIC24.+G[AB]6[01][06]$'):
         defs += ['GB610', 'OFFSET=25', 'MORE_REGS']
+    elif matches(mcu, '(ds)?PIC(24|33)(E[PV]|[FH]J|F)[0-9][1-9][268]?([GM][BCMPU]|KA1|DA|GA[01]).+'):
+        defs += ['OFFSET=15', 'MORE_REGS']
     else:
         defs += ['OFFSET=31', 'MORE_REGS']
     b.lib('lib_hal_ll_adc', f'{BASE}/adc', defs=defs + ['MACRO_USAGE_ADC'], sources=['implementation_1/hal_ll_adc.c'])

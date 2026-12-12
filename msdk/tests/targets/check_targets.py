@@ -26,7 +26,8 @@ MikroC.Core is replaced by empty stub headers in both builds: the
 comparison is about what the SDK selects, not about the core package.
 
 The compiler depends on the architecture (TOOLCHAINS below): clang with the
-ARM backend for arm_* manifests, Microchip XC32 for pic_32bit_*.
+ARM backend for arm_* manifests, Microchip XC32 for pic_32bit_*, Microchip
+XC16 for pic_16bit_*.
 
 Usage:
     python msdk/tests/targets/check_targets.py --manifest arm_stm32 \\
@@ -70,6 +71,8 @@ CPU = {'CM0': 'cortex-m0', 'CM0PLUS': 'cortex-m0plus', 'CM3': 'cortex-m3', 'CM4'
 TOOLCHAINS = {
     'arm_': ('toolchain-clang-arm.cmake', lambda core, mcu: CPU[core]),
     'pic_32bit_': ('toolchain-xc32.cmake', lambda core, mcu: mcu[3:]),  # PIC32MX795F512L -> 32MX795F512L
+    # dsPIC33EP512MU810 -> 33EP512MU810, PIC24FJ256GB110 -> 24FJ256GB110
+    'pic_16bit_': ('toolchain-xc16.cmake', lambda core, mcu: mcu[5:] if mcu.startswith('dsPIC') else mcu[3:]),
 }
 
 
@@ -94,7 +97,7 @@ def device_pack(dfp_root, cpu):
 
 # Compile definitions the real MikroC.Core package exports to every user of it
 # (e.g. OSC_KHZ, used by the PIC32 clock macros). Both builds get them.
-STUB_DEFINES = ['OSC_KHZ=100000']
+STUB_DEFINES = ['OSC_KHZ=100000', 'FOSC_PER_CYC=4']
 STUB_CONFIG = '''# Stub MikroC.Core: headers and exported definitions only (see check_targets.py).
 if(NOT TARGET MikroC.Core)
     add_library(MikroC.Core INTERFACE IMPORTED)
@@ -302,7 +305,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--manifest', required=True, help='manifest name, e.g. arm_stm32')
-    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, or xc32-gcc for PIC32')
+    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, xc32-gcc for PIC32 or xc16-gcc for dsPIC/PIC24')
     parser.add_argument('--cmake', default='cmake')
     parser.add_argument('--ninja', default='ninja')
     parser.add_argument('--sysroot', help='arm-none-eabi C library headers, if clang does not find them')

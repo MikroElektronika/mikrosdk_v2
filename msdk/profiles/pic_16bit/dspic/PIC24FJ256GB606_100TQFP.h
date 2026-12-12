@@ -163,7 +163,7 @@
 #define HAL_LL_TIM_IMP_2 1
 #define MACRO_USAGE_PPS 1
 #define MORE_REGS 1
-#define OFFSET 15
+#define OFFSET 25
 #define PIC24FJ256GB606 1
 #define TIM_DIV_CONST 500UL
 #define __GB610_FAMILY__ 1

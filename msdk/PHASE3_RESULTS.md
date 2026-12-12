@@ -2,7 +2,7 @@
 
 Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
 
-**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba, Nuvoton and ADI are done (every ARM vendor), and PIC32.
+**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba, Nuvoton and ADI are done (every ARM vendor), and PIC32 and dsPIC/PIC24.
 
 | Target | Manifest | Devices | Result |
 |---|---|---|---|
@@ -15,6 +15,7 @@ Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to 
 | Nuvoton M2354 (ARM) | `msdk/manifest/arm_nuvoton.json` | 6 | ✅ all identical |
 | Analog Devices MAX32690 (ARM) | `msdk/manifest/arm_adi.json` | 3 | ✅ all identical |
 | Microchip PIC32MX/MZ (MIPS) | `msdk/manifest/pic_32bit_pic32.json` | 403 | ✅ all identical (after fixing a CMake typo, finding 12) |
+| Microchip dsPIC30/dsPIC33/PIC24 (16-bit) | `msdk/manifest/pic_16bit_dspic.json` | 921 | ✅ all identical (after fixing an ADC register layout bug, finding 14) |
 | Renesas RA (ARM) | `msdk/manifest/arm_renesas.json` | — | Phase 0 slice only (GPIO, UART); to be completed |
 
 Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
@@ -108,6 +109,17 @@ The first architecture other than ARM.
 | CMake typo fixed in the PIC32 I2C library (finding 12), and the Phase 2 rule that copied it | `targets/pic_32bit/mikroe/pic32/src/i2c/CMakeLists.txt`, `msdk/tools/profile_gen/rules/pic32.py` |
 | CI: `pic_32bit_pic32` in the `targets` job, 4 shards, with Microchip's free XC32 v6.00 for Linux (downloaded, SHA-256 checked, cached). XC32 v5 and newer ship without PIC32MX/MZ device files, so CI also downloads Microchip's device packs (PIC32MX, PIC32MZ-EC, PIC32MZ-EF; Apache 2.0) and passes them with `check_targets.py --dfp`. Three MCUs with a trailing B (bootloader variants, e.g. PIC32MX270F256DB) are not in the packs and use the base device. Each check compares both builds with the same compiler, so the version need not match NECTO's (v4.35) | `.github/workflows/msdkChecks.yaml` |
 
+## What was added (dsPIC/PIC24)
+
+| Item | Where |
+|---|---|
+| Source guards on 13 sources: dsPIC core (2 implementations; every device uses 1), GPIO (implementation + subimplementation), PPS, UART, I2C, SPI, PWM, ADC, CAN, one-wire. GPIO and PPS (pin muxing) follow the vendor | `msdk/tools/apply_source_guards.py`, sources under `targets/pic_16bit/mikroe/` |
+| File list: 22 include folders, 19 sources. No pin-map redirects are needed | `msdk/manifest/pic_16bit_dspic.json` |
+| Redirect for the dsPIC core's `hal_ll_core_macros.h`. CMake rewrites that file in the source tree at every configure, with UART interrupt bits and registers that depend on the device. The profiles already define these macros, so the redirect only checks that they are there | `targets/pic_16bit/mikroe/core/include/msdk_compat/hal_ll_core_macros.h` |
+| `check_targets.py`: Microchip XC16 for `pic_16bit_*` (new `reference/toolchain-xc16.cmake`, NECTO's XC16 flags). The reference build writes `hal_ll_core_macros.h` into its own build folder, so parallel runs do not overwrite each other or the source tree. The stub MikroC.Core also exports `FOSC_PER_CYC`, as the real dsPIC package does | `msdk/tests/targets/` |
+| ADC register layout fixed on PIC24FJ128/256/512 GB606/GB610 (finding 14), in the CMake file and the Phase 2 rule that copied it; 15 profiles regenerated | `targets/pic_16bit/mikroe/dspic/src/adc/CMakeLists.txt`, `msdk/tools/profile_gen/rules/dspic.py`, `msdk/profiles/pic_16bit/dspic/` |
+| Not in CI (decided 2026-12-12): XC16 for Linux comes only as an installer, and running it unattended would accept Microchip's licence agreement. Run the check locally after changing dsPIC/PIC24 files | — |
+
 ## How the check works
 
 For every device whose profile names the manifest, `check_targets.py` builds two versions of the `targets/` layer:
@@ -139,6 +151,9 @@ MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `
 | PIC32: selection and code, every device + package (`check_targets.py --manifest pic_32bit_pic32`, XC32 v4.35) | ✅ 403 of 403 devices: the same sources, and of 5,753 source comparisons 806 preprocess identically and 4,947 identically apart from line order. 17 minutes on 8 cores. Swapping the two ADC guards is caught both ways (PIC32MX795F512L, PIC32MZ2048EFH144). |
 | PIC32: Phase 0-style project (GPIO + UART, Fusion for PIC32 v8, PIC32MX795F512L) built from the manifest with XC32 v4.35 and the real MikroC.Core of a NECTO setup | ✅ Compiles and links: text 13,717, data 372, bss 500 (the free XC32 ignores `-Os`). Not size-compared: the setup's prebuilt SDK is release 2.13.1, not this tree. |
 | PIC32 rules (Phase 2) after the typo fix: `oracle.py -k PIC32` + `check_rules.py --strict` | ✅ 403 identical; profiles unchanged (`generate_profiles.py --check`). |
+| dsPIC/PIC24: selection and code, every device + package (`check_targets.py --manifest pic_16bit_dspic`, XC16 v2.10) | ✅ 921 of 921 devices: the same sources, and of 10,220 source comparisons 1,842 preprocess identically and 8,378 identically apart from line order. 33 minutes on 8 cores. A wrong PWM guard and a wrong UART interrupt bit in a profile are both caught on dsPIC30F4013. |
+| dsPIC/PIC24: Phase 0-style project (GPIO + UART, EasyPIC v8 for dsPIC30, dsPIC30F4013) built from the manifest with XC16 v2.10 and the real MikroC.Core of a NECTO setup | ✅ Compiles and links: 7,716 bytes of program memory (15%), 670 bytes of data (32%), free XC16. Not run on hardware and not size-compared: the setup's prebuilt SDK is release 2.13.0. |
+| dsPIC/PIC24 rules (Phase 2) after the ADC fix: `oracle.py` + `check_rules.py --strict` | ✅ 921 identical; only `OFFSET` changed, in 15 profiles. |
 | Renesas RA: Phase 0 example (RA4M2, Clang, linked) with the extended file list | ✅ Builds and links; `-Os` size unchanged from Phase 0 (text 9,446, data 375, bss 1,516): the added modules are off and cost nothing. |
 | The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
 | Config tests | 31 of 31 pass |
@@ -162,6 +177,7 @@ Locally the check runs with NECTO's Clang 18 (LLVM Embedded Toolchain for Arm). 
 
 12. **Typo in today's PIC32 I2C CMake file.** `list(APPEND "HAL_LL_PERIPHERAL_MODULE_DISABLE")` names no list, so it does nothing: the I2C library never got the define, while GPIO, SPI, ADC and PPS do on the same 182 MCUs (PIC32MX1xx-5xx with peripheral module disable, all PIC32MZ). `hal_ll_i2c_master.c` uses it to switch the I2C module's power on at init and off at close. The new build defines it for every file, so the first run differed on exactly those 182 devices. Fixed in the CMake file (decided 2026-12-11), so both builds now switch I2C module power as the code intends. The I2C file compiles cleanly with it; it is not yet tested on hardware.
 13. **MikroC.Core exports compile definitions.** The real package passes `OSC_KHZ`, `__LANGUAGE_C__`, `MikroCCoreVersion` and `PREINIT_SUPPORTED` to every user through `INTERFACE_COMPILE_DEFINITIONS`, not through a header. The PIC32 clock macro `Get_Fosc_kHz()` needs `OSC_KHZ`. A NECTO project that links MikroC.Core gets them unchanged; the test stub now exports `OSC_KHZ`.
+14. **Wrong ADC register layout on PIC24FJ128/256/512 GB606/GB610 in today's CMake build.** The ADC CMake file tests the pattern for older parts before the `G[AB]6[01][06]` one, and it also matches these names. They got `OFFSET=15` without `GB610`, which puts `AD1CON1` at 0x732, a result buffer. Microchip's linker scripts have it at 0x746 (`ADC1BUF0` + 26 words), which is what `OFFSET=25` gives, and the 1024K parts already had it. The ADC cannot have worked on these 15 device + package combinations. Fixed by testing the specific pattern first (decided 2026-12-12). Not yet tested on hardware.
 
 ## How to run
 
@@ -174,9 +190,10 @@ python msdk/tests/targets/check_targets.py --manifest arm_stm32 \
     [-k TEXT] [-j N] [--out DIR [--keep]]
 python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc <xc32-gcc> --cmake <cmake> --ninja <ninja> \
     [--dfp <folder with unpacked device packs>]   # needed for XC32 v5 and newer
+python msdk/tests/targets/check_targets.py --manifest pic_16bit_dspic --cc <xc16-gcc> --cmake <cmake> --ninja <ninja>
 ```
 
-For `arm_*` manifests `--cc` must be a clang with the ARM backend; for `pic_32bit_*` it is Microchip's `xc32-gcc` (NECTO: `packages/compilers/xc32/XC32/bin/xc32-gcc.exe`). NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
+For `arm_*` manifests `--cc` must be a clang with the ARM backend; for `pic_32bit_*` it is Microchip's `xc32-gcc` (NECTO: `packages/compilers/xc32/XC32/bin/xc32-gcc.exe`), and for `pic_16bit_*` `xc16-gcc` (`packages/compilers/xc16/XC16/bin/xc16-gcc.exe`). NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
 
 To convert the next vendor:
 

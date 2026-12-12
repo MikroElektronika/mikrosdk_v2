@@ -49,6 +49,12 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}/cmake" "${MSDK_ROOT}/cm
 include(utils)
 include(GNUInstallDirs)
 
+## dsPIC: hal_ll_core_macros.h is generated here, not in the source tree
+## (see cmake/utils.cmake). Directory include folders come before the ones
+## targets add, so every target finds this copy first.
+set(MSDK_DSPIC_CORE_MACROS_DIR "${CMAKE_BINARY_DIR}/dspic_core_macros")
+include_directories(BEFORE "${MSDK_DSPIC_CORE_MACROS_DIR}")
+
 add_subdirectory("${MSDK_ROOT}/platform/ring/lib" platform_ring)
 add_subdirectory("${MSDK_ROOT}/hal/interface" hal_interface)
 add_subdirectory("${MSDK_ROOT}/targets" targets)

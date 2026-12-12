@@ -22,7 +22,8 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, Toshiba | `spike/phase3-toshiba` | #899 | `spike/phase3-renesas` | see the PR |
 | 3: `targets/` layer, Nuvoton | `spike/phase3-nuvoton` | #900 | `spike/phase3-toshiba` | see the PR |
 | 3: `targets/` layer, ADI | `spike/phase3-adi` | #901 | `spike/phase3-nuvoton` | see the PR |
-| 3: `targets/` layer, PIC32 | `spike/phase3-pic32` | not yet | `spike/phase3-adi` | not yet run |
+| 3: `targets/` layer, PIC32 | `spike/phase3-pic32` | #902 | `spike/phase3-adi` | see the PR |
+| 3: `targets/` layer, dsPIC/PIC24 | `spike/phase3-dspic` | not yet | `spike/phase3-pic32` | not yet run |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -34,6 +35,8 @@ Each new phase gets its own branch off the previous one, and its PR targets the 
 | CMake (3.18+) | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/CMake/bin/cmake.exe` | oracles, `check_targets.py --cmake` |
 | Ninja | `C:/MikroElektronika/NECTOStudio/bin/ninja.exe` | `check_targets.py --ninja` |
 | XC32 v4.35 | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/compilers/xc32/XC32/bin/xc32-gcc.exe` | `check_targets.py --manifest pic_32bit_pic32 --cc` |
+| XC16 v2.10 | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/compilers/xc16/XC16/bin/xc16-gcc.exe` | `check_targets.py --manifest pic_16bit_dspic --cc` |
+| dsPIC30 NECTO setup (dsPIC30F4013, XC16, EasyPIC v8 for dsPIC30) | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/setups/b13e96ae-538b-4dfb-818a-6daa172d7f24` | dsPIC link test (MikroC.Core) |
 | PIC32 NECTO setup (PIC32MX795F512L, XC32, Fusion for PIC32 v8) | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/setups/01861621-d399-4d40-b393-12ba338db7bd` | PIC32 link test (MikroC.Core, linker script) |
 | Clang with ARM backend | `C:/Users/PC/AppData/Local/MIKROE/NECTOStudio7/packages/compilers/clang/clang/bin/clang.exe` | config checks, `check_targets.py --cc` |
 | NECTO source (read only, never modify) | `c:\git\github\necto_studio\` | reference for how NECTO builds today |
@@ -65,7 +68,7 @@ python msdk/tools/check_manifests.py
 python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp|arm_tiva|arm_sam|arm_renesas|arm_toshiba|arm_nuvoton|arm_adi --cc <clang> --cmake <cmake> --ninja <ninja> -j 8 [--out <scratch>/diff]
 ```
 
-`check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). NXP (140 devices) takes about 2.5 minutes, TIVA (86) and SAM (132) about 1.5 each. PIC32 (403, `--manifest pic_32bit_pic32 --cc <xc32-gcc>`) takes about 17 minutes. Use `-k STM32F407` for a quick run.
+`check_targets.py` for STM32 takes about 10 s per device per core (about 30 minutes for all 1,291 STM32 devices on 8 cores). NXP (140 devices) takes about 2.5 minutes, TIVA (86) and SAM (132) about 1.5 each. PIC32 (403, `--manifest pic_32bit_pic32 --cc <xc32-gcc>`) takes about 17 minutes, dsPIC/PIC24 (921, `--manifest pic_16bit_dspic --cc <xc16-gcc>`) about 33. Use `-k STM32F407` for a quick run.
 
 ## Where Phase 3 is
 
@@ -92,15 +95,18 @@ Done for Nuvoton (committed on `spike/phase3-nuvoton`, PR #900): guards on 9 sou
 
 Done for Analog Devices (committed on `spike/phase3-adi`, PR #901): guards on 9 sources, `msdk/manifest/arm_adi.json` (no pin-map redirects needed), `arm_adi` in the `targets` CI matrix; 3 of 3 profiles (MAX32690) identical. Every ARM vendor is now converted.
 
-Done for PIC32 (uncommitted on `spike/phase3-pic32`): guards on 17 sources, `msdk/manifest/pic_32bit_pic32.json`, `check_targets.py` picks the compiler per architecture (XC32 for PIC32), the stub MikroC.Core exports `OSC_KHZ`; 403 of 403 devices identical after fixing a typo in the PIC32 I2C CMake file (finding 12, decided: fix it); a GPIO + UART project links with XC32 and the real MikroC.Core. CI installs XC32 v6.00 (decided).
+Done for PIC32 (committed on `spike/phase3-pic32`, PR #902): guards on 17 sources, `msdk/manifest/pic_32bit_pic32.json`, `check_targets.py` picks the compiler per architecture (XC32 for PIC32), the stub MikroC.Core exports `OSC_KHZ`; 403 of 403 devices identical after fixing a typo in the PIC32 I2C CMake file (finding 12, decided: fix it); a GPIO + UART project links with XC32 and the real MikroC.Core. CI installs XC32 v6.00 (decided).
+
+Done for dsPIC/PIC24 (uncommitted on `spike/phase3-dspic`): guards on 13 sources, `msdk/manifest/pic_16bit_dspic.json`, a redirect for the generated `hal_ll_core_macros.h`, XC16 in `check_targets.py`; 921 of 921 devices identical after fixing the ADC register layout on 15 PIC24FJ GB606/GB610 profiles (finding 14, decided: fix it); a GPIO + UART project links with XC16 and the real MikroC.Core. Not in CI (decided): run the check locally.
 
 Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. PIC32 is verified locally. Commit, push and open its draft PR (base `spike/phase3-adi`) when asked; then watch the `targets` CI job, whose PIC32 shards download XC32 v6.00 for the first time.
-2. Next architectures, in order: dsPIC/PIC24, PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
-3. Items already flagged for Phase 3:
+1. dsPIC/PIC24 is verified locally. Commit, push and open its draft PR (base `spike/phase3-pic32`) when asked.
+2. PR #902: the PIC32 CI shards failed at first because XC32 v6.00 ships without PIC32MX/MZ device files. CI now downloads Microchip's device packs (`check_targets.py --dfp`); locally 403 of 403 devices pass with that combination. Jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
+3. Next architectures, in order: PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
+4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6);
    - check whether `#pragma optimize` in PIC18 UART is for XC8 or mikroC (Phase 1 finding 4).
@@ -114,6 +120,8 @@ Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a
 - **4. File-list format:** JSON (`msdk/manifest/*.json`).
 - **PIC32 I2C CMake typo (finding 12):** fix it in the CMake file, so both builds switch I2C module power as intended.
 - **PIC32 in CI:** install Microchip's free XC32 for Linux in the `targets` job.
+- **PIC24 GB606/GB610 ADC (finding 14, 2026-12-12):** fix the CMake pattern order, so both builds use the right registers.
+- **dsPIC/PIC24 in CI (2026-12-12):** left out; XC16 for Linux would need an unattended licence acceptance.
 
 ### Waiting for you
 

@@ -41,6 +41,9 @@
 @file hal_ll_port_gpio.c
 @brief Low level HAL GPIO source file. */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_DSPIC == 1) && (MSDK_IMPL_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio_port.h"
 
 /***************************************************************************************************************
@@ -187,3 +190,4 @@ void hal_ll_gpio_write_port_output( hal_ll_gpio_port_t *port, hal_ll_port_size_t
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
