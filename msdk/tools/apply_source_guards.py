@@ -41,6 +41,7 @@ NUVOTON = '(MSDK_MCU_VENDOR_NUVOTON == 1)'
 ADI = '(MSDK_MCU_VENDOR_ADI == 1)'
 PIC32 = '(MSDK_MCU_VENDOR_PIC32 == 1)'
 DSPIC = '(MSDK_MCU_VENDOR_DSPIC == 1)'
+PIC18 = '(MSDK_MCU_VENDOR_PIC18 == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -282,6 +283,48 @@ GUARDS = {
     **impl_guards(DSPIC, 'CAN', 'CAN', 'targets/pic_16bit/mikroe/dspic/src/can/implementation_{}/hal_ll_can.c', 1),
     'targets/pic_16bit/mikroe/dspic/src/one_wire/hal_ll_one_wire.c':
         DSPIC + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # PIC18 core layer (core/src/hal_ll_core.c is not compiled by CMake either).
+    'targets/pic_8bit/mikroe/core/src/implementation_1/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_PIC8 == 1) && (MSDK_IMPL_CORE == 1)',
+    'targets/pic_8bit/mikroe/core/src/implementation_2/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_PIC8 == 1) && (MSDK_IMPL_CORE == 2)',
+
+    # PIC18 low level. GPIO and PPS (pin muxing) follow the vendor.
+    **impl_guards(PIC18, 'GPIO', None, 'targets/pic_8bit/mikroe/pic18/src/gpio/implementation_{}/hal_ll_gpio.c', 1),
+    'targets/pic_8bit/mikroe/pic18/src/gpio/implementation_1/subimplementation_1/hal_ll_gpio_port.c':
+        PIC18 + ' && (MSDK_IMPL_GPIO == 1) && (MSDK_SUBIMPL_GPIO == 1)',
+    'targets/pic_8bit/mikroe/pic18/src/gpio/implementation_1/subimplementation_2/hal_ll_gpio_port.c':
+        PIC18 + ' && (MSDK_IMPL_GPIO == 1) && (MSDK_SUBIMPL_GPIO == 2)',
+    'targets/pic_8bit/mikroe/pic18/src/pps/hal_ll_pps.c':
+        PIC18,
+    **impl_guards(PIC18, 'PPS', None, 'targets/pic_8bit/mikroe/pic18/src/pps/implementation_{}/hal_ll_pps_port.c', 1),
+    **impl_guards(PIC18, 'UART', 'UART', 'targets/pic_8bit/mikroe/pic18/src/uart/implementation_{}/hal_ll_uart.c', 2),
+    **impl_guards(PIC18, 'I2C', 'I2C', 'targets/pic_8bit/mikroe/pic18/src/i2c/implementation_{}/hal_ll_i2c_master.c', 2),
+    **impl_guards(PIC18, 'SPI', 'SPI', 'targets/pic_8bit/mikroe/pic18/src/spi_master/implementation_{}/hal_ll_spi_master.c', 2),
+    **impl_guards(PIC18, 'PWM', 'PWM', 'targets/pic_8bit/mikroe/pic18/src/tim/implementation_{}/hal_ll_tim.c', 2),
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_1/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 1)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_2/subimplementation_1/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 2) && (MSDK_SUBIMPL_ADC == 1)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_2/subimplementation_2/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 2) && (MSDK_SUBIMPL_ADC == 2)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_2/subimplementation_3/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 2) && (MSDK_SUBIMPL_ADC == 3)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_3/subimplementation_1/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 3) && (MSDK_SUBIMPL_ADC == 1)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_3/subimplementation_2/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 3) && (MSDK_SUBIMPL_ADC == 2)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_4/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 4)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_5/subimplementation_1/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 5) && (MSDK_SUBIMPL_ADC == 1)',
+    'targets/pic_8bit/mikroe/pic18/src/adc/implementation_5/subimplementation_2/hal_ll_adc.c':
+        PIC18 + ' && (MSDK_CFG_USE_ADC == 1) && (MSDK_IMPL_ADC == 5) && (MSDK_SUBIMPL_ADC == 2)',
+    **impl_guards(PIC18, 'CAN', 'CAN', 'targets/pic_8bit/mikroe/pic18/src/can/implementation_{}/hal_ll_can.c', 1),
+    **impl_guards(PIC18, 'DMA', 'DMA', 'targets/pic_8bit/mikroe/pic18/src/dma/implementation_{}/hal_ll_dma.c', 2),
+    'targets/pic_8bit/mikroe/pic18/src/one_wire/hal_ll_one_wire.c':
+        PIC18 + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',

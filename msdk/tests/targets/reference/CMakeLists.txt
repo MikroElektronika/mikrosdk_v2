@@ -39,7 +39,10 @@ if(NOT DEFINED TOOLCHAIN_LANGUAGE)
     set(TOOLCHAIN_LANGUAGE "GNU")
 endif()
 
-add_compile_options("-fms-extensions")
+## The SDK's CMakeLists.txt leaves this out for XC8 (TOOLCHAIN_ID mchp_xc8).
+if(NOT CMAKE_C_COMPILER_ID STREQUAL "XC8CC")
+    add_compile_options("-fms-extensions")
+endif()
 
 find_package(MikroC.Core REQUIRED)
 
@@ -56,6 +59,8 @@ set(MSDK_DSPIC_CORE_MACROS_DIR "${CMAKE_BINARY_DIR}/dspic_core_macros")
 include_directories(BEFORE "${MSDK_DSPIC_CORE_MACROS_DIR}")
 
 add_subdirectory("${MSDK_ROOT}/platform/ring/lib" platform_ring)
+## generic_pointer.h: used by the PIC18 and AVR SPI low level.
+add_subdirectory("${MSDK_ROOT}/bsp/generic" bsp_generic)
 add_subdirectory("${MSDK_ROOT}/hal/interface" hal_interface)
 add_subdirectory("${MSDK_ROOT}/targets" targets)
 

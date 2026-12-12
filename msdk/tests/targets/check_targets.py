@@ -27,13 +27,14 @@ comparison is about what the SDK selects, not about the core package.
 
 The compiler depends on the architecture (TOOLCHAINS below): clang with the
 ARM backend for arm_* manifests, Microchip XC32 for pic_32bit_*, Microchip
-XC16 for pic_16bit_*.
+XC16 for pic_16bit_*, Microchip XC8 for pic_8bit_*.
 
 Usage:
     python msdk/tests/targets/check_targets.py --manifest arm_stm32 \\
         --cc PATH/clang --cmake PATH/cmake --ninja PATH/ninja [--sysroot DIR] \\
         [-k TEXT] [--shard I/N] [-j N] [--out DIR [--keep]]
     python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc PATH/xc32-gcc [--dfp DIR] ...
+    python msdk/tests/targets/check_targets.py --manifest pic_8bit_pic18 --cc PATH/xc8-cc [--dfp DIR] ...
 Exit code 1 if any device differs. With --out, differences are written there.
 
 TRANSITIONAL: deleted together with the CMake build.
@@ -71,6 +72,7 @@ CPU = {'CM0': 'cortex-m0', 'CM0PLUS': 'cortex-m0plus', 'CM3': 'cortex-m3', 'CM4'
 TOOLCHAINS = {
     'arm_': ('toolchain-clang-arm.cmake', lambda core, mcu: CPU[core]),
     'pic_32bit_': ('toolchain-xc32.cmake', lambda core, mcu: mcu[3:]),  # PIC32MX795F512L -> 32MX795F512L
+    'pic_8bit_': ('toolchain-xc8.cmake', lambda core, mcu: mcu[3:]),  # PIC18F47K42 -> 18F47K42
     # dsPIC33EP512MU810 -> 33EP512MU810, PIC24FJ256GB110 -> 24FJ256GB110
     'pic_16bit_': ('toolchain-xc16.cmake', lambda core, mcu: mcu[5:] if mcu.startswith('dsPIC') else mcu[3:]),
 }
@@ -84,14 +86,16 @@ def toolchain_for(manifest_name):
 
 
 def device_pack(dfp_root, cpu):
-    """XC32 v5 and newer ship without PIC32MX/MZ device files: find the unpacked
-    Microchip Device Family Pack under dfp_root that has the device. Returns
-    (-mprocessor value, -mdfp folder). MCUs with a trailing B (bootloader
+    """XC32 v5 and newer ship without PIC32MX/MZ device files, XC8 v4 without
+    PIC18 ones: find the unpacked Microchip Device Family Pack under dfp_root
+    that has the device. Returns (-mprocessor or -mcpu value, -mdfp folder). MCUs with a trailing B (bootloader
     variants, e.g. 32MX270F256DB) are not in the packs: they use the same
     device without it."""
     for name in [cpu] + ([cpu[:-1]] if re.search(r'[A-Z]B$', cpu) else []):
         for info in sorted(pathlib.Path(dfp_root).glob(f'*/xc32/device_files/{name}.info')):
             return name, info.parents[2]
+        for ini in sorted(pathlib.Path(dfp_root).glob(f'*/xc8/pic/dat/ini/{name.lower()}.ini')):
+            return name, ini.parents[3]
     return None
 
 
@@ -168,19 +172,47 @@ def machine_flags(args):
     return out
 
 
+def is_xc8(args):
+    """The XC8 driver has no -isystem and no -P."""
+    return pathlib.PureWindowsPath(args[0]).name.startswith('xc8-cc')
+
+
 def preprocess(args, src, cwd):
-    r = subprocess.run(args + ['-E', '-P', '-w', src], cwd=cwd, capture_output=True, text=True)
+    no_markers = [] if is_xc8(args) else ['-P']
+    r = subprocess.run(args + ['-E', *no_markers, '-w', src], cwd=cwd, capture_output=True, text=True)
     if r.returncode != 0:
         return None, r.stderr.strip()
     text = re.sub(r'[ \t]+', ' ', r.stdout)
+    if not no_markers:
+        text = re.sub(r'^# \d+ ".*$', '', text, flags=re.M)
     return [ln.strip() for ln in text.splitlines() if ln.strip()], ''
 
 
 def compile_object(args, src, cwd, obj, opt):
+    if is_xc8(args):
+        # XC8 writes intermediate code, always as .p1. It also records types and symbols,
+        # so an unused declaration counts as a difference (stricter than other compilers).
+        # The name must not start
+        # with "ref": XC8 cuts the current folder (.../ref) off any path that starts with it.
+        obj = obj.with_name(f'xc8_{obj.stem}.p1')
+        # Errors in XC8 v4: the SDK assigns integers to pointers (hal_ll_bit_control.h),
+        # and the stub delays.h declares nothing.
+        args = args + ['-Wno-int-conversion', '-Wno-implicit-function-declaration']
+        # PIC18 sources name device registers: the real mcu.h is XC8's device header with
+        # the bit names that clash with the SDK's pin names (PA1, ...) renamed. Including
+        # it first avoids the clash (XC8 has no -include option).
+        wrapper = obj.with_suffix('.c')
+        wrapper.write_text(f'#include <xc.h>\n#include "{pathlib.Path(src).as_posix()}"\n', encoding='utf-8')
+        src = str(wrapper)
+    obj.unlink(missing_ok=True)
     r = subprocess.run(args + [opt, '-c', src, '-o', str(obj)], cwd=cwd, capture_output=True, text=True)
-    if r.returncode != 0:
-        return None, r.stderr.strip()
-    return obj.read_bytes(), ''
+    if r.returncode != 0 or not obj.exists():  # XC8 can fail and still return 0
+        errors = [ln for ln in (r.stdout + r.stderr).splitlines() if 'error' in ln]
+        return None, '\n'.join(errors) or r.stderr.strip()
+    code = obj.read_bytes()
+    if is_xc8(args):
+        code = re.sub(rb'^"[^\n]*\n', b'', code, flags=re.M)  # source file and line markers
+    return code, ''
 
 
 def same_objects(ref_args, new_args, src, ref_cwd, work):
@@ -250,7 +282,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     machine = machine_flags(args_of(next(iter(ref.values())))) if ref else [args.cc]
     new_flags = machine + ['-I', str(cfg)] + [x for d in manifest['include_dirs']
                                               for x in ('-I', str(SDK_ROOT / d))]
-    new_flags += ['-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES]
+    new_flags += ['-I' if is_xc8(machine) else '-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES]
 
     # 1. Selection: evaluate every guard of the manifest's targets/ sources at once.
     targets_srcs = [s for s in manifest['sources'] if s.startswith('targets/')]
@@ -305,11 +337,11 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--manifest', required=True, help='manifest name, e.g. arm_stm32')
-    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, xc32-gcc for PIC32 or xc16-gcc for dsPIC/PIC24')
+    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, xc32-gcc for PIC32, xc16-gcc for dsPIC/PIC24 or xc8-cc for PIC18')
     parser.add_argument('--cmake', default='cmake')
     parser.add_argument('--ninja', default='ninja')
     parser.add_argument('--sysroot', help='arm-none-eabi C library headers, if clang does not find them')
-    parser.add_argument('--dfp', help='folder with unpacked Microchip device packs (XC32 v5 and newer)')
+    parser.add_argument('--dfp', help='folder with unpacked Microchip device packs (XC32 v5, XC8 v4 and newer)')
     parser.add_argument('-k', dest='only', help='only devices whose uid contains this text')
     parser.add_argument('-j', type=int, default=os.cpu_count() or 4)
     parser.add_argument('--shard', help='I/N: check only every N-th device, starting at the I-th (CI)')
