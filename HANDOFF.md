@@ -25,8 +25,8 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, PIC32 | `spike/phase3-pic32` | #902 | `spike/phase3-adi` | passed |
 | 3: `targets/` layer, dsPIC/PIC24 | `spike/phase3-dspic` | #903 | `spike/phase3-pic32` | passed |
 | 3: `targets/` layer, PIC18 | `spike/phase3-pic18` | #904 | `spike/phase3-dspic` | passed |
-| 3: `targets/` layer, AVR | `spike/phase3-avr` | #905 | `spike/phase3-pic18` | see the PR |
-| 3: `targets/` layer, RISC-V | `spike/phase3-riscv` | not opened yet | `spike/phase3-avr` | — |
+| 3: `targets/` layer, AVR | `spike/phase3-avr` | #905 | `spike/phase3-pic18` | passed |
+| 3: `targets/` layer, RISC-V | `spike/phase3-riscv` | #906 | `spike/phase3-avr` | see the PR |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -110,13 +110,13 @@ Done for PIC18 (committed on `spike/phase3-pic18`, PR #904): guards on 28 source
 
 Done for AVR (committed on `spike/phase3-avr`, PR #905): guards on 16 sources, `msdk/manifest/avr_8bit_avr.json` (no redirects needed), avr-gcc in `check_targets.py`; 202 of 202 devices identical, also with mikroC's macros defined. NECTO supports AVR only with mikroC, so AVR projects cannot use the new build before the mikroC iteration (finding 19).
 
-Done for RISC-V (committed on `spike/phase3-riscv`): guards on 14 sources, `msdk/manifest/riscv_gigadevice.json` (no redirects needed), GCC or clang in `check_targets.py`; 15 of 15 devices identical with both. Not linked: no RISC-V MikroC.Core on the home PC.
+Done for RISC-V (committed on `spike/phase3-riscv`, PR #906): guards on 14 sources, `msdk/manifest/riscv_gigadevice.json` (no redirects needed), GCC or clang in `check_targets.py`; 15 of 15 devices identical with both. Not linked: no RISC-V MikroC.Core on the home PC.
 
 Not done: RX; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. RISC-V is in a draft PR (base `spike/phase3-avr`).
+1. RISC-V is in draft PR #906 (base `spike/phase3-avr`).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
 3. Last architecture of Phase 3: RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
 4. Items already flagged for Phase 3:
