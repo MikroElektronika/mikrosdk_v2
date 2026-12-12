@@ -42,6 +42,9 @@
  * @note  Refers to RX26T (RXv3 core, ICU).
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_RENESAS_RX == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_core_defines.h"
 #include "hal_ll_bit_control.h"
 
@@ -63,3 +66,4 @@ void hal_ll_core_port_icu_set_priority_irq( uint8_t IRQn, uint8_t IRQn_priority 
         HAL_LL_CORE_ICU_IPR( IRQn ) = ( uint8_t )( IRQn_priority & HAL_LL_CORE_PRIORITY_MASK );
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
