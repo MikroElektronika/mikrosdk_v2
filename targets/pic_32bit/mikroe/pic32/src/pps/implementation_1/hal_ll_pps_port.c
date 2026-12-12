@@ -42,6 +42,9 @@
  * @brief This file contains low level HAL PPS LOW LAYER PORTED function definitions.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_PIC32 == 1) && (MSDK_IMPL_PPS == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_pps_connection_defs.h"
 
 /**
@@ -200,3 +203,4 @@ static hal_ll_pps_err_t hal_ll_pps_check_pin_to_function( uint16_t *map_index, h
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

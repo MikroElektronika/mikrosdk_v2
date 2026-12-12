@@ -2,7 +2,7 @@
 
 Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to the header-configured build, one vendor at a time, in the order STM32 → other ARM vendors → PIC32 → dsPIC/PIC24 → PIC18 → AVR → RISC-V → RX. Each conversion adds source guards, pin-map redirects and a manifest, and proves for every device of that vendor that the new build compiles the same sources to the same code as today's CMake build.
 
-**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba, Nuvoton and ADI are done: every ARM vendor.
+**Status:** in progress. STM32, NXP, TIVA, SAM, Renesas RA, Toshiba, Nuvoton and ADI are done (every ARM vendor), and PIC32.
 
 | Target | Manifest | Devices | Result |
 |---|---|---|---|
@@ -14,6 +14,7 @@ Phase 3 converts the `targets/` layer (HAL_LL and the per-architecture core) to 
 | Toshiba TXZ+ (ARM) | `msdk/manifest/arm_toshiba.json` | 26 | ✅ all identical |
 | Nuvoton M2354 (ARM) | `msdk/manifest/arm_nuvoton.json` | 6 | ✅ all identical |
 | Analog Devices MAX32690 (ARM) | `msdk/manifest/arm_adi.json` | 3 | ✅ all identical |
+| Microchip PIC32MX/MZ (MIPS) | `msdk/manifest/pic_32bit_pic32.json` | 403 | ✅ all identical (after fixing a CMake typo, finding 12) |
 | Renesas RA (ARM) | `msdk/manifest/arm_renesas.json` | — | Phase 0 slice only (GPIO, UART); to be completed |
 
 Decisions this phase builds on (2026-12-11): modules default to off, generated profiles and board headers stay committed, manifests are JSON.
@@ -95,6 +96,18 @@ Phase 0 converted the core ports, GPIO, UART, SCI and SAU. This completes the ve
 | File list: 23 include folders, 17 sources; one pin-map variant per module, no redirects. No CAN, DMA or RTC sources | `msdk/manifest/arm_adi.json` |
 | CI: `arm_adi` in the `targets` job | `.github/workflows/msdkChecks.yaml` |
 
+## What was added (PIC32)
+
+The first architecture other than ARM.
+
+| Item | Where |
+|---|---|
+| Source guards on 17 sources: PIC32 core (2 implementations), errata, GPIO (implementation + subimplementation), PPS, UART, I2C, SPI, PWM, ADC (1 for PIC32MX, 2 for PIC32MZ), CAN, DMA, RTC, one-wire. GPIO and PPS (pin muxing) follow the vendor. Errata: CMake always builds it, but only I2C calls it (a PIC32MZ EC I2C stop workaround), so it follows `MSDK_CFG_USE_I2C` | `msdk/tools/apply_source_guards.py`, sources under `targets/pic_32bit/mikroe/` |
+| File list: 24 include folders, 23 sources. The per-MCU PPS connection header (about 190 folders) is reached through the Phase 1 redirect `msdk/compat/hal_ll_pps_connection_defs.h` and the profile's `MSDK_PPS_CONNECTION_DEFS_HEADER`; no pin-map redirects are needed | `msdk/manifest/pic_32bit_pic32.json` |
+| `check_targets.py` takes the toolchain from the manifest's architecture: clang for `arm_*`, Microchip XC32 for `pic_32bit_*` (new `reference/toolchain-xc32.cmake`, NECTO's XC32 flags). The stub MikroC.Core now also exports `OSC_KHZ`, as the real package does (`INTERFACE_COMPILE_DEFINITIONS`); the PIC32 clock macros need it | `msdk/tests/targets/` |
+| CMake typo fixed in the PIC32 I2C library (finding 12), and the Phase 2 rule that copied it | `targets/pic_32bit/mikroe/pic32/src/i2c/CMakeLists.txt`, `msdk/tools/profile_gen/rules/pic32.py` |
+| CI: `pic_32bit_pic32` in the `targets` job, 4 shards, with Microchip's free XC32 v6.00 for Linux (downloaded, SHA-256 checked, cached). XC32 v5 and newer ship without PIC32MX/MZ device files, so CI also downloads Microchip's device packs (PIC32MX, PIC32MZ-EC, PIC32MZ-EF; Apache 2.0) and passes them with `check_targets.py --dfp`. Three MCUs with a trailing B (bootloader variants, e.g. PIC32MX270F256DB) are not in the packs and use the base device. Each check compares both builds with the same compiler, so the version need not match NECTO's (v4.35) | `.github/workflows/msdkChecks.yaml` |
+
 ## How the check works
 
 For every device whose profile names the manifest, `check_targets.py` builds two versions of the `targets/` layer:
@@ -123,6 +136,9 @@ MikroC.Core is replaced in both builds by empty stub headers (`core_header.h`, `
 | Toshiba: selection and code, every device + package (`check_targets.py --manifest arm_toshiba`) | ✅ 26 of 26 devices: the same sources, and of 260 source comparisons 52 preprocess identically and 208 identically apart from line order; no object comparison was needed. A wrong I2C guard (implementation 2 enabled for TMPM4K) is caught on TMPM4KNFYAFG. |
 | Nuvoton: selection and code, every device + package (`check_targets.py --manifest arm_nuvoton`) | ✅ 6 of 6 devices: the same sources, and of 60 source comparisons 12 preprocess identically and 48 identically apart from line order. A wrong GPIO port guard is caught on all 6. |
 | ADI: selection and code, every device + package (`check_targets.py --manifest arm_adi`) | ✅ 3 of 3 profiles (all MAX32690): the same sources, and of 30 source comparisons 6 preprocess identically and 24 identically apart from line order. A wrong UART guard is caught on all 3. |
+| PIC32: selection and code, every device + package (`check_targets.py --manifest pic_32bit_pic32`, XC32 v4.35) | ✅ 403 of 403 devices: the same sources, and of 5,753 source comparisons 806 preprocess identically and 4,947 identically apart from line order. 17 minutes on 8 cores. Swapping the two ADC guards is caught both ways (PIC32MX795F512L, PIC32MZ2048EFH144). |
+| PIC32: Phase 0-style project (GPIO + UART, Fusion for PIC32 v8, PIC32MX795F512L) built from the manifest with XC32 v4.35 and the real MikroC.Core of a NECTO setup | ✅ Compiles and links: text 13,717, data 372, bss 500 (the free XC32 ignores `-Os`). Not size-compared: the setup's prebuilt SDK is release 2.13.1, not this tree. |
+| PIC32 rules (Phase 2) after the typo fix: `oracle.py -k PIC32` + `check_rules.py --strict` | ✅ 403 identical; profiles unchanged (`generate_profiles.py --check`). |
 | Renesas RA: Phase 0 example (RA4M2, Clang, linked) with the extended file list | ✅ Builds and links; `-Os` size unchanged from Phase 0 (text 9,446, data 375, bss 1,516): the added modules are off and cost nothing. |
 | The check detects mistakes (deliberately wrong guard, wrong pin-map redirect) | ✅ UART guard asking for implementation 2: "reference compiles …/uart/implementation_1/hal_ll_uart.c, the new build does not". PWM pin-map redirect with variants swapped: "object code differs (-Os)". Files restored afterwards. |
 | Config tests | 31 of 31 pass |
@@ -144,6 +160,9 @@ Locally the check runs with NECTO's Clang 18 (LLVM Embedded Toolchain for Arm). 
 10. **Today's Tiva I2C build uses the TM4C123 register layout on TM4C129.** The Tiva GPIO CMake file defines the first 7 characters of the MCU name (`TM4C129` or `TM4C123`) for GPIO and every library that links GPIO (SPI, PWM, one-wire), but not for I2C. `hal_ll_i2c_master.c` tests `#ifdef TM4C129` to choose the last fields of its register struct (`mblen`, `mbcnt` versus `mcr2`), so the CMake build gets the TM4C123 layout on all 32 TM4C129 devices. The new build defines `TM4C129` for every file and gets the TM4C129 layout. The fields are at the end of the struct and unused, so the objects are byte-identical; the new build is the correct one.
 11. **The AI-generated STM32 tree is not converted.** `targets/arm/mikroe/ai_generated/stm32` (116 sources) replaces the STM32 tree when a device's `sdk_config` has `AI_GENERATED_SDK`; 157 database devices (STM32G4, G0, L4, C0) do. Phase 2 left them out, so they have no profiles. Whether to convert them is decision 15 in `HANDOFF.md`.
 
+12. **Typo in today's PIC32 I2C CMake file.** `list(APPEND "HAL_LL_PERIPHERAL_MODULE_DISABLE")` names no list, so it does nothing: the I2C library never got the define, while GPIO, SPI, ADC and PPS do on the same 182 MCUs (PIC32MX1xx-5xx with peripheral module disable, all PIC32MZ). `hal_ll_i2c_master.c` uses it to switch the I2C module's power on at init and off at close. The new build defines it for every file, so the first run differed on exactly those 182 devices. Fixed in the CMake file (decided 2026-12-11), so both builds now switch I2C module power as the code intends. The I2C file compiles cleanly with it; it is not yet tested on hardware.
+13. **MikroC.Core exports compile definitions.** The real package passes `OSC_KHZ`, `__LANGUAGE_C__`, `MikroCCoreVersion` and `PREINIT_SUPPORTED` to every user through `INTERFACE_COMPILE_DEFINITIONS`, not through a header. The PIC32 clock macro `Get_Fosc_kHz()` needs `OSC_KHZ`. A NECTO project that links MikroC.Core gets them unchanged; the test stub now exports `OSC_KHZ`.
+
 ## How to run
 
 ```sh
@@ -153,9 +172,11 @@ python msdk/tools/check_manifests.py
 python msdk/tests/targets/check_targets.py --manifest arm_stm32 \
     --cc <clang> --cmake <cmake> --ninja <ninja> [--sysroot <arm-none-eabi headers>] \
     [-k TEXT] [-j N] [--out DIR [--keep]]
+python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc <xc32-gcc> --cmake <cmake> --ninja <ninja> \
+    [--dfp <folder with unpacked device packs>]   # needed for XC32 v5 and newer
 ```
 
-`--cc` must be a clang with the ARM backend. NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
+For `arm_*` manifests `--cc` must be a clang with the ARM backend; for `pic_32bit_*` it is Microchip's `xc32-gcc` (NECTO: `packages/compilers/xc32/XC32/bin/xc32-gcc.exe`). NECTO's clang (`packages/compilers/clang/clang/bin/clang.exe`) needs no `--sysroot`; on Debian/Ubuntu use `--sysroot /usr/lib/arm-none-eabi` (package `libnewlib-arm-none-eabi`). With `--out`, the differing sources are written there as `.diff` files.
 
 To convert the next vendor:
 
@@ -164,3 +185,5 @@ To convert the next vendor:
 3. Write `msdk/manifest/<arch>_<vendor>.json` and run `msdk/tools/check_manifests.py`.
 4. Run `check_targets.py --manifest <arch>_<vendor>` until every device passes.
 5. Add the manifest to the `targets` job matrix in `.github/workflows/msdkChecks.yaml`.
+
+A new architecture also needs its compiler in `TOOLCHAINS` in `check_targets.py`, a `reference/toolchain-*.cmake` file, and the compiler in the CI job.

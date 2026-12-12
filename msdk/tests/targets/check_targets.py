@@ -25,10 +25,14 @@ Checks, per device:
 MikroC.Core is replaced by empty stub headers in both builds: the
 comparison is about what the SDK selects, not about the core package.
 
+The compiler depends on the architecture (TOOLCHAINS below): clang with the
+ARM backend for arm_* manifests, Microchip XC32 for pic_32bit_*.
+
 Usage:
     python msdk/tests/targets/check_targets.py --manifest arm_stm32 \\
         --cc PATH/clang --cmake PATH/cmake --ninja PATH/ninja [--sysroot DIR] \\
         [-k TEXT] [--shard I/N] [-j N] [--out DIR [--keep]]
+    python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc PATH/xc32-gcc [--dfp DIR] ...
 Exit code 1 if any device differs. With --out, differences are written there.
 
 TRANSITIONAL: deleted together with the CMake build.
@@ -61,13 +65,44 @@ CPU = {'CM0': 'cortex-m0', 'CM0PLUS': 'cortex-m0plus', 'CM3': 'cortex-m3', 'CM4'
        'CM7': 'cortex-m7', 'CM23': 'cortex-m23', 'CM33': 'cortex-m33', 'CM55': 'cortex-m55',
        'CM85': 'cortex-m85'}
 
-STUB_CONFIG = '''# Stub MikroC.Core: headers only (see check_targets.py).
+# Manifest name prefix -> reference toolchain file and the value it gets as
+# MSDK_TEST_CPU, from the device's profile core and MCU name.
+TOOLCHAINS = {
+    'arm_': ('toolchain-clang-arm.cmake', lambda core, mcu: CPU[core]),
+    'pic_32bit_': ('toolchain-xc32.cmake', lambda core, mcu: mcu[3:]),  # PIC32MX795F512L -> 32MX795F512L
+}
+
+
+def toolchain_for(manifest_name):
+    for prefix, tc in TOOLCHAINS.items():
+        if manifest_name.startswith(prefix):
+            return tc
+    raise SystemExit(f'no reference toolchain for manifest {manifest_name} (see TOOLCHAINS)')
+
+
+def device_pack(dfp_root, cpu):
+    """XC32 v5 and newer ship without PIC32MX/MZ device files: find the unpacked
+    Microchip Device Family Pack under dfp_root that has the device. Returns
+    (-mprocessor value, -mdfp folder). MCUs with a trailing B (bootloader
+    variants, e.g. 32MX270F256DB) are not in the packs: they use the same
+    device without it."""
+    for name in [cpu] + ([cpu[:-1]] if re.search(r'[A-Z]B$', cpu) else []):
+        for info in sorted(pathlib.Path(dfp_root).glob(f'*/xc32/device_files/{name}.info')):
+            return name, info.parents[2]
+    return None
+
+
+# Compile definitions the real MikroC.Core package exports to every user of it
+# (e.g. OSC_KHZ, used by the PIC32 clock macros). Both builds get them.
+STUB_DEFINES = ['OSC_KHZ=100000']
+STUB_CONFIG = '''# Stub MikroC.Core: headers and exported definitions only (see check_targets.py).
 if(NOT TARGET MikroC.Core)
     add_library(MikroC.Core INTERFACE IMPORTED)
     set_target_properties(MikroC.Core PROPERTIES
-        INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/../../../include")
+        INTERFACE_INCLUDE_DIRECTORIES "${CMAKE_CURRENT_LIST_DIR}/../../../include"
+        INTERFACE_COMPILE_DEFINITIONS "%s")
 endif()
-'''
+''' % ';'.join(STUB_DEFINES)
 STUB_HEADERS = {
     'core_header.h': '#define FOSC_KHZ_VALUE (100000)\n',
     'delays.h': '',
@@ -173,18 +208,27 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
 
     # --- reference: today's CMake files -> compile_commands.json
     build = work / 'ref'
+    toolchain, cpu_of = toolchain_for(args.manifest)
+    cpu, pack = cpu_of(core, dev['sdk_config']['MCU_NAME']), None
+    if args.dfp:
+        found = device_pack(args.dfp, cpu)
+        if not found:
+            return key, [f'no device pack under {args.dfp} has {cpu}'], {}
+        cpu, pack = found
     cmd = [args.cmake, '-G', 'Ninja', f'-DCMAKE_MAKE_PROGRAM={args.ninja}',
-           f'-DCMAKE_TOOLCHAIN_FILE={(REFERENCE / "toolchain-clang-arm.cmake").as_posix()}',
-           f'-DMSDK_TEST_CC={args.cc}', f'-DMSDK_TEST_CPU={CPU[core]}',
+           f'-DCMAKE_TOOLCHAIN_FILE={(REFERENCE / toolchain).as_posix()}',
+           f'-DMSDK_TEST_CC={args.cc}', f'-DMSDK_TEST_CPU={cpu}',
            '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON', f'-DCMAKE_PREFIX_PATH={stub.as_posix()}',
            f'-DMSDK_ROOT={SDK_ROOT.as_posix()}']
+    if pack:
+        cmd.append(f'-DMSDK_TEST_DFP={pack.as_posix()}')
     if args.sysroot:
         cmd.append(f'-DMSDK_TEST_SYSROOT={args.sysroot}')
     cmd += [f'-D{k}={v}' for k, v in dev['sdk_config'].items()]
     cmd += ['-S', str(REFERENCE), '-B', str(build)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        errs = [ln for ln in (r.stdout + r.stderr).splitlines() if 'Error' in ln]
+        errs = [ln.strip() for ln in (r.stdout + r.stderr).splitlines() if 'error' in ln.lower()]
         return key, [f'reference configure failed: {errs[:3] or r.stderr[-400:]}'], {}
     ref = {}
     for e in json.loads((build / 'compile_commands.json').read_text(encoding='utf-8')):
@@ -203,7 +247,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     machine = machine_flags(args_of(next(iter(ref.values())))) if ref else [args.cc]
     new_flags = machine + ['-I', str(cfg)] + [x for d in manifest['include_dirs']
                                               for x in ('-I', str(SDK_ROOT / d))]
-    new_flags += ['-isystem', str(stub / 'include')]
+    new_flags += ['-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES]
 
     # 1. Selection: evaluate every guard of the manifest's targets/ sources at once.
     targets_srcs = [s for s in manifest['sources'] if s.startswith('targets/')]
@@ -258,10 +302,11 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--manifest', required=True, help='manifest name, e.g. arm_stm32')
-    parser.add_argument('--cc', required=True, help='clang with the ARM backend')
+    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, or xc32-gcc for PIC32')
     parser.add_argument('--cmake', default='cmake')
     parser.add_argument('--ninja', default='ninja')
     parser.add_argument('--sysroot', help='arm-none-eabi C library headers, if clang does not find them')
+    parser.add_argument('--dfp', help='folder with unpacked Microchip device packs (XC32 v5 and newer)')
     parser.add_argument('-k', dest='only', help='only devices whose uid contains this text')
     parser.add_argument('-j', type=int, default=os.cpu_count() or 4)
     parser.add_argument('--shard', help='I/N: check only every N-th device, starting at the I-th (CI)')

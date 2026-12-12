@@ -39,6 +39,7 @@ SAM = '(MSDK_MCU_VENDOR_SAM == 1)'
 TOSHIBA = '(MSDK_MCU_VENDOR_TOSHIBA == 1)'
 NUVOTON = '(MSDK_MCU_VENDOR_NUVOTON == 1)'
 ADI = '(MSDK_MCU_VENDOR_ADI == 1)'
+PIC32 = '(MSDK_MCU_VENDOR_PIC32 == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -231,6 +232,33 @@ GUARDS = {
     **impl_guards(ADI, 'ADC', 'ADC', 'targets/arm/mikroe/adi/src/adc/implementation_{}/hal_ll_adc.c', 1),
     'targets/arm/mikroe/adi/src/one_wire/hal_ll_one_wire.c':
         ADI + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # PIC32 core layer (core/src/hal_ll_core.c is not compiled by CMake either).
+    'targets/pic_32bit/mikroe/core/src/implementation_1/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_PIC32 == 1) && (MSDK_IMPL_CORE == 1)',
+    'targets/pic_32bit/mikroe/core/src/implementation_2/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_PIC32 == 1) && (MSDK_IMPL_CORE == 2)',
+    # Errata: CMake always builds it, but only I2C calls it (PIC32MZ EC stop workaround).
+    'targets/pic_32bit/mikroe/errata/src/hal_ll_errata.c':
+        PIC32 + ' && (MSDK_CFG_USE_I2C == 1)',
+
+    # PIC32 low level. GPIO and PPS (pin muxing) follow the vendor.
+    **impl_guards(PIC32, 'GPIO', None, 'targets/pic_32bit/mikroe/pic32/src/gpio/implementation_{}/hal_ll_gpio.c', 1),
+    'targets/pic_32bit/mikroe/pic32/src/gpio/implementation_1/subimplementation_1/hal_ll_gpio_port.c':
+        PIC32 + ' && (MSDK_IMPL_GPIO == 1) && (MSDK_SUBIMPL_GPIO == 1)',
+    'targets/pic_32bit/mikroe/pic32/src/pps/hal_ll_pps.c':
+        PIC32,
+    **impl_guards(PIC32, 'PPS', None, 'targets/pic_32bit/mikroe/pic32/src/pps/implementation_{}/hal_ll_pps_port.c', 1),
+    **impl_guards(PIC32, 'UART', 'UART', 'targets/pic_32bit/mikroe/pic32/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(PIC32, 'I2C', 'I2C', 'targets/pic_32bit/mikroe/pic32/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(PIC32, 'SPI', 'SPI', 'targets/pic_32bit/mikroe/pic32/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(PIC32, 'PWM', 'PWM', 'targets/pic_32bit/mikroe/pic32/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(PIC32, 'ADC', 'ADC', 'targets/pic_32bit/mikroe/pic32/src/adc/implementation_{}/hal_ll_adc.c', 2),
+    **impl_guards(PIC32, 'CAN', 'CAN', 'targets/pic_32bit/mikroe/pic32/src/can/implementation_{}/hal_ll_can.c', 1),
+    **impl_guards(PIC32, 'DMA', 'DMA', 'targets/pic_32bit/mikroe/pic32/src/dma/implementation_{}/hal_ll_dma.c', 1),
+    **impl_guards(PIC32, 'RTC', 'RTC', 'targets/pic_32bit/mikroe/pic32/src/rtc/implementation_{}/hal_ll_rtc.c', 1),
+    'targets/pic_32bit/mikroe/pic32/src/one_wire/hal_ll_one_wire.c':
+        PIC32 + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',
