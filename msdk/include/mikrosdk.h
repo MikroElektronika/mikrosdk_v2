@@ -164,6 +164,12 @@
 #include "physical_drive.h"
 #include "sdspi_physical_drive.h"
 #endif
+#if (MSDK_CFG_USE_FILE_SYSTEM == 1)
+#include "file_system.h"
+#include "file.h"
+#include "dir.h"
+#include "fatfs.h"
+#endif
 #if (MSDK_CFG_USE_ETH_TRANSPORT == 1)
 #include "eth_transport.h"
 #endif

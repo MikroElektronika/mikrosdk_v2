@@ -4,14 +4,15 @@ name: mikroSDK header configuration checks
 # toolchain or MikroC.Core.
 #   - the generated configuration headers match msdk/contract/contract.json;
 #   - every guarded SDK source still has its source guard;
-#   - every file list (msdk/manifest/*.json) is valid and points at existing, guarded files;
+#   - every file list (msdk/manifest/*.json) and optional group (msdk/manifest/groups/*.json) is valid
+#     and points at existing files, guarded unless they are third-party;
 #   - the configuration chain behaves as specified (precedence, defaults, #error cases) on gcc and clang;
 #   - the MCU profiles and board headers are up to date, and each one passes the configuration chain;
 #   - equivalence (job "equivalence"): the Python port of the CMake rules gives what today's CMake files
 #     give, for every device and every board + device pair (CMake runs in script mode, no toolchain),
 #     and the board headers give a program the same pins;
 #   - converted targets (job "targets"): for every device, the header-configured build compiles the
-#     same SDK sources (targets/ up to the middleware without third-party code) as today's CMake build, to the same code, and a file that
+#     same SDK sources (targets/ up to the middleware, with the file system) as today's CMake build, to the same code, and a file that
 #     includes mikrosdk.h with every module on compiles (clang for ARM, stub MikroC.Core).
 on:
   pull_request:
@@ -23,6 +24,7 @@ on:
       - 'cmake/dsPicUtils.cmake'
       - 'cmake/usbUtils.cmake'
       - 'cmake/ethUtils.cmake'
+      - 'cmake/fsUtils.cmake'
       - 'cmake/*.cmake.in'
       - '**/CMakeLists.txt'
       - '**/board.cmake'
@@ -38,6 +40,7 @@ on:
       - 'cmake/dsPicUtils.cmake'
       - 'cmake/usbUtils.cmake'
       - 'cmake/ethUtils.cmake'
+      - 'cmake/fsUtils.cmake'
       - 'cmake/*.cmake.in'
       - '**/CMakeLists.txt'
       - '**/board.cmake'
@@ -129,7 +132,7 @@ jobs:
   targets:
     # TRANSITIONAL: removed together with the CMake build.
     # For every device of each converted target: the header-configured build compiles the same
-    # SDK sources (targets/ up to the middleware without third-party code) as today's CMake build, to the same code (msdk/tests/targets/check_targets.py).
+    # SDK sources (targets/ up to the middleware, with the file system) as today's CMake build, to the same code (msdk/tests/targets/check_targets.py).
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:

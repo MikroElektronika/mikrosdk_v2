@@ -42,6 +42,15 @@
                     { "pattern": "\\.c$" }
                 ]
             }
+        },
+        "groups": {
+            "description": "Optional groups this target offers: names of files in msdk/manifest/groups/ without .json (format: groups/schema.json). The build adds a group's include folders and sources, after the ones above, only when the group's module is on.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+            }
         }
     },
     "$defs": {

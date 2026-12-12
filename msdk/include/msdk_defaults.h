@@ -169,8 +169,8 @@
 #ifndef MSDK_CFG_USE_GLCD
 #define MSDK_CFG_USE_GLCD (0)
 #endif
-#ifndef MSDK_CFG_USE_PHYSICAL_DRIVE
-#define MSDK_CFG_USE_PHYSICAL_DRIVE (0)
+#ifndef MSDK_CFG_USE_FILE_SYSTEM
+#define MSDK_CFG_USE_FILE_SYSTEM (0)
 #endif
 #ifndef MSDK_CFG_USE_ETH_NET
 #define MSDK_CFG_USE_ETH_NET (0)
@@ -252,6 +252,14 @@
 #define MSDK_CFG_USE_IPS (1)
 #else
 #define MSDK_CFG_USE_IPS (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: FILE_SYSTEM. */
+#ifndef MSDK_CFG_USE_PHYSICAL_DRIVE
+#if (MSDK_CFG_USE_FILE_SYSTEM == 1)
+#define MSDK_CFG_USE_PHYSICAL_DRIVE (1)
+#else
+#define MSDK_CFG_USE_PHYSICAL_DRIVE (0)
 #endif
 #endif
 /* On whenever a module that needs it is on: ENC28J60, LAN8651, LAN9250, W5500, W6100. */

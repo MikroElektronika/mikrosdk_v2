@@ -1,0 +1,24 @@
+{
+    "manifest_version": 1,
+    "group": "file_system",
+    "module": "FILE_SYSTEM",
+    "description": "File system on a physical drive (SD card): mikroSDK's file and directory API, with the third-party FatFs library.",
+    "third_party": [
+        "middleware/filesystem/fat/FatFs"
+    ],
+    "include_dirs": [
+        "middleware/filesystem/include",
+        "middleware/filesystem/private/include",
+        "middleware/filesystem/fat/include",
+        "middleware/filesystem/fat/FatFs"
+    ],
+    "sources": [
+        "middleware/filesystem/src/file_system.c",
+        "middleware/filesystem/src/file.c",
+        "middleware/filesystem/src/dir.c",
+        "middleware/filesystem/fat/src/fatfs.c",
+        "middleware/filesystem/fat/FatFs/ff.c",
+        "middleware/filesystem/fat/FatFs/ffsystem.c",
+        "middleware/filesystem/fat/FatFs/ffunicode.c"
+    ]
+}

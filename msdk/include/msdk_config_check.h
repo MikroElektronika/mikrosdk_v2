@@ -286,6 +286,9 @@
 #if ((MSDK_CFG_USE_PHYSICAL_DRIVE != 0) && (MSDK_CFG_USE_PHYSICAL_DRIVE != 1))
 #error "MSDK_CFG_USE_PHYSICAL_DRIVE must be 0 or 1."
 #endif
+#if ((MSDK_CFG_USE_FILE_SYSTEM != 0) && (MSDK_CFG_USE_FILE_SYSTEM != 1))
+#error "MSDK_CFG_USE_FILE_SYSTEM must be 0 or 1."
+#endif
 #if ((MSDK_CFG_USE_ETH_TRANSPORT != 0) && (MSDK_CFG_USE_ETH_TRANSPORT != 1))
 #error "MSDK_CFG_USE_ETH_TRANSPORT must be 0 or 1."
 #endif
@@ -418,6 +421,9 @@
 #endif
 #if ((MSDK_CFG_USE_PHYSICAL_DRIVE == 1) && ((MSDK_MCU_FLASH_SIZE < 65535UL) || (MSDK_MCU_RAM_SIZE < 3071UL)))
 #error "MSDK_CFG_USE_PHYSICAL_DRIVE is 1, but the selected MCU does not have enough memory for it."
+#endif
+#if ((MSDK_CFG_USE_FILE_SYSTEM == 1) && ((MSDK_MCU_FLASH_SIZE < 65535UL) || (MSDK_MCU_RAM_SIZE < 3071UL)))
+#error "MSDK_CFG_USE_FILE_SYSTEM is 1, but the selected MCU does not have enough memory for it."
 #endif
 
 /* ------------------------------------------------------------------------ */
@@ -628,6 +634,9 @@
 #endif
 #if ((MSDK_CFG_USE_PHYSICAL_DRIVE == 1) && (MSDK_CFG_USE_SPI != 1))
 #error "MSDK_CFG_USE_PHYSICAL_DRIVE needs MSDK_CFG_USE_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_FILE_SYSTEM == 1) && (MSDK_CFG_USE_PHYSICAL_DRIVE != 1))
+#error "MSDK_CFG_USE_FILE_SYSTEM needs MSDK_CFG_USE_PHYSICAL_DRIVE = 1."
 #endif
 #if ((MSDK_CFG_USE_ETH_TRANSPORT == 1) && (MSDK_CFG_USE_GPIO != 1))
 #error "MSDK_CFG_USE_ETH_TRANSPORT needs MSDK_CFG_USE_GPIO = 1."

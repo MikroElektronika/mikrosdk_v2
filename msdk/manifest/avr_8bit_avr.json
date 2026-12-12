@@ -150,5 +150,8 @@
         "components/ethernet/lan9250/lan9250.c",
         "components/ethernet/w5500_wizip55/w5500.c",
         "components/ethernet/w6100/w6100.c"
+    ],
+    "groups": [
+        "file_system"
     ]
 }

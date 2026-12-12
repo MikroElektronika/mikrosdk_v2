@@ -22,7 +22,7 @@
 
 /* Board (from Boards.sdk_config _MSDK_BOARD_NAME_) */
 #ifndef MSDK_CFG_BOARD_HEADER
-#define MSDK_CFG_BOARD_HEADER "bsp/board/include/boards/clicker_4_for_r7fa4m2a/board.h"
+#define MSDK_CFG_BOARD_HEADER "msdk/boards/CLICKER_4_FOR_R7FA4M2A.h"
 #endif
 
 /* Library Manager selection */

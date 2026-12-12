@@ -41,6 +41,9 @@
  * @brief File System
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FILE_SYSTEM == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "file_system.h"
 #include "fs_common.h"
 
@@ -658,3 +661,4 @@ fs_status_t file_system_chdir(const char * __generic_ptr path)
     // change directory
     return logical_drive->vtptr->chdir(logical_drive, path);
 }
+#endif /* MSDK_SOURCE_GUARD */

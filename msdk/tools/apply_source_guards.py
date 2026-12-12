@@ -472,6 +472,11 @@ GUARDS = {
     'middleware/glcd/lib/src/glcd.c': '(MSDK_CFG_USE_GLCD == 1)',
     'middleware/physical_drive/src/physical_drive.c': '(MSDK_CFG_USE_PHYSICAL_DRIVE == 1)',
     'middleware/physical_drive/sd/sdspi/src/sdspi_physical_drive.c': '(MSDK_CFG_USE_PHYSICAL_DRIVE == 1)',
+    # File system (group file_system; the FatFs sources next to these have no guard).
+    'middleware/filesystem/src/file_system.c': '(MSDK_CFG_USE_FILE_SYSTEM == 1)',
+    'middleware/filesystem/src/file.c': '(MSDK_CFG_USE_FILE_SYSTEM == 1)',
+    'middleware/filesystem/src/dir.c': '(MSDK_CFG_USE_FILE_SYSTEM == 1)',
+    'middleware/filesystem/fat/src/fatfs.c': '(MSDK_CFG_USE_FILE_SYSTEM == 1)',
     'middleware/ethernet/core/eth_transport.c': '(MSDK_CFG_USE_ETH_TRANSPORT == 1)',
     'middleware/ethernet/spi/eth_bus_spi.c': '(MSDK_CFG_USE_ETH_BUS_SPI == 1)',
     'middleware/ethernet/net/eth_net.c': '(MSDK_CFG_USE_ETH_NET == 1)',

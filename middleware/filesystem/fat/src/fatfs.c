@@ -41,6 +41,9 @@
  * @brief FatFs File System.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FILE_SYSTEM == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "fatfs.h"
 #include "ff.h"
 #include "fs_common.h"
@@ -834,3 +837,4 @@ static fs_status_t fatfs_drewind(fatfs_logical_drive_t * const ptr_this, fs_dir_
 
     return fs_res;
 }
+#endif /* MSDK_SOURCE_GUARD */

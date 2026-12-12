@@ -41,6 +41,9 @@
  * @brief File System Directory Access and Management.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FILE_SYSTEM == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "dir.h"
 #include "fs_common.h"
 
@@ -186,3 +189,4 @@ fs_status_t dir_rewind(dir_t * dir)
     logical_drive = dir->logical_drive;
     return logical_drive->vtptr->d_rewind(logical_drive, dir->fs_dir);
 }
+#endif /* MSDK_SOURCE_GUARD */

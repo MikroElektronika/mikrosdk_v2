@@ -240,6 +240,17 @@ CASES = [
          user=user('MSDK_MCU_RAM_SIZE (2048UL)'),
          necto=necto('MSDK_CFG_USE_PHYSICAL_DRIVE (1)'),
          error='does not have enough memory'),
+    dict(name='file_system_turns_the_sd_card_on',
+         necto=necto('MSDK_CFG_USE_FILE_SYSTEM (1)'),
+         expect=['MSDK_CFG_USE_PHYSICAL_DRIVE == 1', 'MSDK_CFG_USE_SPI == 1', 'MSDK_CFG_USE_GPIO == 1']),
+    dict(name='file_system_without_memory_fails',
+         user=user('MSDK_MCU_FLASH_SIZE (32768UL)'),
+         necto=necto('MSDK_CFG_USE_FILE_SYSTEM (1)'),
+         error='MSDK_CFG_USE_FILE_SYSTEM is 1, but the selected MCU does not have enough memory'),
+    dict(name='file_system_with_the_sd_card_off_fails',
+         user=user('MSDK_CFG_USE_PHYSICAL_DRIVE (0)'),
+         necto=necto('MSDK_CFG_USE_FILE_SYSTEM (1)'),
+         error='MSDK_CFG_USE_FILE_SYSTEM needs MSDK_CFG_USE_PHYSICAL_DRIVE = 1'),
     # ---------------------------------------------------------------- board
     dict(name='custom_board_outside_the_sdk',
          files={'my board/board.h': '#ifndef MY_BOARD_H\n#define MY_BOARD_H\n#define BOARD_NAME "My board"\n'

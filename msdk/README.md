@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform, LOG, the display stack, and the LCD, GLCD, SD card and SPI Ethernet drivers; board support is next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
+**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform, LOG, the display stack, and the LCD, GLCD, SD card and SPI Ethernet drivers; so are board support and the files CMake generates. Phase 5 (third-party code, `PHASE5_RESULTS.md`): the optional groups and the file system are done. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -23,16 +23,17 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `boards/<board uid>.h` | Board headers, one per board. *Generated.* `boards/index.json` maps each board uid to its header. `boards/CUSTOM_BOARD.h` is for boards made with NECTO's custom board tool. |
 | `tools/profile_gen/` | Profile and board generators, the Python port of the CMake rules, and the CMake oracle that proves the port (see `PHASE2_RESULTS.md`). `displays.json` holds every display and the boards it fits; `check_displays.py` compares the display settings with CMake, `check_generated.py` the USB and Ethernet files (see `PHASE4_RESULTS.md`). |
 | `manifest/<target>.json` | Fixed list of SDK include folders and sources per HAL_LL target. |
-| `manifest/schema.json` | JSON Schema of the manifest format. |
+| `manifest/groups/<group>.json` | Optional group: the files of a module that needs third-party code. Shared by all targets that offer it. |
+| `manifest/schema.json`, `manifest/groups/schema.json` | JSON Schemas of the two formats. |
 | `tools/gen_contract.py` | Writes the generated headers from the contract; `--check` fails if one is out of date. |
 | `tools/apply_source_guards.py` | Adds or checks the source guard in SDK `.c` files. |
 | `tools/gen_pin_map_redirects.py` | Writes or checks the pin-map redirect headers in `targets/<arch>/mikroe/<vendor>/include/msdk_compat/`. |
-| `tools/check_manifests.py` | Validates every manifest (schema, files exist, sources guarded). |
+| `tools/check_manifests.py` | Validates every manifest and group (schema, files exist, sources guarded). |
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
 | `tests/config/check_board_contents.py` | **Transitional.** Compares what the board's headers give a program (pins, mikroBUS sockets, declarations) with today's include folders, for every board + device pair. |
-| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform, LOG, display, LCD, GLCD, SD card and SPI Ethernet sources and same code as today's CMake build, with a board and display the device can have; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
+| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform, LOG, display, LCD, GLCD, SD card, SPI Ethernet and file system sources and same code as today's CMake build, with a board and display the device can have; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -50,6 +51,7 @@ NECTO's build of the project:
 
 1. **Include folders.** `<project>/config` first, then every `include_dirs` entry of the manifest, in order, relative to the SDK root.
 2. **Sources.** Every `sources` entry of the manifest, all of them, always. Each file decides from the configuration whether its body is compiled.
+   **Optional groups.** For each name in the manifest's `groups`, read `msdk/manifest/groups/<name>.json`. If its `module` is on, add its `include_dirs` and `sources` after the manifest's; if not, skip it.
 3. **MikroC.Core.** `find_package(MikroC.Core)` as today. It provides the core headers, `lib_core.a` (with the C startup on cores that have one), `OSC_KHZ` and the other core defines.
 4. **Flags.** The core flags as today. `-ffunction-sections -fdata-sections` and `-Wl,--gc-sections` are required: the SDK is no longer split into archives, so unused functions must be removed by the linker.
 5. **Linker script.** From the core package (`-T`), as today.
@@ -160,6 +162,7 @@ With `GL` on, NECTO must link the math library (`link_libraries` in `contract/co
 | `LCD` | `lcd.h` | character LCD (HD44780); needs a board |
 | `GLCD` | `glcd.h` | needs a board and the math library (`-lm`, except with XC8) |
 | `PHYSICAL_DRIVE` | `physical_drive.h`, `sdspi_physical_drive.h` | SD card over SPI; needs an MCU with at least 64 KB of flash and 3 KB of RAM |
+| `FILE_SYSTEM` | `file_system.h`, `file.h`, `dir.h`, `fatfs.h` | files and folders on an SD card, with FatFs; turns `PHYSICAL_DRIVE` on and needs the same memory. Has a group of files, so turn it on in NECTO, not only in `msdk_user_config.h` |
 | `ENC28J60`, `LAN8651`, `LAN9250`, `W5500`, `W6100` | `<chip>.h` | SPI Ethernet chips; each turns on `ETH_BUS_SPI` and `ETH_TRANSPORT` |
 | `ETH_NET` | `eth_net.h` | packet helpers for any of these chips |
 
@@ -205,20 +208,41 @@ The board header only holds selection values: `MSDK_BOARD_HAS_MCU_CARD`, `_DIP_S
     "target": "arm_renesas",
     "description": "...",
     "include_dirs": [ "msdk/include", "msdk/compat", "...", "." ],
-    "sources": [ "targets/arm/mikroe/renesas/src/gpio/hal_ll_gpio.c", "..." ]
+    "sources": [ "targets/arm/mikroe/renesas/src/gpio/hal_ll_gpio.c", "..." ],
+    "groups": [ "file_system" ]
 }
 ```
 
 - Paths are relative to the SDK root and use forward slashes.
 - `include_dirs` order matters: `msdk/compat` and the vendor `msdk_compat` folders come before any folder that may hold a file of the same name.
 - `"."` (the SDK root) must be present so the computed includes resolve.
-- The manifest has no conditions. Phase 5 adds optional `groups` for third-party libraries (LVGL, TinyUSB, CycloneTCP, FatFs) that NECTO adds only when the matching `MSDK_CFG_USE_*` is on.
+- `include_dirs` and `sources` have no conditions. `groups` (optional) names the groups the target offers.
 
-- **Check before a commit:** run `python msdk/tools/check_manifests.py`.
+### Groups
+
+A group holds the files of one module that needs third-party code. Third-party sources have no source guard, so NECTO adds a group only when its module is on:
+
+```json
+{
+    "manifest_version": 1,
+    "group": "file_system",
+    "module": "FILE_SYSTEM",
+    "description": "...",
+    "third_party": [ "middleware/filesystem/fat/FatFs" ],
+    "include_dirs": [ "middleware/filesystem/include", "..." ],
+    "sources": [ "middleware/filesystem/src/file_system.c", "middleware/filesystem/fat/FatFs/ff.c", "..." ]
+}
+```
+
+- `module`: add the group when `MSDK_CFG_USE_<module>` is 1.
+- `third_party`: folders whose sources stay unmodified and have no guard. Every other source has one. NECTO does not need this key.
+- No other module may turn a group's module on (`requires` in the contract), because NECTO would not see it.
+
+**Check before a commit:** run `python msdk/tools/check_manifests.py`.
 
 ## Source guard
 
-Every manifest source starts and ends like this (`tools/apply_source_guards.py` holds the condition per file):
+Every manifest source, and every source of a group outside its `third_party` folders, starts and ends like this (`tools/apply_source_guards.py` holds the condition per file):
 
 ```c
 #include "msdk_config.h"

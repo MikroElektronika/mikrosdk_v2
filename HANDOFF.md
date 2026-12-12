@@ -1,6 +1,6 @@
-# Handoff: header-configured mikroSDK build (Phases 0–4)
+# Handoff: header-configured mikroSDK build (Phases 0–5)
 
-State as of 2026-12-12. Read this first, then `sdk_restructure_analysis_report.md` (the plan) and `msdk/PHASE{0,1,2,3}_RESULTS.md` (what each phase did and found).
+State as of 2026-12-12. Read this first, then `sdk_restructure_analysis_report.md` (the plan) and `msdk/PHASE{0,1,2,3,4,5}_RESULTS.md` (what each phase did and found).
 
 ## Goal in one paragraph
 
@@ -40,6 +40,7 @@ The older branches were based on `master`, which has 433 board files that the 2.
 | 4: LCD, GLCD, SD card, SPI Ethernet | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: board support | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: generated files | only on `feature/header-config-2.21.2` | none | — | — |
+| 5: optional groups, file system (FatFs) | only on `feature/header-config-2.21.2` | none | — | — |
 
 
 ## Machine-specific paths (home PC values; adjust)
@@ -146,9 +147,15 @@ Sixth slice, the files CMake generates: done. The USB and Ethernet files take th
 
 All Phase 4 slices are done. What is left of Phase 4 is the full device comparison below.
 
+## Where Phase 5 is
+
+First slice, the group format and the file system with FatFs: done (results in `msdk/PHASE5_RESULTS.md`). A module that needs third-party code has a file in `msdk/manifest/groups/`; NECTO adds its files when the module is on. `check_targets.py` compares the file system too.
+
+Still to do: USB, Ethernet MAC and LVGL (see "Next work").
+
 ## Full device comparison (to do)
 
-It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers were added after that, so run all 14 targets, including the four that had finished.
+It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers and the file system were added after that, so run all 14 targets, including the four that had finished.
 
 | Target | Devices | Result |
 |---|---|---|
@@ -194,13 +201,13 @@ run pic_16bit_dspic "$P/compilers/xc16/XC16/bin/xc16-gcc.exe"
 
 On the home PC (8 cores) the ARM targets took about 5 seconds per device, and the whole run was estimated at 7 to 9 hours.
 
-It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the numbers in `msdk/PHASE4_RESULTS.md` (status and the two "Devices" lines under Verification) and delete this section. If a device differs, its log names the file and `diff_<target>/` holds the difference. Repeat one target alone with its `run` line, or a few devices with `-k <device>`.
+It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log also prints a number of devices with the known `DIR` clash (Phase 5 finding 24); that is expected. Then put the numbers in `msdk/PHASE4_RESULTS.md` (status and the two "Devices" lines under Verification) and delete this section. If a device differs, its log names the file and `diff_<target>/` holds the difference. Repeat one target alone with its `run` line, or a few devices with `-k <device>`.
 
 ## Next work
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Phase 5, third-party code: FatFs, `hw_usb` with TinyUSB, `hw_eth` with CycloneTCP, and LVGL. They become optional groups in the file lists (decision 1).
+3. Phase 5, third-party code, each as an optional group: `hw_usb` with TinyUSB (and `msdk/src/usb_isr_routines.c`), `hw_eth` with CycloneTCP, and LVGL.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -260,6 +267,10 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 #### From Phase 4
 
 18. **FT5xx6 register map (finding 14):** FT5x16, FT5x26 and FT5x46 displays always get the FT5x06 map. Decided on 2026-12-12 to leave it for now: a fix changes how real displays behave, so it needs a test on hardware first.
+
+#### From Phase 5
+
+19. **`DIR` on PIC18 with USB (finding 24):** FatFs's `DIR` type clashes with a register bit in MikroC.Core's `mcu.h` on 24 MCUs, today and in the new build. *Recommended: rename the bit in `mcu.h`, where other clashing bits are already renamed. That is in MikroC.Core, so the core team has to do it.* Until then the file system and UART do not work together there.
 
 #### Other PRs
 

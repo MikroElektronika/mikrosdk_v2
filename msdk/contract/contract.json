@@ -108,6 +108,7 @@
         { "id": "LCD", "legacy_usage": null, "drv_headers": ["lcd.h"], "platform": true, "requires": ["GPIO"], "needs_board": true },
         { "id": "GLCD", "legacy_usage": null, "drv_headers": ["glcd.h"], "platform": true, "requires": ["GPIO"], "needs_board": true, "link_libraries": ["m"] },
         { "id": "PHYSICAL_DRIVE", "legacy_usage": null, "drv_headers": ["physical_drive.h", "sdspi_physical_drive.h"], "platform": true, "requires": ["GPIO", "SPI"], "min_flash": 65535, "min_ram": 3071 },
+        { "id": "FILE_SYSTEM", "legacy_usage": null, "drv_headers": ["file_system.h", "file.h", "dir.h", "fatfs.h"], "platform": true, "requires": ["PHYSICAL_DRIVE"], "min_flash": 65535, "min_ram": 3071 },
         { "id": "ETH_TRANSPORT", "legacy_usage": null, "drv_headers": ["eth_transport.h"], "platform": true, "requires": ["GPIO"] },
         { "id": "ETH_BUS_SPI", "legacy_usage": null, "drv_headers": ["eth_bus_spi.h"], "platform": true, "requires": ["SPI", "ETH_TRANSPORT"] },
         { "id": "ETH_NET", "legacy_usage": null, "drv_headers": ["eth_net.h"], "platform": true, "requires": ["ETH_TRANSPORT"] },

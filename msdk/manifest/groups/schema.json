@@ -1,0 +1,75 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://github.com/MikroElektronika/mikrosdk_v2/msdk/manifest/groups/schema.json",
+    "title": "Optional group of mikroSDK files",
+    "description": "Include folders and sources that the build adds only when one module is on. Used for modules that need third-party code, which has no source guard. A target offers the groups listed in its manifest. msdk/tools/check_manifests.py enforces the rules below and the ones JSON Schema cannot express.",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "manifest_version",
+        "group",
+        "module",
+        "description",
+        "third_party",
+        "include_dirs",
+        "sources"
+    ],
+    "properties": {
+        "manifest_version": {
+            "const": 1
+        },
+        "group": {
+            "description": "Equal to the file name without .json.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+        },
+        "module": {
+            "description": "Module ID from msdk/contract/contract.json. The build adds the group when MSDK_CFG_USE_<module> is 1.",
+            "type": "string",
+            "pattern": "^[A-Z0-9]+(_[A-Z0-9]+)*$"
+        },
+        "description": {
+            "type": "string",
+            "minLength": 1
+        },
+        "third_party": {
+            "description": "Folders with third-party code. Sources under them stay as their authors wrote them and have no source guard; every other source of the group has one.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+                "$ref": "#/$defs/relpath"
+            }
+        },
+        "include_dirs": {
+            "description": "Folders relative to the SDK root, in search order, added after the manifest's.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+                "$ref": "#/$defs/relpath"
+            }
+        },
+        "sources": {
+            "description": "C sources relative to the SDK root.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+                "allOf": [
+                    {
+                        "$ref": "#/$defs/relpath"
+                    },
+                    {
+                        "pattern": "\\.c$"
+                    }
+                ]
+            }
+        }
+    },
+    "$defs": {
+        "relpath": {
+            "description": "Relative path with forward slashes, no '..', no leading or trailing slash.",
+            "type": "string",
+            "pattern": "^(\\.|(?!\\.\\.?(/|$))[^/\\\\:]+(/(?!\\.\\.?(/|$))[^/\\\\:]+)*)$"
+        }
+    }
+}

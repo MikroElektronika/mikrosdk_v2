@@ -3,12 +3,13 @@
 
 For every device whose MCU profile names the given manifest (msdk/manifest/),
 this compares two builds of the targets/, HAL, DRV, platform and LOG layers,
-the display stack, and the LCD, GLCD, SD card and SPI Ethernet drivers (LAYERS below):
+the display stack, the LCD, GLCD, SD card and SPI Ethernet drivers, and the
+file system with FatFs (LAYERS below):
 
   reference  today's CMake files, configured with the device's NECTO inputs
              (msdk/tests/targets/reference/), which write compile_commands.json;
   new        the header-configured build: the manifest's include folders and
-             sources, a config/ folder selecting the device's profile, and
+             sources, those of its groups whose module is on, a config/ folder selecting the device's profile, and
              every module the MCU supports switched on.
 
 Each device gets one board and display (tools/profile_gen/displays.py): a
@@ -77,11 +78,13 @@ CONTRACT = json.loads((MSDK / 'contract' / 'contract.json').read_text(encoding='
 # Converted layers: the sources that are compared.
 LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/', 'components/tft7/', 'components/tft8/', 'components/ips/',
           *(f'middleware/{d}/' for d in ('ssd1963', 'ili9341', 'st7789', 'ft5xx6', 'ft800', 'stmpe811', 'tsc2003',
-                                         'tp_mikroe', 'touch_controller', 'lcd', 'glcd', 'physical_drive', 'ethernet')),
+                                         'tp_mikroe', 'touch_controller', 'lcd', 'glcd', 'physical_drive', 'filesystem',
+                                         'ethernet')),
           'components/ethernet/',
           'msdk/tests/targets/reference/')
 LVGL_USER = 'msdk/tests/targets/reference/lvgl_common_user.c'
-NEEDS_SETUP = ('GL', 'TP', 'VTFT', 'LCD', 'GLCD', 'PHYSICAL_DRIVE')
+NEEDS_SETUP = ('GL', 'TP', 'VTFT', 'LCD', 'GLCD', 'PHYSICAL_DRIVE', 'FILE_SYSTEM')
+KNOWN_DIR_CLASH = "redefinition of 'DIR' as different kind of symbol"
 HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
 PLATFORM_MODULES = [m for m in CONTRACT['modules'] if m.get('platform')]
 GUARD_RE = re.compile(r'^#if \(MSDK_LEGACY_CMAKE_BUILD == 1\) \|\| \((.*)\) /\* MSDK_SOURCE_GUARD \*/\s*$', re.M)
@@ -325,6 +328,27 @@ def platform_modules(has, arch, kind, log, flash, ram):
     return sorted(on)
 
 
+def load_manifest(name):
+    """The manifest, with its groups loaded in place of their names."""
+    manifest = json.loads((MSDK / 'manifest' / f'{name}.json').read_text(encoding='utf-8'))
+    manifest['groups'] = [json.loads((MSDK / 'manifest' / 'groups' / f'{g}.json').read_text(encoding='utf-8'))
+                          for g in manifest.get('groups', [])]
+    return manifest
+
+
+def source_guards(manifest):
+    """source -> guard condition. Third-party sources have none: they are always active."""
+    guards = {}
+    third_party = {s for g in manifest['groups'] for s in g['sources']
+                   if s.startswith(tuple(d + '/' for d in g['third_party']))}
+    for s in manifest['sources'] + [s for g in manifest['groups'] for s in g['sources']]:
+        m = GUARD_RE.search((SDK_ROOT / s).read_text(encoding='utf-8', errors='replace'))
+        if not m and s not in third_party:
+            raise SystemExit(f'{s}: no MSDK source guard')
+        guards[s] = m.group(1) if m else '1'
+    return guards
+
+
 def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     key = '|'.join(x for x in (dev['uid'], dev['package'], dev.get('core')) if x)
     work = tmp / re.sub(r'[^A-Za-z0-9]', '_', key)
@@ -382,7 +406,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     cfg = work / 'config'
     cfg.mkdir(exist_ok=True)
     (cfg / 'msdk_user_config.h').write_text(
-        ''.join(f'#define MSDK_CFG_USE_{m} (1)\n' for m in has)
+        ''.join(f'#ifndef MSDK_CFG_USE_{m}\n#define MSDK_CFG_USE_{m} (1)\n#endif\n' for m in has)
         + f"#define MSDK_CFG_LOG_INTERFACE ({int(args.log == 'stdout')})\n"
         + ''.join(f'#define {k} {v}\n' for k, v in display_cfg.items()), encoding='utf-8')
     (cfg / 'msdk_necto_config.h').write_text(
@@ -390,8 +414,12 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         + (f'#ifndef MSDK_CFG_BOARD_HEADER\n#define MSDK_CFG_BOARD_HEADER "{args.board_headers[board["uid"]]}"\n'
            '#endif\n' if setup else ''),
         encoding='utf-8')
+    # NECTO adds a group's folders and sources when its module is on.
+    groups = [g for g in manifest['groups'] if g['module'] in has]
+    include_dirs = manifest['include_dirs'] + [d for g in groups for d in g['include_dirs']]
+    sources = manifest['sources'] + [s for g in groups for s in g['sources']]
     machine = machine_flags(args_of(next(iter(ref.values())))) if ref else [args.cc]
-    new_flags = machine + ['-I', str(cfg)] + [x for d in manifest['include_dirs']
+    new_flags = machine + ['-I', str(cfg)] + [x for d in include_dirs
                                               for x in ('-I', str(SDK_ROOT / d))]
     new_flags += ['-I' if is_xc8(machine) else '-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES + args.define]
     if uses_mikroc_macros(args):
@@ -400,7 +428,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         new_flags.append('-Dcode=')
 
     # 1. Selection: evaluate every guard of the manifest's sources at once.
-    srcs = [s for s in manifest['sources'] if s.startswith(LAYERS)]
+    srcs = [s for s in sources if s.startswith(LAYERS)]
     probe = ['#include "msdk_config.h"']
     for i, s in enumerate(srcs):
         probe.append(f'#if {guards[s]}\nMSDK_ACTIVE_SOURCE_{i}\n#endif')
@@ -453,6 +481,13 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         user = work / 'user.c'
         user.write_text('#include "mikrosdk.h"\nint main( void ) { return 0; }\n', encoding='utf-8')
         code, err = compile_object(new_flags, str(user), SDK_ROOT, work / 'user.o', '-O0')
+        if code is None and KNOWN_DIR_CLASH in err:
+            # PIC18 with USB and XC8: mcu.h declares the USTAT bit DIR, which is also FatFs's
+            # folder type. Today's build fails the same way (msdk/PHASE5_RESULTS.md, finding 24):
+            # count the device and check the headers of the other modules.
+            stats['known DIR clash (user file)'] = 1
+            code, err = compile_object(new_flags + ['-DMSDK_CFG_USE_FILE_SYSTEM=0'], str(user), SDK_ROOT,
+                                       work / 'user.o', '-O0')
         if code is None:
             problems.append(f'mikrosdk.h with every module on does not compile: {err[:600]}')
 
@@ -485,13 +520,8 @@ def main():
     if args.out:
         pathlib.Path(args.out).mkdir(parents=True, exist_ok=True)
 
-    manifest = json.loads((MSDK / 'manifest' / f'{args.manifest}.json').read_text(encoding='utf-8'))
-    guards = {}
-    for s in manifest['sources']:
-        m = GUARD_RE.search((SDK_ROOT / s).read_text(encoding='utf-8'))
-        if not m:
-            raise SystemExit(f'{s}: no MSDK source guard')
-        guards[s] = m.group(1)
+    manifest = load_manifest(args.manifest)
+    guards = source_guards(manifest)
 
     index = json.loads((MSDK / 'profiles' / 'index.json').read_text(encoding='utf-8'))
     profiles = {(p['uid'], p['package'], p.get('core')): p for p in index['profiles']
@@ -543,7 +573,10 @@ def main():
             print(f'    {p}')
     real = sum(1 for job in jobs if job[3])
     print(f'displays: {real} devices with one NECTO offers, {sum(1 for j in jobs if j[2]) - real} with a stand-in')
+    clashes = totals.pop('known DIR clash (user file)', 0)
     print('sources compared: ' + ', '.join(f'{v} {k}' for k, v in totals.items()))
+    if clashes:
+        print(f'{clashes} devices: the file system headers clash with the DIR bit in mcu.h, as today (known)')
     print(f'{len(jobs) - len(failed)} of {len(jobs)} devices identical, {len(failed)} differ')
     return 1 if failed else 0
 

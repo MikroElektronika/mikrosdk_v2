@@ -41,6 +41,9 @@
  * @brief File System File Access and Management.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FILE_SYSTEM == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "file.h"
 #include "fs_common.h"
 #include "fatfs.h"
@@ -336,3 +339,4 @@ fs_status_t file_truncate(file_t * file, uint32_t truncated_size)
     logical_drive = file->logical_drive;
     return logical_drive->vtptr->f_truncate(logical_drive, file->fs_file, truncated_size);
 }
+#endif /* MSDK_SOURCE_GUARD */
