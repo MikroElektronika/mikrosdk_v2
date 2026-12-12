@@ -30,6 +30,7 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, RX | `spike/phase3-rx` | #907 | `spike/phase3-riscv` | passed |
 | 4: HAL and DRV | `spike/phase4-hal-drv` | not opened yet | `spike/phase3-rx` | — |
 | 4: platform and LOG | `spike/phase4-platform-log` | not opened yet | `spike/phase4-hal-drv` | — |
+| 4: display stack | `spike/phase4-display` | not opened yet | `spike/phase4-platform-log` | — |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -88,7 +89,7 @@ Done for STM32 (committed on `spike/phase3-stm32`, PR #894; see `msdk/PHASE3_RES
 - source guards on all 36 STM32 HAL_LL and STM32 core-port sources;
 - generated pin-map redirects (`targets/arm/mikroe/stm32/include/msdk_compat/`);
 - `msdk/manifest/arm_stm32.json`;
-- `MSDK_CFG_TP_TSC2003`: the Phase 2 profiles wrongly baked in the "no TSC2003 touch panel" display setting; it is now a NECTO option and the profiles are regenerated;
+- `MSDK_CFG_TP_TSC2003`: the Phase 2 profiles wrongly baked in the "no TSC2003 touch panel" display setting; it became a NECTO option (since Phase 4: `MSDK_CFG_TP_TYPE`) and the profiles were regenerated;
 - `msdk/tests/targets/check_targets.py`: for every device, the new build compiles the same `targets/` sources as today's real CMake configure, to the same preprocessed text or byte-identical objects;
 - CI job `targets` (matrix over converted manifests).
 
@@ -126,13 +127,15 @@ First slice, HAL and DRV: done on `spike/phase4-hal-drv` (results in `msdk/PHASE
 
 Second slice, platform and LOG: `spike/phase4-platform-log`.
 
-Still to do, one branch each: the display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT components and display drivers), the other components and middleware, board support, and the files CMake generates (they become static headers).
+Third slice, display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT and IPS components, display and touch drivers): `spike/phase4-display`.
+
+Still to do, one branch each: the other components and middleware, board support, and the files CMake generates (they become static headers).
 
 ## Next work
 
 1. Commit the HAL and DRV slice and open its PR (base `spike/phase3-rx`).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. The next Phase 4 slice: the display stack. The generic board fallback (decision 10) is needed for board support.
+3. The next Phase 4 slice: the other components and middleware. The generic board fallback (decision 10) is needed for board support.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -150,6 +153,7 @@ Still to do, one branch each: the display stack (`api/gl`, `api/tp`, `api/vtft`,
 - **dsPIC/PIC24 in CI (2026-12-12):** left out; XC16 for Linux would need an unattended licence acceptance.
 - **Default ADC resolution on RX (Phase 4 finding 3, 2026-12-12):** 12-bit, in CMake and in the profiles.
 - **Float conversion (Phase 4 finding 8, 2026-12-12):** the IEEE variant whenever the compiler is not mikroC, in both builds.
+- **Display drivers on PIC18 with XC8 (Phase 4 finding 13, 2026-12-12):** define `Hi`, `Lo`, `min` and `max` for XC8 too, in both builds.
 
 ### Waiting for you
 
@@ -175,6 +179,10 @@ Still to do, one branch each: the display stack (`api/gl`, `api/tp`, `api/vtft`,
 
 14. **STM32 link test:** to link and size-compare a real STM32 project (as Phase 0 did for RA4M2), an STM32 GCC/Clang core package must be installed in NECTO (e.g. by creating an STM32F407 setup). Install one, or rely on the object comparison?
 15. **AI-generated STM32 SDK:** 157 devices in the database (STM32G4 83, STM32G0 43, STM32L4 18, STM32C0 13) have `AI_GENERATED_SDK` in their `sdk_config`; the CMake build then uses `targets/arm/mikroe/ai_generated/stm32` (116 sources) instead of `targets/arm/mikroe/stm32`. Phase 2 left them out (`export_devices.py`), so they have no profiles and are not converted. Convert them as their own target (`arm_stm32_ai`: profile rules, guards, manifest, `check_targets`), or leave them out of the header-configured SDK for now?
+
+#### From Phase 4
+
+18. **FT5xx6 register map (finding 14):** FT5x16, FT5x26 and FT5x46 displays always get the FT5x06 map. Decided on 2026-12-12 to leave it for now: a fix changes how real displays behave, so it needs a test on hardware first.
 
 #### Other PRs
 

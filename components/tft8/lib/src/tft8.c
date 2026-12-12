@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TFT8 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "tft8.h"
 
 #include "ssd1963_cmd.h"
@@ -500,3 +503,4 @@ void tft8_set_backlight(uint8_t intensity)
     ssd1963_write_param(0x01);
     ssd1963_write_command(SSD1963_CMD_SET_DISPLAY_ON);
 }
+#endif /* MSDK_SOURCE_GUARD */

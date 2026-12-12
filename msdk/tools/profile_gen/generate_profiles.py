@@ -43,6 +43,7 @@ PROFILE_VERSION = 1
 sys.path.insert(0, str(HERE))
 from facts import oracle_facts  # noqa: E402
 import rules  # noqa: E402
+from rules import display  # noqa: E402
 
 LICENSE = (MSDK / 'include' / 'msdk_defaults.h').read_text(encoding='utf-8').split('/*!', 1)[0]
 
@@ -96,6 +97,8 @@ class Contract:
         # by NECTO, not by the MCU, so they never go into a profile.
         self.option_legacy |= {n for o in c['options'] for names in o.get('legacy_values', {}).values()
                                for n in names}
+        # The I2C modules' names for the display's touch panel (MSDK_CFG_TP_TYPE).
+        self.option_legacy |= {'__TFT_NON_TSC2003__', '__TFT_RESISTIVE_TSC2003__'}
 
     def map_names(self, vendor, core):
         names = set(self.usage) | self.option_legacy | {'code'}
@@ -197,8 +200,11 @@ def derive(dev, con):
 
     dip = re.fullmatch(r'DIP(\d+)', cfg.get('_MSDK_DIP_SOCKET_TYPE_', '').upper())
 
+    card = cfg.get('_MSDK_MCU_CARD_NAME_', '')
+
     return {
         'dip': int(dip.group(1)) if dip else 0,
+        'card_tft_bus': display.card_bus(card), 'card_no_tft': display.card_without_tft(card),
         'adc_resolution': rules.adc_resolution(rules.Device(dev)),
         'mcu': cfg['MCU_NAME'], 'arch': arch, 'vendor': vendor['id'], 'core': core['id'],
         'fpu': 1 if cfg.get('CORE_NAME') in con.c['fpu_db_cores'] else 0,
@@ -245,6 +251,12 @@ def render(dev, p, stem):
     if p['dip']:
         o.append('\n/* DIP socket the device sits in on DIP-socket boards (pin count) */\n')
         o.append(value('MSDK_MCU_DIP_SOCKET', num(p['dip'])))
+    if p['card_tft_bus'] != 16 or p['card_no_tft']:
+        o.append('\n/* TFT connector of the MCU card */\n')
+        if p['card_tft_bus'] != 16:
+            o.append(value('MSDK_MCU_CARD_TFT_BUS', num(p['card_tft_bus'])))
+        if p['card_no_tft']:
+            o.append(value('MSDK_MCU_CARD_NO_TFT', num(1)))
     o.append('\n/* Per-MCU headers (replace the per-MCU include folders) */\n')
     for name, path in p['headers'].items():
         o.append(value(name, f'"{path}"'))

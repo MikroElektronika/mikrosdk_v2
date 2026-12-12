@@ -56,7 +56,7 @@ extern "C"
 #include "drv_spi_master.h"
 #include "touch_controller.h"
 
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__XC8__)
 #include <me_built_in.h>
 #endif
 

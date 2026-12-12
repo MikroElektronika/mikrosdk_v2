@@ -70,10 +70,5 @@
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_dspic33e_usb_starter_kit_with_pic24ep512gu810/board.h"
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_DSPIC33E_USB_STARTER_KIT_WITH_PIC24EP512GU810_H */
 // ------------------------------------------------------------------------- END

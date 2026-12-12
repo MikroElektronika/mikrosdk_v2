@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GL == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "gl_image.h"
 #include "gl_image_format_handlers.h"
 #include "gl_jpeg_types.h"
@@ -1701,3 +1704,4 @@ int gl_draw_jpeg_image(gl_rectangle_t *dest, gl_rectangle_t *src, const uint8_t 
 
     return _jpeg_decoder.error;
 }
+#endif /* MSDK_SOURCE_GUARD */

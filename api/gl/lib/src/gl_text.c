@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GL == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "gl_text.h"
 #include "gl_utils.h"
 #include <stdlib.h>
@@ -541,3 +544,4 @@ gl_size_t gl_get_text_dimensions(const uint8_t * __generic_ptr text)
 
     return result;
 }
+#endif /* MSDK_SOURCE_GUARD */

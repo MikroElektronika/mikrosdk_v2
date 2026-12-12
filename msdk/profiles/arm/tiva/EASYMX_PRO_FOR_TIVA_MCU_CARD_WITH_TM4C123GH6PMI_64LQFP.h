@@ -78,6 +78,11 @@
 #define MSDK_MCU_RAM_SIZE (32768UL)
 #endif
 
+/* TFT connector of the MCU card */
+#ifndef MSDK_MCU_CARD_NO_TFT
+#define MSDK_MCU_CARD_NO_TFT (1)
+#endif
+
 /* Per-MCU headers (replace the per-MCU include folders) */
 #ifndef MSDK_MCU_DEFINITIONS_HEADER
 #define MSDK_MCU_DEFINITIONS_HEADER "targets/arm/mikroe/common/include/mcu_definitions/TIVA/TM4C123GH6PM/mcu_definitions.h"

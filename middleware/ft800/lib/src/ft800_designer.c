@@ -41,6 +41,9 @@
  * @brief FT800 controller source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FT800 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ft800.h"
 #include "ft800_cmd.h"
 #include "ft800_reg.h"
@@ -1674,3 +1677,4 @@ void ft800_draw_vertical_text( ft800_t *ctx,  \
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

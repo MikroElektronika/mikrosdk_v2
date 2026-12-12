@@ -42,6 +42,9 @@
  * @brief Touch Panel API Library.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TP == 1) && (MSDK_DISPLAY_TFT7 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "tp.h"
 
 /**
@@ -267,3 +270,4 @@ static void tp_get_rotated_coord( tp_t *ctx, tp_touch_coord_t *to, tp_touch_coor
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

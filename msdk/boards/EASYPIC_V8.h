@@ -67,10 +67,18 @@
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
+/* Display connector (components/tft7, components/tft8, middleware/tp_mikroe) */
+#ifndef MSDK_BOARD_TFT7_BUS
+#define MSDK_BOARD_TFT7_BUS (8)
+#endif
+
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_easypic_v8/board.h"
 
 /* DIP socket: chosen by the device's socket pin count (MSDK_MCU_DIP_SOCKET) */
+#ifndef MSDK_MCU_DIP_SOCKET
+#define MSDK_MCU_DIP_SOCKET (0)
+#endif
 #if (MSDK_MCU_DIP_SOCKET == 18)
 #define MSDK_BOARD_DIP_SOCKET_HEADER "bsp/board/include/boards/board_easypic_v8/dip_sockets/dip18/dip_socket.h"
 #elif (MSDK_MCU_DIP_SOCKET == 20)
@@ -81,11 +89,6 @@
 #define MSDK_BOARD_DIP_SOCKET_HEADER "bsp/board/include/boards/board_easypic_v8/dip_sockets/dip40/dip_socket.h"
 #else
 #error "Board BOARD_EASYPIC_V8: the SDK has no folder for this device's DIP socket (MSDK_MCU_DIP_SOCKET)."
-#endif
-
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
 #endif
 
 #endif /* MSDK_BOARD_EASYPIC_V8_H */

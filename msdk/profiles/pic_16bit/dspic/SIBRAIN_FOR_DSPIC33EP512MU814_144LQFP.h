@@ -78,6 +78,11 @@
 #define MSDK_MCU_RAM_SIZE (53248UL)
 #endif
 
+/* TFT connector of the MCU card */
+#ifndef MSDK_MCU_CARD_TFT_BUS
+#define MSDK_MCU_CARD_TFT_BUS (8)
+#endif
+
 /* Per-MCU headers (replace the per-MCU include folders) */
 #ifndef MSDK_MCU_DEFINITIONS_HEADER
 #define MSDK_MCU_DEFINITIONS_HEADER "targets/pic_16bit/mikroe/common/include/mcu_definitions/dsPIC33EP512MU814/mcu_definitions.h"

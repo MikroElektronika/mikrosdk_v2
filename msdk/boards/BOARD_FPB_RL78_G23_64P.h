@@ -75,10 +75,5 @@
 #error "Board BOARD_FPB_RL78_G23_64P takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_BOARD_FPB_RL78_G23_64P_H */
 // ------------------------------------------------------------------------- END

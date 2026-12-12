@@ -179,11 +179,6 @@
 #elif (MSDK_CFG_LOG_INTERFACE == 1)
 #define INTERFACE_LOGGER_STDOUT 1
 #endif
-#if (MSDK_CFG_TP_TSC2003 == 0)
-#define __TFT_NON_TSC2003__ 1
-#elif (MSDK_CFG_TP_TSC2003 == 1)
-#define __TFT_RESISTIVE_TSC2003__ 1
-#endif
 
 /* Modules whose CMake library defines a macro for its users. */
 #if (MSDK_CFG_USE_TRACE == 1)
@@ -235,6 +230,231 @@
 #define API_EXISTS 0
 #else
 #define API_EXISTS 1
+#endif
+
+/* Graphic library: math_check_target() in NECTO's CMake files. */
+#if ((MSDK_CFG_USE_GL == 1) && (MSDK_COMPILER_MIKROC == 0) && (MSDK_COMPILER_XC8 == 0))
+#define PI M_PI
+#define TWO_PI M_TWOPI
+#endif
+
+/* Touch panel and display size. The I2C drivers test the TSC2003 names. */
+#if (MSDK_CFG_TP_TYPE == 1)
+#define __TP_FT5XX6__ 1
+#elif (MSDK_CFG_TP_TYPE == 2)
+#define __TP_STMPE811__ 1
+#elif (MSDK_CFG_TP_TYPE == 3)
+#define __TP_TSC2003__ 1
+#elif (MSDK_CFG_TP_TYPE == 4)
+#define __TP_MIKROE__ 1
+#elif (MSDK_CFG_TP_TYPE == 5)
+#define __TP_ST7789__ 1
+#else
+#define __TP_IC_UNDEFINED__ 1
+#endif
+#if (MSDK_CFG_TP_TYPE == 3)
+#define __TFT_RESISTIVE_TSC2003__ 1
+#else
+#define __TFT_NON_TSC2003__ 1
+#endif
+#if (MSDK_CFG_TP_TSC2003_ADDRESS != 0)
+#define TSC2003_I2C_SLAVE_ADDR_DB MSDK_CFG_TP_TSC2003_ADDRESS
+#endif
+#define TFT_DISPLAY_WIDTH MSDK_CFG_TFT_WIDTH
+#define TFT_DISPLAY_HEIGHT MSDK_CFG_TFT_HEIGHT
+
+/* Bus of the display connector: the board sets it, or else the MCU card. */
+#if (((MSDK_DISPLAY_TFT7 == 1) && (MSDK_BOARD_TFT7_BUS == 8)) || \
+     ((MSDK_DISPLAY_TFT8 == 1) && (MSDK_BOARD_TFT8_BUS == 8)) || \
+     ((MSDK_DISPLAY_TFT8 == 1) && (MSDK_BOARD_TFT8_BUS == 0) && (MSDK_MCU_CARD_TFT_BUS == 8)))
+#define __8_bit_interface__ 1
+#elif ((MSDK_DISPLAY_TFT7 == 1) || (MSDK_DISPLAY_TFT8 == 1))
+#define __16_bit_interface__ 1
+#endif
+#if (MSDK_DISPLAY_TFT7 == 1)
+#if defined(__8_bit_interface__)
+#define TFT_MAP_PINOUTS TFT7_MAP_CTRL_8BIT
+#else
+#define TFT_MAP_PINOUTS TFT7_MAP_CTRL_16BIT
+#endif
+#elif (MSDK_DISPLAY_TFT8 == 1)
+#if defined(__8_bit_interface__)
+#define TFT_MAP_PINOUTS TFT8_MAP_PINOUTS_8BIT
+#else
+#define TFT_MAP_PINOUTS TFT8_MAP_PINOUTS_16BIT
+#endif
+#elif (MSDK_DISPLAY_IPS == 1)
+#define TFT_MAP_PINOUTS IPS_MAP_PINOUTS
+#endif
+#if ((MSDK_CFG_TFT_BOARD == 3) || (MSDK_CFG_TFT_BOARD == 5) || (MSDK_CFG_TFT_BOARD == 7) || \
+     (MSDK_CFG_TFT_BOARD == 9) || (MSDK_CFG_TFT_BOARD == 11))
+#define __capacitive__ 1
+#elif ((MSDK_CFG_TFT_BOARD == 2) || (MSDK_CFG_TFT_BOARD == 4) || (MSDK_CFG_TFT_BOARD == 6) || \
+     (MSDK_CFG_TFT_BOARD == 8) || (MSDK_CFG_TFT_BOARD == 10))
+#define __resistive__ 1
+#endif
+
+/* Resistive touch panel on ADC pins (set_tp_mikroe_pins() and middleware/tp_mikroe). */
+#if (MSDK_CFG_USE_TP_MIKROE == 1)
+#if (MSDK_MCU_VENDOR_STM32 == 1)
+#define TP_READ_X_CMAKE TP_MIKROE_YD
+#define TP_READ_Y_CMAKE TP_MIKROE_XL
+#elif (MSDK_MCU_ARCH_ARM == 1)
+#define TP_READ_X_CMAKE TP_MIKROE_XL
+#define TP_READ_Y_CMAKE TP_MIKROE_YD
+#elif (MSDK_MCU_ARCH_PIC32 == 1)
+#define TP_READ_X_CMAKE TP_MIKROE_XL
+#define TP_READ_Y_CMAKE TP_MIKROE_YU
+#elif (MSDK_MCU_ARCH_PIC16 == 1)
+#define TP_READ_X_CMAKE TP_MIKROE_XR
+#define TP_READ_Y_CMAKE TP_MIKROE_YU
+#elif ((MSDK_MCU_ARCH_PIC8 == 1) && (MSDK_BOARD_TP_WIRING == 1))
+#define TP_READ_X_CMAKE TP_MIKROE_XL
+#define TP_READ_Y_CMAKE TP_MIKROE_YU
+#else
+#define TP_READ_X_CMAKE TP_MIKROE_YD
+#define TP_READ_Y_CMAKE TP_MIKROE_XL
+#endif
+#if (MSDK_BOARD_TP_WIRING == 0)
+#define TP_MIKROE_ROTATE_CASE_0 TP_ROTATE_0
+#define TP_MIKROE_ROTATE_CASE_1 TP_ROTATE_90
+#define TP_MIKROE_ROTATE_CASE_2 TP_ROTATE_180
+#define TP_MIKROE_ROTATE_CASE_3 TP_ROTATE_270
+#define TP_MIKROE_TRANSISTOR_LOGIC 1
+#else
+#define TP_MIKROE_ROTATE_CASE_0 TP_ROTATE_90
+#define TP_MIKROE_ROTATE_CASE_1 TP_ROTATE_180
+#define TP_MIKROE_ROTATE_CASE_2 TP_ROTATE_270
+#define TP_MIKROE_ROTATE_CASE_3 TP_ROTATE_0
+#endif
+#if (MSDK_BOARD_TP_WIRING == 2)
+#define ANALOG_IN_VREF_CMAKE ANALOG_IN_VREF_INTERNAL
+#else
+#define ANALOG_IN_VREF_CMAKE ANALOG_IN_VREF_EXTERNAL
+#endif
+#endif
+
+/* FT5xx6 controller. ft5xx6.c compares these names in #if, where they count as 0;
+ * with an ST7789, CMake passes a name that is defined as 1. */
+#if (MSDK_CFG_TP_CONTROLLER == 1)
+#define SELECTED_CONTROLLER FT5X06_CONTROLLER
+#elif (MSDK_CFG_TP_CONTROLLER == 2)
+#define SELECTED_CONTROLLER FT5X16_CONTROLLER
+#elif (MSDK_CFG_TP_CONTROLLER == 3)
+#define SELECTED_CONTROLLER FT5X26_CONTROLLER
+#elif (MSDK_CFG_TP_CONTROLLER == 4)
+#define SELECTED_CONTROLLER FT5X46_CONTROLLER
+#elif (MSDK_CFG_TP_TYPE == 5)
+#define SELECTED_CONTROLLER __TP_ST7789__
+#endif
+
+/* Touch controller: the names of the selected display and touch panel drivers. */
+#if (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)
+#if (MSDK_CFG_TFT_BOARD == 1)
+#define _TFT_BOARD_ TFT_BOARD_EASY
+#elif (MSDK_CFG_TFT_BOARD == 2)
+#define _TFT_BOARD_ TFT_BOARD_3_RESISTIVE
+#elif (MSDK_CFG_TFT_BOARD == 3)
+#define _TFT_BOARD_ TFT_BOARD_3_CAPACITIVE
+#elif (MSDK_CFG_TFT_BOARD == 4)
+#define _TFT_BOARD_ TFT_BOARD_4_RESISTIVE
+#elif (MSDK_CFG_TFT_BOARD == 5)
+#define _TFT_BOARD_ TFT_BOARD_4_CAPACITIVE
+#elif (MSDK_CFG_TFT_BOARD == 6)
+#define _TFT_BOARD_ TFT_BOARD_5_RESISTIVE
+#elif (MSDK_CFG_TFT_BOARD == 7)
+#define _TFT_BOARD_ TFT_BOARD_5_CAPACITIVE
+#elif (MSDK_CFG_TFT_BOARD == 8)
+#define _TFT_BOARD_ TFT_BOARD_7_RESISTIVE
+#elif (MSDK_CFG_TFT_BOARD == 9)
+#define _TFT_BOARD_ TFT_BOARD_7_CAPACITIVE
+#elif (MSDK_CFG_TFT_BOARD == 10)
+#define _TFT_BOARD_ MIKROMEDIA_3_RESISTIVE
+#elif (MSDK_CFG_TFT_BOARD == 11)
+#define _TFT_BOARD_ MIKROMEDIA_3_CAPACITIVE
+#elif (MSDK_CFG_TFT_BOARD == 12)
+#define _TFT_BOARD_ IPS_DISPLAY_1_CLICK
+#elif (MSDK_CFG_TFT_BOARD == 13)
+#define _TFT_BOARD_ IPS_DISPLAY_2_CLICK
+#endif
+#if (MSDK_CFG_TP_ROTATE == 0)
+#define _TFT_TP_ROTATE_ TP_ROTATE_0
+#elif (MSDK_CFG_TP_ROTATE == 90)
+#define _TFT_TP_ROTATE_ TP_ROTATE_90
+#elif (MSDK_CFG_TP_ROTATE == 180)
+#define _TFT_TP_ROTATE_ TP_ROTATE_180
+#elif (MSDK_CFG_TP_ROTATE == 270)
+#define _TFT_TP_ROTATE_ TP_ROTATE_270
+#endif
+#define _TFT_WIDTH_ MSDK_CFG_TFT_WIDTH
+#define _TFT_HEIGHT_ MSDK_CFG_TFT_HEIGHT
+#if (MSDK_DISPLAY_TFT7 == 1)
+#define tft7 1
+#define tft_cfg_t tft7_cfg_t
+#define tft_init tft7_init
+#define tft_set_backlight tft7_set_backlight
+#elif (MSDK_DISPLAY_TFT8 == 1)
+#define tft8 1
+#define tft_cfg_t tft8_cfg_t
+#define tft_init tft8_init
+#define tft_set_backlight tft8_set_backlight
+#elif (MSDK_DISPLAY_IPS == 1)
+#define ips 1
+#define tft_cfg_t ips_cfg_t
+#define tft_init ips_init
+#define tft_set_backlight ips_set_backlight
+#endif
+#if (MSDK_CFG_TP_TYPE == 1)
+#define ft5xx6 1
+#define touch_ic_cfg_def ft5xx6_cfg_t
+#define touch_ic_cfg_setup ft5xx6_cfg_setup
+#define touch_ic_cfg_setup_param &touch_ic_cfg, &SELECTED_CONTROLLER
+#define touch_ic_reconfigure_controller ft5xx6_controller_reconfigure
+#define touch_ic_context_def ft5xx6_t
+#define touch_ic_default_cfg ft5xx6_default_cfg
+#define touch_ic_init ft5xx6_init
+#define touch_ic_map_pins FT5XX6_MAP_PINS
+#elif (MSDK_CFG_TP_TYPE == 2)
+#define stmpe811 1
+#define touch_ic_cfg_def stmpe811_cfg_t
+#define touch_ic_cfg_setup stmpe811_cfg_setup
+#define touch_ic_cfg_setup_param &touch_ic_cfg
+#define touch_ic_reconfigure_controller stmpe811_controller_reconfigure
+#define touch_ic_context_def stmpe811_t
+#define touch_ic_default_cfg stmpe811_default_cfg
+#define touch_ic_init stmpe811_init
+#define touch_ic_map_pins STMPE811_MAP_PINS
+#elif (MSDK_CFG_TP_TYPE == 3)
+#define tsc2003 1
+#define touch_ic_cfg_def tsc2003_cfg_t
+#define touch_ic_cfg_setup tsc2003_cfg_setup
+#define touch_ic_cfg_setup_param &touch_ic_cfg
+#define touch_ic_reconfigure_controller tsc2003_controller_reconfigure
+#define touch_ic_context_def tsc2003_t
+#define touch_ic_default_cfg tsc2003_default_cfg
+#define touch_ic_init tsc2003_init
+#define touch_ic_map_pins TSC2003_MAP_PINS
+#elif (MSDK_CFG_TP_TYPE == 4)
+#define tp_mikroe 1
+#define touch_ic_cfg_def tp_mikroe_cfg_t
+#define touch_ic_cfg_setup tp_mikroe_cfg_setup
+#define touch_ic_cfg_setup_param &touch_ic_cfg
+#define touch_ic_reconfigure_controller tp_mikroe_controller_reconfigure
+#define touch_ic_context_def tp_mikroe_t
+#define touch_ic_default_cfg tp_mikroe_default_cfg_adc
+#define touch_ic_init tp_mikroe_init_tp
+#define touch_ic_map_pins TP_MIKROE_MAP_PINS
+#elif (MSDK_CFG_TP_TYPE == 5)
+#define tp_st7789 1
+#define touch_ic_cfg_def tp_st7789_cfg_t
+#define touch_ic_cfg_setup tp_st7789_cfg_setup
+#define touch_ic_cfg_setup_param &touch_ic_cfg
+#define touch_ic_reconfigure_controller tp_st7789_controller_reconfigure
+#define touch_ic_context_def tp_st7789_t
+#define touch_ic_default_cfg tp_st7789_default_cfg
+#define touch_ic_init tp_st7789_init
+#define touch_ic_map_pins TP_ST7789_MAP_PINS
+#endif
 #endif
 
 #endif /* MSDK_LEGACY_MAP_H */

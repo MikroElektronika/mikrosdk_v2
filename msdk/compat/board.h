@@ -42,7 +42,8 @@
  *
  * The board folder put on the include path by the CMake build. In the
  * header-configured build this file is found instead, and forwards to the
- * path named by the NECTO configuration (MSDK_CFG_BOARD_HEADER).
+ * board's board.h, named by the generated board header that
+ * MSDK_CFG_BOARD_HEADER selects (msdk_config.h includes that one).
  * It is only on the include path of the header-configured build.
  */
 
@@ -54,7 +55,7 @@
 #ifndef MSDK_CFG_BOARD_HEADER
 #error "board.h: MSDK_CFG_BOARD_HEADER is not defined (set by the NECTO configuration)."
 #endif
-#include MSDK_CFG_BOARD_HEADER
+#include MSDK_BOARD_HEADER
 
 #endif /* MSDK_COMPAT_BOARD_H */
 // ------------------------------------------------------------------------- END

@@ -440,6 +440,31 @@ GUARDS = {
     'api/log/lib/src/uart/log_printf_implementation.c':
         '(MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0)',
     'api/log/lib/src/std_out/log.c': '(MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 1)',
+
+    # Display stack: graphic library, touch panel, VTFT, display components and drivers.
+    'api/gl/lib/src/gl.c': '(MSDK_CFG_USE_GL == 1)',
+    'api/gl/lib/src/gl_text.c': '(MSDK_CFG_USE_GL == 1)',
+    'api/gl/lib/src/gl_shapes.c': '(MSDK_CFG_USE_GL == 1)',
+    'api/gl/lib/src/gl_image.c': '(MSDK_CFG_USE_GL == 1)',
+    'api/tp/lib/src/tp/tp.c': '(MSDK_CFG_USE_TP == 1) && (MSDK_DISPLAY_TFT7 == 0)',
+    'api/tp/lib/src/tp_mikroe/tp.c': '(MSDK_CFG_USE_TP == 1) && (MSDK_DISPLAY_TFT7 == 1)',
+    'api/vtft/lib_vtft/src/vtft.c': '(MSDK_CFG_USE_VTFT == 1)',
+    'api/vtft/lib_vtft/src/vtft_drawing.c': '(MSDK_CFG_USE_VTFT == 1)',
+    'api/vtft/lib_vtft/src/vtft_touch.c': '(MSDK_CFG_USE_VTFT == 1)',
+    'components/tft7/lib/src/tft7.c': '(MSDK_CFG_USE_TFT7 == 1)',
+    'components/tft8/lib/src/tft8.c': '(MSDK_CFG_USE_TFT8 == 1)',
+    'components/ips/lib/src/ips.c': '(MSDK_CFG_USE_IPS == 1)',
+    'middleware/ssd1963/lib/src/ssd1963.c': '(MSDK_CFG_USE_SSD1963 == 1)',
+    'middleware/ili9341/lib/src/ili9341.c': '(MSDK_CFG_USE_ILI9341 == 1)',
+    'middleware/st7789/lib/src/st7789.c': '(MSDK_CFG_USE_ST7789 == 1)',
+    'middleware/ft5xx6/lib/src/ft5xx6.c': '(MSDK_CFG_USE_FT5XX6 == 1)',
+    'middleware/stmpe811/lib/src/stmpe811.c': '(MSDK_CFG_USE_STMPE811 == 1)',
+    'middleware/tsc2003/lib/src/tsc2003.c': '(MSDK_CFG_USE_TSC2003 == 1)',
+    'middleware/tp_mikroe/lib/src/tp_mikroe.c': '(MSDK_CFG_USE_TP_MIKROE == 1)',
+    'middleware/touch_controller/lib/src/touch_controller.c': '(MSDK_CFG_USE_TOUCH_CONTROLLER == 1)',
+    'middleware/ft800/lib/src/ft800.c': '(MSDK_CFG_USE_FT800 == 1)',
+    'middleware/ft800/lib/src/ft800_cmd.c': '(MSDK_CFG_USE_FT800 == 1)',
+    'middleware/ft800/lib/src/ft800_designer.c': '(MSDK_CFG_USE_FT800 == 1)',
 }
 
 

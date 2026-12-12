@@ -70,10 +70,5 @@
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_lpcxpresso_development_for_lpc55s0x_family_of_mcus/board.h"
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_BOARD_LPCXPRESSO_DEVELOPMENT_FOR_LPC55S0X_FAMILY_OF_MCUS_H */
 // ------------------------------------------------------------------------- END

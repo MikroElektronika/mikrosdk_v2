@@ -70,10 +70,5 @@
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_fubarino_sd_development_starter_kit/board.h"
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_FUBARINO_SD_DEVELOPMENT_STARTER_KIT_H */
 // ------------------------------------------------------------------------- END

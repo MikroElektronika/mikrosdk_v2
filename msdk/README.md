@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform and LOG; the display stack, the other middleware and board support are next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
+**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform, LOG and the display stack; the other components and middleware and board support are next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -17,10 +17,10 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `include/msdk_config_check.h` | `#error` on invalid, inconsistent or unsupported configuration. *Generated.* |
 | `include/msdk_compiler.h` | `MSDK_COMPILER_*` identification, `MSDK_WEAK`, `MSDK_NOP()`. |
 | `include/msdk_legacy_map.h` | **Transitional.** Maps `MSDK_*` to the macro names today's sources test. *Generated.* |
-| `compat/` | Redirect headers that replace the per-MCU and board include folders (`mcu_definitions.h`, `board.h`, `mcu_card.h`, `shield.h`, ...) and the generated `flatten_me.h`. Only on the new build's include path. |
+| `compat/` | Redirect headers that replace the per-MCU and board include folders (`mcu_definitions.h`, `board.h`, `mcu_card.h`, `shield.h`, ...), the headers CMake picks by display or option (`tp.h`, `lvgl_common.h`, `log.h`), and the generated `flatten_me.h` and `ips_lvgl_mikrobus.h`. Only on the new build's include path. |
 | `profiles/<arch>/<vendor>/<uid>_<pins><package>[_<core>].h` | MCU profiles, one per device + package (+ core). *Generated.* `profiles/index.json` maps each device to its profile. |
 | `boards/<board uid>.h` | Board headers, one per board. *Generated.* `boards/index.json` maps each board uid to its header. |
-| `tools/profile_gen/` | Profile and board generators, the Python port of the CMake rules, and the CMake oracle that proves the port (see `PHASE2_RESULTS.md`). |
+| `tools/profile_gen/` | Profile and board generators, the Python port of the CMake rules, and the CMake oracle that proves the port (see `PHASE2_RESULTS.md`). `displays.json` holds every display and the boards it fits; `check_displays.py` compares the display settings with CMake (see `PHASE4_RESULTS.md`). |
 | `manifest/<target>.json` | Fixed list of SDK include folders and sources per HAL_LL target. |
 | `manifest/schema.json` | JSON Schema of the manifest format. |
 | `tools/gen_contract.py` | Writes the generated headers from the contract; `--check` fails if one is out of date. |
@@ -30,7 +30,7 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
-| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform and LOG sources and same code as today's CMake build; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
+| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform, LOG and display sources and same code as today's CMake build, with a board and display the device can have; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -63,12 +63,13 @@ The manifest to use is the MCU's HAL_LL target (for example `arm_renesas`). It s
 | 1 | `msdk_user_config.h` | project / user | Overrides. Included first, so it wins. |
 | 2 | `msdk_necto_config.h` | NECTO | The setup and the Library Manager selection. |
 | 3 | `MSDK_CFG_MCU_PROFILE` | SDK | Per-MCU profile (computed `#include`). |
-| 4 | `msdk_defaults.h` | SDK | Defaults for everything still undefined. |
-| 5 | `msdk_config_check.h` | SDK | Validation (`#error`). |
-| 6 | `msdk_compiler.h` | SDK | Compiler identification and helpers. |
-| 7 | `msdk_legacy_map.h` | SDK | Transitional legacy names. |
+| 4 | `MSDK_CFG_BOARD_HEADER` | SDK | Per-board selection values, if a board is set (computed `#include`). |
+| 5 | `msdk_defaults.h` | SDK | Defaults for everything still undefined. |
+| 6 | `msdk_config_check.h` | SDK | Validation (`#error`). |
+| 7 | `msdk_compiler.h` | SDK | Compiler identification and helpers. |
+| 8 | `msdk_legacy_map.h` | SDK | Transitional legacy names. |
 
-Every value in files 2–4 is written as:
+Every value in files 2–5 is written as:
 
 ```c
 #ifndef MSDK_CFG_X
@@ -102,7 +103,6 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 | `MSDK_CFG_USE_<MODULE>` | no (default `0`) | `0`/`1` | Library Manager selection |
 | `MSDK_CFG_FLATTEN_LEVEL` | no (default `0`) | `0`–`3` | `sdk.flatten_level` |
 | `MSDK_CFG_DRV_TO_HAL` | no (default `0`) | `0`/`1` | `REDUCE_LAYER` (true → 0) |
-| `MSDK_CFG_TP_TSC2003` | no (default `0`) | `0`/`1` | display touch panel: `_MSDK_TFT_TP_` is `__TP_TSC2003__` → 1 |
 
 `<MODULE>` is one of `GPIO`, `UART`, `I2C`, `SPI`, `ADC`, `PWM`, `ONEWIRE`, `CAN`, `DMA`, `RTC`, `RING`.
 
@@ -119,6 +119,36 @@ These are switched like the driver modules, with `MSDK_CFG_USE_<ID>`:
 | `SIM_BUTTON` | `simulation_button.h` | turns `GPIO` on |
 | `LOG` | `log.h` | `MSDK_CFG_LOG_INTERFACE`: `0` = UART (turns `UART` on), `1` = standard output, NECTO's "Application output" |
 | `TRACE` | `trace.h` | ARM, RISC-V and PIC32 only. Turn it on in Debug builds; with it off, `trace.h` turns its calls into no-ops, so code that uses it still compiles |
+
+### Displays
+
+NECTO writes these when the setup has a display. Each comes from one key of the display's `sdk_config`; the text-to-number tables are in `contract/contract.json` (`display_boards`, `touch_panels`, `touch_controllers`).
+
+| Macro | Value | Display `sdk_config` key |
+|---|---|---|
+| `MSDK_CFG_TFT_BOARD` | `0` = no display, `1`–`13` from `display_boards` | `_MSDK_TFT_BOARD_` |
+| `MSDK_CFG_TFT_WIDTH`, `MSDK_CFG_TFT_HEIGHT` | pixels | `_MSDK_TFT_WIDTH_`, `_MSDK_TFT_HEIGHT_` |
+| `MSDK_CFG_TFT_MIKROBUS` | mikroBUS socket of an IPS Display Click (default `1`) | — (the socket the user picks) |
+| `MSDK_CFG_TP_TYPE` | `0` = none, `1` = FT5xx6, `2` = STMPE811, `3` = TSC2003, `4` = resistive on the MCU's ADC, `5` = ST7789 (no touch) | `_MSDK_TFT_TP_` |
+| `MSDK_CFG_TP_CONTROLLER` | FT5xx6 variant: `1`–`4`, else `0` | `_MSDK_TFT_TP_CONTROLLER_` |
+| `MSDK_CFG_TP_ROTATE` | `0`, `90`, `180`, `270` | `_MSDK_TFT_TP_ROTATE_` |
+
+The display value decides which modules can be on. Each is switched with `MSDK_CFG_USE_<ID>`, and turns on what it needs:
+
+| Display | Modules |
+|---|---|
+| any, or none | `GL` (graphics), `TP` (touch panel), `VTFT` |
+| EasyTFT (`1`) | `TFT7`, `ILI9341`, `TP_MIKROE` |
+| TFT boards and built-in displays (`2`–`11`) | `TFT8` |
+| IPS Display Clicks (`12`, `13`) | `IPS` |
+| all except EasyTFT | drivers `SSD1963`, `ST7789`, `FT800` (not on AVR), `FT5XX6`, `STMPE811`, `TSC2003` |
+| any display | `TOUCH_CONTROLLER`, which turns on the display's own drivers. For most projects this is the only display module to switch on |
+
+A module that does not fit the display stops the build with `#error`.
+
+With `GL` on, NECTO must link the math library (`link_libraries` in `contract/contract.json`, i.e. `-lm`), except with mikroC and XC8.
+
+### Trace linker options
 
 The trace needs linker options, which headers cannot set. When `TRACE` is on, NECTO passes `-Wl,--wrap=<name>` for each name in `linker_wrap` and `-Wl,--undefined=<name>` for each name in `linker_undefined` (both in the module's entry in `contract/contract.json`). Wrapping a driver function that is not linked is harmless, so the list does not depend on the enabled modules.
 
@@ -144,8 +174,9 @@ The trace needs linker options, which headers cannot set. When `TRACE` is on, NE
 | `MSDK_MCU_DEFINITIONS_HEADER`, `MSDK_MCU_REG_ADDRESSES_HEADER`, and where present `MSDK_MCU_CAN_DEFINITIONS_HEADER`, `MSDK_MCU_DMA_DEFINITIONS_HEADER`, `MSDK_PPS_CONNECTION_DEFS_HEADER`, `MSDK_MCU_CARD_HEADER` | paths of the MCU's existing per-MCU headers |
 | `MSDK_MCU_DIP_SOCKET` | DIP socket pin count on DIP-socket boards, `0` = none |
 | `MSDK_MCU_ADC_RESOLUTION` | default ADC resolution of the HAL and DRV layers in bits: `10` or `12`, `0` = not set (replaces `set_resolution()`) |
+| `MSDK_MCU_CARD_TFT_BUS`, `MSDK_MCU_CARD_NO_TFT` | how the MCU card wires the TFT connector: bus width `8` or `16`; `1` = the card has no TFT pins |
 
-The board header sets `MSDK_BOARD_HAS_MCU_CARD`, `_DIP_SOCKET`, `_PIM_SOCKET`, `_SHIELD`, `_MIKROBUS` and the paths of the board's headers, picks the MCU card and DIP socket from the profile values above, and includes the board's `board.h`.
+The board header only holds selection values: `MSDK_BOARD_HAS_MCU_CARD`, `_DIP_SOCKET`, `_PIM_SOCKET`, `_SHIELD`, `_MIKROBUS`, the paths of the board's headers, how the board wires displays (`MSDK_BOARD_TFT7_BUS`, `_TFT8_BUS`, `_TP_WIRING`), and the MCU card and DIP socket picked from the profile values above. `msdk_config.h` includes it, so every SDK source sees it. The pin names come from the board's own `board.h`, which `mikrosdk.h` includes at its end (it needs the HAL).
 
 ## Manifest format v1
 
@@ -217,7 +248,7 @@ The `equivalence` job also runs the CMake oracle and compares it with the Python
 
 - **`include/msdk_legacy_map.h`** defines `code`, vendor and core names (`RENESAS`/`renesas`, `__cortex_m33__`), `MACRO_USAGE_*`, the board's `MikroSDKDriver*` names and `DRV_TO_HAL` from the new configuration, as the CMake `-D` flags did.
 - **The profile's "legacy" section** defines every other `-D` definition the CMake build passes to the HAL_LL libraries (MCU and family names such as `R7FA4M2AD3CFP`, `RA4M2`, variant macros, and the dsPIC core macros).
-- **`tools/profile_gen/` oracle scripts** (`cmake_oracle.cmake`, `oracle.py`, `board_oracle.py`, `check_rules.py`, `check_boards.py`) exist only to prove the port against the CMake build.
+- **`tools/profile_gen/` oracle scripts** (`cmake_oracle.cmake`, `oracle.py`, `board_oracle.py`, `check_rules.py`, `check_boards.py`, `check_displays.py`) exist only to prove the port against the CMake build.
 - **`tests/targets/`** compares converted targets with the CMake build.
 - **`MSDK_LEGACY_CMAKE_BUILD`** stays until the CMake build of the SDK is deleted.
 

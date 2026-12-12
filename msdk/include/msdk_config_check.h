@@ -229,6 +229,51 @@
 #if ((MSDK_CFG_USE_TRACE != 0) && (MSDK_CFG_USE_TRACE != 1))
 #error "MSDK_CFG_USE_TRACE must be 0 or 1."
 #endif
+#if ((MSDK_CFG_USE_GL != 0) && (MSDK_CFG_USE_GL != 1))
+#error "MSDK_CFG_USE_GL must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_TP != 0) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_TP must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_VTFT != 0) && (MSDK_CFG_USE_VTFT != 1))
+#error "MSDK_CFG_USE_VTFT must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_SSD1963 != 0) && (MSDK_CFG_USE_SSD1963 != 1))
+#error "MSDK_CFG_USE_SSD1963 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_ST7789 != 0) && (MSDK_CFG_USE_ST7789 != 1))
+#error "MSDK_CFG_USE_ST7789 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_FT800 != 0) && (MSDK_CFG_USE_FT800 != 1))
+#error "MSDK_CFG_USE_FT800 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_FT5XX6 != 0) && (MSDK_CFG_USE_FT5XX6 != 1))
+#error "MSDK_CFG_USE_FT5XX6 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_STMPE811 != 0) && (MSDK_CFG_USE_STMPE811 != 1))
+#error "MSDK_CFG_USE_STMPE811 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_TSC2003 != 0) && (MSDK_CFG_USE_TSC2003 != 1))
+#error "MSDK_CFG_USE_TSC2003 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_TP_MIKROE != 0) && (MSDK_CFG_USE_TP_MIKROE != 1))
+#error "MSDK_CFG_USE_TP_MIKROE must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_ILI9341 != 0) && (MSDK_CFG_USE_ILI9341 != 1))
+#error "MSDK_CFG_USE_ILI9341 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_TFT7 != 0) && (MSDK_CFG_USE_TFT7 != 1))
+#error "MSDK_CFG_USE_TFT7 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_TFT8 != 0) && (MSDK_CFG_USE_TFT8 != 1))
+#error "MSDK_CFG_USE_TFT8 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_IPS != 0) && (MSDK_CFG_USE_IPS != 1))
+#error "MSDK_CFG_USE_IPS must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER != 0) && (MSDK_CFG_USE_TOUCH_CONTROLLER != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER must be 0 or 1."
+#endif
 #if ((MSDK_CFG_DRV_TO_HAL != 0) && (MSDK_CFG_DRV_TO_HAL != 1))
 #error "MSDK_CFG_DRV_TO_HAL must be 0 or 1."
 #endif
@@ -241,11 +286,47 @@
 #if ((MSDK_CFG_LOG_INTERFACE != 0) && (MSDK_CFG_LOG_INTERFACE != 1))
 #error "MSDK_CFG_LOG_INTERFACE must be 0 or 1."
 #endif
-#if ((MSDK_CFG_TP_TSC2003 != 0) && (MSDK_CFG_TP_TSC2003 != 1))
-#error "MSDK_CFG_TP_TSC2003 must be 0 or 1."
+#if (MSDK_CFG_TFT_BOARD > 13)
+#error "MSDK_CFG_TFT_BOARD must be between 0 and 13."
+#endif
+#if (MSDK_CFG_TFT_WIDTH > 4096)
+#error "MSDK_CFG_TFT_WIDTH must be between 0 and 4096."
+#endif
+#if (MSDK_CFG_TFT_HEIGHT > 4096)
+#error "MSDK_CFG_TFT_HEIGHT must be between 0 and 4096."
+#endif
+#if ((MSDK_CFG_TFT_MIKROBUS < 1) || (MSDK_CFG_TFT_MIKROBUS > 5))
+#error "MSDK_CFG_TFT_MIKROBUS must be between 1 and 5."
+#endif
+#if (MSDK_CFG_TP_TYPE > 5)
+#error "MSDK_CFG_TP_TYPE must be between 0 and 5."
+#endif
+#if (MSDK_CFG_TP_CONTROLLER > 4)
+#error "MSDK_CFG_TP_CONTROLLER must be between 0 and 4."
+#endif
+#if ((MSDK_CFG_TP_ROTATE != 0) && (MSDK_CFG_TP_ROTATE != 90) && (MSDK_CFG_TP_ROTATE != 180) && (MSDK_CFG_TP_ROTATE != 270))
+#error "MSDK_CFG_TP_ROTATE must be 0, 90, 180 or 270."
+#endif
+#if (MSDK_CFG_TP_TSC2003_ADDRESS > 127)
+#error "MSDK_CFG_TP_TSC2003_ADDRESS must be between 0 and 127."
 #endif
 #if ((MSDK_MCU_ADC_RESOLUTION != 0) && (MSDK_MCU_ADC_RESOLUTION != 10) && (MSDK_MCU_ADC_RESOLUTION != 12))
 #error "MSDK_MCU_ADC_RESOLUTION must be 0, 10 or 12."
+#endif
+#if ((MSDK_MCU_CARD_TFT_BUS != 8) && (MSDK_MCU_CARD_TFT_BUS != 16))
+#error "MSDK_MCU_CARD_TFT_BUS must be 8 or 16."
+#endif
+#if ((MSDK_MCU_CARD_NO_TFT != 0) && (MSDK_MCU_CARD_NO_TFT != 1))
+#error "MSDK_MCU_CARD_NO_TFT must be 0 or 1."
+#endif
+#if ((MSDK_BOARD_TFT7_BUS != 8) && (MSDK_BOARD_TFT7_BUS != 16))
+#error "MSDK_BOARD_TFT7_BUS must be 8 or 16."
+#endif
+#if ((MSDK_BOARD_TFT8_BUS != 0) && (MSDK_BOARD_TFT8_BUS != 8) && (MSDK_BOARD_TFT8_BUS != 16))
+#error "MSDK_BOARD_TFT8_BUS must be 0, 8 or 16."
+#endif
+#if ((MSDK_BOARD_TP_WIRING != 0) && (MSDK_BOARD_TP_WIRING != 1) && (MSDK_BOARD_TP_WIRING != 2))
+#error "MSDK_BOARD_TP_WIRING must be 0, 1 or 2."
 #endif
 
 /* ------------------------------------------------------------------------ */
@@ -284,6 +365,74 @@
 #if ((MSDK_CFG_USE_TRACE == 1) && (MSDK_MCU_ARCH_ARM != 1) && (MSDK_MCU_ARCH_RISCV != 1) && (MSDK_MCU_ARCH_PIC32 != 1))
 #error "MSDK_CFG_USE_TRACE is 1, but TRACE does not support this architecture."
 #endif
+#if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_MCU_ARCH_ARM != 1) && (MSDK_MCU_ARCH_RISCV != 1) && (MSDK_MCU_ARCH_PIC8 != 1) && (MSDK_MCU_ARCH_PIC16 != 1) && (MSDK_MCU_ARCH_PIC32 != 1) && (MSDK_MCU_ARCH_RX != 1))
+#error "MSDK_CFG_USE_FT800 is 1, but FT800 does not support this architecture."
+#endif
+
+/* ------------------------------------------------------------------------ */
+/* Display: modules that fit it, and settings that belong together          */
+/* ------------------------------------------------------------------------ */
+#if ((MSDK_CFG_USE_SSD1963 == 1) && (MSDK_DISPLAY_TFT7 == 1))
+#error "MSDK_CFG_USE_SSD1963 is 1, but SSD1963 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_ST7789 == 1) && (MSDK_DISPLAY_TFT7 == 1))
+#error "MSDK_CFG_USE_ST7789 is 1, but ST7789 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_DISPLAY_TFT7 == 1))
+#error "MSDK_CFG_USE_FT800 is 1, but FT800 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_FT5XX6 == 1) && (MSDK_DISPLAY_TFT7 == 1))
+#error "MSDK_CFG_USE_FT5XX6 is 1, but FT5XX6 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_STMPE811 == 1) && (MSDK_DISPLAY_TFT7 == 1))
+#error "MSDK_CFG_USE_STMPE811 is 1, but STMPE811 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_TSC2003 == 1) && (MSDK_DISPLAY_TFT7 == 1))
+#error "MSDK_CFG_USE_TSC2003 is 1, but TSC2003 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_TP_MIKROE == 1) && (MSDK_DISPLAY_TFT7 != 1))
+#error "MSDK_CFG_USE_TP_MIKROE is 1, but TP_MIKROE does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_ILI9341 == 1) && (MSDK_DISPLAY_TFT7 != 1))
+#error "MSDK_CFG_USE_ILI9341 is 1, but ILI9341 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_TFT7 == 1) && (MSDK_DISPLAY_TFT7 != 1))
+#error "MSDK_CFG_USE_TFT7 is 1, but TFT7 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_TFT8 == 1) && (MSDK_DISPLAY_TFT8 != 1))
+#error "MSDK_CFG_USE_TFT8 is 1, but TFT8 does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_IPS == 1) && (MSDK_DISPLAY_IPS != 1))
+#error "MSDK_CFG_USE_IPS is 1, but IPS does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_DISPLAY_TFT7 != 1) && (MSDK_DISPLAY_TFT8 != 1) && (MSDK_DISPLAY_IPS != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER is 1, but TOUCH_CONTROLLER does not go with the selected display (MSDK_CFG_TFT_BOARD)."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && ((MSDK_CFG_TP_TYPE == 0) || (MSDK_CFG_TFT_WIDTH == 0) || (MSDK_CFG_TFT_HEIGHT == 0)))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER needs MSDK_CFG_TP_TYPE, MSDK_CFG_TFT_WIDTH and MSDK_CFG_TFT_HEIGHT."
+#endif
+#if ((MSDK_CFG_TP_TYPE == 1) && (MSDK_CFG_TFT_BOARD != 0) && (MSDK_DISPLAY_TFT8 != 1))
+#error "MSDK_CFG_TP_TYPE 1 (FT5XX6) does not go with the selected display."
+#endif
+#if ((MSDK_CFG_TP_TYPE == 2) && (MSDK_CFG_TFT_BOARD != 0) && (MSDK_DISPLAY_TFT8 != 1))
+#error "MSDK_CFG_TP_TYPE 2 (STMPE811) does not go with the selected display."
+#endif
+#if ((MSDK_CFG_TP_TYPE == 3) && (MSDK_CFG_TFT_BOARD != 0) && (MSDK_DISPLAY_TFT8 != 1))
+#error "MSDK_CFG_TP_TYPE 3 (TSC2003) does not go with the selected display."
+#endif
+#if ((MSDK_CFG_TP_TYPE == 4) && (MSDK_CFG_TFT_BOARD != 0) && (MSDK_DISPLAY_TFT7 != 1))
+#error "MSDK_CFG_TP_TYPE 4 (MIKROE) does not go with the selected display."
+#endif
+#if ((MSDK_CFG_TP_TYPE == 5) && (MSDK_CFG_TFT_BOARD != 0) && (MSDK_DISPLAY_IPS != 1))
+#error "MSDK_CFG_TP_TYPE 5 (ST7789) does not go with the selected display."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 1) && (MSDK_CFG_TP_CONTROLLER == 0))
+#error "An FT5xx6 touch panel needs MSDK_CFG_TP_CONTROLLER."
+#endif
+#if ((MSDK_CFG_USE_TFT7 == 1) && ((MSDK_MCU_CARD_NO_TFT == 1) || \
+     ((MSDK_BOARD_HAS_DIP_SOCKET == 1) && (MSDK_MCU_DIP_SOCKET != 40))))
+#error "The selected MCU has no pins on the board's TFT connector (DIP socket boards need a DIP40 MCU)."
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Module dependencies                                                      */
@@ -299,6 +448,123 @@
 #endif
 #if ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0) && (MSDK_CFG_USE_UART != 1))
 #error "MSDK_CFG_USE_LOG with MSDK_CFG_LOG_INTERFACE = 0 needs MSDK_CFG_USE_UART = 1."
+#endif
+#if ((MSDK_CFG_USE_VTFT == 1) && (MSDK_CFG_USE_GL != 1))
+#error "MSDK_CFG_USE_VTFT needs MSDK_CFG_USE_GL = 1."
+#endif
+#if ((MSDK_CFG_USE_VTFT == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_VTFT needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_VTFT == 1) && (MSDK_CFG_USE_CONVERSIONS != 1))
+#error "MSDK_CFG_USE_VTFT needs MSDK_CFG_USE_CONVERSIONS = 1."
+#endif
+#if ((MSDK_CFG_USE_SSD1963 == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_SSD1963 needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_SSD1963 == 1) && (MSDK_CFG_USE_GL != 1))
+#error "MSDK_CFG_USE_SSD1963 needs MSDK_CFG_USE_GL = 1."
+#endif
+#if ((MSDK_CFG_USE_ST7789 == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_ST7789 needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_ST7789 == 1) && (MSDK_CFG_USE_SPI != 1))
+#error "MSDK_CFG_USE_ST7789 needs MSDK_CFG_USE_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_ST7789 == 1) && (MSDK_CFG_USE_GL != 1))
+#error "MSDK_CFG_USE_ST7789 needs MSDK_CFG_USE_GL = 1."
+#endif
+#if ((MSDK_CFG_USE_ST7789 == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_ST7789 needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_FT800 needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_CFG_USE_SPI != 1))
+#error "MSDK_CFG_USE_FT800 needs MSDK_CFG_USE_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_CFG_USE_GL != 1))
+#error "MSDK_CFG_USE_FT800 needs MSDK_CFG_USE_GL = 1."
+#endif
+#if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_FT800 needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_FT5XX6 == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_FT5XX6 needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_FT5XX6 == 1) && (MSDK_CFG_USE_I2C != 1))
+#error "MSDK_CFG_USE_FT5XX6 needs MSDK_CFG_USE_I2C = 1."
+#endif
+#if ((MSDK_CFG_USE_FT5XX6 == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_FT5XX6 needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_STMPE811 == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_STMPE811 needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_STMPE811 == 1) && (MSDK_CFG_USE_I2C != 1))
+#error "MSDK_CFG_USE_STMPE811 needs MSDK_CFG_USE_I2C = 1."
+#endif
+#if ((MSDK_CFG_USE_STMPE811 == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_STMPE811 needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_TSC2003 == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_TSC2003 needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_TSC2003 == 1) && (MSDK_CFG_USE_I2C != 1))
+#error "MSDK_CFG_USE_TSC2003 needs MSDK_CFG_USE_I2C = 1."
+#endif
+#if ((MSDK_CFG_USE_TSC2003 == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_TSC2003 needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_TP_MIKROE == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_TP_MIKROE needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_TP_MIKROE == 1) && (MSDK_CFG_USE_ADC != 1))
+#error "MSDK_CFG_USE_TP_MIKROE needs MSDK_CFG_USE_ADC = 1."
+#endif
+#if ((MSDK_CFG_USE_TP_MIKROE == 1) && (MSDK_CFG_USE_GL != 1))
+#error "MSDK_CFG_USE_TP_MIKROE needs MSDK_CFG_USE_GL = 1."
+#endif
+#if ((MSDK_CFG_USE_TP_MIKROE == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_TP_MIKROE needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_ILI9341 == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_ILI9341 needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_ILI9341 == 1) && (MSDK_CFG_USE_PWM != 1))
+#error "MSDK_CFG_USE_ILI9341 needs MSDK_CFG_USE_PWM = 1."
+#endif
+#if ((MSDK_CFG_USE_ILI9341 == 1) && (MSDK_CFG_USE_TP_MIKROE != 1))
+#error "MSDK_CFG_USE_ILI9341 needs MSDK_CFG_USE_TP_MIKROE = 1."
+#endif
+#if ((MSDK_CFG_USE_TFT7 == 1) && (MSDK_CFG_USE_ILI9341 != 1))
+#error "MSDK_CFG_USE_TFT7 needs MSDK_CFG_USE_ILI9341 = 1."
+#endif
+#if ((MSDK_CFG_USE_TFT8 == 1) && (MSDK_CFG_USE_SSD1963 != 1))
+#error "MSDK_CFG_USE_TFT8 needs MSDK_CFG_USE_SSD1963 = 1."
+#endif
+#if ((MSDK_CFG_USE_IPS == 1) && (MSDK_CFG_USE_ST7789 != 1))
+#error "MSDK_CFG_USE_IPS needs MSDK_CFG_USE_ST7789 = 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_USE_TP != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER needs MSDK_CFG_USE_TP = 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_DISPLAY_TFT7 == 1) && (MSDK_CFG_USE_TFT7 != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER with MSDK_DISPLAY_TFT7 = 1 needs MSDK_CFG_USE_TFT7 = 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_DISPLAY_TFT8 == 1) && (MSDK_CFG_USE_TFT8 != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER with MSDK_DISPLAY_TFT8 = 1 needs MSDK_CFG_USE_TFT8 = 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_DISPLAY_IPS == 1) && (MSDK_CFG_USE_IPS != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER with MSDK_DISPLAY_IPS = 1 needs MSDK_CFG_USE_IPS = 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 1) && (MSDK_CFG_USE_FT5XX6 != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER with MSDK_CFG_TP_TYPE = 1 needs MSDK_CFG_USE_FT5XX6 = 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 2) && (MSDK_CFG_USE_STMPE811 != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER with MSDK_CFG_TP_TYPE = 2 needs MSDK_CFG_USE_STMPE811 = 1."
+#endif
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 3) && (MSDK_CFG_USE_TSC2003 != 1))
+#error "MSDK_CFG_USE_TOUCH_CONTROLLER with MSDK_CFG_TP_TYPE = 3 needs MSDK_CFG_USE_TSC2003 = 1."
 #endif
 
 #endif /* MSDK_CONFIG_CHECK_H */

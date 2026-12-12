@@ -41,6 +41,9 @@
  * @brief Touch controller middle layer.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "touch_controller.h"
 
 static touch_ic_context_def touch_controller;
@@ -85,3 +88,4 @@ void touch_controller_init( gl_driver_t* display_driver, uint8_t backlight)
     tft_set_backlight(backlight);
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -75,10 +75,5 @@
 #error "Board SAM_D21_CURIOSITY_NANO_EVALUATION_KIT takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_SAM_D21_CURIOSITY_NANO_EVALUATION_KIT_H */
 // ------------------------------------------------------------------------- END

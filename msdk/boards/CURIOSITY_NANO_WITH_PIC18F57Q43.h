@@ -75,10 +75,5 @@
 #define MSDK_BOARD_SHIELD_HEADER "bsp/board/include/shields/shield_curiosity_nano_base_for_click_boards/shield.h"
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_CURIOSITY_NANO_WITH_PIC18F57Q43_H */
 // ------------------------------------------------------------------------- END

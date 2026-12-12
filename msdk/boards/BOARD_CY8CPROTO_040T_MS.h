@@ -70,10 +70,5 @@
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_cy8cproto_040t_ms/board.h"
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_BOARD_CY8CPROTO_040T_MS_H */
 // ------------------------------------------------------------------------- END

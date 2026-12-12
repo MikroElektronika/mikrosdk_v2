@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_IPS == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ips.h"
 
 #include "st7789_cmd.h"
@@ -284,3 +287,4 @@ void ips_set_backlight( uint8_t intensity )
 {
     st7789_set_backlight( intensity );
 }
+#endif /* MSDK_SOURCE_GUARD */

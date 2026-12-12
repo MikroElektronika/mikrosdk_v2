@@ -41,6 +41,9 @@
  * @brief STMPE811 Resistive Touch Controller Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_STMPE811 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "stmpe811.h"
 #include "delays.h"
 
@@ -450,3 +453,4 @@ static void _stmpe811_clear_fifo( stmpe811_t* ctx ) {
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

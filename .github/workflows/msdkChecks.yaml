@@ -10,7 +10,7 @@ name: mikroSDK header configuration checks
 #   - equivalence (job "equivalence"): the Python port of the CMake rules gives what today's CMake files
 #     give, for every device and every board + device pair (CMake runs in script mode, no toolchain);
 #   - converted targets (job "targets"): for every device, the header-configured build compiles the
-#     same targets/, HAL and DRV sources as today's CMake build, to the same code, and a file that
+#     same SDK sources (targets/ up to the display stack) as today's CMake build, to the same code, and a file that
 #     includes mikrosdk.h with every module on compiles (clang for ARM, stub MikroC.Core).
 on:
   pull_request:
@@ -110,10 +110,13 @@ jobs:
       - name: Port equals CMake for every board + device pair
         run: python msdk/tools/profile_gen/check_boards.py --oracle "$RUNNER_TEMP/oracle/board_oracle.json"
 
+      - name: Headers give CMake's display settings for every board + MCU card
+        run: python msdk/tools/profile_gen/check_displays.py --cmake cmake --cc gcc --out "$RUNNER_TEMP/displays"
+
   targets:
     # TRANSITIONAL: removed together with the CMake build.
     # For every device of each converted target: the header-configured build compiles the same
-    # targets/, HAL and DRV sources as today's CMake build, to the same code (msdk/tests/targets/check_targets.py).
+    # SDK sources (targets/ up to the display stack) as today's CMake build, to the same code (msdk/tests/targets/check_targets.py).
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:

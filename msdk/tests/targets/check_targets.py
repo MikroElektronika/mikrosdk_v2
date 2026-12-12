@@ -3,13 +3,18 @@
 
 For every device whose MCU profile names the given manifest (msdk/manifest/),
 this compares two builds of the targets/, HAL, DRV, platform and LOG layers
-(LAYERS below):
+and the display stack (LAYERS below):
 
   reference  today's CMake files, configured with the device's NECTO inputs
              (msdk/tests/targets/reference/), which write compile_commands.json;
   new        the header-configured build: the manifest's include folders and
              sources, a config/ folder selecting the device's profile, and
              every module the MCU supports switched on.
+
+Each device gets one board and display (tools/profile_gen/displays.py): a
+combination NECTO offers, a different one from device to device, or for
+devices NECTO offers no display for, its generic board with a TFT board or
+IPS display. The display modules that do not fit the display stay off.
 
 Checks, per device:
   1. Selection: the manifest sources whose guard is on are exactly the
@@ -65,10 +70,16 @@ import tempfile
 HERE = pathlib.Path(__file__).resolve().parent
 SDK_ROOT = HERE.parents[2]
 MSDK = SDK_ROOT / 'msdk'
+sys.path.insert(0, str(MSDK / 'tools' / 'profile_gen'))
+import displays  # noqa: E402
 REFERENCE = HERE / 'reference'
 CONTRACT = json.loads((MSDK / 'contract' / 'contract.json').read_text(encoding='utf-8'))
 # Converted layers: the sources that are compared.
-LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/log/')
+LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/', 'components/tft7/', 'components/tft8/', 'components/ips/',
+          *(f'middleware/{d}/' for d in ('ssd1963', 'ili9341', 'st7789', 'ft5xx6', 'ft800', 'stmpe811', 'tsc2003',
+                                         'tp_mikroe', 'touch_controller')),
+          'msdk/tests/targets/reference/')
+LVGL_USER = 'msdk/tests/targets/reference/lvgl_common_user.c'
 HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
 PLATFORM_MODULES = [m for m in CONTRACT['modules'] if m.get('platform')]
 GUARD_RE = re.compile(r'^#if \(MSDK_LEGACY_CMAKE_BUILD == 1\) \|\| \((.*)\) /\* MSDK_SOURCE_GUARD \*/\s*$', re.M)
@@ -287,16 +298,47 @@ def profile_values(path):
     has = [m for m in HW_MODULES if re.search(rf'#define MSDK_MCU_HAS_{m} \(1\)', text)]
     core = re.search(r'#define MSDK_MCU_CORE_(\w+) \(1\)', text).group(1)
     arch = re.search(r'#define MSDK_MCU_ARCH_(\w+) \(1\)', text).group(1)
-    has += [m['id'] for m in PLATFORM_MODULES if arch in m.get('archs', [arch])]
-    return has, core
+    return has, core, arch
 
 
-def check_device(dev, prof, manifest, guards, args, tmp, stub):
+def platform_modules(has, arch, kind, log):
+    """The platform, API and display modules this MCU and display can have.
+
+    kind None: no display at all, where CMake leaves the whole display stack out."""
+    on = set(has)
+    options = {'MSDK_CFG_LOG_INTERFACE': int(log == 'stdout')}
+    changed = True
+    while changed:  # a module may need one that comes later in the contract
+        changed = False
+        for m in PLATFORM_MODULES:
+            needs = m.get('requires', []) + [r['module'] for r in m.get('requires_if', [])
+                                             if options.get(r['option']) == r['value']]
+            if (m['id'] not in on and arch in m.get('archs', [arch]) and set(needs) <= on
+                    and kind in m.get('displays', [kind])
+                    and not (kind is None and ('displays' in m or m['id'] in ('GL', 'TP', 'VTFT')))):
+                on.add(m['id'])
+                changed = True
+    return sorted(on)
+
+
+def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     key = '|'.join(x for x in (dev['uid'], dev['package'], dev.get('core')) if x)
     work = tmp / re.sub(r'[^A-Za-z0-9]', '_', key)
     work.mkdir(parents=True, exist_ok=True)
     problems = []
-    has, core = profile_values(SDK_ROOT / prof['profile'])
+    has, core, arch = profile_values(SDK_ROOT / prof['profile'])
+    kind, display_cfg, cmake_cfg = None, {}, dict(dev['sdk_config'])
+    if setup:
+        board, display, mikrobus = setup
+        tft_board = display['sdk_config']['_MSDK_TFT_BOARD_']
+        key += f" on {board['uid']} with {display['uid']}"
+        kind = next(b['kind'] for b in CONTRACT['display_boards'] if b['id'] == tft_board)
+        display_cfg = displays.necto_config(CONTRACT, display['sdk_config'], mikrobus)
+        cmake_cfg.update(board['sdk_config'])
+        cmake_cfg.update(display['sdk_config'])
+        if kind == 'IPS':
+            cmake_cfg[displays.click_variable(tft_board)] = f'MIKROBUS_{mikrobus}'
+    has = platform_modules(has, arch, kind, args.log)
 
     # --- reference: today's CMake files -> compile_commands.json
     build = work / 'ref'
@@ -319,7 +361,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
         cmd.append(f'-DMSDK_TEST_DFP={pack.as_posix()}')
     if args.sysroot:
         cmd.append(f'-DMSDK_TEST_SYSROOT={args.sysroot}')
-    cmd += [f'-D{k}={v}' for k, v in dev['sdk_config'].items()]
+    cmd += [f'-D{k}={v}' for k, v in cmake_cfg.items()]
     cmd += ['-S', str(REFERENCE), '-B', str(build)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
@@ -336,9 +378,12 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     cfg.mkdir(exist_ok=True)
     (cfg / 'msdk_user_config.h').write_text(
         ''.join(f'#define MSDK_CFG_USE_{m} (1)\n' for m in has)
-        + f"#define MSDK_CFG_LOG_INTERFACE ({int(args.log == 'stdout')})\n", encoding='utf-8')
+        + f"#define MSDK_CFG_LOG_INTERFACE ({int(args.log == 'stdout')})\n"
+        + ''.join(f'#define {k} {v}\n' for k, v in display_cfg.items()), encoding='utf-8')
     (cfg / 'msdk_necto_config.h').write_text(
-        f'#ifndef MSDK_CFG_MCU_PROFILE\n#define MSDK_CFG_MCU_PROFILE "{prof["profile"]}"\n#endif\n',
+        f'#ifndef MSDK_CFG_MCU_PROFILE\n#define MSDK_CFG_MCU_PROFILE "{prof["profile"]}"\n#endif\n'
+        + (f'#ifndef MSDK_CFG_BOARD_HEADER\n#define MSDK_CFG_BOARD_HEADER "{args.board_headers[board["uid"]]}"\n'
+           '#endif\n' if setup else ''),
         encoding='utf-8')
     machine = machine_flags(args_of(next(iter(ref.values())))) if ref else [args.cc]
     new_flags = machine + ['-I', str(cfg)] + [x for d in manifest['include_dirs']
@@ -359,6 +404,8 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     if lines is None:
         return key, [f'config chain failed: {err[:600]}'], {}
     active = {srcs[int(m.group(1))] for ln in lines for m in [re.fullmatch(r'MSDK_ACTIVE_SOURCE_(\d+)', ln)] if m}
+    if LVGL_USER in ref:
+        active.add(LVGL_USER)  # not an SDK source: only its preprocessed text is compared
     for s in sorted(set(ref) - active):
         problems.append(f'reference compiles {s}, the new build does not')
     for s in sorted(active - set(ref)):
@@ -420,6 +467,7 @@ def main():
     parser.add_argument('--define', action='append', default=[], metavar='NAME[=VALUE]',
                         help='define a macro in both builds, e.g. to compare code for a compiler this check cannot run')
     parser.add_argument('--log', choices=('uart', 'stdout'), default='uart', help='interface of the LOG module in both builds')
+    parser.add_argument('--display', help='only displays whose uid contains this text (each device gets one of them if it can)')
     parser.add_argument('-k', dest='only', help='only devices whose uid contains this text')
     parser.add_argument('-j', type=int, default=os.cpu_count() or 4)
     parser.add_argument('--shard', help='I/N: check only every N-th device, starting at the I-th (CI)')
@@ -444,7 +492,12 @@ def main():
     profiles = {(p['uid'], p['package'], p.get('core')): p for p in index['profiles']
                 if p['manifest'] == args.manifest}
     devices = json.loads((MSDK / 'tools' / 'profile_gen' / 'devices.json').read_text(encoding='utf-8'))['devices']
-    jobs = [(d, profiles[(d['uid'], d['package'], d.get('core'))]) for d in devices
+    args.board_headers = {b['uid']: b['header'] for b in
+                          json.loads((MSDK / 'boards' / 'index.json').read_text(encoding='utf-8'))['boards']}
+    setups = displays.Setups()
+    if args.display:
+        setups.only(args.display)
+    jobs = [(d, profiles[(d['uid'], d['package'], d.get('core'))], *setups.pick(d, n)) for n, d in enumerate(devices)
             if (d['uid'], d['package'], d.get('core')) in profiles and (not args.only or args.only in d['uid'])]
     if args.shard:
         i, n = (int(x) for x in args.shard.split('/'))
@@ -459,8 +512,8 @@ def main():
         stub = tmp / 'stub_core'
         make_stub_core(stub)
 
-        def run(d, p):
-            return check_device(d, p, manifest, guards, args, tmp, stub)
+        def run(d, p, setup, _):
+            return check_device(d, p, setup, manifest, guards, args, tmp, stub)
 
         # The first device alone: its configure writes the shared flatten_me.h
         # into the source tree (see reference/cmake/utils.cmake).
@@ -476,13 +529,15 @@ def main():
 
         record(1, run(*jobs[0]))
         with concurrent.futures.ThreadPoolExecutor(args.j) as pool:
-            futs = [pool.submit(run, d, p) for d, p in jobs[1:]]
+            futs = [pool.submit(run, *job) for job in jobs[1:]]
             for n, fut in enumerate(concurrent.futures.as_completed(futs), 2):
                 record(n, fut.result())
     for key in sorted(failed)[:20]:
         print(f'FAIL  {key}')
         for p in failed[key][:8]:
             print(f'    {p}')
+    real = sum(1 for job in jobs if job[3])
+    print(f'displays: {real} devices with one NECTO offers, {sum(1 for j in jobs if j[2]) - real} with a stand-in')
     print('sources compared: ' + ', '.join(f'{v} {k}' for k, v in totals.items()))
     print(f'{len(jobs) - len(failed)} of {len(jobs)} devices identical, {len(failed)} differ')
     return 1 if failed else 0

@@ -75,10 +75,5 @@
 #error "Board KIT_DISCOVERY_WITH_STM32F750N8_MCU takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_KIT_DISCOVERY_WITH_STM32F750N8_MCU_H */
 // ------------------------------------------------------------------------- END

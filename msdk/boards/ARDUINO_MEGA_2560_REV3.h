@@ -75,10 +75,5 @@
 #define MSDK_BOARD_SHIELD_HEADER "bsp/board/include/shields/shield_arduino_mega_2560_rev3/shield.h"
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_ARDUINO_MEGA_2560_REV3_H */
 // ------------------------------------------------------------------------- END

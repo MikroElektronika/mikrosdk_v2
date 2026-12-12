@@ -41,10 +41,13 @@
  * @brief ST7789 controller source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ST7789 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "st7789.h"
 #include "st7789_cmd.h"
 
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__XC8__)
 #include <me_built_in.h>
 #endif
 #ifdef __MIKROC__
@@ -266,3 +269,4 @@ void tp_st7789_default_cfg( tp_st7789_t *ctx )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

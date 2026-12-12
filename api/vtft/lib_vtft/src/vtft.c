@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_VTFT == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "vtft.h"
 #include <string.h>
 #include "vtft_drawing.h"
@@ -138,3 +141,4 @@ void vtft_process(vtft_t *instance)
     _notify_press_events();
     tp_process(instance->tp_instance);
 }
+#endif /* MSDK_SOURCE_GUARD */

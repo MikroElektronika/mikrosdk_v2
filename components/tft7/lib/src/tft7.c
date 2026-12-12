@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TFT7 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "tft7.h"
 #include "ili9341.h"
 #include "delays.h"
@@ -258,3 +261,4 @@ void tft7_set_display_orientation( tft7_cfg_t *cfg, gl_driver_t *driver, tft7_or
     }
     gl_set_driver( driver );
 }
+#endif /* MSDK_SOURCE_GUARD */

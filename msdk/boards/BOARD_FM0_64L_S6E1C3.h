@@ -75,10 +75,5 @@
 #error "Board BOARD_FM0_64L_S6E1C3 takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_BOARD_FM0_64L_S6E1C3_H */
 // ------------------------------------------------------------------------- END

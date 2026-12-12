@@ -12,9 +12,11 @@ MSDK_CFG_BOARD_HEADER). The headers replace bsp/board/CMakeLists.txt and the
     which the profile sets and msdk_config.h has already included:
       MCU card     MSDK_MCU_CARD_HEADER (the device's _MSDK_MCU_CARD_NAME_)
       DIP socket   MSDK_MCU_DIP_SOCKET  (the device's _MSDK_DIP_SOCKET_TYPE_ pin count)
-  - the board's own board.h is included last; the headers it includes by name
-    (mcu_card.h, dip_socket.h, pim_socket.h, shield.h) are forwarded by
-    msdk/compat/ to the paths set here.
+  - msdk_config.h includes the board header, so every source sees the values
+    (e.g. the bus of the display connector). The board's own board.h is not
+    included here: msdk/compat/board.h forwards to it, and the headers it
+    includes by name (mcu_card.h, dip_socket.h, pim_socket.h, shield.h) are
+    forwarded by msdk/compat/ to the paths set here.
 
 Where CMake stops with an error for a board, the header stops with #error.
 
@@ -32,7 +34,7 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from generate_profiles import LICENSE, SDK_ROOT  # noqa: E402
-from rules import board  # noqa: E402
+from rules import board, display  # noqa: E402
 
 OUT_DIR = SDK_ROOT / 'msdk' / 'boards'
 DIP_PINS = (14, 18, 20, 28, 40)
@@ -95,6 +97,14 @@ def render(b):
     flag('PIM_SOCKET', flags['pim_socket'])
     flag('SHIELD', flags['shield'])
     flag('MIKROBUS', flags['mikrobus'])
+    o.append('\n/* Display connector (components/tft7, components/tft8, middleware/tp_mikroe) */\n')
+    for n, v, dflt in (('MSDK_BOARD_TFT7_BUS', display.board_tft7_bus(name), 16),
+                       ('MSDK_BOARD_TFT8_BUS', display.board_tft8_bus(name), 0),
+                       ('MSDK_BOARD_TP_WIRING', display.board_tp_wiring(name), 0)):
+        if v != dflt:
+            o.append(f'#ifndef {n}\n#define {n} ({v})\n#endif\n')
+    if o[-1].startswith('\n/* Display'):
+        o.pop()
 
     board_h = f"{board.BOARD_DIR}/{flags['board_path']}/board.h" if flags['board_path'] else None
     if board_h is None or not exists(board_h):
@@ -127,7 +137,9 @@ def render(b):
                  f'#error "Board {name} takes an MCU card, but the device profile names none (MSDK_MCU_CARD_HEADER)."\n'
                  '#endif\n')
     elif flags['dip_socket']:
-        o.append('\n/* DIP socket: chosen by the device\'s socket pin count (MSDK_MCU_DIP_SOCKET) */\n')
+        # This header comes before msdk_defaults.h, and only DIP devices set the value.
+        o.append('\n/* DIP socket: chosen by the device\'s socket pin count (MSDK_MCU_DIP_SOCKET) */\n'
+                 '#ifndef MSDK_MCU_DIP_SOCKET\n#define MSDK_MCU_DIP_SOCKET (0)\n#endif\n')
         first = True
         for pins in DIP_PINS:
             h = dip_header(cfg, pins)
@@ -141,8 +153,6 @@ def render(b):
             o.append('#else\n'
                      f'#error "Board {name}: the SDK has no folder for this device\'s DIP socket (MSDK_MCU_DIP_SOCKET)."\n'
                      '#endif\n')
-    o.append('\n/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */\n'
-             '#if !defined(MSDK_BOARD_SELECT_ONLY)\n#include MSDK_BOARD_HEADER\n#endif\n')
     o.append(f'\n#endif /* {guard} */\n')
     o.append('// ------------------------------------------------------------------------- END\n')
     return stem, ''.join(o), board_h

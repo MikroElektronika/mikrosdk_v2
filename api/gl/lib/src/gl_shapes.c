@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GL == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "gl_shapes.h"
 #include "gl_utils.h"
 #include <math.h>
@@ -47,7 +50,7 @@
 
 extern gl_t instance;
 
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__XC8__)
 static inline int32_t max(int32_t a, int32_t b) { return((a) > (b) ? a : b); }
 static inline int32_t min(int32_t a, int32_t b) { return((a) < (b) ? a : b); }
 #endif
@@ -3000,3 +3003,4 @@ void gl_draw_rect_rounded(gl_coord_t x, gl_coord_t y, gl_uint_t width, gl_uint_t
         instance.pen.inner_width = inner_offset;
     }
 }
+#endif /* MSDK_SOURCE_GUARD */

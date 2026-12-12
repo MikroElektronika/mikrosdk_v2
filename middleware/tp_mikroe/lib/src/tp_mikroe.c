@@ -41,6 +41,9 @@
  * @brief MIKROE Resistive Touch Controller Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TP_MIKROE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "tp_mikroe.h"
 #include "delays.h"
 
@@ -418,3 +421,4 @@ static void tp_mikroe_adc_init_pins() {
 #endif
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

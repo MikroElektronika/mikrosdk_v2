@@ -67,17 +67,17 @@
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
+/* Display connector (components/tft7, components/tft8, middleware/tp_mikroe) */
+#ifndef MSDK_BOARD_TFT8_BUS
+#define MSDK_BOARD_TFT8_BUS (16)
+#endif
+
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/mikromedia_5_stm32f4_resistive/board.h"
 #if defined(MSDK_CFG_SHIELD_HEADER)
 #define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
 #else
 #define MSDK_BOARD_SHIELD_HEADER "bsp/board/include/shields/shield_mikromedia_v8_5/shield.h"
-#endif
-
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
 #endif
 
 #endif /* MSDK_BOARD_MIKROMEDIA_5_FOR_STM32F4_RESISTIVE_H */

@@ -81,7 +81,60 @@
               "digital_out_toggle", "digital_out_write", "digital_in_init", "digital_in_read",
               "analog_in_read", "analog_in_read_voltage", "one_wire_reset", "one_wire_read_rom",
               "one_wire_skip_rom", "one_wire_match_rom", "one_wire_search_first_device", "one_wire_search_next_device",
-              "one_wire_write_byte", "one_wire_read_byte" ] }
+              "one_wire_write_byte", "one_wire_read_byte" ] },
+        { "id": "GL", "legacy_usage": null, "drv_headers": ["gl.h"], "platform": true, "requires": [], "link_libraries": ["m"] },
+        { "id": "TP", "legacy_usage": null, "drv_headers": ["tp.h"], "platform": true, "requires": [] },
+        { "id": "VTFT", "legacy_usage": null, "drv_headers": ["vtft.h"], "platform": true, "requires": ["GL", "TP", "CONVERSIONS"] },
+        { "id": "SSD1963", "legacy_usage": null, "drv_headers": ["ssd1963.h"], "platform": true, "requires": ["GPIO", "GL"], "displays": ["NONE", "TFT8", "IPS"] },
+        { "id": "ST7789", "legacy_usage": null, "drv_headers": ["st7789.h"], "platform": true, "requires": ["GPIO", "SPI", "GL", "TP"], "displays": ["NONE", "TFT8", "IPS"] },
+        { "id": "FT800", "legacy_usage": null, "drv_headers": ["ft800.h"], "platform": true, "requires": ["GPIO", "SPI", "GL", "TP"], "displays": ["NONE", "TFT8", "IPS"], "archs": ["ARM", "RISCV", "PIC8", "PIC16", "PIC32", "RX"] },
+        { "id": "FT5XX6", "legacy_usage": null, "drv_headers": ["ft5xx6.h"], "platform": true, "requires": ["GPIO", "I2C", "TP"], "displays": ["NONE", "TFT8", "IPS"] },
+        { "id": "STMPE811", "legacy_usage": null, "drv_headers": ["stmpe811.h"], "platform": true, "requires": ["GPIO", "I2C", "TP"], "displays": ["NONE", "TFT8", "IPS"] },
+        { "id": "TSC2003", "legacy_usage": null, "drv_headers": ["tsc2003.h"], "platform": true, "requires": ["GPIO", "I2C", "TP"], "displays": ["NONE", "TFT8", "IPS"] },
+        { "id": "TP_MIKROE", "legacy_usage": null, "drv_headers": ["tp_mikroe.h"], "platform": true, "requires": ["GPIO", "ADC", "GL", "TP"], "displays": ["TFT7"] },
+        { "id": "ILI9341", "legacy_usage": null, "drv_headers": ["ili9341.h"], "platform": true, "requires": ["GPIO", "PWM", "TP_MIKROE"], "displays": ["TFT7"] },
+        { "id": "TFT7", "legacy_usage": null, "drv_headers": ["tft7.h"], "platform": true, "requires": ["ILI9341"], "displays": ["TFT7"] },
+        { "id": "TFT8", "legacy_usage": null, "drv_headers": ["tft8.h"], "platform": true, "requires": ["SSD1963"], "displays": ["TFT8"] },
+        { "id": "IPS", "legacy_usage": null, "drv_headers": ["ips.h"], "platform": true, "requires": ["ST7789"], "displays": ["IPS"] },
+        { "id": "TOUCH_CONTROLLER", "legacy_usage": null, "drv_headers": ["touch_controller.h"], "platform": true,
+          "requires": ["TP"], "displays": ["TFT7", "TFT8", "IPS"], "needs_touch_panel": true,
+          "requires_if": [{ "module": "TFT7", "option": "MSDK_DISPLAY_TFT7", "value": 1 },
+                          { "module": "TFT8", "option": "MSDK_DISPLAY_TFT8", "value": 1 },
+                          { "module": "IPS", "option": "MSDK_DISPLAY_IPS", "value": 1 },
+                          { "module": "FT5XX6", "option": "MSDK_CFG_TP_TYPE", "value": 1 },
+                          { "module": "STMPE811", "option": "MSDK_CFG_TP_TYPE", "value": 2 },
+                          { "module": "TSC2003", "option": "MSDK_CFG_TP_TYPE", "value": 3 }] }
+    ],
+
+    "display_comment": "The selected display. NECTO takes the options below from the display's sdk_config: 'db' names the key, and each entry's 'id' (or 'db') is the value found there. kind: the component that drives the display (TFT7 = EasyTFT on the parallel bus with ILI9341, TFT8 = TFT board with SSD1963, IPS = IPS Display Click).",
+    "display_kinds": ["TFT7", "TFT8", "IPS"],
+    "display_boards": [
+        { "value": 1, "id": "TFT_BOARD_EASY", "kind": "TFT7", "type": "RESISTIVE" },
+        { "value": 2, "id": "TFT_BOARD_3_RESISTIVE", "kind": "TFT8", "type": "RESISTIVE" },
+        { "value": 3, "id": "TFT_BOARD_3_CAPACITIVE", "kind": "TFT8", "type": "CAPACITIVE" },
+        { "value": 4, "id": "TFT_BOARD_4_RESISTIVE", "kind": "TFT8", "type": "RESISTIVE" },
+        { "value": 5, "id": "TFT_BOARD_4_CAPACITIVE", "kind": "TFT8", "type": "CAPACITIVE" },
+        { "value": 6, "id": "TFT_BOARD_5_RESISTIVE", "kind": "TFT8", "type": "RESISTIVE" },
+        { "value": 7, "id": "TFT_BOARD_5_CAPACITIVE", "kind": "TFT8", "type": "CAPACITIVE" },
+        { "value": 8, "id": "TFT_BOARD_7_RESISTIVE", "kind": "TFT8", "type": "RESISTIVE" },
+        { "value": 9, "id": "TFT_BOARD_7_CAPACITIVE", "kind": "TFT8", "type": "CAPACITIVE" },
+        { "value": 10, "id": "MIKROMEDIA_3_RESISTIVE", "kind": "TFT8", "type": "RESISTIVE" },
+        { "value": 11, "id": "MIKROMEDIA_3_CAPACITIVE", "kind": "TFT8", "type": "CAPACITIVE" },
+        { "value": 12, "id": "IPS_DISPLAY_1_CLICK", "kind": "IPS", "type": null },
+        { "value": 13, "id": "IPS_DISPLAY_2_CLICK", "kind": "IPS", "type": null }
+    ],
+    "touch_panels": [
+        { "value": 1, "id": "FT5XX6",   "db": "__TP_FT5XX6__",   "driver": "ft5xx6",    "kinds": ["TFT8"] },
+        { "value": 2, "id": "STMPE811", "db": "__TP_STMPE811__", "driver": "stmpe811",  "kinds": ["TFT8"] },
+        { "value": 3, "id": "TSC2003",  "db": "__TP_TSC2003__",  "driver": "tsc2003",   "kinds": ["TFT8"] },
+        { "value": 4, "id": "MIKROE",   "db": "__TP_MIKROE__",   "driver": "tp_mikroe", "kinds": ["TFT7"] },
+        { "value": 5, "id": "ST7789",   "db": "__TP_ST7789__",   "driver": "tp_st7789", "kinds": ["IPS"] }
+    ],
+    "touch_controllers": [
+        { "value": 1, "id": "FT5X06_CONTROLLER" },
+        { "value": 2, "id": "FT5X16_CONTROLLER" },
+        { "value": 3, "id": "FT5X26_CONTROLLER" },
+        { "value": 4, "id": "FT5X46_CONTROLLER" }
     ],
 
     "impl_variants": ["CORE", "GPIO", "UART", "UART_PIN_MAP", "I2C", "I2C_PIN_MAP", "SPI", "SPI_PIN_MAP",
@@ -103,7 +156,19 @@
           "doc": "Default ADC resolution of the HAL and DRV layers, in bits (set_resolution() in cmake/utils.cmake), 0 = not set.",
           "legacy_values": { "0": { "HAL_ADC_RESOLUTION_CMAKE": "HAL_ADC_RESOLUTION_NOT_SET", "ANALOG_IN_RESOLUTION_CMAKE": "ANALOG_IN_RESOLUTION_NOT_SET" },
                              "10": { "HAL_ADC_RESOLUTION_CMAKE": "HAL_ADC_RESOLUTION_10_BIT", "ANALOG_IN_RESOLUTION_CMAKE": "ANALOG_IN_RESOLUTION_10_BIT" },
-                             "12": { "HAL_ADC_RESOLUTION_CMAKE": "HAL_ADC_RESOLUTION_12_BIT", "ANALOG_IN_RESOLUTION_CMAKE": "ANALOG_IN_RESOLUTION_12_BIT" } } }
+                             "12": { "HAL_ADC_RESOLUTION_CMAKE": "HAL_ADC_RESOLUTION_12_BIT", "ANALOG_IN_RESOLUTION_CMAKE": "ANALOG_IN_RESOLUTION_12_BIT" } } },
+        { "name": "MSDK_MCU_CARD_TFT_BUS", "default": 16, "values": [8, 16],
+          "doc": "Data bus width of the TFT board connector on the device's MCU card (components/tft8/lib/CMakeLists.txt). Used where the board does not set it." },
+        { "name": "MSDK_MCU_CARD_NO_TFT", "default": 0, "values": [0, 1],
+          "doc": "1: the device's MCU card has no EasyTFT connector pins (CMakeLists.txt leaves the TFT modules out)." }
+    ],
+    "board_values": [
+        { "name": "MSDK_BOARD_TFT7_BUS", "default": 16, "values": [8, 16],
+          "doc": "Data bus width of the board's EasyTFT connector." },
+        { "name": "MSDK_BOARD_TFT8_BUS", "default": 0, "values": [0, 8, 16],
+          "doc": "Data bus width of the board's TFT board connector, 0 = the MCU card decides (MSDK_MCU_CARD_TFT_BUS)." },
+        { "name": "MSDK_BOARD_TP_WIRING", "default": 0, "values": [0, 1, 2],
+          "doc": "How the resistive touch panel is wired to the MCU: 0 = through transistors, 1 = directly, rotated by 90 degrees (mikromedia for PIC18FJ and PIC18FK), 2 = as 1, with the ADC's internal reference (EasyPIC Fusion v7)." }
     ],
     "board_flags": ["MCU_CARD", "DIP_SOCKET", "PIM_SOCKET", "SHIELD", "MIKROBUS"],
 
@@ -118,8 +183,19 @@
         { "name": "MSDK_CFG_LOG_INTERFACE", "default": 0, "min": 0, "max": 1,
           "doc": "Where the LOG module prints: 0 = UART, 1 = standard output, read by the debugger (NECTO: 'Application output', LOG_INTERFACE_STDOUT).",
           "legacy_values": { "0": ["INTERFACE_LOGGER_UART"], "1": ["INTERFACE_LOGGER_STDOUT"] } },
-        { "name": "MSDK_CFG_TP_TSC2003", "default": 0, "min": 0, "max": 1,
-          "doc": "1: the display's touch panel is a TSC2003 on the I2C bus (NECTO: _MSDK_TFT_TP_ is __TP_TSC2003__). The I2C drivers then add the delays the TSC2003 needs.",
-          "legacy_values": { "0": ["__TFT_NON_TSC2003__"], "1": ["__TFT_RESISTIVE_TSC2003__"] } }
+        { "name": "MSDK_CFG_TFT_BOARD", "default": 0, "min": 0, "max": 13, "db": "_MSDK_TFT_BOARD_",
+          "doc": "The selected display: 0 = none, else a value of 'display_boards' in contract.json." },
+        { "name": "MSDK_CFG_TFT_WIDTH", "default": 0, "min": 0, "max": 4096, "db": "_MSDK_TFT_WIDTH_", "doc": "Display width in pixels." },
+        { "name": "MSDK_CFG_TFT_HEIGHT", "default": 0, "min": 0, "max": 4096, "db": "_MSDK_TFT_HEIGHT_", "doc": "Display height in pixels." },
+        { "name": "MSDK_CFG_TFT_MIKROBUS", "default": 1, "min": 1, "max": 5,
+          "doc": "mikroBUS socket the display sits in, for displays that are Click boards (NECTO: the display's mikroBUS position)." },
+        { "name": "MSDK_CFG_TP_TYPE", "default": 0, "min": 0, "max": 5, "db": "_MSDK_TFT_TP_",
+          "doc": "The display's touch panel: 0 = none, else a value of 'touch_panels' in contract.json (3 = TSC2003: the I2C drivers then add the delays it needs)." },
+        { "name": "MSDK_CFG_TP_CONTROLLER", "default": 0, "min": 0, "max": 4, "db": "_MSDK_TFT_TP_CONTROLLER_",
+          "doc": "The FT5xx6 touch controller: 0 = not an FT5xx6, else a value of 'touch_controllers' in contract.json." },
+        { "name": "MSDK_CFG_TP_ROTATE", "default": 0, "values": [0, 90, 180, 270], "db": "_MSDK_TFT_TP_ROTATE_",
+          "doc": "Rotation of the touch panel in degrees (TP_ROTATE_<value> in the database)." },
+        { "name": "MSDK_CFG_TP_TSC2003_ADDRESS", "default": 0, "min": 0, "max": 127, "db": "_TSC2003_I2C_ADDRESS_",
+          "doc": "I2C address of the TSC2003, 0 = the driver's default." }
     ]
 }

@@ -78,10 +78,5 @@
 #error "Board AUTOMOTIVE_NETWORKING_DEVELOPMENT_BOARD takes an MCU card, but the device profile names none (MSDK_MCU_CARD_HEADER)."
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_AUTOMOTIVE_NETWORKING_DEVELOPMENT_BOARD_H */
 // ------------------------------------------------------------------------- END

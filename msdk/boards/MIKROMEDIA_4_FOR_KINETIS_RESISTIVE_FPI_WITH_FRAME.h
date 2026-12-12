@@ -67,13 +67,13 @@
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
+/* Display connector (components/tft7, components/tft8, middleware/tp_mikroe) */
+#ifndef MSDK_BOARD_TFT8_BUS
+#define MSDK_BOARD_TFT8_BUS (16)
+#endif
+
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/mikromedia_4_kinetis_resistive_fpi/board.h"
-
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
 
 #endif /* MSDK_BOARD_MIKROMEDIA_4_FOR_KINETIS_RESISTIVE_FPI_WITH_FRAME_H */
 // ------------------------------------------------------------------------- END

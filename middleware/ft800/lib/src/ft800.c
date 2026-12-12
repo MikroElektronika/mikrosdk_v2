@@ -41,6 +41,9 @@
  * @brief FT800 controller source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FT800 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ft800.h"
 #include "delays.h"
 #include "ft800_cmd.h"
@@ -464,3 +467,4 @@ static void ft800_read_address( ft800_t *ctx, uint32_t address ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

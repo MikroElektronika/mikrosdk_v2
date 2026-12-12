@@ -71,26 +71,62 @@
 #ifndef MSDK_CFG_LOG_INTERFACE
 #define MSDK_CFG_LOG_INTERFACE (0)
 #endif
-/* 1: the display's touch panel is a TSC2003 on the I2C bus (NECTO: _MSDK_TFT_TP_ is __TP_TSC2003__). The I2C drivers then add the delays the TSC2003 needs. */
-#ifndef MSDK_CFG_TP_TSC2003
-#define MSDK_CFG_TP_TSC2003 (0)
+/* The selected display: 0 = none, else a value of 'display_boards' in contract.json. */
+#ifndef MSDK_CFG_TFT_BOARD
+#define MSDK_CFG_TFT_BOARD (0)
+#endif
+/* Display width in pixels. */
+#ifndef MSDK_CFG_TFT_WIDTH
+#define MSDK_CFG_TFT_WIDTH (0)
+#endif
+/* Display height in pixels. */
+#ifndef MSDK_CFG_TFT_HEIGHT
+#define MSDK_CFG_TFT_HEIGHT (0)
+#endif
+/* mikroBUS socket the display sits in, for displays that are Click boards (NECTO: the display's mikroBUS position). */
+#ifndef MSDK_CFG_TFT_MIKROBUS
+#define MSDK_CFG_TFT_MIKROBUS (1)
+#endif
+/* The display's touch panel: 0 = none, else a value of 'touch_panels' in contract.json (3 = TSC2003: the I2C drivers then add the delays it needs). */
+#ifndef MSDK_CFG_TP_TYPE
+#define MSDK_CFG_TP_TYPE (0)
+#endif
+/* The FT5xx6 touch controller: 0 = not an FT5xx6, else a value of 'touch_controllers' in contract.json. */
+#ifndef MSDK_CFG_TP_CONTROLLER
+#define MSDK_CFG_TP_CONTROLLER (0)
+#endif
+/* Rotation of the touch panel in degrees (TP_ROTATE_<value> in the database). */
+#ifndef MSDK_CFG_TP_ROTATE
+#define MSDK_CFG_TP_ROTATE (0)
+#endif
+/* I2C address of the TSC2003, 0 = the driver's default. */
+#ifndef MSDK_CFG_TP_TSC2003_ADDRESS
+#define MSDK_CFG_TP_TSC2003_ADDRESS (0)
+#endif
+
+/* What drives the selected display. Derived: set MSDK_CFG_TFT_BOARD instead. */
+#if ((MSDK_CFG_TFT_BOARD == 1))
+#define MSDK_DISPLAY_TFT7 (1)
+#else
+#define MSDK_DISPLAY_TFT7 (0)
+#endif
+#if ((MSDK_CFG_TFT_BOARD == 2) || (MSDK_CFG_TFT_BOARD == 3) || (MSDK_CFG_TFT_BOARD == 4) || \
+     (MSDK_CFG_TFT_BOARD == 5) || (MSDK_CFG_TFT_BOARD == 6) || (MSDK_CFG_TFT_BOARD == 7) || \
+     (MSDK_CFG_TFT_BOARD == 8) || (MSDK_CFG_TFT_BOARD == 9) || (MSDK_CFG_TFT_BOARD == 10) || \
+     (MSDK_CFG_TFT_BOARD == 11))
+#define MSDK_DISPLAY_TFT8 (1)
+#else
+#define MSDK_DISPLAY_TFT8 (0)
+#endif
+#if ((MSDK_CFG_TFT_BOARD == 12) || (MSDK_CFG_TFT_BOARD == 13))
+#define MSDK_DISPLAY_IPS (1)
+#else
+#define MSDK_DISPLAY_IPS (0)
 #endif
 
 /* ------------------------------------------------------------------------ */
 /* Module switches (set by NECTO from the Library Manager, or by the user)  */
 /* ------------------------------------------------------------------------ */
-#ifndef MSDK_CFG_USE_I2C
-#define MSDK_CFG_USE_I2C (0)
-#endif
-#ifndef MSDK_CFG_USE_SPI
-#define MSDK_CFG_USE_SPI (0)
-#endif
-#ifndef MSDK_CFG_USE_ADC
-#define MSDK_CFG_USE_ADC (0)
-#endif
-#ifndef MSDK_CFG_USE_PWM
-#define MSDK_CFG_USE_PWM (0)
-#endif
 #ifndef MSDK_CFG_USE_ONEWIRE
 #define MSDK_CFG_USE_ONEWIRE (0)
 #endif
@@ -115,13 +151,14 @@
 #ifndef MSDK_CFG_USE_TRACE
 #define MSDK_CFG_USE_TRACE (0)
 #endif
-/* On whenever a module that needs it is on: SIM_BUTTON. */
-#ifndef MSDK_CFG_USE_GPIO
-#if (MSDK_CFG_USE_SIM_BUTTON == 1)
-#define MSDK_CFG_USE_GPIO (1)
-#else
-#define MSDK_CFG_USE_GPIO (0)
+#ifndef MSDK_CFG_USE_VTFT
+#define MSDK_CFG_USE_VTFT (0)
 #endif
+#ifndef MSDK_CFG_USE_FT800
+#define MSDK_CFG_USE_FT800 (0)
+#endif
+#ifndef MSDK_CFG_USE_TOUCH_CONTROLLER
+#define MSDK_CFG_USE_TOUCH_CONTROLLER (0)
 #endif
 /* On whenever a module that needs it is on: LOG. */
 #ifndef MSDK_CFG_USE_UART
@@ -131,12 +168,68 @@
 #define MSDK_CFG_USE_UART (0)
 #endif
 #endif
-/* On whenever a module that needs it is on: SPRINT. */
+/* On whenever a module that needs it is on: SPRINT, VTFT. */
 #ifndef MSDK_CFG_USE_CONVERSIONS
-#if (MSDK_CFG_USE_SPRINT == 1)
+#if (MSDK_CFG_USE_SPRINT == 1) || (MSDK_CFG_USE_VTFT == 1)
 #define MSDK_CFG_USE_CONVERSIONS (1)
 #else
 #define MSDK_CFG_USE_CONVERSIONS (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TOUCH_CONTROLLER. */
+#ifndef MSDK_CFG_USE_FT5XX6
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 1))
+#define MSDK_CFG_USE_FT5XX6 (1)
+#else
+#define MSDK_CFG_USE_FT5XX6 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TOUCH_CONTROLLER. */
+#ifndef MSDK_CFG_USE_STMPE811
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 2))
+#define MSDK_CFG_USE_STMPE811 (1)
+#else
+#define MSDK_CFG_USE_STMPE811 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TOUCH_CONTROLLER. */
+#ifndef MSDK_CFG_USE_TSC2003
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 3))
+#define MSDK_CFG_USE_TSC2003 (1)
+#else
+#define MSDK_CFG_USE_TSC2003 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TOUCH_CONTROLLER. */
+#ifndef MSDK_CFG_USE_TFT7
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_DISPLAY_TFT7 == 1))
+#define MSDK_CFG_USE_TFT7 (1)
+#else
+#define MSDK_CFG_USE_TFT7 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TOUCH_CONTROLLER. */
+#ifndef MSDK_CFG_USE_TFT8
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_DISPLAY_TFT8 == 1))
+#define MSDK_CFG_USE_TFT8 (1)
+#else
+#define MSDK_CFG_USE_TFT8 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TOUCH_CONTROLLER. */
+#ifndef MSDK_CFG_USE_IPS
+#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_DISPLAY_IPS == 1))
+#define MSDK_CFG_USE_IPS (1)
+#else
+#define MSDK_CFG_USE_IPS (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: FT5XX6, STMPE811, TSC2003. */
+#ifndef MSDK_CFG_USE_I2C
+#if (MSDK_CFG_USE_FT5XX6 == 1) || (MSDK_CFG_USE_STMPE811 == 1) || (MSDK_CFG_USE_TSC2003 == 1)
+#define MSDK_CFG_USE_I2C (1)
+#else
+#define MSDK_CFG_USE_I2C (0)
 #endif
 #endif
 /* On whenever a module that needs it is on: UART. */
@@ -145,6 +238,86 @@
 #define MSDK_CFG_USE_RING (1)
 #else
 #define MSDK_CFG_USE_RING (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TFT8. */
+#ifndef MSDK_CFG_USE_SSD1963
+#if (MSDK_CFG_USE_TFT8 == 1)
+#define MSDK_CFG_USE_SSD1963 (1)
+#else
+#define MSDK_CFG_USE_SSD1963 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: IPS. */
+#ifndef MSDK_CFG_USE_ST7789
+#if (MSDK_CFG_USE_IPS == 1)
+#define MSDK_CFG_USE_ST7789 (1)
+#else
+#define MSDK_CFG_USE_ST7789 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TFT7. */
+#ifndef MSDK_CFG_USE_ILI9341
+#if (MSDK_CFG_USE_TFT7 == 1)
+#define MSDK_CFG_USE_ILI9341 (1)
+#else
+#define MSDK_CFG_USE_ILI9341 (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: ST7789, FT800. */
+#ifndef MSDK_CFG_USE_SPI
+#if (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1)
+#define MSDK_CFG_USE_SPI (1)
+#else
+#define MSDK_CFG_USE_SPI (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: ILI9341. */
+#ifndef MSDK_CFG_USE_PWM
+#if (MSDK_CFG_USE_ILI9341 == 1)
+#define MSDK_CFG_USE_PWM (1)
+#else
+#define MSDK_CFG_USE_PWM (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: ILI9341. */
+#ifndef MSDK_CFG_USE_TP_MIKROE
+#if (MSDK_CFG_USE_ILI9341 == 1)
+#define MSDK_CFG_USE_TP_MIKROE (1)
+#else
+#define MSDK_CFG_USE_TP_MIKROE (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: SIM_BUTTON, SSD1963, ST7789, FT800, FT5XX6, STMPE811, TSC2003, TP_MIKROE, ILI9341. */
+#ifndef MSDK_CFG_USE_GPIO
+#if (MSDK_CFG_USE_SIM_BUTTON == 1) || (MSDK_CFG_USE_SSD1963 == 1) || (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1) || (MSDK_CFG_USE_FT5XX6 == 1) || (MSDK_CFG_USE_STMPE811 == 1) || (MSDK_CFG_USE_TSC2003 == 1) || (MSDK_CFG_USE_TP_MIKROE == 1) || (MSDK_CFG_USE_ILI9341 == 1)
+#define MSDK_CFG_USE_GPIO (1)
+#else
+#define MSDK_CFG_USE_GPIO (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: TP_MIKROE. */
+#ifndef MSDK_CFG_USE_ADC
+#if (MSDK_CFG_USE_TP_MIKROE == 1)
+#define MSDK_CFG_USE_ADC (1)
+#else
+#define MSDK_CFG_USE_ADC (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: VTFT, SSD1963, ST7789, FT800, TP_MIKROE. */
+#ifndef MSDK_CFG_USE_GL
+#if (MSDK_CFG_USE_VTFT == 1) || (MSDK_CFG_USE_SSD1963 == 1) || (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1) || (MSDK_CFG_USE_TP_MIKROE == 1)
+#define MSDK_CFG_USE_GL (1)
+#else
+#define MSDK_CFG_USE_GL (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: VTFT, ST7789, FT800, FT5XX6, STMPE811, TSC2003, TP_MIKROE, TOUCH_CONTROLLER. */
+#ifndef MSDK_CFG_USE_TP
+#if (MSDK_CFG_USE_VTFT == 1) || (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1) || (MSDK_CFG_USE_FT5XX6 == 1) || (MSDK_CFG_USE_STMPE811 == 1) || (MSDK_CFG_USE_TSC2003 == 1) || (MSDK_CFG_USE_TP_MIKROE == 1) || (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)
+#define MSDK_CFG_USE_TP (1)
+#else
+#define MSDK_CFG_USE_TP (0)
 #endif
 #endif
 
@@ -404,6 +577,14 @@
 #ifndef MSDK_MCU_ADC_RESOLUTION
 #define MSDK_MCU_ADC_RESOLUTION (0)
 #endif
+/* Data bus width of the TFT board connector on the device's MCU card (components/tft8/lib/CMakeLists.txt). Used where the board does not set it. */
+#ifndef MSDK_MCU_CARD_TFT_BUS
+#define MSDK_MCU_CARD_TFT_BUS (16)
+#endif
+/* 1: the device's MCU card has no EasyTFT connector pins (CMakeLists.txt leaves the TFT modules out). */
+#ifndef MSDK_MCU_CARD_NO_TFT
+#define MSDK_MCU_CARD_NO_TFT (0)
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Board values: the board header (MSDK_CFG_BOARD_HEADER) sets the ones that apply. */
@@ -422,6 +603,18 @@
 #endif
 #ifndef MSDK_BOARD_HAS_MIKROBUS
 #define MSDK_BOARD_HAS_MIKROBUS (0)
+#endif
+/* Data bus width of the board's EasyTFT connector. */
+#ifndef MSDK_BOARD_TFT7_BUS
+#define MSDK_BOARD_TFT7_BUS (16)
+#endif
+/* Data bus width of the board's TFT board connector, 0 = the MCU card decides (MSDK_MCU_CARD_TFT_BUS). */
+#ifndef MSDK_BOARD_TFT8_BUS
+#define MSDK_BOARD_TFT8_BUS (0)
+#endif
+/* How the resistive touch panel is wired to the MCU: 0 = through transistors, 1 = directly, rotated by 90 degrees (mikromedia for PIC18FJ and PIC18FK), 2 = as 1, with the ADC's internal reference (EasyPIC Fusion v7). */
+#ifndef MSDK_BOARD_TP_WIRING
+#define MSDK_BOARD_TP_WIRING (0)
 #endif
 
 #endif /* MSDK_DEFAULTS_H */

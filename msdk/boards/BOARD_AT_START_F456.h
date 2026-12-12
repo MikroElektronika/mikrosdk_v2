@@ -75,10 +75,5 @@
 #define MSDK_BOARD_SHIELD_HEADER "bsp/board/include/shields/shield_for_arduino_uno/shield.h"
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_BOARD_AT_START_F456_H */
 // ------------------------------------------------------------------------- END

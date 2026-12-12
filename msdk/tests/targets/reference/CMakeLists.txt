@@ -1,16 +1,18 @@
 ## Reference build for msdk/tests/targets/check_targets.py.
 ##
 ## Configures only the converted layers of today's CMake build (HAL_LL, ARM
-## core, HAL, DRV, platform, LOG), with the SDK's own
+## core, HAL, DRV, platform, LOG, display stack), with the SDK's own
 ## cmake/utils.cmake functions, so CMake writes the exact compile commands it
 ## uses today (CMAKE_EXPORT_COMPILE_COMMANDS). Nothing is compiled.
 ##
-## The full SDK configure also needs a board, a display, flash/RAM limits and
-## more NECTO inputs that do not change these layers; this project
-## skips them.
+## The full SDK configure also needs flash/RAM limits and more NECTO inputs that
+## do not change these layers; this project skips them.
 ##
 ## Required cache variables: MSDK_ROOT, MCU_NAME, CORE_NAME and the device's
 ## sdk_config values (_MSDK_HAL_LOW_LEVEL_TARGET_, _MSDK_PACKAGE_NAME_, ...).
+## The display stack needs the board's and the display's sdk_config values too
+## (_MSDK_BOARD_NAME_, _MSDK_TFT_BOARD_, ...); without a display it is left out, as
+## NECTO does (MSDK_BUILD_TFT_MODULES).
 ## MikroC.Core must be findable (a stub package is enough: only its include
 ## folder is used).
 ##
@@ -65,9 +67,36 @@ set(MSDK_DSPIC_CORE_MACROS_DIR "${CMAKE_BINARY_DIR}/dspic_core_macros")
 include_directories(BEFORE "${MSDK_DSPIC_CORE_MACROS_DIR}")
 
 add_subdirectory("${MSDK_ROOT}/platform" platform)
-add_subdirectory("${MSDK_ROOT}/api/log" api_log)
+if(DEFINED _MSDK_TFT_BOARD_)
+    set(MSDK_BUILD_TFT_MODULES TRUE)
+else()
+    set(MSDK_BUILD_TFT_MODULES FALSE)
+endif()
+add_subdirectory("${MSDK_ROOT}/api" api)
 ## generic_pointer.h: used by the PIC18 and AVR SPI low level.
 add_subdirectory("${MSDK_ROOT}/bsp/generic" bsp_generic)
+if(MSDK_BUILD_TFT_MODULES)
+    add_subdirectory("${MSDK_ROOT}/bsp/board" bsp_board)
+    ## The display parts of components/CMakeLists.txt and middleware/CMakeLists.txt
+    ## (the rest of those folders is not converted yet).
+    if(${_MSDK_TFT_BOARD_} MATCHES "^TFT_BOARD_EASY$")
+        set(display_dirs components/tft7 middleware/ili9341 middleware/tp_mikroe)
+    else()
+        if(${_MSDK_TFT_BOARD_} MATCHES "^IPS_DISPLAY_[12]_CLICK$")
+            set(display_dirs components/ips)
+        else()
+            set(display_dirs components/tft8)
+        endif()
+        list(APPEND display_dirs middleware/ssd1963 middleware/ft5xx6 middleware/stmpe811
+            middleware/tsc2003 middleware/st7789)
+        if(NOT(${TOOLCHAIN_ID} STREQUAL "mikrocavr"))
+            list(APPEND display_dirs middleware/ft800)
+        endif()
+    endif()
+    foreach(dir IN LISTS display_dirs ITEMS middleware/touch_controller)
+        add_subdirectory("${MSDK_ROOT}/${dir}" ${dir})
+    endforeach()
+endif()
 add_subdirectory("${MSDK_ROOT}/hal" hal)
 add_subdirectory("${MSDK_ROOT}/drv" drv)
 add_subdirectory("${MSDK_ROOT}/targets" targets)
@@ -81,6 +110,17 @@ if(TARGET MikroSDK.Trace)
     get_target_property(std lib_hal_gpio C_STANDARD)
     if(std)
         set_target_properties(trace_user PROPERTIES C_STANDARD ${std})
+    endif()
+endif()
+
+## lvgl_common.h is compiled into the LVGL port, which comes later: a file that
+## includes it stands in for that. CMake adds the library for GNU toolchains only.
+if(TARGET MikroSDK.LVGL.Common)
+    add_library(lvgl_common_user STATIC "${CMAKE_CURRENT_LIST_DIR}/lvgl_common_user.c")
+    target_link_libraries(lvgl_common_user PRIVATE MikroSDK.LVGL.Common)
+    get_target_property(std lib_hal_gpio C_STANDARD)
+    if(std)
+        set_target_properties(lvgl_common_user PROPERTIES C_STANDARD ${std})
     endif()
 endif()
 

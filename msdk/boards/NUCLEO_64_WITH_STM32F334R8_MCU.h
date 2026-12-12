@@ -75,10 +75,5 @@
 #define MSDK_BOARD_SHIELD_HEADER "bsp/board/include/shields/shield_nucleo_64/shield.h"
 #endif
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_NUCLEO_64_WITH_STM32F334R8_MCU_H */
 // ------------------------------------------------------------------------- END

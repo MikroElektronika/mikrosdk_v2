@@ -41,6 +41,9 @@
  * @brief FT800 controller source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FT800 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ft800.h"
 #include "ft800_cmd.h"
 #include "ft800_reg.h"
@@ -295,3 +298,4 @@ void ft800_cmd_track( ft800_t *ctx, uint16_t x, uint16_t y, uint16_t w, uint16_t
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

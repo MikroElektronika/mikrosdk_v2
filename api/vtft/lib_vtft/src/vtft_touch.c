@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_VTFT == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "vtft_touch.h"
 #include <string.h>
 #include "vtft.h"
@@ -314,3 +317,4 @@ void _tp_event_handler( tp_event_t event, tp_coord_t x, tp_coord_t y, tp_touch_i
         break;
     }
 }
+#endif /* MSDK_SOURCE_GUARD */

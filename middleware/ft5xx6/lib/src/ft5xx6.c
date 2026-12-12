@@ -42,6 +42,9 @@
  * @brief FT5xx6 Touch Controller Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_FT5XX6 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ft5xx6.h"
 #include "drv_digital_out.h"
 #include "drv_digital_in.h"
@@ -421,3 +424,4 @@ ft5xx6_read_gesture( ft5xx6_t * ctx )
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

@@ -18,7 +18,8 @@
 #
 # Inputs (-D): SDK_ROOT, OUT_FILE, MCU_NAME, CORE_NAME, _MSDK_PACKAGE_NAME_,
 # and any other key of the device's sdk_config (passed by oracle.py).
-# ORACLE_SUBDIR selects the folder to run: targets (default) or bsp (boards).
+# ORACLE_SUBDIR selects the folders to run: targets (default), bsp (boards), or
+# a list (check_displays.py).
 #
 # TRANSITIONAL: this exists only to verify msdk/tools/profile_gen against the
 # CMake build. It is deleted together with the CMake build.
@@ -193,7 +194,9 @@ set(CMAKE_CURRENT_SOURCE_DIR "${SDK_ROOT}")
 if(NOT DEFINED ORACLE_SUBDIR)
     set(ORACLE_SUBDIR targets)
 endif()
-add_subdirectory(${ORACLE_SUBDIR})
+foreach(oracle_dir IN LISTS ORACLE_SUBDIR)
+    add_subdirectory(${oracle_dir})
+endforeach()
 
 foreach(v MCU_NAME CORE_NAME _MSDK_PACKAGE_NAME_)
     oracle_emit(VAR "${v}" "${${v}}")

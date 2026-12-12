@@ -41,6 +41,9 @@
  * @brief TSC2003 Resistive Touch Controller Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TSC2003 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "tsc2003.h"
 
 #define TSC_PRESSURE_THRESHOLD_LOWER (1000)
@@ -352,3 +355,4 @@ static void tsc2003_calibrate_point( tsc2003_t* ctx, bool calibration_points_uni
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

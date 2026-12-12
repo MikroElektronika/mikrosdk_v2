@@ -58,7 +58,7 @@ extern "C"{
 #define LCD_TFT_CH0_8BIT_MASK LCD_TFT_8BIT_CH0_MASK
 #endif
 
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__XC8__)
 #include <me_built_in.h>
 #endif
 

@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_VTFT == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "vtft_drawing.h"
 #include <string.h>
 #include "gl.h"
@@ -906,3 +909,4 @@ void _update_progress_bar(vtft_t *instance, vtft_progress_bar *progress_bar)
     progress_bar->prev_pos = progress_bar->position;
     gl_set_crop_borders(0, 0, screen_height, screen_width);
 }
+#endif /* MSDK_SOURCE_GUARD */

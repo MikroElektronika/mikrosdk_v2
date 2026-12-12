@@ -67,6 +67,11 @@
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
+/* Display connector (components/tft7, components/tft8, middleware/tp_mikroe) */
+#ifndef MSDK_BOARD_TFT7_BUS
+#define MSDK_BOARD_TFT7_BUS (8)
+#endif
+
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_easymx_pro_v7_for_stm32/board.h"
 
@@ -75,11 +80,6 @@
 #define MSDK_BOARD_MCU_CARD_HEADER MSDK_MCU_CARD_HEADER
 #else
 #error "Board BOARD_EASYMX_PRO_V7_FOR_STM32 takes an MCU card, but the device profile names none (MSDK_MCU_CARD_HEADER)."
-#endif
-
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
 #endif
 
 #endif /* MSDK_BOARD_EASYMX_PRO_V7_FOR_STM32_H */

@@ -67,17 +67,17 @@
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
+/* Display connector (components/tft7, components/tft8, middleware/tp_mikroe) */
+#ifndef MSDK_BOARD_TFT7_BUS
+#define MSDK_BOARD_TFT7_BUS (8)
+#endif
+
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/mikromedia_for_pic24ep/board.h"
 #if defined(MSDK_CFG_SHIELD_HEADER)
 #define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
 #else
 #error "Board MIKROMEDIAFORPIC24EP takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
-#endif
-
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
 #endif
 
 #endif /* MSDK_BOARD_MIKROMEDIA_FOR_PIC24EP_H */

@@ -125,10 +125,32 @@ def default_order(c):
     return order
 
 
+def kind_values(c, kind):
+    """MSDK_CFG_TFT_BOARD values of the displays of one kind."""
+    return [b['value'] for b in c['display_boards'] if b['kind'] == kind]
+
+
+def any_of(name, values, per_line=3):
+    """(name == a) || (name == b) ..., on continued lines."""
+    tests = [f'({name} == {v})' for v in values]
+    lines = [' || '.join(tests[i:i + per_line]) for i in range(0, len(tests), per_line)]
+    return ' || \\\n     '.join(lines)
+
+
+def values_test(name, values):
+    """(condition that is true for a value that is not allowed, text of the allowed ones)"""
+    return (' && '.join(f'({name} != {x})' for x in values),
+            ', '.join(map(str, values[:-1])) + f' or {values[-1]}')
+
+
 def gen_defaults(c):
     out = [section('Options')]
     for o in c['options']:
         out.append(f"/* {o['doc']} */\n" + default(o['name'], o['default']))
+    out.append('\n/* What drives the selected display. Derived: set MSDK_CFG_TFT_BOARD instead. */\n')
+    for kind in c['display_kinds']:
+        out.append(f"#if ({any_of('MSDK_CFG_TFT_BOARD', kind_values(c, kind))})\n"
+                   f'#define MSDK_DISPLAY_{kind} (1)\n#else\n#define MSDK_DISPLAY_{kind} (0)\n#endif\n')
 
     out.append('\n' + section('Module switches (set by NECTO from the Library Manager, or by the user)'))
     for m in default_order(c):
@@ -161,6 +183,7 @@ def gen_defaults(c):
 
     out.append('\n' + section('Board values: the board header (MSDK_CFG_BOARD_HEADER) sets the ones that apply.'))
     out += [default(f'MSDK_BOARD_HAS_{f}', 0) for f in c['board_flags']]
+    out += [f"/* {v['doc']} */\n" + default(v['name'], v['default']) for v in c['board_values']]
 
     return header('msdk_defaults.h', 'Default value for every mikroSDK configuration macro.',
                   ['Included after the user section, the NECTO section and the MCU profile.',
@@ -208,6 +231,10 @@ def gen_check(c):
         n = f"MSDK_CFG_USE_{m['id']}"
         out.append(f'#if (({n} != 0) && ({n} != 1))\n#error "{n} must be 0 or 1."\n#endif\n')
     for o in c['options']:
+        if o.get('values'):
+            cond, text = values_test(o['name'], o['values'])
+            out.append(f"#if ({cond})\n#error \"{o['name']} must be {text}.\"\n#endif\n")
+            continue
         n, lo, hi = o['name'], o['min'], o['max']
         if lo == 0 and hi == 1:
             out.append(f'#if (({n} != 0) && ({n} != 1))\n#error "{n} must be 0 or 1."\n#endif\n')
@@ -215,11 +242,10 @@ def gen_check(c):
             cond = f'({n} > {hi})' if lo == 0 else f'(({n} < {lo}) || ({n} > {hi}))'
             out.append(f'#if {cond}\n#error "{n} must be between {lo} and {hi}."\n#endif\n')
 
-    for v in c['profile_values']:
-        if v.get('legacy_values'):
-            allowed = sorted(int(x) for x in v['legacy_values'])
-            cond = ' && '.join(f"({v['name']} != {x})" for x in allowed)
-            text = ', '.join(map(str, allowed[:-1])) + f' or {allowed[-1]}'
+    for v in c['profile_values'] + c['board_values']:
+        allowed = v.get('values') or sorted(int(x) for x in v.get('legacy_values', {}))
+        if allowed:
+            cond, text = values_test(v['name'], allowed)
             out.append(f"#if ({cond})\n#error \"{v['name']} must be {text}.\"\n#endif\n")
     out.append('\n' + section('Modules the MCU must support'))
     for m in hw_modules(c):
@@ -233,6 +259,34 @@ def gen_check(c):
             out.append(f"#if ((MSDK_CFG_USE_{m['id']} == 1) && {cond})\n"
                        f"#error \"MSDK_CFG_USE_{m['id']} is 1, but {m['id']} does not support this "
                        f"architecture.\"\n#endif\n")
+
+    out.append('\n' + section('Display: modules that fit it, and settings that belong together'))
+    for m in c['modules']:
+        if not m.get('displays'):
+            continue
+        n = f"MSDK_CFG_USE_{m['id']}"
+        if 'NONE' in m['displays']:
+            wrong = [k for k in c['display_kinds'] if k not in m['displays']]
+            cond = ' || '.join(f'(MSDK_DISPLAY_{k} == 1)' for k in wrong)
+        else:
+            cond = ' && '.join(f'(MSDK_DISPLAY_{k} != 1)' for k in m['displays'])
+        cond = f'({cond})' if ' || ' in cond else cond
+        out.append(f'#if (({n} == 1) && {cond})\n#error "{n} is 1, but {m["id"]} does not go with '
+                   'the selected display (MSDK_CFG_TFT_BOARD)."\n#endif\n')
+        if m.get('needs_touch_panel'):
+            out.append(f'#if (({n} == 1) && ((MSDK_CFG_TP_TYPE == 0) || (MSDK_CFG_TFT_WIDTH == 0) || '
+                       f'(MSDK_CFG_TFT_HEIGHT == 0)))\n#error "{n} needs MSDK_CFG_TP_TYPE, MSDK_CFG_TFT_WIDTH '
+                       'and MSDK_CFG_TFT_HEIGHT."\n#endif\n')
+    for t in c['touch_panels']:
+        cond = ' && '.join(f'(MSDK_DISPLAY_{k} != 1)' for k in t['kinds'])
+        out.append(f"#if ((MSDK_CFG_TP_TYPE == {t['value']}) && (MSDK_CFG_TFT_BOARD != 0) && {cond})\n"
+                   f"#error \"MSDK_CFG_TP_TYPE {t['value']} ({t['id']}) does not go with the selected display.\"\n#endif\n")
+    out.append('#if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 1) && (MSDK_CFG_TP_CONTROLLER == 0))\n'
+               '#error "An FT5xx6 touch panel needs MSDK_CFG_TP_CONTROLLER."\n#endif\n')
+    out.append('#if ((MSDK_CFG_USE_TFT7 == 1) && ((MSDK_MCU_CARD_NO_TFT == 1) || \\\n'
+               '     ((MSDK_BOARD_HAS_DIP_SOCKET == 1) && (MSDK_MCU_DIP_SOCKET != 40))))\n'
+               '#error "The selected MCU has no pins on the board\'s TFT connector (DIP socket boards need a DIP40 MCU)."\n'
+               '#endif\n')
 
     out.append('\n' + section('Module dependencies'))
     for m in c['modules']:
@@ -321,6 +375,8 @@ def gen_legacy(c):
     out.append('\n/* DRV RTC: 0 where the RTC API functions cannot be tested against NULL (mikroC). */\n'
                '#if (MSDK_COMPILER_MIKROC == 1)\n#define API_EXISTS 0\n#else\n#define API_EXISTS 1\n#endif\n')
 
+    out += legacy_display(c)
+
     return header('msdk_legacy_map.h', 'TRANSITIONAL: maps MSDK_* configuration to the legacy macro names.',
                   ["Today's sources test macros that the CMake build passes as -D flags.",
                    'This header defines the same names, with the same values, from the',
@@ -333,13 +389,101 @@ def gen_legacy(c):
                   'MSDK_LEGACY_MAP_H', '\n'.join(s.rstrip('\n') for s in out))
 
 
+def chain(tests):
+    """#if/#elif chain from [(condition, body)]; a condition of None is the #else."""
+    out = []
+    for i, (cond, body) in enumerate(tests):
+        out.append('#else\n' if cond is None else f"{'#if' if i == 0 else '#elif'} ({cond})\n")
+        out.append(body)
+    return ''.join(out) + '#endif\n'
+
+
+def legacy_display(c):
+    """The display stack's -D flags (api/, components/ and middleware/ CMake files)."""
+    out = ['\n/* Graphic library: math_check_target() in NECTO\'s CMake files. */\n'
+           '#if ((MSDK_CFG_USE_GL == 1) && (MSDK_COMPILER_MIKROC == 0) && (MSDK_COMPILER_XC8 == 0))\n'
+           '#define PI M_PI\n#define TWO_PI M_TWOPI\n#endif\n',
+           '\n/* Touch panel and display size. The I2C drivers test the TSC2003 names. */\n',
+           chain([(f"MSDK_CFG_TP_TYPE == {t['value']}", f"#define {t['db']} 1\n") for t in c['touch_panels']]
+                 + [(None, '#define __TP_IC_UNDEFINED__ 1\n')]),
+           chain([(f'MSDK_CFG_TP_TYPE == {t["value"]}', '#define __TFT_RESISTIVE_TSC2003__ 1\n')
+                  for t in c['touch_panels'] if t['id'] == 'TSC2003'] + [(None, '#define __TFT_NON_TSC2003__ 1\n')]),
+           '#if (MSDK_CFG_TP_TSC2003_ADDRESS != 0)\n'
+           '#define TSC2003_I2C_SLAVE_ADDR_DB MSDK_CFG_TP_TSC2003_ADDRESS\n#endif\n'
+           '#define TFT_DISPLAY_WIDTH MSDK_CFG_TFT_WIDTH\n#define TFT_DISPLAY_HEIGHT MSDK_CFG_TFT_HEIGHT\n',
+           '\n/* Bus of the display connector: the board sets it, or else the MCU card. */\n',
+           '#if (((MSDK_DISPLAY_TFT7 == 1) && (MSDK_BOARD_TFT7_BUS == 8)) || \\\n'
+           '     ((MSDK_DISPLAY_TFT8 == 1) && (MSDK_BOARD_TFT8_BUS == 8)) || \\\n'
+           '     ((MSDK_DISPLAY_TFT8 == 1) && (MSDK_BOARD_TFT8_BUS == 0) && (MSDK_MCU_CARD_TFT_BUS == 8)))\n'
+           '#define __8_bit_interface__ 1\n'
+           '#elif ((MSDK_DISPLAY_TFT7 == 1) || (MSDK_DISPLAY_TFT8 == 1))\n'
+           '#define __16_bit_interface__ 1\n#endif\n'
+           '#if (MSDK_DISPLAY_TFT7 == 1)\n#if defined(__8_bit_interface__)\n#define TFT_MAP_PINOUTS TFT7_MAP_CTRL_8BIT\n'
+           '#else\n#define TFT_MAP_PINOUTS TFT7_MAP_CTRL_16BIT\n#endif\n'
+           '#elif (MSDK_DISPLAY_TFT8 == 1)\n#if defined(__8_bit_interface__)\n#define TFT_MAP_PINOUTS TFT8_MAP_PINOUTS_8BIT\n'
+           '#else\n#define TFT_MAP_PINOUTS TFT8_MAP_PINOUTS_16BIT\n#endif\n'
+           '#elif (MSDK_DISPLAY_IPS == 1)\n#define TFT_MAP_PINOUTS IPS_MAP_PINOUTS\n#endif\n']
+    types = {}
+    for b in c['display_boards']:
+        if b['kind'] == 'TFT8':
+            types.setdefault(b['type'], []).append(b['value'])
+    out.append(chain([(any_of('MSDK_CFG_TFT_BOARD', v), f'#define __{t.lower()}__ 1\n') for t, v in sorted(types.items())]))
+
+    def pins(x, y):
+        return f'#define TP_READ_X_CMAKE TP_MIKROE_{x}\n#define TP_READ_Y_CMAKE TP_MIKROE_{y}\n'
+
+    def rotation(degrees):
+        return ''.join(f'#define TP_MIKROE_ROTATE_CASE_{i} TP_ROTATE_{d}\n' for i, d in enumerate(degrees))
+
+    out += ['\n/* Resistive touch panel on ADC pins (set_tp_mikroe_pins() and middleware/tp_mikroe). */\n',
+            '#if (MSDK_CFG_USE_TP_MIKROE == 1)\n',
+            chain([('MSDK_MCU_VENDOR_STM32 == 1', pins('YD', 'XL')),
+                   ('MSDK_MCU_ARCH_ARM == 1', pins('XL', 'YD')),
+                   ('MSDK_MCU_ARCH_PIC32 == 1', pins('XL', 'YU')),
+                   ('MSDK_MCU_ARCH_PIC16 == 1', pins('XR', 'YU')),
+                   ('(MSDK_MCU_ARCH_PIC8 == 1) && (MSDK_BOARD_TP_WIRING == 1)', pins('XL', 'YU')),
+                   (None, pins('YD', 'XL'))]),
+            chain([('MSDK_BOARD_TP_WIRING == 0', rotation((0, 90, 180, 270)) + '#define TP_MIKROE_TRANSISTOR_LOGIC 1\n'),
+                   (None, rotation((90, 180, 270, 0)))]),
+            chain([('MSDK_BOARD_TP_WIRING == 2', '#define ANALOG_IN_VREF_CMAKE ANALOG_IN_VREF_INTERNAL\n'),
+                   (None, '#define ANALOG_IN_VREF_CMAKE ANALOG_IN_VREF_EXTERNAL\n')]),
+            '#endif\n',
+            '\n/* FT5xx6 controller. ft5xx6.c compares these names in #if, where they count as 0;\n'
+            ' * with an ST7789, CMake passes a name that is defined as 1. */\n',
+            chain([(f"MSDK_CFG_TP_CONTROLLER == {t['value']}", f"#define SELECTED_CONTROLLER {t['id']}\n")
+                   for t in c['touch_controllers']]
+                  + [(f"MSDK_CFG_TP_TYPE == {t['value']}", f"#define SELECTED_CONTROLLER {t['db']}\n")
+                     for t in c['touch_panels'] if t['id'] == 'ST7789']),
+            '\n/* Touch controller: the names of the selected display and touch panel drivers. */\n',
+            '#if (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)\n',
+            chain([(f"MSDK_CFG_TFT_BOARD == {b['value']}", f"#define _TFT_BOARD_ {b['id']}\n") for b in c['display_boards']]),
+            chain([(f'MSDK_CFG_TP_ROTATE == {d}', f'#define _TFT_TP_ROTATE_ TP_ROTATE_{d}\n') for d in (0, 90, 180, 270)]),
+            '#define _TFT_WIDTH_ MSDK_CFG_TFT_WIDTH\n#define _TFT_HEIGHT_ MSDK_CFG_TFT_HEIGHT\n',
+            chain([(f'MSDK_DISPLAY_{k} == 1', f'#define {k.lower()} 1\n#define tft_cfg_t {k.lower()}_cfg_t\n'
+                    f'#define tft_init {k.lower()}_init\n#define tft_set_backlight {k.lower()}_set_backlight\n')
+                   for k in c['display_kinds']])]
+    panels = []
+    for t in c['touch_panels']:
+        d, adc = t['driver'], t['id'] == 'MIKROE'
+        ft = t['id'] == 'FT5XX6'
+        panels.append((f"MSDK_CFG_TP_TYPE == {t['value']}",
+                       f'#define {d} 1\n#define touch_ic_cfg_def {d}_cfg_t\n#define touch_ic_cfg_setup {d}_cfg_setup\n'
+                       '#define touch_ic_cfg_setup_param &touch_ic_cfg' + (', &SELECTED_CONTROLLER' if ft else '') + '\n'
+                       f'#define touch_ic_reconfigure_controller {d}_controller_reconfigure\n'
+                       f'#define touch_ic_context_def {d}_t\n'
+                       f"#define touch_ic_default_cfg {d}_default_cfg{'_adc' if adc else ''}\n"
+                       f"#define touch_ic_init {d}_{'init_tp' if adc else 'init'}\n"
+                       f'#define touch_ic_map_pins {d.upper()}_MAP_PINS\n'))
+    return out + [chain(panels), '#endif\n']
+
+
 def gen_main(c):
     out = ['#include "msdk_config.h"\n']
     for m in c['modules']:
         if m['drv_headers']:
             inc = ''.join(f'#include "{h}"\n' for h in m['drv_headers'])
             out.append(f"#if (MSDK_CFG_USE_{m['id']} == 1)\n{inc}#endif\n")
-    out.append('#if defined(MSDK_CFG_BOARD_HEADER)\n#include MSDK_CFG_BOARD_HEADER\n#endif\n')
+    out.append('#if defined(MSDK_CFG_BOARD_HEADER)\n#include "board.h"\n#endif\n')
     return header('mikrosdk.h', 'mikroSDK main header: the only SDK header a project needs.',
                   ['Pulls in the configuration (msdk_config.h), the public driver API of',
                    'every module enabled with MSDK_CFG_USE_*, and last the board header',

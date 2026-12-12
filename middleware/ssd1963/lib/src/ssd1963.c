@@ -41,10 +41,13 @@
  * @brief SSD1963 controller source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_SSD1963 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ssd1963.h"
 #include "ssd1963_cmd.h"
 
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__XC8__)
 #include <me_built_in.h>
 #endif
 #ifdef __MIKROC__
@@ -325,3 +328,4 @@ void ssd1963_write_param(uint8_t param)
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

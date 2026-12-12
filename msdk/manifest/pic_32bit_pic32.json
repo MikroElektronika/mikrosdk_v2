@@ -1,7 +1,7 @@
 {
     "manifest_version": 1,
     "target": "pic_32bit_pic32",
-    "description": "Microchip PIC32MX/MZ (MIPS32): PIC32 core, errata, all PIC32 HAL_LL modules (GPIO, PPS, UART, I2C, SPI, PWM, ADC, CAN, DMA, RTC, one-wire); the HAL, DRV, platform and LOG layers.",
+    "description": "Microchip PIC32MX/MZ (MIPS32): PIC32 core, errata, all PIC32 HAL_LL modules (GPIO, PPS, UART, I2C, SPI, PWM, ADC, CAN, DMA, RTC, one-wire); the HAL, DRV, platform and LOG layers, and the display stack.",
     "include_dirs": [
         "msdk/include",
         "msdk/compat",
@@ -33,7 +33,21 @@
         "platform/plot/include",
         "platform/mikrosdk_version/include",
         "platform/trace/lib/include",
-        "platform/mikrobus/lib/include"
+        "platform/mikrobus/lib/include",
+        "api/gl/lib/include",
+        "api/vtft/lib_vtft/include",
+        "components/tft7/lib/include",
+        "components/tft8/lib/include",
+        "components/ips/lib/include",
+        "middleware/ssd1963/lib/include",
+        "middleware/ili9341/lib/include",
+        "middleware/st7789/lib/include",
+        "middleware/ft5xx6/lib/include",
+        "middleware/ft800/lib/include",
+        "middleware/stmpe811/lib/include",
+        "middleware/tsc2003/lib/include",
+        "middleware/tp_mikroe/lib/include",
+        "middleware/touch_controller/lib/include"
     ],
     "sources": [
         "targets/pic_32bit/mikroe/core/src/implementation_1/hal_ll_core.c",
@@ -90,6 +104,29 @@
         "platform/trace/lib/src/wrappers/trace_uart.c",
         "api/log/lib/src/uart/log.c",
         "api/log/lib/src/uart/log_printf_implementation.c",
-        "api/log/lib/src/std_out/log.c"
+        "api/log/lib/src/std_out/log.c",
+        "api/gl/lib/src/gl.c",
+        "api/gl/lib/src/gl_text.c",
+        "api/gl/lib/src/gl_shapes.c",
+        "api/gl/lib/src/gl_image.c",
+        "api/tp/lib/src/tp/tp.c",
+        "api/tp/lib/src/tp_mikroe/tp.c",
+        "api/vtft/lib_vtft/src/vtft.c",
+        "api/vtft/lib_vtft/src/vtft_drawing.c",
+        "api/vtft/lib_vtft/src/vtft_touch.c",
+        "components/tft7/lib/src/tft7.c",
+        "components/tft8/lib/src/tft8.c",
+        "components/ips/lib/src/ips.c",
+        "middleware/ssd1963/lib/src/ssd1963.c",
+        "middleware/ili9341/lib/src/ili9341.c",
+        "middleware/st7789/lib/src/st7789.c",
+        "middleware/ft5xx6/lib/src/ft5xx6.c",
+        "middleware/stmpe811/lib/src/stmpe811.c",
+        "middleware/tsc2003/lib/src/tsc2003.c",
+        "middleware/tp_mikroe/lib/src/tp_mikroe.c",
+        "middleware/touch_controller/lib/src/touch_controller.c",
+        "middleware/ft800/lib/src/ft800.c",
+        "middleware/ft800/lib/src/ft800_cmd.c",
+        "middleware/ft800/lib/src/ft800_designer.c"
     ]
 }

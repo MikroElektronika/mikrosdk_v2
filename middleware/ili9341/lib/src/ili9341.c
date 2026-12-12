@@ -41,10 +41,13 @@
  * @brief ILI9341 controller source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ILI9341 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "ili9341.h"
 #include "delays.h"
 
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__XC8__)
 #include <me_built_in.h>
 #endif
 #ifdef __MIKROC__
@@ -356,3 +359,4 @@ void ili9341_rotate( ili9341_t *ctx, tp_rotate_t *rotate ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -56,7 +56,7 @@ All three also apply to today's CMake build.
 | `check_targets.py` compares these layers too; `--log stdout` compares the other LOG interface. The reference build includes a small application, because today's CMake build compiles the trace wrappers in the user's application | `msdk/tests/targets/` |
 | 7 config tests (41 in all) | `msdk/tests/config/run_config_tests.py` |
 
-The graphics, touch panel and VTFT libraries under `api/` depend on the selected display, so they belong to the display slice, together with the display components and drivers.
+The graphics, touch panel and VTFT libraries under `api/` depend on the selected display, so they are in the display slice below, together with the display components and drivers.
 
 ### Changes to today's CMake build
 
@@ -78,10 +78,52 @@ The trace wrappers now have a source guard, but today's build compiles them in t
 10. **`-Dclang-llvm` and similar.** The LOG library passes the toolchain's name as a macro. Names with a hyphen are not valid macro names. Only two names are ever tested (`gcc_arm_none_eabi` and `mchp_xc32`), and only those are carried over.
 11. **`MIKROSDK_TRACE` reaches more code in the new build.** Today only the trace library and the application see it. Now every SDK source does. It only matters with `MSDK_CFG_FLATTEN_LEVEL` 3, where GPIO calls made inside the SDK are then traced as well.
 
+## Display stack
+
+### What was added
+
+| Item | Where |
+|---|---|
+| Source guards on 23 sources: graphics, touch panel (2 variants) and VTFT; the TFT 7, TFT 8 and IPS components; the ILI9341, SSD1963, ST7789, FT800, FT5xx6, STMPE811, TSC2003 and resistive touch drivers; the touch controller | `msdk/tools/apply_source_guards.py`, sources under `api/`, `components/` and `middleware/` |
+| Contract: 15 modules, the options `MSDK_CFG_TFT_*` and `MSDK_CFG_TP_*`, and the tables that turn the database's display values into numbers. A module can now be limited to some displays. `MSDK_CFG_TP_TSC2003` (Phase 3) is gone: `MSDK_CFG_TP_TYPE` replaces it | `msdk/contract/contract.json`, `msdk/tools/gen_contract.py` |
+| Port of the display logic in CMake: bus width and touch wiring per board, TFT bus per MCU card | `msdk/tools/profile_gen/rules/display.py`; profiles and board headers regenerated |
+| Redirects for the headers CMake picks by include path (`tp.h`, `lvgl_common.h`) or generates (`ips_lvgl_mikrobus.h`) | `msdk/compat/` |
+| All 14 file lists: 23 more sources, 14 more include folders | `msdk/manifest/*.json` |
+| The 100 displays in the database and the boards each one fits; a check of the display settings against CMake | `msdk/tools/profile_gen/export_displays.py`, `displays.json`, `check_displays.py` |
+| `check_targets.py` gives each device one board and display: one NECTO offers for it, else its generic board with a TFT board or IPS display. `--display EASY` limits the displays used | `msdk/tests/targets/` |
+| 11 config tests (52 in all) | `msdk/tests/config/run_config_tests.py` |
+
+**Board headers are now part of the configuration chain.** `msdk_config.h` includes the board header before the defaults. Until now only `board.h` included it, after the defaults, so its `MSDK_BOARD_HAS_*` values were ignored (finding 12). The generated board headers only hold selection values now; `mikrosdk.h` includes the pin names (`board.h`) at its end.
+
+**Change to today's CMake build:** the display drivers now get `Hi`, `Lo`, `min` and `max` with XC8 too (finding 13).
+
+### Verification
+
+@VERIFY3@
+- **Display settings:** for all 818 distinct board and MCU card pairs, the new headers give the same display macros as today's CMake files.
+- **Board headers and profiles:** after the board header change, all 9,043 board and device combinations and all 4,742 profiles still pass.
+- **The check notices mistakes.** On a copy of the SDK, each of these made it fail: a wrong touch rotation; 16-bit instead of 8-bit display bus; a wrong guard on the FT5xx6 source; the wrong variant behind `tp.h`; the wrong variant behind `lvgl_common.h`; another mikroBUS socket for an IPS display.
+- **Module combinations:** every source and a user file compile on STM32F407 for 24 module and display combinations (the EasyTFT ones with the EasyMx Pro v7 board, the rest with Fusion v8): each module alone, each kind of display, each touch panel, and a display with no module on.
+- **Links with real MikroC.Core packages:** a graphics and touch program links on PIC32MX795F512L with a TFT board, an EasyTFT and an IPS display, on dsPIC30F4013 with an EasyTFT, and on PIC18F47K42 (XC8) with an EasyTFT and an IPS display. Nothing was run on hardware.
+
+### Findings
+
+12. **The board header's values were ignored (Phase 2 bug, fixed).** `msdk_defaults.h` came first and set every `MSDK_BOARD_HAS_*` to 0. The Phase 2 checks passed because they included the board header directly.
+13. **Display drivers did not link on PIC18 with XC8 (fixed).** `gl_shapes.c`, `ili9341.c`, `ssd1963.c` and `st7789.c` (and three `lvgl_common.h` headers) got `Hi`, `Lo`, `min` and `max` only when `__GNUC__` is defined. XC8 does not define it, so the calls stayed unresolved and the linker stopped. They now get them with XC8 too, in both builds.
+14. **FT5x16, FT5x26 and FT5x46 touch controllers get the FT5x06 register map, in both builds.** `ft5xx6.c` tests `#if (SELECTED_CONTROLLER == FT5X06_CONTROLLER)`, but neither name is a macro with a value there, so the preprocessor compares 0 with 0 and always takes the first branch. Not changed; see the open decision in `HANDOFF.md`.
+15. **IPS Display Clicks always use mikroBUS 1 today.** NECTO passes `MIKROBUS_POSITION_IPSDISPLAY1`, but `components/ips/lib/CMakeLists.txt` strips the trailing 1 and reads `MIKROBUS_POSITION_IPSDISPLAY`, which is never set. The new `MSDK_CFG_TFT_MIKROBUS` does not have this problem.
+16. **Three drivers never get the display size from CMake.** The CMake files of `stmpe811`, `tp_mikroe` and `ft5xx6` read `MSDK_TFT_*` instead of `_MSDK_TFT_*_`. It does no harm, because the touch panel library passes the right values as well.
+17. **A missing TFT connector is now an error.** On DIP sockets other than DIP40, and on the TM4C123GH6PMI card, CMake silently leaves the EasyTFT modules out, and the project fails later. The new build stops with an `#error` that says why.
+
 ## How to run
 
 ```sh
 python msdk/tests/targets/check_targets.py --manifest <target> --cc <compiler> --cmake <cmake> --ninja <ninja> -j 8 [-k <device>]
+```
+
+```sh
+python msdk/tools/profile_gen/export_displays.py --db <necto_db.db>   # only when the database changes
+python msdk/tools/profile_gen/check_displays.py --cmake <cmake> --cc <clang> --out <scratch>
 ```
 
 Compilers and paths per target are in `HANDOFF.md`.

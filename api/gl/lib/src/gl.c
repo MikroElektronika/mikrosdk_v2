@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GL == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "gl.h"
 #include "gl_utils.h"
 #include <string.h>
@@ -228,3 +231,4 @@ uint16_t gl_get_screen_height()
 
     return 0;
 }
+#endif /* MSDK_SOURCE_GUARD */

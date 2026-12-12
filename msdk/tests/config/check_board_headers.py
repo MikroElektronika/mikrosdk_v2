@@ -61,10 +61,10 @@ def run(job, cc, cflags, tmp):
     key, profile, header, exp = job
     d = tmp / re.sub(r'[^A-Za-z0-9_]', '_', key)
     (d / 'config').mkdir(parents=True, exist_ok=True)
-    (d / 'config' / 'msdk_user_config.h').write_text('#define MSDK_BOARD_SELECT_ONLY 1\n', encoding='utf-8')
+    (d / 'config' / 'msdk_user_config.h').write_text('', encoding='utf-8')
     (d / 'config' / 'msdk_necto_config.h').write_text(
         f'#define MSDK_CFG_MCU_PROFILE "{profile}"\n#define MSDK_CFG_BOARD_HEADER "{header}"\n', encoding='utf-8')
-    (d / 't.c').write_text('#include "msdk_config.h"\n#include MSDK_CFG_BOARD_HEADER\n', encoding='utf-8')
+    (d / 't.c').write_text('#include "msdk_config.h"\n', encoding='utf-8')
     cmd = [cc, *cflags, '-std=c99', '-E', '-dM', '-I', str(d / 'config'), '-I', str(SDK_ROOT / 'msdk' / 'include'),
            '-I', str(SDK_ROOT / 'msdk' / 'compat'), '-I', str(SDK_ROOT), str(d / 't.c')]
     r = subprocess.run(cmd, capture_output=True, text=True)

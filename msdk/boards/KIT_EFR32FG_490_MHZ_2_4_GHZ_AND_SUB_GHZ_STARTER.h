@@ -70,10 +70,5 @@
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_kit_efr32fg_490_mhz_2.4_ghz_and_sub_ghz_starter/board.h"
 
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
-#endif
-
 #endif /* MSDK_BOARD_KIT_EFR32FG_490_MHZ_2_4_GHZ_AND_SUB_GHZ_STARTER_H */
 // ------------------------------------------------------------------------- END

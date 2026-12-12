@@ -72,6 +72,9 @@
 #define MSDK_BOARD_PIM_SOCKET_HEADER "bsp/board/include/boards/board_explorer_8_development_kit/pim_socket/pim_socket.h"
 
 /* DIP socket: chosen by the device's socket pin count (MSDK_MCU_DIP_SOCKET) */
+#ifndef MSDK_MCU_DIP_SOCKET
+#define MSDK_MCU_DIP_SOCKET (0)
+#endif
 #if (MSDK_MCU_DIP_SOCKET == 14)
 #define MSDK_BOARD_DIP_SOCKET_HEADER "bsp/board/include/boards/board_explorer_8_development_kit/dip_sockets/dip14/dip_socket.h"
 #elif (MSDK_MCU_DIP_SOCKET == 20)
@@ -82,11 +85,6 @@
 #define MSDK_BOARD_DIP_SOCKET_HEADER "bsp/board/include/boards/board_explorer_8_development_kit/dip_sockets/dip40/dip_socket.h"
 #else
 #error "Board EXPLORER_8_DEVELOPMENT_KIT: the SDK has no folder for this device's DIP socket (MSDK_MCU_DIP_SOCKET)."
-#endif
-
-/* MSDK_BOARD_SELECT_ONLY: tools read the selection above without the board itself. */
-#if !defined(MSDK_BOARD_SELECT_ONLY)
-#include MSDK_BOARD_HEADER
 #endif
 
 #endif /* MSDK_BOARD_EXPLORER_8_DEVELOPMENT_KIT_H */

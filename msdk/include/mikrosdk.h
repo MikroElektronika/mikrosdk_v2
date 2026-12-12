@@ -106,8 +106,53 @@
 #if (MSDK_CFG_USE_TRACE == 1)
 #include "trace.h"
 #endif
+#if (MSDK_CFG_USE_GL == 1)
+#include "gl.h"
+#endif
+#if (MSDK_CFG_USE_TP == 1)
+#include "tp.h"
+#endif
+#if (MSDK_CFG_USE_VTFT == 1)
+#include "vtft.h"
+#endif
+#if (MSDK_CFG_USE_SSD1963 == 1)
+#include "ssd1963.h"
+#endif
+#if (MSDK_CFG_USE_ST7789 == 1)
+#include "st7789.h"
+#endif
+#if (MSDK_CFG_USE_FT800 == 1)
+#include "ft800.h"
+#endif
+#if (MSDK_CFG_USE_FT5XX6 == 1)
+#include "ft5xx6.h"
+#endif
+#if (MSDK_CFG_USE_STMPE811 == 1)
+#include "stmpe811.h"
+#endif
+#if (MSDK_CFG_USE_TSC2003 == 1)
+#include "tsc2003.h"
+#endif
+#if (MSDK_CFG_USE_TP_MIKROE == 1)
+#include "tp_mikroe.h"
+#endif
+#if (MSDK_CFG_USE_ILI9341 == 1)
+#include "ili9341.h"
+#endif
+#if (MSDK_CFG_USE_TFT7 == 1)
+#include "tft7.h"
+#endif
+#if (MSDK_CFG_USE_TFT8 == 1)
+#include "tft8.h"
+#endif
+#if (MSDK_CFG_USE_IPS == 1)
+#include "ips.h"
+#endif
+#if (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)
+#include "touch_controller.h"
+#endif
 #if defined(MSDK_CFG_BOARD_HEADER)
-#include MSDK_CFG_BOARD_HEADER
+#include "board.h"
 #endif
 
 #endif /* MIKROSDK_H */
