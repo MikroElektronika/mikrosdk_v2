@@ -119,7 +119,7 @@ jobs:
       fail-fast: false
       matrix:
         # About 10 s of CPU per device (2 cores per runner): large targets are split into shards.
-        # toolchain: clang (ARM), xc32 (PIC32) or xc8 (PIC18): Microchip's, downloaded below.
+        # toolchain: clang (ARM), xc32 (PIC32) or xc8 (PIC18): Microchip's, downloaded below; avr (avr-gcc, stands in for mikroC).
         # dsPIC/PIC24 is not here: XC16 for Linux comes only as an installer with a licence prompt.
         include:
           - { manifest: arm_stm32, shard: 1, shards: 4 }
@@ -142,6 +142,7 @@ jobs:
           - { manifest: pic_8bit_pic18, shard: 2, shards: 4, toolchain: xc8 }
           - { manifest: pic_8bit_pic18, shard: 3, shards: 4, toolchain: xc8 }
           - { manifest: pic_8bit_pic18, shard: 4, shards: 4, toolchain: xc8 }
+          - { manifest: avr_8bit_avr, shard: 1, shards: 1, toolchain: avr }
     steps:
       - uses: actions/checkout@v7
 
@@ -223,12 +224,19 @@ jobs:
           951886c4987e862dd62e3af9ddcac65fccbcc29e42dff3e50eb1b611a2176a4a PIC18Fxxxx_DFP.1.8.178
           EOP
 
+      - name: Install avr-gcc
+        if: matrix.toolchain == 'avr'
+        run: sudo apt-get install -y gcc-avr avr-libc
+
       - name: Select the compiler
         run: |
           if [ "${{ matrix.toolchain }}" = "xc32" ]; then
             echo "MSDK_CC_ARGS=--cc $RUNNER_TEMP/xc32/bin/xc32-gcc --dfp $RUNNER_TEMP/dfp" >> "$GITHUB_ENV"
           elif [ "${{ matrix.toolchain }}" = "xc8" ]; then
             echo "MSDK_CC_ARGS=--cc $RUNNER_TEMP/xc8/bin/xc8-cc --dfp $RUNNER_TEMP/dfp" >> "$GITHUB_ENV"
+          elif [ "${{ matrix.toolchain }}" = "avr" ]; then
+            # NECTO builds AVR only with mikroC: compare the code its macros select.
+            echo "MSDK_CC_ARGS=--cc avr-gcc --define __MIKROC__ --define __MIKROC_AI__ --define __MIKROC_AI_FOR_AVR__" >> "$GITHUB_ENV"
           else
             echo "MSDK_CC_ARGS=--cc clang --sysroot /usr/lib/arm-none-eabi" >> "$GITHUB_ENV"
           fi
