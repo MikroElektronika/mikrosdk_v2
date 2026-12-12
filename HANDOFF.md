@@ -27,7 +27,7 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, PIC18 | `spike/phase3-pic18` | #904 | `spike/phase3-dspic` | passed |
 | 3: `targets/` layer, AVR | `spike/phase3-avr` | #905 | `spike/phase3-pic18` | passed |
 | 3: `targets/` layer, RISC-V | `spike/phase3-riscv` | #906 | `spike/phase3-avr` | passed |
-| 3: `targets/` layer, RX | `spike/phase3-rx` | not opened yet | `spike/phase3-riscv` | — |
+| 3: `targets/` layer, RX | `spike/phase3-rx` | #907 | `spike/phase3-riscv` | see the PR |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -114,13 +114,13 @@ Done for AVR (committed on `spike/phase3-avr`, PR #905): guards on 16 sources, `
 
 Done for RISC-V (committed on `spike/phase3-riscv`, PR #906): guards on 14 sources, `msdk/manifest/riscv_gigadevice.json` (no redirects needed), GCC or clang in `check_targets.py`; 15 of 15 devices identical with both. Not linked: no RISC-V MikroC.Core on the home PC.
 
-Done for RX (committed on `spike/phase3-rx`): guards on 12 sources, `msdk/manifest/rx_renesas.json` (no redirects needed), rx-elf-gcc in `check_targets.py`, with clang as a stand-in for CI; 132 of 132 devices identical with both. Not linked: no RX MikroC.Core on the home PC. Every architecture is now converted.
+Done for RX (committed on `spike/phase3-rx`, PR #907): guards on 12 sources, `msdk/manifest/rx_renesas.json` (no redirects needed), rx-elf-gcc in `check_targets.py`, with clang as a stand-in for CI; 132 of 132 devices identical with both. Not linked: no RX MikroC.Core on the home PC. Every architecture is now converted.
 
 Not done: the AI-generated STM32 tree (decision 15); the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. RX is in a draft PR (base `spike/phase3-riscv`).
+1. RX is in draft PR #907 (base `spike/phase3-riscv`).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
 3. Then Phase 4: the HAL, DRV and other upper layers.
 4. Items already flagged for Phase 3:
