@@ -2,7 +2,7 @@
 
 Phase 4 converts the layers above `targets/` to the header-configured build, in slices: HAL and DRV first, then platform, API, components, middleware, board support, and the generated files. Third-party libraries are Phase 5.
 
-**Status:** the HAL, DRV, platform, LOG and display layers are converted for every target, and so are the character LCD, GLCD, SD card and SPI Ethernet drivers, and board support. The goal is that, for all 4,742 device + package combinations with a profile, the new build compiles the same sources to the same code as today's CMake build. **That full comparison of all layers together is not finished yet.** What has been compared so far, with no differences left:
+**Status:** the HAL, DRV, platform, LOG and display layers are converted for every target, and so are the character LCD, GLCD, SD card and SPI Ethernet drivers, board support, and the files CMake generates. This was the last slice. The goal is that, for all 4,742 device + package combinations with a profile, the new build compiles the same sources to the same code as today's CMake build. **That full comparison of all layers together is not finished yet.** What has been compared so far, with no differences left:
 
 | Layers | Compared |
 |---|---|
@@ -187,6 +187,43 @@ The path can be absolute, or relative to the project's `config/` folder if NECTO
 21. **Many Nucleo boards leave `shield.h` to the program.** Their `board.h` does not include it. It is found by name in both builds.
 22. **The Explorer 8 kit only works with DIP devices.** Its `board.h` uses the PIM socket when the C macro `_MSDK_MCU_CARD_NAME_` is defined, but that name is only a CMake variable, so the macro is never set. 113 other device pairs on this board stop in both builds. Not changed here.
 
+## Files CMake generates
+
+CMake writes some files into the source tree for the selected MCU. Every one of them now has a fixed counterpart in the new build:
+
+| Generated file | Fixed file | Slice |
+|---|---|---|
+| `flatten_me.h`, dsPIC `hal_ll_core_macros.h` | `msdk/compat/flatten_me.h`, the MCU profile | Phases 1 and 2 |
+| `ips_lvgl_mikrobus.h`, `lcd_controllers.h` | `msdk/compat/ips_lvgl_mikrobus.h`, the fixed header in `middleware/lcd` | earlier Phase 4 slices |
+| `tusb_config.h`, `usb_isr_routines.h` (TinyUSB) | `msdk/compat/` | this one |
+| `usb_isr_routines.c` (TinyUSB) | `msdk/src/usb_isr_routines.c` | this one |
+| `eth_driver.h` (CycloneTCP) | `msdk/compat/eth_driver.h` | this one |
+
+The package files (`*Config.cmake`, the alias headers) have no counterpart, because the new build has no packages.
+
+### What was added
+
+| Item | Where |
+|---|---|
+| Port of the USB and Ethernet rules in CMake: which MCUs have them, TinyUSB's MCU option, the interrupt handler, the MAC driver | `msdk/tools/profile_gen/rules/connectivity.py` |
+| Profile values `MSDK_MCU_HAS_USB`, `MSDK_USB_*`, `MSDK_MCU_HAS_ETH`, `MSDK_ETH_*`; 1,474 profiles changed | `msdk/contract/contract.json`, `msdk/profiles/` |
+| `MSDK_CFG_MCU_CLOCK_MHZ`, set by NECTO, for `SystemCoreClock` | `msdk/README.md` |
+| Check against the files CMake writes, in the `equivalence` CI job | `msdk/tools/profile_gen/check_generated.py`, `cmake_generated.cmake` |
+| 4 config tests (65 in all) | `msdk/tests/config/run_config_tests.py` |
+
+`usb_isr_routines.c` is not in the file lists yet, and there are no USB or Ethernet MAC modules. Both come with TinyUSB and CycloneTCP in Phase 5. Today's CMake build still generates its own files; nothing changed there.
+
+### Verification
+
+- **Against CMake:** for all 2,832 MCU names, the profiles say USB and Ethernet exactly where CMake does (918 with USB, 285 with Ethernet), and the fixed files give the same macros, declarations and source text as the generated ones.
+- **The check notices mistakes.** On a copy of the SDK, each of these made it fail: a wrong interrupt handler, a wrong MAC driver, USB missing on an MCU, a changed TinyUSB setting, a wrong interrupt attribute, and a missing STM32 device name.
+- **Real compilers:** `usb_isr_routines.c` compiles with TinyUSB's own headers for STM32F407 (Clang), PIC32MX795F512L (XC32) and PIC24FJ256GB110 (XC16), and the interrupt handler gets the right name. `usb_hw.h` was an empty stand-in. Nothing was linked or run on hardware.
+- **Converted sources are unaffected:** 29 devices whose profiles changed are still identical in `check_targets.py`. The configuration chain passes for all 4,742 profiles.
+
+### Findings
+
+23. **The STM32 device name is now visible everywhere.** CMake writes a name such as `STM32F103xB` into `tusb_config.h`, so only USB code sees it. A macro cannot build a name, so the profile's legacy section defines it, and every source sees it. Outside TinyUSB only `hw_eth.h` tests such a name, `STM32F107xC`, which CMake defines for it anyway.
+
 ## How to run
 
 ```sh
@@ -196,6 +233,10 @@ python msdk/tests/targets/check_targets.py --manifest <target> --cc <compiler> -
 ```sh
 python msdk/tools/profile_gen/export_displays.py --db <necto_db.db>   # only when the database changes
 python msdk/tools/profile_gen/check_displays.py --cmake <cmake> --cc <clang> --out <scratch>
+```
+
+```sh
+python msdk/tools/profile_gen/check_generated.py --cmake <cmake> --cc <clang> --cflags="--target=arm-none-eabi" --out <scratch>
 ```
 
 ```sh

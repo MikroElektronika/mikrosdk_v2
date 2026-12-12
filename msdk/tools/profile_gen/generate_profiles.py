@@ -43,7 +43,7 @@ PROFILE_VERSION = 1
 sys.path.insert(0, str(HERE))
 from facts import oracle_facts  # noqa: E402
 import rules  # noqa: E402
-from rules import display  # noqa: E402
+from rules import connectivity, display  # noqa: E402
 
 LICENSE = (MSDK / 'include' / 'msdk_defaults.h').read_text(encoding='utf-8').split('/*!', 1)[0]
 
@@ -198,6 +198,12 @@ def derive(dev, con):
             raise ProfileError(f'{name} has two values: {legacy[name]!r} and {value!r}')
         legacy[name] = value
 
+    mcu = cfg['MCU_NAME']
+    usb = connectivity.has_usb(mcu)
+    device_macro = connectivity.usb_device_macro(mcu) if usb else None
+    if device_macro:
+        legacy.setdefault(device_macro, '1')  # CMake writes it into tusb_config.h
+
     dip = re.fullmatch(r'DIP(\d+)', cfg.get('_MSDK_DIP_SOCKET_TYPE_', '').upper())
 
     card = cfg.get('_MSDK_MCU_CARD_NAME_', '')
@@ -210,6 +216,8 @@ def derive(dev, con):
         'fpu': 1 if cfg.get('CORE_NAME') in con.c['fpu_db_cores'] else 0,
         'flash': dev.get('flash', 0), 'ram': dev.get('ram', 0),
         'headers': headers, 'has': has, 'impl': impl, 'subimpl': subimpl,
+        'usb': (connectivity.tusb_mcu(mcu), *connectivity.usb_isr(mcu)) if usb else None,
+        'eth': connectivity.eth_driver(mcu) if connectivity.has_eth(mcu) else None,
         'legacy': legacy, 'skipped': skipped, 'core_macros': f['core_macros'],
         'sdk_dirs': (f['arch'], f['vendor']),
     }
@@ -263,6 +271,19 @@ def render(dev, p, stem):
     o.append('\n/* Peripheral availability */\n')
     for mod, v in p['has'].items():
         o.append(value(f'MSDK_MCU_HAS_{mod}', num(v)))
+    if p['usb']:
+        tusb_mcu, isr, attribute = p['usb']
+        o.append('\n/* USB device port (TinyUSB) */\n')
+        o.append(value('MSDK_MCU_HAS_USB', num(1)))
+        o.append(value('MSDK_USB_TUSB_MCU', tusb_mcu))
+        o.append(value('MSDK_USB_ISR', isr))
+        if attribute:
+            o.append(value('MSDK_USB_ISR_ATTRIBUTE', attribute))
+    if p['eth']:
+        o.append('\n/* Ethernet MAC (CycloneTCP) */\n')
+        o.append(value('MSDK_MCU_HAS_ETH', num(1)))
+        o.append(value('MSDK_ETH_DRIVER', f"{p['eth']}EthDriver"))
+        o.append(value('MSDK_ETH_DRIVER_HEADER', f'"{connectivity.MAC_DRIVER_DIR}/{p["eth"]}_eth_driver.h"'))
     o.append('\n/* Default ADC resolution of the HAL and DRV layers (bits) */\n')
     o.append(value('MSDK_MCU_ADC_RESOLUTION', num(p['adc_resolution'])))
     o.append('\n/* Implementation variants (folders implementation_N / subimplementation_M) */\n')

@@ -124,6 +124,17 @@
 #define MSDK_MCU_HAS_RTC (1)
 #endif
 
+/* USB device port (TinyUSB) */
+#ifndef MSDK_MCU_HAS_USB
+#define MSDK_MCU_HAS_USB (1)
+#endif
+#ifndef MSDK_USB_TUSB_MCU
+#define MSDK_USB_TUSB_MCU OPT_MCU_STM32F1
+#endif
+#ifndef MSDK_USB_ISR
+#define MSDK_USB_ISR USB_LP_CAN1_RX0_IRQHandler
+#endif
+
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION
 #define MSDK_MCU_ADC_RESOLUTION (12)
@@ -188,6 +199,7 @@
 /* above are left out. Removed when the targets are converted.              */
 /* ------------------------------------------------------------------------ */
 #define HAL_LL_ADC_RESOLUTION_CMAKE HAL_LL_ADC_RESOLUTION_12_BIT
+#define STM32F103xF 1
 #define STM32F103xx 1
 #define STM32F10x 1
 #define STM32F1xx 1

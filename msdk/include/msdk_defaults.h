@@ -631,6 +631,14 @@
 #ifndef MSDK_MCU_CARD_NO_TFT
 #define MSDK_MCU_CARD_NO_TFT (0)
 #endif
+/* 1: the MCU has a USB device port TinyUSB supports (check_usb_components() in cmake/usbUtils.cmake). The profile then also sets MSDK_USB_TUSB_MCU and MSDK_USB_ISR, and MSDK_USB_ISR_ATTRIBUTE where the compiler needs one. */
+#ifndef MSDK_MCU_HAS_USB
+#define MSDK_MCU_HAS_USB (0)
+#endif
+/* 1: the MCU has an Ethernet MAC CycloneTCP supports (check_eth_components() in cmake/ethUtils.cmake). The profile then also sets MSDK_ETH_DRIVER and MSDK_ETH_DRIVER_HEADER. */
+#ifndef MSDK_MCU_HAS_ETH
+#define MSDK_MCU_HAS_ETH (0)
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Board values: the board header (MSDK_CFG_BOARD_HEADER) sets the ones that apply. */

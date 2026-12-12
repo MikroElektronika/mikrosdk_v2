@@ -124,6 +124,20 @@
 #define MSDK_MCU_HAS_RTC (0)
 #endif
 
+/* USB device port (TinyUSB) */
+#ifndef MSDK_MCU_HAS_USB
+#define MSDK_MCU_HAS_USB (1)
+#endif
+#ifndef MSDK_USB_TUSB_MCU
+#define MSDK_USB_TUSB_MCU OPT_MCU_PIC24
+#endif
+#ifndef MSDK_USB_ISR
+#define MSDK_USB_ISR _USB1Interrupt
+#endif
+#ifndef MSDK_USB_ISR_ATTRIBUTE
+#define MSDK_USB_ISR_ATTRIBUTE __attribute__((interrupt, auto_psv))
+#endif
+
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION
 #define MSDK_MCU_ADC_RESOLUTION (12)

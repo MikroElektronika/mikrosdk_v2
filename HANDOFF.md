@@ -39,6 +39,7 @@ The older branches were based on `master`, which has 433 board files that the 2.
 | 4: display stack | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: LCD, GLCD, SD card, SPI Ethernet | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: board support | only on `feature/header-config-2.21.2` | none | — | — |
+| 4: generated files | only on `feature/header-config-2.21.2` | none | — | — |
 
 
 ## Machine-specific paths (home PC values; adjust)
@@ -141,7 +142,9 @@ Fourth slice, LCD, GLCD, SD card and SPI Ethernet drivers: done. The file system
 
 Fifth slice, board support: done. Custom boards use `msdk/boards/CUSTOM_BOARD.h`.
 
-Still to do: the files CMake generates (they become static headers).
+Sixth slice, the files CMake generates: done. The USB and Ethernet files take their values from the MCU profile.
+
+All Phase 4 slices are done. What is left of Phase 4 is the full device comparison below.
 
 ## Full device comparison (to do)
 
@@ -197,7 +200,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. The last Phase 4 slice: the files CMake still generates become static headers.
+3. Phase 5, third-party code: FatFs, `hw_usb` with TinyUSB, `hw_eth` with CycloneTCP, and LVGL. They become optional groups in the file lists (decision 1).
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -217,12 +220,12 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 - **Float conversion (Phase 4 finding 8, 2026-12-12):** the IEEE variant whenever the compiler is not mikroC, in both builds.
 - **Display drivers on PIC18 with XC8 (Phase 4 finding 13, 2026-12-12):** define `Hi`, `Lo`, `min` and `max` for XC8 too, in both builds.
 - **10. Generic board fallback (2026-12-12):** none. A card or DIP board with no matching device stops with `#error`, so a wrong board never gives wrong pins unnoticed.
+- **1. Third-party libraries (2026-12-12):** optional groups in the file list (LVGL, TinyUSB, CycloneTCP, FatFs). NECTO adds a group when its `MSDK_CFG_USE_*` is on. The third-party sources stay unmodified.
 
 ### Waiting for you
 
 #### From the analysis report (section 7)
 
-1. **Third-party libraries** (LVGL, TinyUSB, CycloneTCP, FatFs): optional groups in the file list that NECTO adds when `MSDK_CFG_USE_*` is on (recommended), or a guarded wrapper `.c` per library. *Placeholder: none yet; needed by Phase 5.*
 5. **FLATTEN_ME:** keep as `MSDK_CFG_FLATTEN_LEVEL`, or remove in this major release. *Placeholder: kept.*
 6. **mikroC fallback:** if mikroC can't do computed `#include`, NECTO adds the single per-MCU folder to the include path instead. Acceptable for the mikroC iteration?
 

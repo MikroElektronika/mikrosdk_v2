@@ -127,6 +127,17 @@
 #define MSDK_MCU_HAS_RTC (0)
 #endif
 
+/* Ethernet MAC (CycloneTCP) */
+#ifndef MSDK_MCU_HAS_ETH
+#define MSDK_MCU_HAS_ETH (1)
+#endif
+#ifndef MSDK_ETH_DRIVER
+#define MSDK_ETH_DRIVER mkv5xEthDriver
+#endif
+#ifndef MSDK_ETH_DRIVER_HEADER
+#define MSDK_ETH_DRIVER_HEADER "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/mkv5x_eth_driver.h"
+#endif
+
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION
 #define MSDK_MCU_ADC_RESOLUTION (12)

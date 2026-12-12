@@ -17,10 +17,11 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `include/msdk_config_check.h` | `#error` on invalid, inconsistent or unsupported configuration. *Generated.* |
 | `include/msdk_compiler.h` | `MSDK_COMPILER_*` identification, `MSDK_WEAK`, `MSDK_NOP()`. |
 | `include/msdk_legacy_map.h` | **Transitional.** Maps `MSDK_*` to the macro names today's sources test. *Generated.* |
-| `compat/` | Redirect headers that replace the per-MCU and board include folders (`mcu_definitions.h`, `board.h`, `mcu_card.h`, `shield.h`, ...), the headers CMake picks by display or option (`tp.h`, `lvgl_common.h`, `log.h`), and the generated `flatten_me.h` and `ips_lvgl_mikrobus.h`. Only on the new build's include path. |
+| `compat/` | Redirect headers that replace the per-MCU and board include folders (`mcu_definitions.h`, `board.h`, `mcu_card.h`, `shield.h`, ...), the headers CMake picks by display or option (`tp.h`, `lvgl_common.h`, `log.h`), and fixed versions of the files CMake generates (`flatten_me.h`, `ips_lvgl_mikrobus.h`, `tusb_config.h`, `usb_isr_routines.h`, `eth_driver.h`). Only on the new build's include path. |
+| `src/usb_isr_routines.c` | Default USB interrupt handler, a fixed version of the file CMake generates. Not in the file lists until Phase 5. |
 | `profiles/<arch>/<vendor>/<uid>_<pins><package>[_<core>].h` | MCU profiles, one per device + package (+ core). *Generated.* `profiles/index.json` maps each device to its profile. |
 | `boards/<board uid>.h` | Board headers, one per board. *Generated.* `boards/index.json` maps each board uid to its header. `boards/CUSTOM_BOARD.h` is for boards made with NECTO's custom board tool. |
-| `tools/profile_gen/` | Profile and board generators, the Python port of the CMake rules, and the CMake oracle that proves the port (see `PHASE2_RESULTS.md`). `displays.json` holds every display and the boards it fits; `check_displays.py` compares the display settings with CMake (see `PHASE4_RESULTS.md`). |
+| `tools/profile_gen/` | Profile and board generators, the Python port of the CMake rules, and the CMake oracle that proves the port (see `PHASE2_RESULTS.md`). `displays.json` holds every display and the boards it fits; `check_displays.py` compares the display settings with CMake, `check_generated.py` the USB and Ethernet files (see `PHASE4_RESULTS.md`). |
 | `manifest/<target>.json` | Fixed list of SDK include folders and sources per HAL_LL target. |
 | `manifest/schema.json` | JSON Schema of the manifest format. |
 | `tools/gen_contract.py` | Writes the generated headers from the contract; `--check` fails if one is out of date. |
@@ -100,6 +101,7 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 |---|---|---|---|
 | `MSDK_CFG_MCU_PROFILE` | yes | `"msdk/profiles/..."` from `msdk/profiles/index.json` | `Devices.uid` + package uid (+ core) |
 | `MSDK_CFG_BOARD_HEADER` | if a board is selected | `"msdk/boards/<board uid>.h"` from `msdk/boards/index.json` | `Boards.uid` |
+| `MSDK_CFG_MCU_CLOCK_MHZ` | when the default USB interrupt handler is used | MCU clock in MHz, a plain number | `OSC` |
 | `MSDK_CFG_CUSTOM_BOARD_HEADER` | for boards made with the custom board tool, with `MSDK_CFG_BOARD_HEADER` set to `"msdk/boards/CUSTOM_BOARD.h"` | path of the board's own `board.h`: absolute, or relative to `config/` | `<application data>/custom_board/<name>/` (today `__MSDK_CUSTOM_BOARD_INCLUDES__`) |
 | `MSDK_CFG_SHIELD_HEADER` | for shield boards without a shield in the database | `"bsp/board/include/shields/<shield>/shield.h"` | the shield selection (`_MSDK_SHIELD_`) |
 | `MSDK_CFG_USE_<MODULE>` | no (default `0`) | `0`/`1` | Library Manager selection |
@@ -190,6 +192,8 @@ The trace needs linker options, which headers cannot set. When `TRACE` is on, NE
 | `MSDK_MCU_DIP_SOCKET` | DIP socket pin count on DIP-socket boards, `0` = none |
 | `MSDK_MCU_ADC_RESOLUTION` | default ADC resolution of the HAL and DRV layers in bits: `10` or `12`, `0` = not set (replaces `set_resolution()`) |
 | `MSDK_MCU_CARD_TFT_BUS`, `MSDK_MCU_CARD_NO_TFT` | how the MCU card wires the TFT connector: bus width `8` or `16`; `1` = the card has no TFT pins |
+| `MSDK_MCU_HAS_USB`; with it `MSDK_USB_TUSB_MCU`, `MSDK_USB_ISR`, `MSDK_USB_ISR_ATTRIBUTE` | `0`/`1`: USB device port; TinyUSB's MCU option, the interrupt handler's name, and its attribute where the compiler needs one |
+| `MSDK_MCU_HAS_ETH`; with it `MSDK_ETH_DRIVER`, `MSDK_ETH_DRIVER_HEADER` | `0`/`1`: Ethernet MAC; CycloneTCP's driver and its header |
 
 The board header only holds selection values: `MSDK_BOARD_HAS_MCU_CARD`, `_DIP_SOCKET`, `_PIM_SOCKET`, `_SHIELD`, `_MIKROBUS`, the paths of the board's headers, how the board wires displays (`MSDK_BOARD_TFT7_BUS`, `_TFT8_BUS`, `_TP_WIRING`), and the MCU card and DIP socket picked from the profile values above. `msdk_config.h` includes it, so every SDK source sees it. The pin names come from the board's own `board.h`, which `mikrosdk.h` includes at its end (it needs the HAL).
 
@@ -208,7 +212,7 @@ The board header only holds selection values: `MSDK_BOARD_HAS_MCU_CARD`, `_DIP_S
 - Paths are relative to the SDK root and use forward slashes.
 - `include_dirs` order matters: `msdk/compat` and the vendor `msdk_compat` folders come before any folder that may hold a file of the same name.
 - `"."` (the SDK root) must be present so the computed includes resolve.
-- The manifest has no conditions. Planned for a later version: optional `groups` for third-party libraries (LVGL, TinyUSB, CycloneTCP, FatFs) that NECTO adds only when the matching `MSDK_CFG_USE_*` is on.
+- The manifest has no conditions. Phase 5 adds optional `groups` for third-party libraries (LVGL, TinyUSB, CycloneTCP, FatFs) that NECTO adds only when the matching `MSDK_CFG_USE_*` is on.
 
 - **Check before a commit:** run `python msdk/tools/check_manifests.py`.
 
@@ -263,7 +267,7 @@ The `equivalence` job also runs the CMake oracle and compares it with the Python
 
 - **`include/msdk_legacy_map.h`** defines `code`, vendor and core names (`RENESAS`/`renesas`, `__cortex_m33__`), `MACRO_USAGE_*`, the board's `MikroSDKDriver*` names and `DRV_TO_HAL` from the new configuration, as the CMake `-D` flags did.
 - **The profile's "legacy" section** defines every other `-D` definition the CMake build passes to the HAL_LL libraries (MCU and family names such as `R7FA4M2AD3CFP`, `RA4M2`, variant macros, and the dsPIC core macros).
-- **`tools/profile_gen/` oracle scripts** (`cmake_oracle.cmake`, `oracle.py`, `board_oracle.py`, `check_rules.py`, `check_boards.py`, `check_displays.py`) exist only to prove the port against the CMake build.
+- **`tools/profile_gen/` oracle scripts** (`cmake_oracle.cmake`, `oracle.py`, `board_oracle.py`, `check_rules.py`, `check_boards.py`, `check_displays.py`, `check_generated.py`, `cmake_generated.cmake`) exist only to prove the port against the CMake build.
 - **`tests/config/check_board_contents.py`** and **`tests/targets/`** compare converted targets with the CMake build.
 - **`MSDK_LEGACY_CMAKE_BUILD`** stays until the CMake build of the SDK is deleted.
 

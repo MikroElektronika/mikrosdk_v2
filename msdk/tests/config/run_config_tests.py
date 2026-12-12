@@ -29,6 +29,8 @@ import tempfile
 SDK_ROOT = pathlib.Path(__file__).resolve().parents[3]
 RA4M2 = '"msdk/profiles/arm/renesas/R7FA4M2AD3CFP_100LQFP.h"'
 
+STM32F4 = '"msdk/profiles/arm/stm32/STM32F407ZG_144LQFP.h"'
+
 
 def necto(*lines, profile=RA4M2):
     """A msdk_necto_config.h the way NECTO writes it: every value in #ifndef."""
@@ -259,6 +261,24 @@ CASES = [
     dict(name='shield_board_without_shield_fails',
          necto=necto('MSDK_CFG_BOARD_HEADER "msdk/boards/MIKROMEDIA_3_FOR_KINETIS_CAPACITIVE.h"'),
          error='set MSDK_CFG_SHIELD_HEADER'),
+    # ---------------------------------------------------------------- USB and Ethernet files
+    dict(name='usb_config_from_profile',
+         necto=necto(profile=STM32F4),
+         extra_includes=['tusb_config.h'],
+         expect=['MSDK_MCU_HAS_USB == 1', 'defined(CFG_TUSB_MCU)', 'CFG_TUD_ENABLED == 1', 'defined(__HAS_DEVICE__)']),
+    dict(name='user_beats_usb_config',
+         user=user('CFG_TUD_CDC_RX_BUFSIZE (256)', '__USE_MIKROE_ISR__ (0)'),
+         necto=necto(profile=STM32F4),
+         extra_includes=['tusb_config.h'],
+         expect=['CFG_TUD_CDC_RX_BUFSIZE == 256', '__USE_MIKROE_ISR__ == 0']),
+    dict(name='usb_config_without_usb_fails',
+         necto=necto(),
+         extra_includes=['tusb_config.h'],
+         error='has no USB device port'),
+    dict(name='eth_driver_without_ethernet_fails',
+         necto=necto(),
+         extra_includes=['eth_driver.h'],
+         error='no supported Ethernet MAC'),
     # ---------------------------------------------------------------- display
     dict(name='no_display_by_default',
          necto=necto('MSDK_CFG_USE_GL (1)'),

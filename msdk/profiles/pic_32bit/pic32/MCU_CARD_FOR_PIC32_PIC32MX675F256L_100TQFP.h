@@ -132,6 +132,31 @@
 #define MSDK_MCU_HAS_RTC (1)
 #endif
 
+/* USB device port (TinyUSB) */
+#ifndef MSDK_MCU_HAS_USB
+#define MSDK_MCU_HAS_USB (1)
+#endif
+#ifndef MSDK_USB_TUSB_MCU
+#define MSDK_USB_TUSB_MCU OPT_MCU_PIC32MX
+#endif
+#ifndef MSDK_USB_ISR
+#define MSDK_USB_ISR USB_IRQn_handler
+#endif
+#ifndef MSDK_USB_ISR_ATTRIBUTE
+#define MSDK_USB_ISR_ATTRIBUTE __attribute__((interrupt(IPL5AUTO), vector(_USB_1_VECTOR)))
+#endif
+
+/* Ethernet MAC (CycloneTCP) */
+#ifndef MSDK_MCU_HAS_ETH
+#define MSDK_MCU_HAS_ETH (1)
+#endif
+#ifndef MSDK_ETH_DRIVER
+#define MSDK_ETH_DRIVER pic32mxEthDriver
+#endif
+#ifndef MSDK_ETH_DRIVER_HEADER
+#define MSDK_ETH_DRIVER_HEADER "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/pic32mx_eth_driver.h"
+#endif
+
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION
 #define MSDK_MCU_ADC_RESOLUTION (10)

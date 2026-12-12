@@ -172,7 +172,11 @@
         { "name": "MSDK_MCU_CARD_TFT_BUS", "default": 16, "values": [8, 16],
           "doc": "Data bus width of the TFT board connector on the device's MCU card (components/tft8/lib/CMakeLists.txt). Used where the board does not set it." },
         { "name": "MSDK_MCU_CARD_NO_TFT", "default": 0, "values": [0, 1],
-          "doc": "1: the device's MCU card has no EasyTFT connector pins (CMakeLists.txt leaves the TFT modules out)." }
+          "doc": "1: the device's MCU card has no EasyTFT connector pins (CMakeLists.txt leaves the TFT modules out)." },
+        { "name": "MSDK_MCU_HAS_USB", "default": 0, "values": [0, 1],
+          "doc": "1: the MCU has a USB device port TinyUSB supports (check_usb_components() in cmake/usbUtils.cmake). The profile then also sets MSDK_USB_TUSB_MCU and MSDK_USB_ISR, and MSDK_USB_ISR_ATTRIBUTE where the compiler needs one." },
+        { "name": "MSDK_MCU_HAS_ETH", "default": 0, "values": [0, 1],
+          "doc": "1: the MCU has an Ethernet MAC CycloneTCP supports (check_eth_components() in cmake/ethUtils.cmake). The profile then also sets MSDK_ETH_DRIVER and MSDK_ETH_DRIVER_HEADER." }
     ],
     "board_values": [
         { "name": "MSDK_BOARD_TFT7_BUS", "default": 16, "values": [8, 16],

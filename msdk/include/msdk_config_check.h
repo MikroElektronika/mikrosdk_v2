@@ -355,6 +355,12 @@
 #if ((MSDK_MCU_CARD_NO_TFT != 0) && (MSDK_MCU_CARD_NO_TFT != 1))
 #error "MSDK_MCU_CARD_NO_TFT must be 0 or 1."
 #endif
+#if ((MSDK_MCU_HAS_USB != 0) && (MSDK_MCU_HAS_USB != 1))
+#error "MSDK_MCU_HAS_USB must be 0 or 1."
+#endif
+#if ((MSDK_MCU_HAS_ETH != 0) && (MSDK_MCU_HAS_ETH != 1))
+#error "MSDK_MCU_HAS_ETH must be 0 or 1."
+#endif
 #if ((MSDK_BOARD_TFT7_BUS != 8) && (MSDK_BOARD_TFT7_BUS != 16))
 #error "MSDK_BOARD_TFT7_BUS must be 8 or 16."
 #endif

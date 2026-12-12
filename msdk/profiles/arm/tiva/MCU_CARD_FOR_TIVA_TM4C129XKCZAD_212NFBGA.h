@@ -124,6 +124,28 @@
 #define MSDK_MCU_HAS_RTC (1)
 #endif
 
+/* USB device port (TinyUSB) */
+#ifndef MSDK_MCU_HAS_USB
+#define MSDK_MCU_HAS_USB (1)
+#endif
+#ifndef MSDK_USB_TUSB_MCU
+#define MSDK_USB_TUSB_MCU OPT_MCU_TM4C129
+#endif
+#ifndef MSDK_USB_ISR
+#define MSDK_USB_ISR USB0_IRQHandler
+#endif
+
+/* Ethernet MAC (CycloneTCP) */
+#ifndef MSDK_MCU_HAS_ETH
+#define MSDK_MCU_HAS_ETH (1)
+#endif
+#ifndef MSDK_ETH_DRIVER
+#define MSDK_ETH_DRIVER tm4c129EthDriver
+#endif
+#ifndef MSDK_ETH_DRIVER_HEADER
+#define MSDK_ETH_DRIVER_HEADER "thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/drivers/mac/tm4c129_eth_driver.h"
+#endif
+
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION
 #define MSDK_MCU_ADC_RESOLUTION (12)

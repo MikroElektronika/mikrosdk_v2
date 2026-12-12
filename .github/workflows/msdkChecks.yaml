@@ -21,6 +21,9 @@ on:
       - '**.h'
       - 'cmake/utils.cmake'
       - 'cmake/dsPicUtils.cmake'
+      - 'cmake/usbUtils.cmake'
+      - 'cmake/ethUtils.cmake'
+      - 'cmake/*.cmake.in'
       - '**/CMakeLists.txt'
       - '**/board.cmake'
       - '.github/workflows/msdkChecks.yaml'
@@ -33,6 +36,9 @@ on:
       - '**.h'
       - 'cmake/utils.cmake'
       - 'cmake/dsPicUtils.cmake'
+      - 'cmake/usbUtils.cmake'
+      - 'cmake/ethUtils.cmake'
+      - 'cmake/*.cmake.in'
       - '**/CMakeLists.txt'
       - '**/board.cmake'
       - '.github/workflows/msdkChecks.yaml'
@@ -113,6 +119,9 @@ jobs:
 
       - name: Headers give CMake's display settings for every board + MCU card
         run: python msdk/tools/profile_gen/check_displays.py --cmake cmake --cc gcc --out "$RUNNER_TEMP/displays"
+
+      - name: Fixed USB and Ethernet files equal the ones CMake generates
+        run: python msdk/tools/profile_gen/check_generated.py --cmake cmake --cc gcc --out "$RUNNER_TEMP/generated"
 
       - name: Board headers give a program the contents CMake gives it, for every board + device pair
         run: python msdk/tests/config/check_board_contents.py --cc gcc

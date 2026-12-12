@@ -19,6 +19,7 @@ flatten_me.h
 eth_driver.h
 # Static replacement used by the header-configured build: tracked.
 !msdk/compat/flatten_me.h
+!msdk/compat/eth_driver.h
 .venv
 service-account.json
 .mikrobus
