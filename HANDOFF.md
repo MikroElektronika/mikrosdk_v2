@@ -24,7 +24,7 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, ADI | `spike/phase3-adi` | #901 | `spike/phase3-nuvoton` | see the PR |
 | 3: `targets/` layer, PIC32 | `spike/phase3-pic32` | #902 | `spike/phase3-adi` | passed |
 | 3: `targets/` layer, dsPIC/PIC24 | `spike/phase3-dspic` | #903 | `spike/phase3-pic32` | passed |
-| 3: `targets/` layer, PIC18 | `spike/phase3-pic18` | not opened yet | `spike/phase3-dspic` | — |
+| 3: `targets/` layer, PIC18 | `spike/phase3-pic18` | #904 | `spike/phase3-dspic` | see the PR |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -102,13 +102,13 @@ Done for PIC32 (committed on `spike/phase3-pic32`, PR #902): guards on 17 source
 
 Done for dsPIC/PIC24 (committed on `spike/phase3-dspic`, PR #903): guards on 13 sources, `msdk/manifest/pic_16bit_dspic.json`, a redirect for the generated `hal_ll_core_macros.h`, XC16 in `check_targets.py`; 921 of 921 devices identical after fixing the ADC register layout on 15 PIC24FJ GB606/GB610 profiles (finding 14, decided: fix it); a GPIO + UART project links with XC16 and the real MikroC.Core. Not in CI (decided): run the check locally.
 
-Done for PIC18 (`spike/phase3-pic18`): guards on 28 sources, `msdk/manifest/pic_8bit_pic18.json` (no redirects needed), XC8 in `check_targets.py`; 717 of 717 devices identical; a GPIO + UART project links with XC8 v2.46 and the real MikroC.Core. CI uses XC8 v4.00 with Microchip's device packs. Finding 15: the SDK's PIC18 code needs pointer casts before it can move to XC8 v4.
+Done for PIC18 (committed on `spike/phase3-pic18`, PR #904): guards on 28 sources, `msdk/manifest/pic_8bit_pic18.json` (no redirects needed), XC8 in `check_targets.py`; 717 of 717 devices identical; a GPIO + UART project links with XC8 v2.46 and the real MikroC.Core. CI uses XC8 v4.00 with Microchip's device packs. Finding 15: the SDK's PIC18 code needs pointer casts before it can move to XC8 v4.
 
 Not done: AVR, RISC-V, RX; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. PIC18 is in a draft PR (base `spike/phase3-dspic`); check its first CI run with XC8 v4.00.
+1. PIC18 is in draft PR #904 (base `spike/phase3-dspic`); check its first CI run with XC8 v4.00.
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
 3. Next architectures, in order: AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
 4. Items already flagged for Phase 3:
