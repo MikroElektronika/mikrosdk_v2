@@ -168,10 +168,26 @@ jobs:
           tar -xJf "$RUNNER_TEMP/xc32.tar.xz" -C "$RUNNER_TEMP/xc32" --strip-components=1
           rm "$RUNNER_TEMP/xc32.tar.xz"
 
+      # XC32 v5 and newer have no PIC32MX/MZ device files: they come in Microchip's
+      # Device Family Packs (Apache 2.0). An .atpack is a zip file.
+      - name: Download PIC32 device packs
+        if: matrix.toolchain == 'xc32'
+        run: |
+          mkdir -p "$RUNNER_TEMP/dfp"
+          while read -r sum pack; do
+            curl -fsSL -o "$RUNNER_TEMP/pack.zip" "https://packs.download.microchip.com/Microchip.$pack.atpack"
+            echo "$sum  $RUNNER_TEMP/pack.zip" | sha256sum -c -
+            python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2], [n for n in z.namelist() if n.startswith('xc32/')])" "$RUNNER_TEMP/pack.zip" "$RUNNER_TEMP/dfp/$pack"
+          done <<'EOP'
+          bf7e8ad4b707efb98eb3b142954405e4dc389af3fc73c67ec05e817a0ae79d04 PIC32MX_DFP.1.7.380
+          c91deeb7f0bcecbe0b37eed3f67220265097103f3f2da0a183944270ba8f5b67 PIC32MZ-EC_DFP.1.6.159
+          cc6d6601edf60f956390a94112acb1dbcb8dd5e9c8da720f091548528ac851ae PIC32MZ-EF_DFP.1.6.179
+          EOP
+
       - name: Select the compiler
         run: |
           if [ "${{ matrix.toolchain }}" = "xc32" ]; then
-            echo "MSDK_CC_ARGS=--cc $RUNNER_TEMP/xc32/bin/xc32-gcc" >> "$GITHUB_ENV"
+            echo "MSDK_CC_ARGS=--cc $RUNNER_TEMP/xc32/bin/xc32-gcc --dfp $RUNNER_TEMP/dfp" >> "$GITHUB_ENV"
           else
             echo "MSDK_CC_ARGS=--cc clang --sysroot /usr/lib/arm-none-eabi" >> "$GITHUB_ENV"
           fi
