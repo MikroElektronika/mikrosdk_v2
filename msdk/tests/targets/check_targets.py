@@ -28,7 +28,8 @@ comparison is about what the SDK selects, not about the core package.
 The compiler depends on the architecture (TOOLCHAINS below): clang with the
 ARM backend for arm_* manifests, Microchip XC32 for pic_32bit_*, Microchip
 XC16 for pic_16bit_*, Microchip XC8 for pic_8bit_*, avr-gcc for avr_8bit_*
-(NECTO builds AVR only with mikroC: --define also compares its #if branches).
+(NECTO builds AVR only with mikroC: --define also compares its #if branches),
+GCC or clang for riscv_*.
 
 Usage:
     python msdk/tests/targets/check_targets.py --manifest arm_stm32 \\
@@ -37,6 +38,7 @@ Usage:
     python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc PATH/xc32-gcc [--dfp DIR] ...
     python msdk/tests/targets/check_targets.py --manifest pic_8bit_pic18 --cc PATH/xc8-cc [--dfp DIR] ...
     python msdk/tests/targets/check_targets.py --manifest avr_8bit_avr --cc PATH/avr-gcc [--define NAME ...] ...
+    python msdk/tests/targets/check_targets.py --manifest riscv_gigadevice --cc PATH/riscv32-unknown-elf-gcc ...
 Exit code 1 if any device differs. With --out, differences are written there.
 
 TRANSITIONAL: deleted together with the CMake build.
@@ -77,6 +79,7 @@ TOOLCHAINS = {
     'pic_8bit_': ('toolchain-xc8.cmake', lambda core, mcu: mcu[3:]),  # PIC18F47K42 -> 18F47K42
     # NECTO builds AVR only with mikroC; avr-gcc stands in for it here.
     'avr_8bit_': ('toolchain-gcc-avr.cmake', lambda core, mcu: {'AVR_GT64K': 'avr51', 'AVR_LTE64K': 'avr5'}[core]),
+    'riscv_': ('toolchain-riscv.cmake', lambda core, mcu: 'rv32imac'),  # GD32VF103 (Bumblebee)
     # dsPIC33EP512MU810 -> 33EP512MU810, PIC24FJ256GB110 -> 24FJ256GB110
     'pic_16bit_': ('toolchain-xc16.cmake', lambda core, mcu: mcu[5:] if mcu.startswith('dsPIC') else mcu[3:]),
 }
@@ -118,6 +121,10 @@ STUB_HEADERS = {
     'core_header.h': '#define FOSC_KHZ_VALUE (100000)\n',
     'delays.h': '',
     'mcu.h': '',
+    # GD32VF: clock values.
+    'rcu_typedef.h': '#include <stdint.h>\n'
+                     'typedef struct { uint32_t rcu_clocks_ahb, rcu_clocks_apb1, rcu_clocks_apb2; } rcu_clocks_t;\n'
+                     'void system_rcu_get_clocks(rcu_clocks_t *clocks);\n',
 }
 
 
@@ -341,10 +348,10 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--manifest', required=True, help='manifest name, e.g. arm_stm32')
-    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, xc32-gcc for PIC32, xc16-gcc for dsPIC/PIC24, xc8-cc for PIC18 or avr-gcc for AVR')
+    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, xc32-gcc for PIC32, xc16-gcc for dsPIC/PIC24, xc8-cc for PIC18, avr-gcc for AVR, RISC-V GCC or clang for RISC-V')
     parser.add_argument('--cmake', default='cmake')
     parser.add_argument('--ninja', default='ninja')
-    parser.add_argument('--sysroot', help='arm-none-eabi C library headers, if clang does not find them')
+    parser.add_argument('--sysroot', help='C library headers for the target (arm-none-eabi, RISC-V), if clang does not find them')
     parser.add_argument('--dfp', help='folder with unpacked Microchip device packs (XC32 v5, XC8 v4 and newer)')
     parser.add_argument('--define', action='append', default=[], metavar='NAME[=VALUE]',
                         help='define a macro in both builds, e.g. to compare code for a compiler this check cannot run')

@@ -41,6 +41,9 @@
  * @brief RTC HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_GIGADEVICE == 1) && (MSDK_CFG_USE_RTC == 1) && (MSDK_IMPL_RTC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_rtc.h"
 #include "delays.h"
 
@@ -296,3 +299,4 @@ void hal_ll_rtc_system_reset() {
     write_reg( registers.fwdgt_ctl, LOCK_FWDGT_WRITE_PROTECTION );
     write_reg( registers.fwdgt_ctl, START_FWDGT );
 }
+#endif /* MSDK_SOURCE_GUARD */
