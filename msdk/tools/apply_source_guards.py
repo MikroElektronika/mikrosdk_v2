@@ -40,6 +40,7 @@ TOSHIBA = '(MSDK_MCU_VENDOR_TOSHIBA == 1)'
 NUVOTON = '(MSDK_MCU_VENDOR_NUVOTON == 1)'
 ADI = '(MSDK_MCU_VENDOR_ADI == 1)'
 PIC32 = '(MSDK_MCU_VENDOR_PIC32 == 1)'
+DSPIC = '(MSDK_MCU_VENDOR_DSPIC == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -259,6 +260,28 @@ GUARDS = {
     **impl_guards(PIC32, 'RTC', 'RTC', 'targets/pic_32bit/mikroe/pic32/src/rtc/implementation_{}/hal_ll_rtc.c', 1),
     'targets/pic_32bit/mikroe/pic32/src/one_wire/hal_ll_one_wire.c':
         PIC32 + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # dsPIC/PIC24 core layer (core/src/hal_ll_core.c is not compiled by CMake either).
+    'targets/pic_16bit/mikroe/core/src/implementation_1/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_PIC16 == 1) && (MSDK_IMPL_CORE == 1)',
+    'targets/pic_16bit/mikroe/core/src/implementation_2/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_PIC16 == 1) && (MSDK_IMPL_CORE == 2)',
+
+    # dsPIC/PIC24 low level. GPIO and PPS (pin muxing) follow the vendor.
+    **impl_guards(DSPIC, 'GPIO', None, 'targets/pic_16bit/mikroe/dspic/src/gpio/implementation_{}/hal_ll_gpio.c', 1),
+    'targets/pic_16bit/mikroe/dspic/src/gpio/implementation_1/subimplementation_1/hal_ll_gpio_port.c':
+        DSPIC + ' && (MSDK_IMPL_GPIO == 1) && (MSDK_SUBIMPL_GPIO == 1)',
+    'targets/pic_16bit/mikroe/dspic/src/pps/hal_ll_pps.c':
+        DSPIC,
+    **impl_guards(DSPIC, 'PPS', None, 'targets/pic_16bit/mikroe/dspic/src/pps/implementation_{}/hal_ll_pps_port.c', 1),
+    **impl_guards(DSPIC, 'UART', 'UART', 'targets/pic_16bit/mikroe/dspic/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(DSPIC, 'I2C', 'I2C', 'targets/pic_16bit/mikroe/dspic/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(DSPIC, 'SPI', 'SPI', 'targets/pic_16bit/mikroe/dspic/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(DSPIC, 'PWM', 'PWM', 'targets/pic_16bit/mikroe/dspic/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(DSPIC, 'ADC', 'ADC', 'targets/pic_16bit/mikroe/dspic/src/adc/implementation_{}/hal_ll_adc.c', 1),
+    **impl_guards(DSPIC, 'CAN', 'CAN', 'targets/pic_16bit/mikroe/dspic/src/can/implementation_{}/hal_ll_can.c', 1),
+    'targets/pic_16bit/mikroe/dspic/src/one_wire/hal_ll_one_wire.c':
+        DSPIC + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',

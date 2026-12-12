@@ -41,6 +41,9 @@
  * @brief Low level HAL GPIO ported source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_DSPIC == 1) && (MSDK_IMPL_GPIO == 1) && (MSDK_SUBIMPL_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio_port.h"
 #include "hal_ll_analog_in_map.h"
 
@@ -340,3 +343,4 @@ static void hal_ll_gpio_set_adpcfg( uint8_t pin, hal_ll_pin_channel_list_t *map,
     }
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
