@@ -23,7 +23,7 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, Nuvoton | `spike/phase3-nuvoton` | #900 | `spike/phase3-toshiba` | see the PR |
 | 3: `targets/` layer, ADI | `spike/phase3-adi` | #901 | `spike/phase3-nuvoton` | see the PR |
 | 3: `targets/` layer, PIC32 | `spike/phase3-pic32` | #902 | `spike/phase3-adi` | see the PR |
-| 3: `targets/` layer, dsPIC/PIC24 | `spike/phase3-dspic` | not yet | `spike/phase3-pic32` | not yet run |
+| 3: `targets/` layer, dsPIC/PIC24 | `spike/phase3-dspic` | #903 | `spike/phase3-pic32` | see the PR |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -97,13 +97,13 @@ Done for Analog Devices (committed on `spike/phase3-adi`, PR #901): guards on 9 
 
 Done for PIC32 (committed on `spike/phase3-pic32`, PR #902): guards on 17 sources, `msdk/manifest/pic_32bit_pic32.json`, `check_targets.py` picks the compiler per architecture (XC32 for PIC32), the stub MikroC.Core exports `OSC_KHZ`; 403 of 403 devices identical after fixing a typo in the PIC32 I2C CMake file (finding 12, decided: fix it); a GPIO + UART project links with XC32 and the real MikroC.Core. CI installs XC32 v6.00 (decided).
 
-Done for dsPIC/PIC24 (uncommitted on `spike/phase3-dspic`): guards on 13 sources, `msdk/manifest/pic_16bit_dspic.json`, a redirect for the generated `hal_ll_core_macros.h`, XC16 in `check_targets.py`; 921 of 921 devices identical after fixing the ADC register layout on 15 PIC24FJ GB606/GB610 profiles (finding 14, decided: fix it); a GPIO + UART project links with XC16 and the real MikroC.Core. Not in CI (decided): run the check locally.
+Done for dsPIC/PIC24 (committed on `spike/phase3-dspic`, PR #903): guards on 13 sources, `msdk/manifest/pic_16bit_dspic.json`, a redirect for the generated `hal_ll_core_macros.h`, XC16 in `check_targets.py`; 921 of 921 devices identical after fixing the ADC register layout on 15 PIC24FJ GB606/GB610 profiles (finding 14, decided: fix it); a GPIO + UART project links with XC16 and the real MikroC.Core. Not in CI (decided): run the check locally.
 
 Not done: other vendors; the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
 
 ## Next work
 
-1. dsPIC/PIC24 is verified locally. Commit, push and open its draft PR (base `spike/phase3-pic32`) when asked.
+1. dsPIC/PIC24 is in draft PR #903 (base `spike/phase3-pic32`).
 2. PR #902: the PIC32 CI shards failed at first because XC32 v6.00 ships without PIC32MX/MZ device files. CI now downloads Microchip's device packs (`check_targets.py --dfp`); locally 403 of 403 devices pass with that combination. Jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
 3. Next architectures, in order: PIC18, AVR, RISC-V, RX. Steps per vendor are at the end of `msdk/PHASE3_RESULTS.md`.
 4. Items already flagged for Phase 3:
