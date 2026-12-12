@@ -151,6 +151,43 @@
 #if (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)
 #include "touch_controller.h"
 #endif
+#if (MSDK_CFG_USE_PLOT == 1)
+#include "plot.h"
+#endif
+#if (MSDK_CFG_USE_LCD == 1)
+#include "lcd.h"
+#endif
+#if (MSDK_CFG_USE_GLCD == 1)
+#include "glcd.h"
+#endif
+#if (MSDK_CFG_USE_PHYSICAL_DRIVE == 1)
+#include "physical_drive.h"
+#include "sdspi_physical_drive.h"
+#endif
+#if (MSDK_CFG_USE_ETH_TRANSPORT == 1)
+#include "eth_transport.h"
+#endif
+#if (MSDK_CFG_USE_ETH_BUS_SPI == 1)
+#include "eth_bus_spi.h"
+#endif
+#if (MSDK_CFG_USE_ETH_NET == 1)
+#include "eth_net.h"
+#endif
+#if (MSDK_CFG_USE_ENC28J60 == 1)
+#include "enc28j60.h"
+#endif
+#if (MSDK_CFG_USE_LAN8651 == 1)
+#include "lan8651.h"
+#endif
+#if (MSDK_CFG_USE_LAN9250 == 1)
+#include "lan9250.h"
+#endif
+#if (MSDK_CFG_USE_W5500 == 1)
+#include "w5500.h"
+#endif
+#if (MSDK_CFG_USE_W6100 == 1)
+#include "w6100.h"
+#endif
 #if defined(MSDK_CFG_BOARD_HEADER)
 #include "board.h"
 #endif

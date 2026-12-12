@@ -41,8 +41,14 @@
  * @brief GLCD (Graphic LCD) Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GLCD == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "glcd.h"
 #include "glcd_bitmap.h"
+
+/* Own constant: PI has another value when the graphics library is in the build. */
+#define GLCD_PI ( 3.14159265359 )
 
 /**
  * @brief Array to store sorted GLCD segments.
@@ -438,7 +444,7 @@ void glcd_draw_regular_polygon( glcd_t* glcd, glcd_point_t* ori,
 
         for ( uint8_t i = 0; i < sides; i++ )
         {
-            float angle = ( 2 * PI * i ) / sides;
+            float angle = ( 2 * GLCD_PI * i ) / sides;
             int16_t x = ori[p].x + ( int16_t )( 20 * cos( angle ));
             int16_t y = ori[p].y + ( int16_t )( 20 * sin( angle ));
 
@@ -472,9 +478,9 @@ void glcd_draw_circle( glcd_t* glcd, glcd_circle_t* c, uint16_t csize,
         for ( uint16_t j = 0; j < precision; j++ )
         {
             circle_approx[j].x = origin.x +
-                                 ( int16_t )( radius * cos( ( 2 * PI * j ) / precision ));
+                                 ( int16_t )( radius * cos( ( 2 * GLCD_PI * j ) / precision ));
             circle_approx[j].y = origin.y +
-                                 ( int16_t )( radius * sin( (2 * PI * j ) / precision ));
+                                 ( int16_t )( radius * sin( (2 * GLCD_PI * j ) / precision ));
         }
 
         for ( uint16_t j = 0; j < precision; j++ )
@@ -519,7 +525,7 @@ void glcd_draw_ellipse( glcd_t* glcd, glcd_ellipse_t* e, uint16_t esize,
         glcd_point_t ellipse_points[100];
         for ( uint16_t j = 0; j < precision; j++ )
         {
-            float theta = ( 2.0f * PI * j ) / precision;
+            float theta = ( 2.0f * GLCD_PI * j ) / precision;
             float x_local = a * cos( theta );
             float y_local = b * sin( theta );
             float x_rot = x_local * cos( theta_axis ) - y_local * sin( theta_axis );
@@ -765,3 +771,4 @@ uint8_t glcd_reverse_byte( uint8_t b )
     b = ( b & 0xAA ) >> 1 | ( b & 0x55 ) << 1;
     return b;
 }
+#endif /* MSDK_SOURCE_GUARD */

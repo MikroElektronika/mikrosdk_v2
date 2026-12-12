@@ -42,6 +42,9 @@
  * @brief Physical Drive.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_PHYSICAL_DRIVE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "physical_drive.h"
 #include "pd_common.h"
 
@@ -154,3 +157,4 @@ pd_status_t physical_drive_write(physical_drive_t * physical_drive, const void *
 
     return physical_drive->vtptr->write(physical_drive, buffer, addr, size);
 }
+#endif /* MSDK_SOURCE_GUARD */

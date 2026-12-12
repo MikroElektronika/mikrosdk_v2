@@ -37,6 +37,7 @@ The older branches were based on `master`, which has 433 board files that the 2.
 | 4: HAL and DRV | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: platform and LOG | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: display stack | only on `feature/header-config-2.21.2` | none | — | — |
+| 4: LCD, GLCD, SD card, SPI Ethernet | only on `feature/header-config-2.21.2` | none | — | — |
 
 
 ## Machine-specific paths (home PC values; adjust)
@@ -134,11 +135,13 @@ Second slice, platform and LOG: done.
 
 Third slice, display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT and IPS components, display and touch drivers): done.
 
-Still to do: the other components and middleware, board support, and the files CMake generates (they become static headers).
+Fourth slice, LCD, GLCD, SD card and SPI Ethernet drivers: done. The file system, `hw_eth` and `hw_usb` need third-party code and wait for Phase 5.
+
+Still to do: board support, and the files CMake generates (they become static headers).
 
 ## Full device comparison (to do)
 
-It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC.
+It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers were added after that, so run all 14 targets, including the four that had finished.
 
 | Target | Devices | Result |
 |---|---|---|
@@ -190,7 +193,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. The next Phase 4 slice: the other components and middleware. The generic board fallback (decision 10) is needed for board support.
+3. The next Phase 4 slice: board support. A card or DIP board with no matching device keeps its `#error` (decision 10).
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -209,6 +212,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 - **Default ADC resolution on RX (Phase 4 finding 3, 2026-12-12):** 12-bit, in CMake and in the profiles.
 - **Float conversion (Phase 4 finding 8, 2026-12-12):** the IEEE variant whenever the compiler is not mikroC, in both builds.
 - **Display drivers on PIC18 with XC8 (Phase 4 finding 13, 2026-12-12):** define `Hi`, `Lo`, `min` and `max` for XC8 too, in both builds.
+- **10. Generic board fallback (2026-12-12):** none. A card or DIP board with no matching device stops with `#error`, so a wrong board never gives wrong pins unnoticed.
 
 ### Waiting for you
 
@@ -226,7 +230,6 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 #### From Phase 2
 
 9. **Shields for 102 boards:** their `board.cmake` needs a shield but the database has no `_MSDK_SHIELD_`, so today's CMake fails for every device on them. The board headers take it from a new `MSDK_CFG_SHIELD_HEADER`. Where should NECTO get the shield value from?
-10. **Generic board fallback:** CMake's fallback to `board_generic` never actually runs (empty values make CMake error out). Should a card or DIP board with no matching device fall back to the generic board, or keep stopping with `#error`? (Phase 2 finding 17; due by Phase 4.)
 11. **TIVA `__cortex_m4__`:** the legacy map now defines it on TIVA, which CMake never did, so `platform/trace` behaves differently there. Accept, or exclude TIVA in the legacy map?
 12. **SiBRAIN STM32L4R5ZI card, 100/TQFP package:** no STM32 package config exists, so it is skipped (listed in `msdk/profiles/index.json`). Fix the database entry, or leave it skipped?
 
@@ -249,6 +252,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 - Open the database read-only.
 - Ask rather than assume on important decisions.
 - MikroC.Core (mcu.h, delays.h, startup, linker scripts, compiler flags) and the mikroC compiler are out of scope.
-- Commit, push or open PRs only when explicitly asked. Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
+- Everything goes on the one branch, `feature/header-config-2.21.2`. Open no PR unless explicitly asked.
+- Commit and push only when explicitly asked. Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - Never commit `sdk_restructure_analysis_prompt.md` (it stays local, untracked).
 - On Windows, heredoc-based Python edits broke on escapes and CRLF; use a proper editor/Edit tool for multi-line source changes.

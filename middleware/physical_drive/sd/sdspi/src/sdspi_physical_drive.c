@@ -41,6 +41,9 @@
  * @brief SD SPI Physical Drive.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_PHYSICAL_DRIVE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "sdspi_physical_drive.h"
 #include "sd_common.h"
 #include "pd_common.h"
@@ -766,3 +769,4 @@ pd_status_t sdspi_physical_drive_init(sdspi_physical_drive_t * sdspi, sdspi_conf
 
     return PDS_OK;
 }
+#endif /* MSDK_SOURCE_GUARD */

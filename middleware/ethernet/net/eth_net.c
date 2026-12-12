@@ -42,6 +42,9 @@
  * @brief Minimal IPv4 protocol helpers (ARP, ICMP echo, TCP, UDP, DHCP client).
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ETH_NET == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "eth_net.h"
 #include <string.h>
 
@@ -466,3 +469,4 @@ uint8_t eth_net_handle_dhcp( uint8_t *pkt, uint16_t len, uint8_t *local_mac, uin
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

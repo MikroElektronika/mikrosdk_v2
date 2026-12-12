@@ -160,6 +160,36 @@
 #ifndef MSDK_CFG_USE_TOUCH_CONTROLLER
 #define MSDK_CFG_USE_TOUCH_CONTROLLER (0)
 #endif
+#ifndef MSDK_CFG_USE_PLOT
+#define MSDK_CFG_USE_PLOT (0)
+#endif
+#ifndef MSDK_CFG_USE_LCD
+#define MSDK_CFG_USE_LCD (0)
+#endif
+#ifndef MSDK_CFG_USE_GLCD
+#define MSDK_CFG_USE_GLCD (0)
+#endif
+#ifndef MSDK_CFG_USE_PHYSICAL_DRIVE
+#define MSDK_CFG_USE_PHYSICAL_DRIVE (0)
+#endif
+#ifndef MSDK_CFG_USE_ETH_NET
+#define MSDK_CFG_USE_ETH_NET (0)
+#endif
+#ifndef MSDK_CFG_USE_ENC28J60
+#define MSDK_CFG_USE_ENC28J60 (0)
+#endif
+#ifndef MSDK_CFG_USE_LAN8651
+#define MSDK_CFG_USE_LAN8651 (0)
+#endif
+#ifndef MSDK_CFG_USE_LAN9250
+#define MSDK_CFG_USE_LAN9250 (0)
+#endif
+#ifndef MSDK_CFG_USE_W5500
+#define MSDK_CFG_USE_W5500 (0)
+#endif
+#ifndef MSDK_CFG_USE_W6100
+#define MSDK_CFG_USE_W6100 (0)
+#endif
 /* On whenever a module that needs it is on: LOG. */
 #ifndef MSDK_CFG_USE_UART
 #if ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0))
@@ -224,6 +254,14 @@
 #define MSDK_CFG_USE_IPS (0)
 #endif
 #endif
+/* On whenever a module that needs it is on: ENC28J60, LAN8651, LAN9250, W5500, W6100. */
+#ifndef MSDK_CFG_USE_ETH_BUS_SPI
+#if (MSDK_CFG_USE_ENC28J60 == 1) || (MSDK_CFG_USE_LAN8651 == 1) || (MSDK_CFG_USE_LAN9250 == 1) || (MSDK_CFG_USE_W5500 == 1) || (MSDK_CFG_USE_W6100 == 1)
+#define MSDK_CFG_USE_ETH_BUS_SPI (1)
+#else
+#define MSDK_CFG_USE_ETH_BUS_SPI (0)
+#endif
+#endif
 /* On whenever a module that needs it is on: FT5XX6, STMPE811, TSC2003. */
 #ifndef MSDK_CFG_USE_I2C
 #if (MSDK_CFG_USE_FT5XX6 == 1) || (MSDK_CFG_USE_STMPE811 == 1) || (MSDK_CFG_USE_TSC2003 == 1)
@@ -264,9 +302,17 @@
 #define MSDK_CFG_USE_ILI9341 (0)
 #endif
 #endif
-/* On whenever a module that needs it is on: ST7789, FT800. */
+/* On whenever a module that needs it is on: ETH_BUS_SPI, ETH_NET. */
+#ifndef MSDK_CFG_USE_ETH_TRANSPORT
+#if (MSDK_CFG_USE_ETH_BUS_SPI == 1) || (MSDK_CFG_USE_ETH_NET == 1)
+#define MSDK_CFG_USE_ETH_TRANSPORT (1)
+#else
+#define MSDK_CFG_USE_ETH_TRANSPORT (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: ST7789, FT800, PHYSICAL_DRIVE, ETH_BUS_SPI. */
 #ifndef MSDK_CFG_USE_SPI
-#if (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1)
+#if (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1) || (MSDK_CFG_USE_PHYSICAL_DRIVE == 1) || (MSDK_CFG_USE_ETH_BUS_SPI == 1)
 #define MSDK_CFG_USE_SPI (1)
 #else
 #define MSDK_CFG_USE_SPI (0)
@@ -288,9 +334,9 @@
 #define MSDK_CFG_USE_TP_MIKROE (0)
 #endif
 #endif
-/* On whenever a module that needs it is on: SIM_BUTTON, SSD1963, ST7789, FT800, FT5XX6, STMPE811, TSC2003, TP_MIKROE, ILI9341. */
+/* On whenever a module that needs it is on: SIM_BUTTON, SSD1963, ST7789, FT800, FT5XX6, STMPE811, TSC2003, TP_MIKROE, ILI9341, LCD, GLCD, PHYSICAL_DRIVE, ETH_TRANSPORT. */
 #ifndef MSDK_CFG_USE_GPIO
-#if (MSDK_CFG_USE_SIM_BUTTON == 1) || (MSDK_CFG_USE_SSD1963 == 1) || (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1) || (MSDK_CFG_USE_FT5XX6 == 1) || (MSDK_CFG_USE_STMPE811 == 1) || (MSDK_CFG_USE_TSC2003 == 1) || (MSDK_CFG_USE_TP_MIKROE == 1) || (MSDK_CFG_USE_ILI9341 == 1)
+#if (MSDK_CFG_USE_SIM_BUTTON == 1) || (MSDK_CFG_USE_SSD1963 == 1) || (MSDK_CFG_USE_ST7789 == 1) || (MSDK_CFG_USE_FT800 == 1) || (MSDK_CFG_USE_FT5XX6 == 1) || (MSDK_CFG_USE_STMPE811 == 1) || (MSDK_CFG_USE_TSC2003 == 1) || (MSDK_CFG_USE_TP_MIKROE == 1) || (MSDK_CFG_USE_ILI9341 == 1) || (MSDK_CFG_USE_LCD == 1) || (MSDK_CFG_USE_GLCD == 1) || (MSDK_CFG_USE_PHYSICAL_DRIVE == 1) || (MSDK_CFG_USE_ETH_TRANSPORT == 1)
 #define MSDK_CFG_USE_GPIO (1)
 #else
 #define MSDK_CFG_USE_GPIO (0)

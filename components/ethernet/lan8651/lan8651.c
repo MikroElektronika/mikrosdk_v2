@@ -42,6 +42,9 @@
  * @brief SPI Ethernet Microchip LAN8651 10BASE-T1S MAC-PHY Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_LAN8651 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "lan8651.h"
 #include <delays.h>
 #include <string.h>
@@ -577,3 +580,4 @@ err_t lan8651_configure( eth_transport_t *eth, eth_bus_spi_t *bus, lan8651_cfg_t
 }
 
 // ----------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

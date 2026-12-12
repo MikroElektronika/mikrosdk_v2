@@ -42,6 +42,9 @@
  * @brief SPI Ethernet Microchip ENC28J60 Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ENC28J60 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "enc28j60.h"
 #include <delays.h>
 #include <string.h>
@@ -620,3 +623,4 @@ err_t enc28j60_configure( eth_transport_t *eth, eth_bus_spi_t *bus, enc28j60_cfg
 }
 
 // ----------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

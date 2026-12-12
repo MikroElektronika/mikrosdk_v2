@@ -41,6 +41,9 @@
  * @brief LCD(Liquid Crystal Display) HD44780 Controller Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_LCD == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "lcd.h"
 #include "assembly.h"
 #include "delays.h"
@@ -116,3 +119,4 @@ static inline void lcd_pulse( digital_out_t rst, digital_out_t cs ) {
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

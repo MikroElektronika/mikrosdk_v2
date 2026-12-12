@@ -465,6 +465,21 @@ GUARDS = {
     'middleware/ft800/lib/src/ft800.c': '(MSDK_CFG_USE_FT800 == 1)',
     'middleware/ft800/lib/src/ft800_cmd.c': '(MSDK_CFG_USE_FT800 == 1)',
     'middleware/ft800/lib/src/ft800_designer.c': '(MSDK_CFG_USE_FT800 == 1)',
+
+    # Character LCD, GLCD, SD card, SPI Ethernet.
+    'middleware/lcd/lib/src/lcd.c': '(MSDK_CFG_USE_LCD == 1)',
+    'middleware/lcd/lib/src/drivers/controller/hd44780_lcd_controller.c': '(MSDK_CFG_USE_LCD == 1)',
+    'middleware/glcd/lib/src/glcd.c': '(MSDK_CFG_USE_GLCD == 1)',
+    'middleware/physical_drive/src/physical_drive.c': '(MSDK_CFG_USE_PHYSICAL_DRIVE == 1)',
+    'middleware/physical_drive/sd/sdspi/src/sdspi_physical_drive.c': '(MSDK_CFG_USE_PHYSICAL_DRIVE == 1)',
+    'middleware/ethernet/core/eth_transport.c': '(MSDK_CFG_USE_ETH_TRANSPORT == 1)',
+    'middleware/ethernet/spi/eth_bus_spi.c': '(MSDK_CFG_USE_ETH_BUS_SPI == 1)',
+    'middleware/ethernet/net/eth_net.c': '(MSDK_CFG_USE_ETH_NET == 1)',
+    'components/ethernet/enc28j60/enc28j60.c': '(MSDK_CFG_USE_ENC28J60 == 1)',
+    'components/ethernet/lan8651/lan8651.c': '(MSDK_CFG_USE_LAN8651 == 1)',
+    'components/ethernet/lan9250/lan9250.c': '(MSDK_CFG_USE_LAN9250 == 1)',
+    'components/ethernet/w5500_wizip55/w5500.c': '(MSDK_CFG_USE_W5500 == 1)',
+    'components/ethernet/w6100/w6100.c': '(MSDK_CFG_USE_W6100 == 1)',
 }
 
 

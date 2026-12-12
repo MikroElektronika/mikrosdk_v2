@@ -42,6 +42,9 @@
  * @brief Ethernet transport SPI bus binding.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ETH_BUS_SPI == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "eth_bus_spi.h"
 
 static err_t eth_bus_spi_write( void *bus, uint8_t *hdr, uint16_t hdr_len, uint8_t *data_buf, uint16_t data_len );
@@ -130,3 +133,4 @@ err_t eth_bus_spi_configure( eth_transport_t *eth, eth_bus_spi_t *bus,
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

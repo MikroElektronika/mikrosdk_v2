@@ -42,6 +42,9 @@
  * @brief SPI Ethernet Microchip LAN9250 Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_LAN9250 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "lan9250.h"
 #include <delays.h>
 #include <string.h>
@@ -453,3 +456,4 @@ err_t lan9250_configure( eth_transport_t *eth, eth_bus_spi_t *bus, lan9250_cfg_t
 }
 
 // ----------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

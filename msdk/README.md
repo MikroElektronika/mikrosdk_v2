@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform, LOG and the display stack; the other components and middleware and board support are next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
+**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform, LOG, the display stack, and the LCD, GLCD, SD card and SPI Ethernet drivers; board support is next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -30,7 +30,7 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
-| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform, LOG and display sources and same code as today's CMake build, with a board and display the device can have; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
+| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform, LOG, display, LCD, GLCD, SD card and SPI Ethernet sources and same code as today's CMake build, with a board and display the device can have; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -147,6 +147,19 @@ The display value decides which modules can be on. Each is switched with `MSDK_C
 A module that does not fit the display stops the build with `#error`.
 
 With `GL` on, NECTO must link the math library (`link_libraries` in `contract/contract.json`, i.e. `-lm`), except with mikroC and XC8.
+
+### Other drivers
+
+| ID | Header | Notes |
+|---|---|---|
+| `PLOT` | `plot.h` | header only |
+| `LCD` | `lcd.h` | character LCD (HD44780); needs a board |
+| `GLCD` | `glcd.h` | needs a board and the math library (`-lm`, except with XC8) |
+| `PHYSICAL_DRIVE` | `physical_drive.h`, `sdspi_physical_drive.h` | SD card over SPI; needs an MCU with at least 64 KB of flash and 3 KB of RAM |
+| `ENC28J60`, `LAN8651`, `LAN9250`, `W5500`, `W6100` | `<chip>.h` | SPI Ethernet chips; each turns on `ETH_BUS_SPI` and `ETH_TRANSPORT` |
+| `ETH_NET` | `eth_net.h` | packet helpers for any of these chips |
+
+`mikrosdk_version.h` and `mikrobus.h` need no module: include them directly.
 
 ### Trace linker options
 

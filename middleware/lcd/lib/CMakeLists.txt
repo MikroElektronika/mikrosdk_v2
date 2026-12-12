@@ -46,8 +46,6 @@ target_include_directories(lib_lcd
 )
 
 ## Generate a header with all controller drivers.
-lcd_get_controller_install_list(lcd_driver_list_hdr_install)
-lcd_generate_drivers(${CMAKE_CURRENT_SOURCE_DIR}/include/drivers lcd_controllers.h ${lcd_driver_list_hdr_install})
 
 ## Then generate library with `MikroSDK.LCD` alias and generic `lcd.h` header file.
 mikrosdk_install(MikroSDK.LCD)

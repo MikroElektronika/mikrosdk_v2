@@ -103,7 +103,19 @@
                           { "module": "IPS", "option": "MSDK_DISPLAY_IPS", "value": 1 },
                           { "module": "FT5XX6", "option": "MSDK_CFG_TP_TYPE", "value": 1 },
                           { "module": "STMPE811", "option": "MSDK_CFG_TP_TYPE", "value": 2 },
-                          { "module": "TSC2003", "option": "MSDK_CFG_TP_TYPE", "value": 3 }] }
+                          { "module": "TSC2003", "option": "MSDK_CFG_TP_TYPE", "value": 3 }] },
+        { "id": "PLOT", "legacy_usage": null, "drv_headers": ["plot.h"], "platform": true },
+        { "id": "LCD", "legacy_usage": null, "drv_headers": ["lcd.h"], "platform": true, "requires": ["GPIO"], "needs_board": true },
+        { "id": "GLCD", "legacy_usage": null, "drv_headers": ["glcd.h"], "platform": true, "requires": ["GPIO"], "needs_board": true, "link_libraries": ["m"] },
+        { "id": "PHYSICAL_DRIVE", "legacy_usage": null, "drv_headers": ["physical_drive.h", "sdspi_physical_drive.h"], "platform": true, "requires": ["GPIO", "SPI"], "min_flash": 65535, "min_ram": 3071 },
+        { "id": "ETH_TRANSPORT", "legacy_usage": null, "drv_headers": ["eth_transport.h"], "platform": true, "requires": ["GPIO"] },
+        { "id": "ETH_BUS_SPI", "legacy_usage": null, "drv_headers": ["eth_bus_spi.h"], "platform": true, "requires": ["SPI", "ETH_TRANSPORT"] },
+        { "id": "ETH_NET", "legacy_usage": null, "drv_headers": ["eth_net.h"], "platform": true, "requires": ["ETH_TRANSPORT"] },
+        { "id": "ENC28J60", "legacy_usage": null, "drv_headers": ["enc28j60.h"], "platform": true, "requires": ["ETH_BUS_SPI"] },
+        { "id": "LAN8651", "legacy_usage": null, "drv_headers": ["lan8651.h"], "platform": true, "requires": ["ETH_BUS_SPI"] },
+        { "id": "LAN9250", "legacy_usage": null, "drv_headers": ["lan9250.h"], "platform": true, "requires": ["ETH_BUS_SPI"] },
+        { "id": "W5500", "legacy_usage": null, "drv_headers": ["w5500.h"], "platform": true, "requires": ["ETH_BUS_SPI"] },
+        { "id": "W6100", "legacy_usage": null, "drv_headers": ["w6100.h"], "platform": true, "requires": ["ETH_BUS_SPI"] }
     ],
 
     "display_comment": "The selected display. NECTO takes the options below from the display's sdk_config: 'db' names the key, and each entry's 'id' (or 'db') is the value found there. kind: the component that drives the display (TFT7 = EasyTFT on the parallel bus with ILI9341, TFT8 = TFT board with SSD1963, IPS = IPS Display Click).",

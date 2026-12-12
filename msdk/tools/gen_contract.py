@@ -260,6 +260,15 @@ def gen_check(c):
                        f"#error \"MSDK_CFG_USE_{m['id']} is 1, but {m['id']} does not support this "
                        f"architecture.\"\n#endif\n")
 
+    for m in c['modules']:
+        n = f"MSDK_CFG_USE_{m['id']}"
+        if m.get('needs_board'):
+            out.append(f'#if (({n} == 1) && !defined(MSDK_CFG_BOARD_HEADER))\n#error "{n} needs a board '
+                       '(MSDK_CFG_BOARD_HEADER)."\n#endif\n')
+        if m.get('min_flash'):
+            out.append(f"#if (({n} == 1) && ((MSDK_MCU_FLASH_SIZE < {m['min_flash']}UL) || (MSDK_MCU_RAM_SIZE < {m['min_ram']}UL)))\n"
+                       f'#error "{n} is 1, but the selected MCU does not have enough memory for it."\n#endif\n')
+
     out.append('\n' + section('Display: modules that fit it, and settings that belong together'))
     for m in c['modules']:
         if not m.get('displays'):

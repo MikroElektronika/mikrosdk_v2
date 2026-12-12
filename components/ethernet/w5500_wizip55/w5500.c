@@ -42,6 +42,9 @@
  * @brief SPI Ethernet WIZnet W5500 Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_W5500 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "w5500.h"
 #include <delays.h>
 
@@ -335,3 +338,4 @@ err_t w5500_configure( eth_transport_t *eth, eth_bus_spi_t *bus, w5500_cfg_t *cf
 }
 
 // ----------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

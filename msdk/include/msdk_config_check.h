@@ -274,6 +274,42 @@
 #if ((MSDK_CFG_USE_TOUCH_CONTROLLER != 0) && (MSDK_CFG_USE_TOUCH_CONTROLLER != 1))
 #error "MSDK_CFG_USE_TOUCH_CONTROLLER must be 0 or 1."
 #endif
+#if ((MSDK_CFG_USE_PLOT != 0) && (MSDK_CFG_USE_PLOT != 1))
+#error "MSDK_CFG_USE_PLOT must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_LCD != 0) && (MSDK_CFG_USE_LCD != 1))
+#error "MSDK_CFG_USE_LCD must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_GLCD != 0) && (MSDK_CFG_USE_GLCD != 1))
+#error "MSDK_CFG_USE_GLCD must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_PHYSICAL_DRIVE != 0) && (MSDK_CFG_USE_PHYSICAL_DRIVE != 1))
+#error "MSDK_CFG_USE_PHYSICAL_DRIVE must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_ETH_TRANSPORT != 0) && (MSDK_CFG_USE_ETH_TRANSPORT != 1))
+#error "MSDK_CFG_USE_ETH_TRANSPORT must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_ETH_BUS_SPI != 0) && (MSDK_CFG_USE_ETH_BUS_SPI != 1))
+#error "MSDK_CFG_USE_ETH_BUS_SPI must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_ETH_NET != 0) && (MSDK_CFG_USE_ETH_NET != 1))
+#error "MSDK_CFG_USE_ETH_NET must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_ENC28J60 != 0) && (MSDK_CFG_USE_ENC28J60 != 1))
+#error "MSDK_CFG_USE_ENC28J60 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_LAN8651 != 0) && (MSDK_CFG_USE_LAN8651 != 1))
+#error "MSDK_CFG_USE_LAN8651 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_LAN9250 != 0) && (MSDK_CFG_USE_LAN9250 != 1))
+#error "MSDK_CFG_USE_LAN9250 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_W5500 != 0) && (MSDK_CFG_USE_W5500 != 1))
+#error "MSDK_CFG_USE_W5500 must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_W6100 != 0) && (MSDK_CFG_USE_W6100 != 1))
+#error "MSDK_CFG_USE_W6100 must be 0 or 1."
+#endif
 #if ((MSDK_CFG_DRV_TO_HAL != 0) && (MSDK_CFG_DRV_TO_HAL != 1))
 #error "MSDK_CFG_DRV_TO_HAL must be 0 or 1."
 #endif
@@ -367,6 +403,15 @@
 #endif
 #if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_MCU_ARCH_ARM != 1) && (MSDK_MCU_ARCH_RISCV != 1) && (MSDK_MCU_ARCH_PIC8 != 1) && (MSDK_MCU_ARCH_PIC16 != 1) && (MSDK_MCU_ARCH_PIC32 != 1) && (MSDK_MCU_ARCH_RX != 1))
 #error "MSDK_CFG_USE_FT800 is 1, but FT800 does not support this architecture."
+#endif
+#if ((MSDK_CFG_USE_LCD == 1) && !defined(MSDK_CFG_BOARD_HEADER))
+#error "MSDK_CFG_USE_LCD needs a board (MSDK_CFG_BOARD_HEADER)."
+#endif
+#if ((MSDK_CFG_USE_GLCD == 1) && !defined(MSDK_CFG_BOARD_HEADER))
+#error "MSDK_CFG_USE_GLCD needs a board (MSDK_CFG_BOARD_HEADER)."
+#endif
+#if ((MSDK_CFG_USE_PHYSICAL_DRIVE == 1) && ((MSDK_MCU_FLASH_SIZE < 65535UL) || (MSDK_MCU_RAM_SIZE < 3071UL)))
+#error "MSDK_CFG_USE_PHYSICAL_DRIVE is 1, but the selected MCU does not have enough memory for it."
 #endif
 
 /* ------------------------------------------------------------------------ */
@@ -565,6 +610,45 @@
 #endif
 #if ((MSDK_CFG_USE_TOUCH_CONTROLLER == 1) && (MSDK_CFG_TP_TYPE == 3) && (MSDK_CFG_USE_TSC2003 != 1))
 #error "MSDK_CFG_USE_TOUCH_CONTROLLER with MSDK_CFG_TP_TYPE = 3 needs MSDK_CFG_USE_TSC2003 = 1."
+#endif
+#if ((MSDK_CFG_USE_LCD == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_LCD needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_GLCD == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_GLCD needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_PHYSICAL_DRIVE == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_PHYSICAL_DRIVE needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_PHYSICAL_DRIVE == 1) && (MSDK_CFG_USE_SPI != 1))
+#error "MSDK_CFG_USE_PHYSICAL_DRIVE needs MSDK_CFG_USE_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_ETH_TRANSPORT == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_ETH_TRANSPORT needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_ETH_BUS_SPI == 1) && (MSDK_CFG_USE_SPI != 1))
+#error "MSDK_CFG_USE_ETH_BUS_SPI needs MSDK_CFG_USE_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_ETH_BUS_SPI == 1) && (MSDK_CFG_USE_ETH_TRANSPORT != 1))
+#error "MSDK_CFG_USE_ETH_BUS_SPI needs MSDK_CFG_USE_ETH_TRANSPORT = 1."
+#endif
+#if ((MSDK_CFG_USE_ETH_NET == 1) && (MSDK_CFG_USE_ETH_TRANSPORT != 1))
+#error "MSDK_CFG_USE_ETH_NET needs MSDK_CFG_USE_ETH_TRANSPORT = 1."
+#endif
+#if ((MSDK_CFG_USE_ENC28J60 == 1) && (MSDK_CFG_USE_ETH_BUS_SPI != 1))
+#error "MSDK_CFG_USE_ENC28J60 needs MSDK_CFG_USE_ETH_BUS_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_LAN8651 == 1) && (MSDK_CFG_USE_ETH_BUS_SPI != 1))
+#error "MSDK_CFG_USE_LAN8651 needs MSDK_CFG_USE_ETH_BUS_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_LAN9250 == 1) && (MSDK_CFG_USE_ETH_BUS_SPI != 1))
+#error "MSDK_CFG_USE_LAN9250 needs MSDK_CFG_USE_ETH_BUS_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_W5500 == 1) && (MSDK_CFG_USE_ETH_BUS_SPI != 1))
+#error "MSDK_CFG_USE_W5500 needs MSDK_CFG_USE_ETH_BUS_SPI = 1."
+#endif
+#if ((MSDK_CFG_USE_W6100 == 1) && (MSDK_CFG_USE_ETH_BUS_SPI != 1))
+#error "MSDK_CFG_USE_W6100 needs MSDK_CFG_USE_ETH_BUS_SPI = 1."
 #endif
 
 #endif /* MSDK_CONFIG_CHECK_H */

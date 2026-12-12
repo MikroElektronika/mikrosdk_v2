@@ -2,8 +2,8 @@
 """Prove that the converted layers build the same code as today's CMake build.
 
 For every device whose MCU profile names the given manifest (msdk/manifest/),
-this compares two builds of the targets/, HAL, DRV, platform and LOG layers
-and the display stack (LAYERS below):
+this compares two builds of the targets/, HAL, DRV, platform and LOG layers,
+the display stack, and the LCD, GLCD, SD card and SPI Ethernet drivers (LAYERS below):
 
   reference  today's CMake files, configured with the device's NECTO inputs
              (msdk/tests/targets/reference/), which write compile_commands.json;
@@ -77,9 +77,11 @@ CONTRACT = json.loads((MSDK / 'contract' / 'contract.json').read_text(encoding='
 # Converted layers: the sources that are compared.
 LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/', 'components/tft7/', 'components/tft8/', 'components/ips/',
           *(f'middleware/{d}/' for d in ('ssd1963', 'ili9341', 'st7789', 'ft5xx6', 'ft800', 'stmpe811', 'tsc2003',
-                                         'tp_mikroe', 'touch_controller')),
+                                         'tp_mikroe', 'touch_controller', 'lcd', 'glcd', 'physical_drive', 'ethernet')),
+          'components/ethernet/',
           'msdk/tests/targets/reference/')
 LVGL_USER = 'msdk/tests/targets/reference/lvgl_common_user.c'
+NEEDS_SETUP = ('GL', 'TP', 'VTFT', 'LCD', 'GLCD', 'PHYSICAL_DRIVE')
 HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
 PLATFORM_MODULES = [m for m in CONTRACT['modules'] if m.get('platform')]
 GUARD_RE = re.compile(r'^#if \(MSDK_LEGACY_CMAKE_BUILD == 1\) \|\| \((.*)\) /\* MSDK_SOURCE_GUARD \*/\s*$', re.M)
@@ -301,10 +303,11 @@ def profile_values(path):
     return has, core, arch
 
 
-def platform_modules(has, arch, kind, log):
+def platform_modules(has, arch, kind, log, flash, ram):
     """The platform, API and display modules this MCU and display can have.
 
-    kind None: no display at all, where CMake leaves the whole display stack out."""
+    kind None: no board and no display, where CMake has no display stack, and no
+    LCD, GLCD and SD card either (they link the board library)."""
     on = set(has)
     options = {'MSDK_CFG_LOG_INTERFACE': int(log == 'stdout')}
     changed = True
@@ -315,7 +318,8 @@ def platform_modules(has, arch, kind, log):
                                              if options.get(r['option']) == r['value']]
             if (m['id'] not in on and arch in m.get('archs', [arch]) and set(needs) <= on
                     and kind in m.get('displays', [kind])
-                    and not (kind is None and ('displays' in m or m['id'] in ('GL', 'TP', 'VTFT')))):
+                    and flash >= m.get('min_flash', 0) and ram >= m.get('min_ram', 0)
+                    and not (kind is None and ('displays' in m or m['id'] in NEEDS_SETUP))):
                 on.add(m['id'])
                 changed = True
     return sorted(on)
@@ -338,7 +342,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         cmake_cfg.update(display['sdk_config'])
         if kind == 'IPS':
             cmake_cfg[displays.click_variable(tft_board)] = f'MIKROBUS_{mikrobus}'
-    has = platform_modules(has, arch, kind, args.log)
+    has = platform_modules(has, arch, kind, args.log, dev['flash'], dev['ram'])
 
     # --- reference: today's CMake files -> compile_commands.json
     build = work / 'ref'
@@ -361,6 +365,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         cmd.append(f'-DMSDK_TEST_DFP={pack.as_posix()}')
     if args.sysroot:
         cmd.append(f'-DMSDK_TEST_SYSROOT={args.sysroot}')
+    cmd += [f"-DMCU_FLASH={dev['flash']}", f"-DMCU_RAM={dev['ram']}"]
     cmd += [f'-D{k}={v}' for k, v in cmake_cfg.items()]
     cmd += ['-S', str(REFERENCE), '-B', str(build)]
     r = subprocess.run(cmd, capture_output=True, text=True)

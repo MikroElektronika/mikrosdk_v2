@@ -41,6 +41,9 @@
  * @brief LCD(Liquid Crystal Display) Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_LCD == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "lcd.h"
 #include "board.h"
 #include "assembly.h"
@@ -358,3 +361,4 @@ static inline void lcd_write_bit_of_data( lcd_handle_t lcd_handle, uint8_t value
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */

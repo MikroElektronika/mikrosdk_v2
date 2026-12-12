@@ -2,12 +2,13 @@
 
 Phase 4 converts the layers above `targets/` to the header-configured build, in slices: HAL and DRV first, then platform, API, components, middleware, board support, and the generated files. Third-party libraries are Phase 5.
 
-**Status:** the HAL, DRV, platform, LOG and display layers are converted for every target. The goal is that, for all 4,742 device + package combinations with a profile, the new build compiles the same sources to the same code as today's CMake build. **That full comparison of all layers together is not finished yet.** What has been compared so far, with no differences left:
+**Status:** the HAL, DRV, platform, LOG and display layers are converted for every target, and so are the character LCD, GLCD, SD card and SPI Ethernet drivers. The goal is that, for all 4,742 device + package combinations with a profile, the new build compiles the same sources to the same code as today's CMake build. **That full comparison of all layers together is not finished yet.** What has been compared so far, with no differences left:
 
 | Layers | Compared |
 |---|---|
 | HAL and DRV | every PIC32 (403), PIC18 (717) and dsPIC/PIC24 (921) device |
 | HAL, DRV, platform, LOG and display stack | sample devices of every architecture |
+| All of these, plus LCD, GLCD, SD card and SPI Ethernet | sample devices of every architecture |
 
 These two runs were made before the work moved to the 2.21.2 release branch. The two bases differ only in board files, not in the sources of these layers. On the release branch, all layers together are identical on every ADI (3), Nuvoton (6), Toshiba (26) and TIVA (86) device so far. `HANDOFF.md` says how to run the rest.
 
@@ -119,6 +120,39 @@ The trace wrappers now have a source guard, but today's build compiles them in t
 15. **IPS Display Clicks always use mikroBUS 1 today.** NECTO passes `MIKROBUS_POSITION_IPSDISPLAY1`, but `components/ips/lib/CMakeLists.txt` strips the trailing 1 and reads `MIKROBUS_POSITION_IPSDISPLAY`, which is never set. The new `MSDK_CFG_TFT_MIKROBUS` does not have this problem.
 16. **Three drivers never get the display size from CMake.** The CMake files of `stmpe811`, `tp_mikroe` and `ft5xx6` read `MSDK_TFT_*` instead of `_MSDK_TFT_*_`. It does no harm, because the touch panel library passes the right values as well.
 17. **A missing TFT connector is now an error.** On DIP sockets other than DIP40, and on the TM4C123GH6PMI card, CMake silently leaves the EasyTFT modules out, and the project fails later. The new build stops with an `#error` that says why.
+
+## LCD, GLCD, SD card and SPI Ethernet
+
+### What was added
+
+| Item | Where |
+|---|---|
+| Source guards on 13 sources: character LCD (2), GLCD, SD card over SPI (2), the SPI Ethernet layers (3) and chips (5) | `msdk/tools/apply_source_guards.py`, sources under `middleware/` and `components/ethernet/` |
+| Contract: modules `PLOT` (header only), `LCD`, `GLCD`, `PHYSICAL_DRIVE`, `ETH_TRANSPORT`, `ETH_BUS_SPI`, `ETH_NET`, `ENC28J60`, `LAN8651`, `LAN9250`, `W5500`, `W6100`. A module can now need a board (`needs_board`) or a minimum of memory (`min_flash`, `min_ram`) | `msdk/contract/contract.json`, `msdk/tools/gen_contract.py` |
+| All 14 file lists: 13 more sources, 16 more include folders | `msdk/manifest/*.json` |
+| `check_targets.py` compares these drivers too | `msdk/tests/targets/` |
+| 5 config tests (57 in all) | `msdk/tests/config/run_config_tests.py` |
+
+The rest of `middleware/` waits for Phase 5, because it needs third-party code: the file system (FatFs), and `hw_eth` and `hw_usb` (CycloneTCP, TinyUSB).
+
+### Source changes outside the guards
+
+1. **`glcd.c` has its own constant, `GLCD_PI`** (finding 18).
+2. **`lcd_controllers.h` is a fixed header.** CMake used to write it into the source tree at every configure, always with the same content. That step and its template (`cmake/InstallDriversLcdController.cmake.in`) are gone.
+
+Both also apply to today's CMake build.
+
+### Verification
+
+- **Devices:** sample devices of every architecture are identical; the run over all devices is not finished.
+- **The check notices mistakes.** On a copy of the SDK, each of these made it fail: `PI` instead of `GLCD_PI`; a wrong guard on the W5500 source; a wrong guard on the LCD source; a source missing from the file list.
+- **Module combinations:** every source and a user file compile on STM32F407 with each new module alone, with GLCD and the graphics library together, and with LCD, GLCD and a TFT board together.
+- **Links with real MikroC.Core packages:** one program with all of these modules links on PIC32MX795F512L (XC32) and PIC18F47K42 (XC8). On dsPIC30F4013 (XC16) the character LCD links, and so do the ENC28J60, W5500 and LAN8651 together. GLCD and LAN9250 do not fit in that chip's 2 KB of RAM. Nothing was run on hardware.
+
+### Findings
+
+18. **GLCD would have used another value of `PI`.** `glcd.h` defines `PI` as 3.14159265359 unless it already exists. The graphics library's build flags set it to `M_PI`. Today each library is built with its own flags. In the new build all sources share one configuration, so GLCD would have changed whenever `GL` is on. `glcd.c` now uses its own constant, with the value it has today.
+19. **Too little memory for the SD card is now an error.** CMake silently leaves the SD card driver and the file system out when the MCU has less than 64 KB of flash or 3 KB of RAM. The new build stops with an `#error` that says why. mikroC has other limits (32 KB flash and 2.5 KB RAM on ARM, 96 KB flash on PIC), which belong to the mikroC iteration.
 
 ## How to run
 

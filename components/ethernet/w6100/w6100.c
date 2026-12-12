@@ -42,6 +42,9 @@
  * @brief SPI Ethernet WIZnet W6100 Driver.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_W6100 == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "w6100.h"
 #include <delays.h>
 
@@ -349,3 +352,4 @@ err_t w6100_configure( eth_transport_t *eth, eth_bus_spi_t *bus, w6100_cfg_t *cf
 }
 
 // ----------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

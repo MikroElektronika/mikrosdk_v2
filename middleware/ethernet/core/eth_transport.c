@@ -42,6 +42,9 @@
  * @brief Ethernet transport core.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ETH_TRANSPORT == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "eth_transport.h"
 #include <string.h>
 
@@ -184,3 +187,4 @@ err_t eth_transport_get_ip( eth_transport_t *eth, uint8_t *ip ) {
 }
 
 // ------------------------------------------------------------------------ END
+#endif /* MSDK_SOURCE_GUARD */
