@@ -52,7 +52,7 @@
 
 /* Board features (board.cmake) */
 #ifndef MSDK_BOARD_HAS_MCU_CARD
-#define MSDK_BOARD_HAS_MCU_CARD (0)
+#define MSDK_BOARD_HAS_MCU_CARD (1)
 #endif
 #ifndef MSDK_BOARD_HAS_DIP_SOCKET
 #define MSDK_BOARD_HAS_DIP_SOCKET (0)
@@ -61,19 +61,12 @@
 #define MSDK_BOARD_HAS_PIM_SOCKET (0)
 #endif
 #ifndef MSDK_BOARD_HAS_SHIELD
-#define MSDK_BOARD_HAS_SHIELD (1)
+#define MSDK_BOARD_HAS_SHIELD (0)
 #endif
 #ifndef MSDK_BOARD_HAS_MIKROBUS
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
-/* Headers the board folder uses (forwarded by msdk/compat/) */
-#define MSDK_BOARD_HEADER "bsp/board/include/boards/board_at_start_f456/board.h"
-#if defined(MSDK_CFG_SHIELD_HEADER)
-#define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
-#else
-#define MSDK_BOARD_SHIELD_HEADER "bsp/board/include/shields/shield_for_arduino_uno/shield.h"
-#endif
+#error "Board BOARD_AT_START_F456: no board folder (None) in the SDK."
 
 #endif /* MSDK_BOARD_BOARD_AT_START_F456_H */
-// ------------------------------------------------------------------------- END

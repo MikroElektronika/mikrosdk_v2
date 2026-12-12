@@ -2,9 +2,14 @@
 
 Phase 4 converts the layers above `targets/` to the header-configured build, in slices: HAL and DRV first, then platform, API, components, middleware, board support, and the generated files. Third-party libraries are Phase 5.
 
-**Status:** the HAL, DRV, platform and LOG layers are converted for every target. @STATUS2@ For all 4,742 device + package combinations with a profile, the new build compiles the same `targets/`, `hal/`, `drv/` and `platform/ring/` sources to the same code as today's CMake build.
+**Status:** the HAL, DRV, platform, LOG and display layers are converted for every target. The goal is that, for all 4,742 device + package combinations with a profile, the new build compiles the same sources to the same code as today's CMake build. **That full comparison of all layers together is not finished yet.** What has been compared so far, with no differences left:
 
-@TABLE@
+| Layers | Compared |
+|---|---|
+| HAL and DRV | every PIC32 (403), PIC18 (717) and dsPIC/PIC24 (921) device |
+| HAL, DRV, platform, LOG and display stack | sample devices of every architecture |
+
+These runs were made before the work moved to the 2.21.2 release branch. The two bases differ only in board files, not in the sources of these layers.
 
 ## What was added (HAL and DRV)
 
@@ -66,7 +71,7 @@ The trace wrappers now have a source guard, but today's build compiles them in t
 
 ### Verification
 
-@VERIFY2@
+- **Devices:** sample devices are identical; the run over all devices is not finished.
 - **Float fix:** `float_to_str()` was built with RISC-V GCC in both variants and run in an emulator with 13 values (0, negative, small, large, infinite). The 8-bit variant was wrong for 9 of them before the fix; now it gives the same text as the 32-bit variant for all 13.
 - **Module combinations:** every source and a user file compile on STM32F407ZE with each of 10 combinations, e.g. trace alone, trace with only I2C, LOG to standard output, and everything off.
 - **Links with real MikroC.Core packages:** LOG, sprint and the simulated button link on PIC32MX795F512L, dsPIC30F4013 and PIC18F47K42. On the PIC32 the trace is linked too, and the driver calls go through its wrappers. Nothing was run on hardware.
@@ -99,7 +104,7 @@ The trace wrappers now have a source guard, but today's build compiles them in t
 
 ### Verification
 
-@VERIFY3@
+- **Devices:** sample devices of every architecture are identical; the run over all devices is not finished.
 - **Display settings:** for all 818 distinct board and MCU card pairs, the new headers give the same display macros as today's CMake files.
 - **Board headers and profiles:** after the board header change, all 9,043 board and device combinations and all 4,742 profiles still pass.
 - **The check notices mistakes.** On a copy of the SDK, each of these made it fail: a wrong touch rotation; 16-bit instead of 8-bit display bus; a wrong guard on the FT5xx6 source; the wrong variant behind `tp.h`; the wrong variant behind `lvgl_common.h`; another mikroBUS socket for an IPS display.

@@ -6,7 +6,13 @@ State as of 2026-12-12. Read this first, then `sdk_restructure_analysis_report.m
 
 Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in headers configure the SDK, and the SDK is compiled together with the user project. NECTO writes `config/msdk_necto_config.h`, and the user can override values in `config/msdk_user_config.h`, which takes precedence. A generated per-MCU profile header and a per-board header replace the regex logic in `cmake/utils.cmake`, the per-module `CMakeLists.txt` files and the 831 `board.cmake` files. Everything must stay compatible with MISRA C:2012.
 
-## Branches and PRs (stacked, all drafts)
+## Branch
+
+Since 2026-12-12 all the work is on one branch, `feature/header-config-2.21.2`, based on `mikrosdk-2.21.2-release`. Continue there. It holds the commits of Phases 0–3 and one commit per Phase 4 slice.
+
+The older branches were based on `master`, which has 433 board files that the 2.21.2 release does not. So 180 board headers were regenerated here: 77 boards (AT-START, NuMaker and others) have no board folder in the release, and their headers stop with `#error`. After merging `master`, or moving to a newer release, run `generate_boards.py` again.
+
+## Earlier branches and PRs (stacked drafts, replaced by the branch above)
 
 | Phase | Branch | PR | Base | CI |
 |---|---|---|---|---|
@@ -28,11 +34,10 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, AVR | `spike/phase3-avr` | #905 | `spike/phase3-pic18` | passed |
 | 3: `targets/` layer, RISC-V | `spike/phase3-riscv` | #906 | `spike/phase3-avr` | passed |
 | 3: `targets/` layer, RX | `spike/phase3-rx` | #907 | `spike/phase3-riscv` | passed |
-| 4: HAL and DRV | `spike/phase4-hal-drv` | not opened yet | `spike/phase3-rx` | — |
-| 4: platform and LOG | `spike/phase4-platform-log` | not opened yet | `spike/phase4-hal-drv` | — |
-| 4: display stack | `spike/phase4-display` | not opened yet | `spike/phase4-platform-log` | — |
+| 4: HAL and DRV | only on `feature/header-config-2.21.2` | none | — | — |
+| 4: platform and LOG | only on `feature/header-config-2.21.2` | none | — | — |
+| 4: display stack | only on `feature/header-config-2.21.2` | none | — | — |
 
-Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
 ## Machine-specific paths (home PC values; adjust)
 
@@ -123,17 +128,17 @@ Not done: the AI-generated STM32 tree (decision 15); a link and size test on a r
 
 ## Where Phase 4 is
 
-First slice, HAL and DRV: done on `spike/phase4-hal-drv` (results in `msdk/PHASE4_RESULTS.md`). `check_targets.py` now covers these layers too, so full runs take longer than the Phase 3 times above.
+First slice, HAL and DRV: done (results in `msdk/PHASE4_RESULTS.md`). `check_targets.py` now covers these layers too, so full runs take longer than the Phase 3 times above.
 
-Second slice, platform and LOG: `spike/phase4-platform-log`.
+Second slice, platform and LOG: done.
 
-Third slice, display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT and IPS components, display and touch drivers): `spike/phase4-display`.
+Third slice, display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT and IPS components, display and touch drivers): done.
 
-Still to do, one branch each: the other components and middleware, board support, and the files CMake generates (they become static headers).
+Still to do: the other components and middleware, board support, and the files CMake generates (they become static headers).
 
 ## Next work
 
-1. Commit the HAL and DRV slice and open its PR (base `spike/phase3-rx`).
+1. Run `check_targets.py` over every device of every target on this branch, and put the results in `msdk/PHASE4_RESULTS.md`.
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
 3. The next Phase 4 slice: the other components and middleware. The generic board fallback (decision 10) is needed for board support.
 4. Items already flagged for Phase 3:

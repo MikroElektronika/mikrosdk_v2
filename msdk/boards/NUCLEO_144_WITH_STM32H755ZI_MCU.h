@@ -52,7 +52,7 @@
 
 /* Board features (board.cmake) */
 #ifndef MSDK_BOARD_HAS_MCU_CARD
-#define MSDK_BOARD_HAS_MCU_CARD (0)
+#define MSDK_BOARD_HAS_MCU_CARD (1)
 #endif
 #ifndef MSDK_BOARD_HAS_DIP_SOCKET
 #define MSDK_BOARD_HAS_DIP_SOCKET (0)
@@ -61,19 +61,12 @@
 #define MSDK_BOARD_HAS_PIM_SOCKET (0)
 #endif
 #ifndef MSDK_BOARD_HAS_SHIELD
-#define MSDK_BOARD_HAS_SHIELD (1)
+#define MSDK_BOARD_HAS_SHIELD (0)
 #endif
 #ifndef MSDK_BOARD_HAS_MIKROBUS
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
-/* Headers the board folder uses (forwarded by msdk/compat/) */
-#define MSDK_BOARD_HEADER "bsp/board/include/boards/board_nucleo_144_with_stm32h755zi/board.h"
-#if defined(MSDK_CFG_SHIELD_HEADER)
-#define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
-#else
-#error "Board BOARD_NUCLEO_144_WITH_STM32H755ZI_MCU takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
-#endif
+#error "Board BOARD_NUCLEO_144_WITH_STM32H755ZI_MCU: no board folder (None) in the SDK."
 
 #endif /* MSDK_BOARD_NUCLEO_144_WITH_STM32H755ZI_MCU_H */
-// ------------------------------------------------------------------------- END

@@ -61,7 +61,7 @@
 #define MSDK_BOARD_HAS_PIM_SOCKET (0)
 #endif
 #ifndef MSDK_BOARD_HAS_SHIELD
-#define MSDK_BOARD_HAS_SHIELD (1)
+#define MSDK_BOARD_HAS_SHIELD (0)
 #endif
 #ifndef MSDK_BOARD_HAS_MIKROBUS
 #define MSDK_BOARD_HAS_MIKROBUS (1)
@@ -69,11 +69,6 @@
 
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_curiosity_nano_with_same51/board.h"
-#if defined(MSDK_CFG_SHIELD_HEADER)
-#define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
-#else
-#error "Board SAM_E51_CURIOSITY_NANO_EVALUATION_KIT takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
-#endif
 
 #endif /* MSDK_BOARD_SAM_E51_CURIOSITY_NANO_EVALUATION_KIT_H */
 // ------------------------------------------------------------------------- END

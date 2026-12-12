@@ -41,7 +41,7 @@
    "board_name": "ARDUINO_UNO_R4_MINIMA",
    "header": "msdk/boards/ARDUINO_UNO_R4_MINIMA.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "ARDUINO_UNO_REV3",
@@ -355,203 +355,203 @@
    "uid": "BOARD_AT_START_A403A",
    "board_name": "BOARD_AT_START_A403A",
    "header": "msdk/boards/BOARD_AT_START_A403A.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_A423",
    "board_name": "BOARD_AT_START_A423",
    "header": "msdk/boards/BOARD_AT_START_A423.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F011",
    "board_name": "BOARD_AT_START_F011",
    "header": "msdk/boards/BOARD_AT_START_F011.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F402",
    "board_name": "BOARD_AT_START_F402",
    "header": "msdk/boards/BOARD_AT_START_F402.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F403",
    "board_name": "BOARD_AT_START_F403",
    "header": "msdk/boards/BOARD_AT_START_F403.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F403A",
    "board_name": "BOARD_AT_START_F403A",
    "header": "msdk/boards/BOARD_AT_START_F403A.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F403E",
    "board_name": "BOARD_AT_START_F403E",
    "header": "msdk/boards/BOARD_AT_START_F403E.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F405",
    "board_name": "BOARD_AT_START_F405",
    "header": "msdk/boards/BOARD_AT_START_F405.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F406",
    "board_name": "BOARD_AT_START_F406",
    "header": "msdk/boards/BOARD_AT_START_F406.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F407",
    "board_name": "BOARD_AT_START_F407",
    "header": "msdk/boards/BOARD_AT_START_F407.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F407E",
    "board_name": "BOARD_AT_START_F407E",
    "header": "msdk/boards/BOARD_AT_START_F407E.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F408",
    "board_name": "BOARD_AT_START_F408",
    "header": "msdk/boards/BOARD_AT_START_F408.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F413",
    "board_name": "BOARD_AT_START_F413",
    "header": "msdk/boards/BOARD_AT_START_F413.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F415",
    "board_name": "BOARD_AT_START_F415",
    "header": "msdk/boards/BOARD_AT_START_F415.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F421",
    "board_name": "BOARD_AT_START_F421",
    "header": "msdk/boards/BOARD_AT_START_F421.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F422",
    "board_name": "BOARD_AT_START_F422",
    "header": "msdk/boards/BOARD_AT_START_F422.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F423",
    "board_name": "BOARD_AT_START_F423",
    "header": "msdk/boards/BOARD_AT_START_F423.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F425",
    "board_name": "BOARD_AT_START_F425",
    "header": "msdk/boards/BOARD_AT_START_F425.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F426",
    "board_name": "BOARD_AT_START_F426",
    "header": "msdk/boards/BOARD_AT_START_F426.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F435",
    "board_name": "BOARD_AT_START_F435",
    "header": "msdk/boards/BOARD_AT_START_F435.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F437",
    "board_name": "BOARD_AT_START_F437",
    "header": "msdk/boards/BOARD_AT_START_F437.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F455",
    "board_name": "BOARD_AT_START_F455",
    "header": "msdk/boards/BOARD_AT_START_F455.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F456",
    "board_name": "BOARD_AT_START_F456",
    "header": "msdk/boards/BOARD_AT_START_F456.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F457",
    "board_name": "BOARD_AT_START_F457",
    "header": "msdk/boards/BOARD_AT_START_F457.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_F490",
    "board_name": "BOARD_AT_START_F490",
    "header": "msdk/boards/BOARD_AT_START_F490.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_L021",
    "board_name": "BOARD_AT_START_L021",
    "header": "msdk/boards/BOARD_AT_START_L021.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_M412",
    "board_name": "BOARD_AT_START_M412",
    "header": "msdk/boards/BOARD_AT_START_M412.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_M416",
    "board_name": "BOARD_AT_START_M416",
    "header": "msdk/boards/BOARD_AT_START_M416.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_AT_START_WB415",
    "board_name": "BOARD_AT_START_WB415",
    "header": "msdk/boards/BOARD_AT_START_WB415.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -1378,35 +1378,35 @@
    "board_name": "BOARD_FPB_RL78_G23_128P",
    "header": "msdk/boards/BOARD_FPB_RL78_G23_128P.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FPB_RL78_G23_64P",
    "board_name": "BOARD_FPB_RL78_G23_64P",
    "header": "msdk/boards/BOARD_FPB_RL78_G23_64P.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FPB_RL78_G24",
    "board_name": "BOARD_FPB_RL78_G24",
    "header": "msdk/boards/BOARD_FPB_RL78_G24.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FPB_RL78_L23",
    "board_name": "BOARD_FPB_RL78_L23",
    "header": "msdk/boards/BOARD_FPB_RL78_L23.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_K32_L2B",
    "board_name": "BOARD_FREEDOM_FOR_K32_L2B",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_K32_L2B.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_K64_K63_K24",
@@ -1434,56 +1434,56 @@
    "board_name": "BOARD_FREEDOM_FOR_KE02",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KE02.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KE04",
    "board_name": "BOARD_FREEDOM_FOR_KE04",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KE04.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KE06",
    "board_name": "BOARD_FREEDOM_FOR_KE06",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KE06.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KE1X",
    "board_name": "BOARD_FREEDOM_FOR_KE1X",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KE1X.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KL03",
    "board_name": "BOARD_FREEDOM_FOR_KL03",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KL03.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KL14_KL15_KL24_KL25",
    "board_name": "BOARD_FREEDOM_FOR_KL14_KL15_KL24_KL25",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KL14_KL15_KL24_KL25.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KL16_KL26",
    "board_name": "BOARD_FREEDOM_FOR_KL16_KL26",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KL16_KL26.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KL17_KL27",
    "board_name": "BOARD_FREEDOM_FOR_KL17_KL27",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KL17_KL27.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KL28",
@@ -1497,28 +1497,28 @@
    "board_name": "BOARD_FREEDOM_FOR_KL3X_KL4X",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KL3X_KL4X.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KL43_KL33_KL27_KL17_KL13",
    "board_name": "BOARD_FREEDOM_FOR_KL43_KL33_KL27_KL17_KL13",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KL43_KL33_KL27_KL17_KL13.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KL82",
    "board_name": "BOARD_FREEDOM_FOR_KL82",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KL82.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KV1X",
    "board_name": "BOARD_FREEDOM_FOR_KV1X",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KV1X.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_FREEDOM_FOR_KV3X_FAMILY",
@@ -1532,35 +1532,35 @@
    "board_name": "BOARD_FREEDOM_FOR_KW2X",
    "header": "msdk/boards/BOARD_FREEDOM_FOR_KW2X.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_KIT_PSOC4_HVMS_128K_LITE",
    "board_name": "BOARD_KIT_PSOC4_HVMS_128K_LITE",
    "header": "msdk/boards/BOARD_KIT_PSOC4_HVMS_128K_LITE.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_KIT_PSOC4_HVMS_128K_LITE_02",
    "board_name": "BOARD_KIT_PSOC4_HVMS_128K_LITE_02",
    "header": "msdk/boards/BOARD_KIT_PSOC4_HVMS_128K_LITE_02.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_KIT_PSOC4_HVMS_64K_LITE",
    "board_name": "BOARD_KIT_PSOC4_HVMS_64K_LITE",
    "header": "msdk/boards/BOARD_KIT_PSOC4_HVMS_64K_LITE.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_KIT_PSOC4_HVMS_64K_LITE_02",
    "board_name": "BOARD_KIT_PSOC4_HVMS_64K_LITE_02",
    "header": "msdk/boards/BOARD_KIT_PSOC4_HVMS_64K_LITE_02.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_KIT_XMC11_BOOT_001",
@@ -1623,7 +1623,7 @@
    "board_name": "BOARD_KIT_XMC43_RELAX_ECAT_V1",
    "header": "msdk/boards/BOARD_KIT_XMC43_RELAX_ECAT_V1.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_KIT_XMC45_RELAX_LITE_V1",
@@ -1665,7 +1665,7 @@
    "board_name": "BOARD_KIT_XMC48_IOT_AWS_WIFI",
    "header": "msdk/boards/BOARD_KIT_XMC48_IOT_AWS_WIFI.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_KIT_XMC48_RELAX_ECAT_V1",
@@ -1686,14 +1686,14 @@
    "board_name": "BOARD_KIT_XMC_PLT2GO_XMC4200",
    "header": "msdk/boards/BOARD_KIT_XMC_PLT2GO_XMC4200.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_KIT_XMC_PLT2GO_XMC4400",
    "board_name": "BOARD_KIT_XMC_PLT2GO_XMC4400",
    "header": "msdk/boards/BOARD_KIT_XMC_PLT2GO_XMC4400.h",
    "ok": true,
-   "needs_shield": false
+   "needs_shield": true
   },
   {
    "uid": "BOARD_LAUNCHPAD_FOR_MSPM0C1104_MCU",
@@ -1756,42 +1756,42 @@
    "board_name": "BOARD_LPCXPRESSO1125",
    "header": "msdk/boards/BOARD_LPCXPRESSO1125.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO18S37_DEVELOPMENT",
    "board_name": "BOARD_LPCXPRESSO18S37_DEVELOPMENT",
    "header": "msdk/boards/BOARD_LPCXPRESSO18S37_DEVELOPMENT.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO4367_DEVELOPMENT",
    "board_name": "BOARD_LPCXPRESSO4367_DEVELOPMENT",
    "header": "msdk/boards/BOARD_LPCXPRESSO4367_DEVELOPMENT.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO43S67_DEVELOPMENT",
    "board_name": "BOARD_LPCXPRESSO43S67_DEVELOPMENT",
    "header": "msdk/boards/BOARD_LPCXPRESSO43S67_DEVELOPMENT.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO54114",
    "board_name": "BOARD_LPCXPRESSO54114",
    "header": "msdk/boards/BOARD_LPCXPRESSO54114.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO54628_DEVELOPMENT",
    "board_name": "BOARD_LPCXPRESSO54628_DEVELOPMENT",
    "header": "msdk/boards/BOARD_LPCXPRESSO54628_DEVELOPMENT.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO55S16_DEVELOPMENT",
@@ -1826,14 +1826,14 @@
    "board_name": "BOARD_LPCXPRESSO802_FOR_THE_LPC802_FAMILY_OF_MCUS",
    "header": "msdk/boards/BOARD_LPCXPRESSO802_FOR_THE_LPC802_FAMILY_OF_MCUS.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO804_FOR_THE_LPC804_FAMILY_OF_MCUS",
    "board_name": "BOARD_LPCXPRESSO804_FOR_THE_LPC804_FAMILY_OF_MCUS",
    "header": "msdk/boards/BOARD_LPCXPRESSO804_FOR_THE_LPC804_FAMILY_OF_MCUS.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO812MAX_FOR_LPC81X_FAMILY_MCUS",
@@ -1861,7 +1861,7 @@
    "board_name": "BOARD_LPCXPRESSO_DEVELOPMENT_FOR_LPC5460X_MCUS",
    "header": "msdk/boards/BOARD_LPCXPRESSO_DEVELOPMENT_FOR_LPC5460X_MCUS.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO_DEVELOPMENT_FOR_LPC55S0X_FAMILY_OF_MCUS",
@@ -1875,28 +1875,28 @@
    "board_name": "BOARD_LPCXPRESSO_FOR_LPC11U37H",
    "header": "msdk/boards/BOARD_LPCXPRESSO_FOR_LPC11U37H.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO_FOR_LPC11U68",
    "board_name": "BOARD_LPCXPRESSO_FOR_LPC11U68",
    "header": "msdk/boards/BOARD_LPCXPRESSO_FOR_LPC11U68.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO_FOR_LPC1549",
    "board_name": "BOARD_LPCXPRESSO_FOR_LPC1549",
    "header": "msdk/boards/BOARD_LPCXPRESSO_FOR_LPC1549.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_LPCXPRESSO_FOR_THE_LPC54100_FAMILY_OF_MCUS",
    "board_name": "BOARD_LPCXPRESSO_FOR_THE_LPC54100_FAMILY_OF_MCUS",
    "header": "msdk/boards/BOARD_LPCXPRESSO_FOR_THE_LPC54100_FAMILY_OF_MCUS.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "BOARD_MCB_RA2T1",
@@ -1972,63 +1972,63 @@
    "uid": "BOARD_NUMAKER_CM2003CF",
    "board_name": "BOARD_NUMAKER_CM2003CF",
    "header": "msdk/boards/BOARD_NUMAKER_CM2003CF.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_CM2052EN8",
    "board_name": "BOARD_NUMAKER_CM2052EN8",
    "header": "msdk/boards/BOARD_NUMAKER_CM2052EN8.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_CM2053EL8",
    "board_name": "BOARD_NUMAKER_CM2053EL8",
    "header": "msdk/boards/BOARD_NUMAKER_CM2053EL8.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_CM3033HS8",
    "board_name": "BOARD_NUMAKER_CM3033HS8",
    "header": "msdk/boards/BOARD_NUMAKER_CM3033HS8.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_CM3034HS8",
    "board_name": "BOARD_NUMAKER_CM3034HS8",
    "header": "msdk/boards/BOARD_NUMAKER_CM3034HS8.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_ETM_M487",
    "board_name": "BOARD_NUMAKER_ETM_M487",
    "header": "msdk/boards/BOARD_NUMAKER_ETM_M487.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_GESTUREAI_M55M1",
    "board_name": "BOARD_NUMAKER_GESTUREAI_M55M1",
    "header": "msdk/boards/BOARD_NUMAKER_GESTUREAI_M55M1.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_HMI_M467",
    "board_name": "BOARD_NUMAKER_HMI_M467",
    "header": "msdk/boards/BOARD_NUMAKER_HMI_M467.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_HMI_M487",
    "board_name": "BOARD_NUMAKER_HMI_M487",
    "header": "msdk/boards/BOARD_NUMAKER_HMI_M487.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2042,7 +2042,7 @@
    "uid": "BOARD_NUMAKER_IOT_M2354",
    "board_name": "BOARD_NUMAKER_IOT_M2354",
    "header": "msdk/boards/BOARD_NUMAKER_IOT_M2354.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2077,7 +2077,7 @@
    "uid": "BOARD_NUMAKER_M031BTYE",
    "board_name": "BOARD_NUMAKER_M031BTYE",
    "header": "msdk/boards/BOARD_NUMAKER_M031BTYE.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2126,7 +2126,7 @@
    "uid": "BOARD_NUMAKER_M032BTAI",
    "board_name": "BOARD_NUMAKER_M032BTAI",
    "header": "msdk/boards/BOARD_NUMAKER_M032BTAI.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2217,7 +2217,7 @@
    "uid": "BOARD_NUMAKER_M2003FC",
    "board_name": "BOARD_NUMAKER_M2003FC",
    "header": "msdk/boards/BOARD_NUMAKER_M2003FC.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2231,7 +2231,7 @@
    "uid": "BOARD_NUMAKER_M2354KJB",
    "board_name": "BOARD_NUMAKER_M2354KJB",
    "header": "msdk/boards/BOARD_NUMAKER_M2354KJB.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2273,7 +2273,7 @@
    "uid": "BOARD_NUMAKER_M253LEB",
    "board_name": "BOARD_NUMAKER_M253LEB",
    "header": "msdk/boards/BOARD_NUMAKER_M253LEB.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2315,70 +2315,70 @@
    "uid": "BOARD_NUMAKER_M2A23SG",
    "board_name": "BOARD_NUMAKER_M2A23SG",
    "header": "msdk/boards/BOARD_NUMAKER_M2A23SG.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M2L31KI",
    "board_name": "BOARD_NUMAKER_M2L31KI",
    "header": "msdk/boards/BOARD_NUMAKER_M2L31KI.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M2L31SG",
    "board_name": "BOARD_NUMAKER_M2L31SG",
    "header": "msdk/boards/BOARD_NUMAKER_M2L31SG.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M3333KI",
    "board_name": "BOARD_NUMAKER_M3333KI",
    "header": "msdk/boards/BOARD_NUMAKER_M3333KI.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M3333SG",
    "board_name": "BOARD_NUMAKER_M3333SG",
    "header": "msdk/boards/BOARD_NUMAKER_M3333SG.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M3334KI",
    "board_name": "BOARD_NUMAKER_M3334KI",
    "header": "msdk/boards/BOARD_NUMAKER_M3334KI.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M3334SG",
    "board_name": "BOARD_NUMAKER_M3334SG",
    "header": "msdk/boards/BOARD_NUMAKER_M3334SG.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M3351KI",
    "board_name": "BOARD_NUMAKER_M3351KI",
    "header": "msdk/boards/BOARD_NUMAKER_M3351KI.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M3351KJ",
    "board_name": "BOARD_NUMAKER_M3351KJ",
    "header": "msdk/boards/BOARD_NUMAKER_M3351KJ.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M433SE",
    "board_name": "BOARD_NUMAKER_M433SE",
    "header": "msdk/boards/BOARD_NUMAKER_M433SE.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2406,7 +2406,7 @@
    "uid": "BOARD_NUMAKER_M471R1",
    "board_name": "BOARD_NUMAKER_M471R1",
    "header": "msdk/boards/BOARD_NUMAKER_M471R1.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2420,14 +2420,14 @@
    "uid": "BOARD_NUMAKER_M5531",
    "board_name": "BOARD_NUMAKER_M5531",
    "header": "msdk/boards/BOARD_NUMAKER_M5531.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_M55M1",
    "board_name": "BOARD_NUMAKER_M55M1",
    "header": "msdk/boards/BOARD_NUMAKER_M55M1.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2455,21 +2455,21 @@
    "uid": "BOARD_NUMAKER_NUC1263SD",
    "board_name": "BOARD_NUMAKER_NUC1263SD",
    "header": "msdk/boards/BOARD_NUMAKER_NUC1263SD.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_NUC1311L",
    "board_name": "BOARD_NUMAKER_NUC1311L",
    "header": "msdk/boards/BOARD_NUMAKER_NUC1311L.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_NUC131U",
    "board_name": "BOARD_NUMAKER_NUC131U",
    "header": "msdk/boards/BOARD_NUMAKER_NUC131U.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2483,42 +2483,42 @@
    "uid": "BOARD_NUMAKER_PFM_M2351",
    "board_name": "BOARD_NUMAKER_PFM_M2351",
    "header": "msdk/boards/BOARD_NUMAKER_PFM_M2351.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_PFM_M487",
    "board_name": "BOARD_NUMAKER_PFM_M487",
    "header": "msdk/boards/BOARD_NUMAKER_PFM_M487.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_PFM_M487KM",
    "board_name": "BOARD_NUMAKER_PFM_M487KM",
    "header": "msdk/boards/BOARD_NUMAKER_PFM_M487KM.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_UNO_M4",
    "board_name": "BOARD_NUMAKER_UNO_M4",
    "header": "msdk/boards/BOARD_NUMAKER_UNO_M4.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_VOLCANO",
    "board_name": "BOARD_NUMAKER_VOLCANO",
    "header": "msdk/boards/BOARD_NUMAKER_VOLCANO.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_NUMAKER_X_M55M1D",
    "board_name": "BOARD_NUMAKER_X_M55M1D",
    "header": "msdk/boards/BOARD_NUMAKER_X_M55M1D.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2567,7 +2567,7 @@
    "uid": "BOARD_STARTERKIT_A31C111FUN",
    "board_name": "BOARD_STARTERKIT_A31C111FUN",
    "header": "msdk/boards/BOARD_STARTERKIT_A31C111FUN.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -2665,14 +2665,14 @@
    "uid": "BOARD_STARTERKIT_AC30M1464LBN",
    "board_name": "BOARD_STARTERKIT_AC30M1464LBN",
    "header": "msdk/boards/BOARD_STARTERKIT_AC30M1464LBN.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
    "uid": "BOARD_STARTERKIT_AC33M4064LBN",
    "board_name": "BOARD_STARTERKIT_AC33M4064LBN",
    "header": "msdk/boards/BOARD_STARTERKIT_AC33M4064LBN.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -3331,7 +3331,7 @@
    "board_name": "CURIOSITY_NANO_WITH_PIC18F57Q84",
    "header": "msdk/boards/CURIOSITY_NANO_WITH_PIC18F57Q84.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "DIGILENT_CEREBOT_32MX7_DEVELOPMENT_BOARD",
@@ -3744,7 +3744,7 @@
    "board_name": "KIT_DISCOVERY_FOR_IOT_WITH_STM32U5",
    "header": "msdk/boards/KIT_DISCOVERY_FOR_IOT_WITH_STM32U5.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32C011F6_MCU",
@@ -3863,7 +3863,7 @@
    "board_name": "KIT_DISCOVERY_WITH_STM32F750N8_MCU",
    "header": "msdk/boards/KIT_DISCOVERY_WITH_STM32F750N8_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32F769NI_MCU",
@@ -3898,28 +3898,28 @@
    "board_name": "KIT_DISCOVERY_WITH_STM32H573IIK3Q_MCU",
    "header": "msdk/boards/KIT_DISCOVERY_WITH_STM32H573IIK3Q_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32H735IG_MCU",
    "board_name": "KIT_DISCOVERY_WITH_STM32H735IG_MCU",
    "header": "msdk/boards/KIT_DISCOVERY_WITH_STM32H735IG_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32H745XI_MCU",
    "board_name": "KIT_DISCOVERY_WITH_STM32H745XI_MCU",
    "header": "msdk/boards/KIT_DISCOVERY_WITH_STM32H745XI_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32H747XI_MCU",
    "board_name": "KIT_DISCOVERY_WITH_STM32H747XI_MCU",
    "header": "msdk/boards/KIT_DISCOVERY_WITH_STM32H747XI_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32H750XB_MCU",
@@ -3933,7 +3933,7 @@
    "board_name": "KIT_DISCOVERY_WITH_STM32H7B3LI_MCU",
    "header": "msdk/boards/KIT_DISCOVERY_WITH_STM32H7B3LI_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32L053C8_MCU",
@@ -4010,7 +4010,7 @@
    "board_name": "KIT_DISCOVERY_WITH_STM32L562QE_MCU",
    "header": "msdk/boards/KIT_DISCOVERY_WITH_STM32L562QE_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "KIT_DISCOVERY_WITH_STM32U5A9NJ_MCU",
@@ -4954,21 +4954,21 @@
    "uid": "NUCLEO_144_WITH_STM32H503RB_MCU",
    "board_name": "BOARD_NUCLEO_64_WITH_STM32H503RB_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32H503RB_MCU.h",
-   "ok": true,
-   "needs_shield": true
+   "ok": false,
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_144_WITH_STM32H563ZIT6_MCU",
    "board_name": "BOARD_NUCLEO_144_WITH_STM32H563ZIT6_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32H563ZIT6_MCU.h",
-   "ok": true,
-   "needs_shield": true
+   "ok": false,
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_144_WITH_STM32H723ZG_MCU",
    "board_name": "BOARD_NUCLEO_144_WITH_STM32H723ZG",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32H723ZG_MCU.h",
-   "ok": true,
+   "ok": false,
    "needs_shield": false
   },
   {
@@ -4983,7 +4983,7 @@
    "board_name": "BOARD_NUCLEO_144_WITH_STM32H745ZI_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32H745ZI_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_144_WITH_STM32H753ZI_MCU",
@@ -4996,15 +4996,15 @@
    "uid": "NUCLEO_144_WITH_STM32H755ZI_MCU",
    "board_name": "BOARD_NUCLEO_144_WITH_STM32H755ZI_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32H755ZI_MCU.h",
-   "ok": true,
-   "needs_shield": true
+   "ok": false,
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_144_WITH_STM32H7A3ZI_MCU",
    "board_name": "BOARD_NUCLEO_144_WITH_STM32H7A3ZI_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32H7A3ZI_MCU.h",
-   "ok": true,
-   "needs_shield": true
+   "ok": false,
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_144_WITH_STM32L446ZE_MCU",
@@ -5038,50 +5038,50 @@
    "uid": "NUCLEO_144_WITH_STM32L552ZE_MCU",
    "board_name": "BOARD_NUCLEO_144_WITH_STM32L552ZE_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32L552ZE_MCU.h",
-   "ok": true,
-   "needs_shield": true
+   "ok": false,
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_144_WITH_STM32U575ZIT6Q_MCU",
    "board_name": "BOARD_NUCLEO_144_WITH_STM32U575ZIT6Q_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32U575ZIT6Q_MCU.h",
-   "ok": true,
-   "needs_shield": true
+   "ok": false,
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_144_WITH_STM32U5A5ZJ_MCU",
    "board_name": "BOARD_NUCLEO_144_WITH_STM32U5A5ZJ_MCU",
    "header": "msdk/boards/NUCLEO_144_WITH_STM32U5A5ZJ_MCU.h",
-   "ok": true,
-   "needs_shield": true
+   "ok": false,
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32F031K6_MCU",
    "board_name": "BOARD_NUCLEO_32_WITH_STM32F031K6",
    "header": "msdk/boards/NUCLEO_32_WITH_STM32F031K6_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32F042K6_MCU",
    "board_name": "BOARD_NUCLEO_32_WITH_STM32F042K6",
    "header": "msdk/boards/NUCLEO_32_WITH_STM32F042K6_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32F303K8_MCU",
    "board_name": "BOARD_NUCLEO_32_WITH_STM32F303K8",
    "header": "msdk/boards/NUCLEO_32_WITH_STM32F303K8_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32G031K8_MCU",
    "board_name": "BOARD_NUCLEO_32_WITH_STM32G031K8",
    "header": "msdk/boards/NUCLEO_32_WITH_STM32G031K8_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32G431KB_MCU",
@@ -5095,21 +5095,21 @@
    "board_name": "BOARD_NUCLEO_32_WITH_STM32L011K4",
    "header": "msdk/boards/NUCLEO_32_WITH_STM32L011K4_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32L031K6_MCU",
    "board_name": "BOARD_NUCLEO_32_WITH_STM32L031K6",
    "header": "msdk/boards/NUCLEO_32_WITH_STM32L031K6_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32L412KB_MCU",
    "board_name": "BOARD_NUCLEO_32_WITH_STM32L412KB",
    "header": "msdk/boards/NUCLEO_32_WITH_STM32L412KB_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_32_WITH_STM32L432KC_MCU",
@@ -5256,7 +5256,7 @@
    "board_name": "BOARD_NUCLEO_64_WITH_STM32L010RB_MCU",
    "header": "msdk/boards/NUCLEO_64_WITH_STM32L010RB_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUCLEO_64_WITH_STM32L053R8_MCU",
@@ -5312,7 +5312,7 @@
    "board_name": "BOARD_NUCLEO_64_WITH_STM32U545RE_MCU",
    "header": "msdk/boards/NUCLEO_64_WITH_STM32U545RE_MCU.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "NUMAKER_M2354",
@@ -5718,7 +5718,7 @@
    "board_name": "SAM_D10_XPLAINED_MINI",
    "header": "msdk/boards/SAM_D10_XPLAINED_MINI.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "SAM_D11_XPLAINED_PRO_EVALUATION_KIT",
@@ -5739,7 +5739,7 @@
    "board_name": "SAM_D21_CURIOSITY_NANO_EVALUATION_KIT",
    "header": "msdk/boards/SAM_D21_CURIOSITY_NANO_EVALUATION_KIT.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "SAM_D21_XPLAINED_PRO_EVALUATION_KIT",
@@ -5760,7 +5760,7 @@
    "board_name": "SAM_E51_CURIOSITY_NANO_EVALUATION_KIT",
    "header": "msdk/boards/SAM_E51_CURIOSITY_NANO_EVALUATION_KIT.h",
    "ok": true,
-   "needs_shield": true
+   "needs_shield": false
   },
   {
    "uid": "SAM_E54_CURIOSITY_ULTRA_DEVELOPMENT_BOARD",

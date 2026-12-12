@@ -61,7 +61,7 @@
 #define MSDK_BOARD_HAS_PIM_SOCKET (0)
 #endif
 #ifndef MSDK_BOARD_HAS_SHIELD
-#define MSDK_BOARD_HAS_SHIELD (1)
+#define MSDK_BOARD_HAS_SHIELD (0)
 #endif
 #ifndef MSDK_BOARD_HAS_MIKROBUS
 #define MSDK_BOARD_HAS_MIKROBUS (1)
@@ -69,11 +69,6 @@
 
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_freedom_for_kl43_kl33_kl27_kl17_kl13/board.h"
-#if defined(MSDK_CFG_SHIELD_HEADER)
-#define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
-#else
-#error "Board BOARD_FREEDOM_FOR_KL43_KL33_KL27_KL17_KL13 takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
-#endif
 
 #endif /* MSDK_BOARD_BOARD_FREEDOM_FOR_KL43_KL33_KL27_KL17_KL13_H */
 // ------------------------------------------------------------------------- END

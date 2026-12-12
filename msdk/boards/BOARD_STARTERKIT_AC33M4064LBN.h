@@ -52,7 +52,7 @@
 
 /* Board features (board.cmake) */
 #ifndef MSDK_BOARD_HAS_MCU_CARD
-#define MSDK_BOARD_HAS_MCU_CARD (0)
+#define MSDK_BOARD_HAS_MCU_CARD (1)
 #endif
 #ifndef MSDK_BOARD_HAS_DIP_SOCKET
 #define MSDK_BOARD_HAS_DIP_SOCKET (0)
@@ -67,8 +67,6 @@
 #define MSDK_BOARD_HAS_MIKROBUS (1)
 #endif
 
-/* Headers the board folder uses (forwarded by msdk/compat/) */
-#define MSDK_BOARD_HEADER "bsp/board/include/boards/board_starterkit_ac33m4064lbn/board.h"
+#error "Board BOARD_STARTERKIT_AC33M4064LBN: no board folder (None) in the SDK."
 
 #endif /* MSDK_BOARD_BOARD_STARTERKIT_AC33M4064LBN_H */
-// ------------------------------------------------------------------------- END

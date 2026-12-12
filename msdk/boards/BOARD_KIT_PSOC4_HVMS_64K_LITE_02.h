@@ -61,7 +61,7 @@
 #define MSDK_BOARD_HAS_PIM_SOCKET (0)
 #endif
 #ifndef MSDK_BOARD_HAS_SHIELD
-#define MSDK_BOARD_HAS_SHIELD (0)
+#define MSDK_BOARD_HAS_SHIELD (1)
 #endif
 #ifndef MSDK_BOARD_HAS_MIKROBUS
 #define MSDK_BOARD_HAS_MIKROBUS (1)
@@ -69,6 +69,11 @@
 
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_kit_psoc4_hvms_64k_lite_02/board.h"
+#if defined(MSDK_CFG_SHIELD_HEADER)
+#define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
+#else
+#error "Board BOARD_KIT_PSOC4_HVMS_64K_LITE_02 takes a shield, but none is named: set MSDK_CFG_SHIELD_HEADER."
+#endif
 
 #endif /* MSDK_BOARD_BOARD_KIT_PSOC4_HVMS_64K_LITE_02_H */
 // ------------------------------------------------------------------------- END

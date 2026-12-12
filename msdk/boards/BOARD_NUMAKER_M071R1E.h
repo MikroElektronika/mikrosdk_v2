@@ -61,7 +61,7 @@
 #define MSDK_BOARD_HAS_PIM_SOCKET (0)
 #endif
 #ifndef MSDK_BOARD_HAS_SHIELD
-#define MSDK_BOARD_HAS_SHIELD (1)
+#define MSDK_BOARD_HAS_SHIELD (0)
 #endif
 #ifndef MSDK_BOARD_HAS_MIKROBUS
 #define MSDK_BOARD_HAS_MIKROBUS (1)
@@ -69,11 +69,6 @@
 
 /* Headers the board folder uses (forwarded by msdk/compat/) */
 #define MSDK_BOARD_HEADER "bsp/board/include/boards/board_numaker_m071r1e/board.h"
-#if defined(MSDK_CFG_SHIELD_HEADER)
-#define MSDK_BOARD_SHIELD_HEADER MSDK_CFG_SHIELD_HEADER
-#else
-#define MSDK_BOARD_SHIELD_HEADER "bsp/board/include/shields/shield_for_arduino_uno/shield.h"
-#endif
 
 #endif /* MSDK_BOARD_BOARD_NUMAKER_M071R1E_H */
 // ------------------------------------------------------------------------- END
