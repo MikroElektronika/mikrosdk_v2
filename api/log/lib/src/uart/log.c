@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0)) /* MSDK_SOURCE_GUARD */
+
 #include "log.h"
 #include "log_printf_implementation.h"
 
@@ -173,3 +176,4 @@ void log_log ( log_t *log, char * prefix, const code char * __generic_ptr f,... 
 
     api_log( log, prefix, f, ap );
 }
+#endif /* MSDK_SOURCE_GUARD */

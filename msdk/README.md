@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); platform, API, components, middleware and board support are next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
+**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform and LOG; the display stack, the other middleware and board support are next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -30,7 +30,7 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
-| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV and ring buffer sources and same code as today's CMake build; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
+| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform and LOG sources and same code as today's CMake build; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -107,6 +107,20 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 `<MODULE>` is one of `GPIO`, `UART`, `I2C`, `SPI`, `ADC`, `PWM`, `ONEWIRE`, `CAN`, `DMA`, `RTC`, `RING`.
 
 `RING` defaults to `1` when `UART` is `1`.
+
+### Platform modules
+
+These are switched like the driver modules, with `MSDK_CFG_USE_<ID>`:
+
+| ID | Header | Notes |
+|---|---|---|
+| `CONVERSIONS` | `conversions.h` | |
+| `SPRINT` | `sprint.h` | turns `CONVERSIONS` on |
+| `SIM_BUTTON` | `simulation_button.h` | turns `GPIO` on |
+| `LOG` | `log.h` | `MSDK_CFG_LOG_INTERFACE`: `0` = UART (turns `UART` on), `1` = standard output, NECTO's "Application output" |
+| `TRACE` | `trace.h` | ARM, RISC-V and PIC32 only. Turn it on in Debug builds; with it off, `trace.h` turns its calls into no-ops, so code that uses it still compiles |
+
+The trace needs linker options, which headers cannot set. When `TRACE` is on, NECTO passes `-Wl,--wrap=<name>` for each name in `linker_wrap` and `-Wl,--undefined=<name>` for each name in `linker_undefined` (both in the module's entry in `contract/contract.json`). Wrapping a driver function that is not linked is harmless, so the list does not depend on the enabled modules.
 
 ### Other user options
 

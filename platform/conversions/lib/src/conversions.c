@@ -41,6 +41,9 @@
  * @brief Conversion function definitions.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_CONVERSIONS == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "conversions.h"
 #include <string.h>
 
@@ -51,10 +54,13 @@
 
 #define F32_ZERO        0x00000000
 #define F32_NAN         0xFFFFFFFF
-#ifdef __CONVERSIONS_CHIPS_16BIT_32BIT__
-#define F32_PLUS_INF    0x7F800000
-#elif defined(__CONVERSIONS_CHIPS_8BIT__)
+// mikroC for 8-bit MCUs stores a float with the sign in the third byte. Every
+// other compiler uses the IEEE 754 layout, on 8-bit MCUs too.
+#if defined(__CONVERSIONS_CHIPS_8BIT__) && ( defined(__MIKROC__) || defined(__MIKROC_AI__) )
+#define F32_MIKROC_8BIT_LAYOUT
 #define F32_PLUS_INF    0xFF000000
+#else
+#define F32_PLUS_INF    0x7F800000
 #endif
 #define F32_MINUS_INF   0xFF800000
 #define F32_NDIG        7   // Maximum number of decimal digits of the mantissa
@@ -850,14 +856,14 @@ uint8_t float_to_str( float f_num, char * string )
 
     d = 1;                          // The function returns 1 if +INF or 2 if -INF
 
-    #ifdef __CONVERSIONS_CHIPS_16BIT_32BIT__
+    #ifndef F32_MIKROC_8BIT_LAYOUT
     if ( un.as_bytes[F32_BO] & 0x80 )
     {                                    // Byte ordering. 3 = Little endian.
         un.as_bytes[F32_BO] ^= 0x80;     // If fnum < 0 then fnum = -fnum
         d++;
         *string++ = '-';
     }
-    #elif defined(__CONVERSIONS_CHIPS_8BIT__)
+    #else
     if ( un.as_bytes[F32_BO-1] & 0x80 )
     {                                    // Byte ordering. 3 = Little endian.
         un.as_bytes[F32_BO-1] ^= 0x80;   // If fnum < 0 then fnum = -fnum
@@ -904,9 +910,9 @@ uint8_t float_to_str( float f_num, char * string )
 
     // From here on, we'll treat it as a fixed-point fraction with byte
     // 1 = integer part, and bytes 2, 3 and 4 = fractional part
-    #ifdef __CONVERSIONS_CHIPS_16BIT_32BIT__
+    #ifndef F32_MIKROC_8BIT_LAYOUT
     un.as_uint32 <<= 1;                              // move exponent into most significant byte
-    #elif defined(__CONVERSIONS_CHIPS_8BIT__)
+    #else
     {
         uint32_t aux;
         aux = un.as_uint32 & 0x007FFFFF;
@@ -2015,3 +2021,4 @@ static char check_input( char * hex_in )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -2,14 +2,14 @@
 """Prove that the converted layers build the same code as today's CMake build.
 
 For every device whose MCU profile names the given manifest (msdk/manifest/),
-this compares two builds of the targets/, HAL and DRV layers and the ring
-buffer (LAYERS below):
+this compares two builds of the targets/, HAL, DRV, platform and LOG layers
+(LAYERS below):
 
   reference  today's CMake files, configured with the device's NECTO inputs
              (msdk/tests/targets/reference/), which write compile_commands.json;
   new        the header-configured build: the manifest's include folders and
              sources, a config/ folder selecting the device's profile, and
-             every module the profile says the MCU has switched on.
+             every module the MCU supports switched on.
 
 Checks, per device:
   1. Selection: the manifest sources whose guard is on are exactly the
@@ -68,8 +68,9 @@ MSDK = SDK_ROOT / 'msdk'
 REFERENCE = HERE / 'reference'
 CONTRACT = json.loads((MSDK / 'contract' / 'contract.json').read_text(encoding='utf-8'))
 # Converted layers: the sources that are compared.
-LAYERS = ('targets/', 'hal/', 'drv/', 'platform/ring/')
+LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/log/')
 HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
+PLATFORM_MODULES = [m for m in CONTRACT['modules'] if m.get('platform')]
 GUARD_RE = re.compile(r'^#if \(MSDK_LEGACY_CMAKE_BUILD == 1\) \|\| \((.*)\) /\* MSDK_SOURCE_GUARD \*/\s*$', re.M)
 
 # Profile core -> -mcpu. Both builds use the same flags; they only set the
@@ -100,6 +101,22 @@ def toolchain_for(manifest_name):
     raise SystemExit(f'no reference toolchain for manifest {manifest_name} (see TOOLCHAINS)')
 
 
+def uses_mikroc_macros(args):
+    return any(d.split('=')[0] == '__MIKROC__' for d in args.define)
+
+
+def toolchain_id(manifest_name, cc):
+    """NECTO's TOOLCHAIN_ID for this compiler (Compilers.uid in its database)."""
+    clang = 'clang' in pathlib.PurePath(cc).name
+    for prefix, name in {'arm_': 'clang-llvm' if clang else 'gcc_arm_none_eabi',
+                         'riscv_': 'clang-llvm-riscv' if clang else 'xpack-riscv-none-embed-gcc',
+                         'pic_32bit_': 'mchp_xc32', 'pic_16bit_': 'mchp_xc16', 'pic_8bit_': 'mchp_xc8',
+                         'avr_8bit_': 'mikrocavr', 'rx_': 'rx-elf-gcc'}.items():
+        if manifest_name.startswith(prefix):
+            return name
+    raise SystemExit(f'no TOOLCHAIN_ID for manifest {manifest_name}')
+
+
 def device_pack(dfp_root, cpu):
     """XC32 v5 and newer ship without PIC32MX/MZ device files, XC8 v4 without
     PIC18 ones: find the unpacked Microchip Device Family Pack under dfp_root
@@ -128,6 +145,12 @@ endif()
 STUB_HEADERS = {
     'core_header.h': '#define FOSC_KHZ_VALUE (100000)\n',
     'delays.h': '',
+    'me_built_in.h': '',
+    'built_in.h': '',  # mikroC's own
+    'cstdio.h': '#include <stdint.h>\n#include <stdarg.h>\n'
+                'void debugStdOut( char ch );\n'
+                'int printf_me( const char *f, ... );\n'
+                'int vfprintf_me( void (*out)( char ch ), const char *f, va_list ap );\n',
     'mcu.h': '',
     # GD32VF: clock values.
     'rcu_typedef.h': '#include <stdint.h>\n'
@@ -263,6 +286,8 @@ def profile_values(path):
     text = path.read_text(encoding='utf-8')
     has = [m for m in HW_MODULES if re.search(rf'#define MSDK_MCU_HAS_{m} \(1\)', text)]
     core = re.search(r'#define MSDK_MCU_CORE_(\w+) \(1\)', text).group(1)
+    arch = re.search(r'#define MSDK_MCU_ARCH_(\w+) \(1\)', text).group(1)
+    has += [m['id'] for m in PLATFORM_MODULES if arch in m.get('archs', [arch])]
     return has, core
 
 
@@ -287,6 +312,9 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
            f'-DMSDK_TEST_CC={args.cc}', f'-DMSDK_TEST_CPU={cpu}',
            '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON', f'-DCMAKE_PREFIX_PATH={stub.as_posix()}',
            f'-DMSDK_ROOT={SDK_ROOT.as_posix()}']
+    cmd.append(f'-DTOOLCHAIN_ID={toolchain_id(args.manifest, args.cc)}')
+    if args.log == 'stdout':
+        cmd.append('-DLOG_INTERFACE=LOG_INTERFACE_STDOUT')
     if pack:
         cmd.append(f'-DMSDK_TEST_DFP={pack.as_posix()}')
     if args.sysroot:
@@ -307,7 +335,8 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     cfg = work / 'config'
     cfg.mkdir(exist_ok=True)
     (cfg / 'msdk_user_config.h').write_text(
-        ''.join(f'#define MSDK_CFG_USE_{m} (1)\n' for m in has), encoding='utf-8')
+        ''.join(f'#define MSDK_CFG_USE_{m} (1)\n' for m in has)
+        + f"#define MSDK_CFG_LOG_INTERFACE ({int(args.log == 'stdout')})\n", encoding='utf-8')
     (cfg / 'msdk_necto_config.h').write_text(
         f'#ifndef MSDK_CFG_MCU_PROFILE\n#define MSDK_CFG_MCU_PROFILE "{prof["profile"]}"\n#endif\n',
         encoding='utf-8')
@@ -315,6 +344,10 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     new_flags = machine + ['-I', str(cfg)] + [x for d in manifest['include_dirs']
                                               for x in ('-I', str(SDK_ROOT / d))]
     new_flags += ['-I' if is_xc8(machine) else '-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES + args.define]
+    if uses_mikroc_macros(args):
+        # The reference is configured for a GNU toolchain, so CMake passes -Dcode=.
+        # A real mikroC build gets it in neither build: it is a keyword there.
+        new_flags.append('-Dcode=')
 
     # 1. Selection: evaluate every guard of the manifest's sources at once.
     srcs = [s for s in manifest['sources'] if s.startswith(LAYERS)]
@@ -364,7 +397,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
 
     # 3. User file: the headers of all modules together. With mikroC's macros the
     # headers use mikroC-only keywords, which no other compiler accepts.
-    if not any(d.split('=')[0] == '__MIKROC__' for d in args.define):
+    if not uses_mikroc_macros(args):
         user = work / 'user.c'
         user.write_text('#include "mikrosdk.h"\nint main( void ) { return 0; }\n', encoding='utf-8')
         code, err = compile_object(new_flags, str(user), SDK_ROOT, work / 'user.o', '-O0')
@@ -386,6 +419,7 @@ def main():
     parser.add_argument('--dfp', help='folder with unpacked Microchip device packs (XC32 v5, XC8 v4 and newer)')
     parser.add_argument('--define', action='append', default=[], metavar='NAME[=VALUE]',
                         help='define a macro in both builds, e.g. to compare code for a compiler this check cannot run')
+    parser.add_argument('--log', choices=('uart', 'stdout'), default='uart', help='interface of the LOG module in both builds')
     parser.add_argument('-k', dest='only', help='only devices whose uid contains this text')
     parser.add_argument('-j', type=int, default=os.cpu_count() or 4)
     parser.add_argument('--shard', help='I/N: check only every N-th device, starting at the I-th (CI)')

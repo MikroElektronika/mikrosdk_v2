@@ -44,6 +44,9 @@
  * CMakeLists.txt); __real_ names the driver function itself.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_I2C == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_i2c_master.h"
 #include "../trace_hooks.h"
 
@@ -84,3 +87,4 @@ err_t __wrap_i2c_master_write_then_read( i2c_master_t *obj, uint8_t *write_data_
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

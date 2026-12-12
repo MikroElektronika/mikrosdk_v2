@@ -44,6 +44,9 @@
  * (drv_digital_out.h), which call the hook themselves: only digital_out_init() is wrapped.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_digital_out.h"
 #include "../trace_hooks.h"
 
@@ -105,3 +108,4 @@ err_t __wrap_digital_out_write( digital_out_t *out, uint8_t value )
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

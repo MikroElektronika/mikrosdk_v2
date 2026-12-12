@@ -44,6 +44,9 @@
  * (drv_digital_in.h), which calls the hook itself: only digital_in_init() is wrapped.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_digital_in.h"
 #include "../trace_hooks.h"
 
@@ -71,3 +74,4 @@ uint8_t __wrap_digital_in_read( digital_in_t *in )
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

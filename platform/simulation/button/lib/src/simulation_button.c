@@ -41,6 +41,9 @@
  * @brief mikroSDK button simulation library source file.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_SIM_BUTTON == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "simulation_button.h"
 
 // ------------------------------------------------------------------------- STATIC FUNCTIONS DECLARATION
@@ -113,3 +116,4 @@ static inline void delay_millisecond( uint32_t delay_milliseconds ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -43,6 +43,9 @@
  * @details See trace_i2c.c.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_UART == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_uart.h"
 #include "../trace_hooks.h"
 
@@ -111,3 +114,4 @@ err_t __wrap_uart_read( uart_t *obj, uint8_t *buffer, size_t size )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

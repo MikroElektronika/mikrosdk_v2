@@ -1,7 +1,7 @@
 ## Reference build for msdk/tests/targets/check_targets.py.
 ##
 ## Configures only the converted layers of today's CMake build (HAL_LL, ARM
-## core, HAL, DRV, ring buffer), with the SDK's own
+## core, HAL, DRV, platform, LOG), with the SDK's own
 ## cmake/utils.cmake functions, so CMake writes the exact compile commands it
 ## uses today (CMAKE_EXPORT_COMPILE_COMMANDS). Nothing is compiled.
 ##
@@ -35,6 +35,12 @@ set(MikroSDK_SOURCE_DIR "${MSDK_ROOT}")
 if(NOT DEFINED REDUCE_LAYER)
     set(REDUCE_LAYER true)
 endif()
+## platform/CMakeLists.txt builds the trace for NECTO only, and its code only in
+## a Debug build. The flags stay the same: -g would put paths in the objects.
+set(IS_BARE_METAL FALSE)
+set(IS_NECTO TRUE)
+set(CMAKE_BUILD_TYPE Debug)
+set(CMAKE_C_FLAGS_DEBUG "")
 if(NOT DEFINED TOOLCHAIN_LANGUAGE)
     set(TOOLCHAIN_LANGUAGE "GNU")
 endif()
@@ -58,12 +64,25 @@ include(GNUInstallDirs)
 set(MSDK_DSPIC_CORE_MACROS_DIR "${CMAKE_BINARY_DIR}/dspic_core_macros")
 include_directories(BEFORE "${MSDK_DSPIC_CORE_MACROS_DIR}")
 
-add_subdirectory("${MSDK_ROOT}/platform/ring/lib" platform_ring)
+add_subdirectory("${MSDK_ROOT}/platform" platform)
+add_subdirectory("${MSDK_ROOT}/api/log" api_log)
 ## generic_pointer.h: used by the PIC18 and AVR SPI low level.
 add_subdirectory("${MSDK_ROOT}/bsp/generic" bsp_generic)
 add_subdirectory("${MSDK_ROOT}/hal" hal)
 add_subdirectory("${MSDK_ROOT}/drv" drv)
 add_subdirectory("${MSDK_ROOT}/targets" targets)
+
+## The trace wrappers are compiled into the application that links the trace.
+if(TARGET MikroSDK.Trace)
+    file(WRITE "${CMAKE_BINARY_DIR}/trace_user.c" "int trace_user;\n")
+    add_library(trace_user STATIC "${CMAKE_BINARY_DIR}/trace_user.c")
+    target_link_libraries(trace_user PRIVATE MikroSDK.Trace)
+    ## As mikrosdk_add_library() does: same flags as the SDK's own libraries.
+    get_target_property(std lib_hal_gpio C_STANDARD)
+    if(std)
+        set_target_properties(trace_user PROPERTIES C_STANDARD ${std})
+    endif()
+endif()
 
 ## hal/interface names the vendor include folders as ${CMAKE_SOURCE_DIR}/targets/...,
 ## which in this project is this folder: point them at the SDK instead.

@@ -53,14 +53,32 @@
 #define MSDK_DEFAULTS_H
 
 /* ------------------------------------------------------------------------ */
+/* Options                                                                  */
+/* ------------------------------------------------------------------------ */
+/* 1: DRV calls HAL, which calls HAL_LL. 0: DRV calls HAL_LL directly (REDUCE_LAYER=true, today's default). */
+#ifndef MSDK_CFG_DRV_TO_HAL
+#define MSDK_CFG_DRV_TO_HAL (0)
+#endif
+/* 0 = none, 1 = HAL_LL, 2 = HAL_LL + HAL, 3 = HAL_LL + HAL + DRV. */
+#ifndef MSDK_CFG_FLATTEN_LEVEL
+#define MSDK_CFG_FLATTEN_LEVEL (0)
+#endif
+/* 1: ring_buf8_pop() asserts the buffer is not empty. Off: that assert has never been compiled in the CMake build (see platform/ring/lib/src/ring.c). */
+#ifndef MSDK_CFG_RING_ASSERT
+#define MSDK_CFG_RING_ASSERT (0)
+#endif
+/* Where the LOG module prints: 0 = UART, 1 = standard output, read by the debugger (NECTO: 'Application output', LOG_INTERFACE_STDOUT). */
+#ifndef MSDK_CFG_LOG_INTERFACE
+#define MSDK_CFG_LOG_INTERFACE (0)
+#endif
+/* 1: the display's touch panel is a TSC2003 on the I2C bus (NECTO: _MSDK_TFT_TP_ is __TP_TSC2003__). The I2C drivers then add the delays the TSC2003 needs. */
+#ifndef MSDK_CFG_TP_TSC2003
+#define MSDK_CFG_TP_TSC2003 (0)
+#endif
+
+/* ------------------------------------------------------------------------ */
 /* Module switches (set by NECTO from the Library Manager, or by the user)  */
 /* ------------------------------------------------------------------------ */
-#ifndef MSDK_CFG_USE_GPIO
-#define MSDK_CFG_USE_GPIO (0)
-#endif
-#ifndef MSDK_CFG_USE_UART
-#define MSDK_CFG_USE_UART (0)
-#endif
 #ifndef MSDK_CFG_USE_I2C
 #define MSDK_CFG_USE_I2C (0)
 #endif
@@ -85,6 +103,42 @@
 #ifndef MSDK_CFG_USE_RTC
 #define MSDK_CFG_USE_RTC (0)
 #endif
+#ifndef MSDK_CFG_USE_SPRINT
+#define MSDK_CFG_USE_SPRINT (0)
+#endif
+#ifndef MSDK_CFG_USE_SIM_BUTTON
+#define MSDK_CFG_USE_SIM_BUTTON (0)
+#endif
+#ifndef MSDK_CFG_USE_LOG
+#define MSDK_CFG_USE_LOG (0)
+#endif
+#ifndef MSDK_CFG_USE_TRACE
+#define MSDK_CFG_USE_TRACE (0)
+#endif
+/* On whenever a module that needs it is on: SIM_BUTTON. */
+#ifndef MSDK_CFG_USE_GPIO
+#if (MSDK_CFG_USE_SIM_BUTTON == 1)
+#define MSDK_CFG_USE_GPIO (1)
+#else
+#define MSDK_CFG_USE_GPIO (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: LOG. */
+#ifndef MSDK_CFG_USE_UART
+#if ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0))
+#define MSDK_CFG_USE_UART (1)
+#else
+#define MSDK_CFG_USE_UART (0)
+#endif
+#endif
+/* On whenever a module that needs it is on: SPRINT. */
+#ifndef MSDK_CFG_USE_CONVERSIONS
+#if (MSDK_CFG_USE_SPRINT == 1)
+#define MSDK_CFG_USE_CONVERSIONS (1)
+#else
+#define MSDK_CFG_USE_CONVERSIONS (0)
+#endif
+#endif
 /* On whenever a module that needs it is on: UART. */
 #ifndef MSDK_CFG_USE_RING
 #if (MSDK_CFG_USE_UART == 1)
@@ -92,26 +146,6 @@
 #else
 #define MSDK_CFG_USE_RING (0)
 #endif
-#endif
-
-/* ------------------------------------------------------------------------ */
-/* Options                                                                  */
-/* ------------------------------------------------------------------------ */
-/* 1: DRV calls HAL, which calls HAL_LL. 0: DRV calls HAL_LL directly (REDUCE_LAYER=true, today's default). */
-#ifndef MSDK_CFG_DRV_TO_HAL
-#define MSDK_CFG_DRV_TO_HAL (0)
-#endif
-/* 0 = none, 1 = HAL_LL, 2 = HAL_LL + HAL, 3 = HAL_LL + HAL + DRV. */
-#ifndef MSDK_CFG_FLATTEN_LEVEL
-#define MSDK_CFG_FLATTEN_LEVEL (0)
-#endif
-/* 1: ring_buf8_pop() asserts the buffer is not empty. Off: that assert has never been compiled in the CMake build (see platform/ring/lib/src/ring.c). */
-#ifndef MSDK_CFG_RING_ASSERT
-#define MSDK_CFG_RING_ASSERT (0)
-#endif
-/* 1: the display's touch panel is a TSC2003 on the I2C bus (NECTO: _MSDK_TFT_TP_ is __TP_TSC2003__). The I2C drivers then add the delays the TSC2003 needs. */
-#ifndef MSDK_CFG_TP_TSC2003
-#define MSDK_CFG_TP_TSC2003 (0)
 #endif
 
 /* ------------------------------------------------------------------------ */

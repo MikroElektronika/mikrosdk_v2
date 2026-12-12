@@ -91,6 +91,21 @@
 #if (MSDK_CFG_USE_RING == 1)
 #include "ring.h"
 #endif
+#if (MSDK_CFG_USE_CONVERSIONS == 1)
+#include "conversions.h"
+#endif
+#if (MSDK_CFG_USE_SPRINT == 1)
+#include "sprint.h"
+#endif
+#if (MSDK_CFG_USE_SIM_BUTTON == 1)
+#include "simulation_button.h"
+#endif
+#if (MSDK_CFG_USE_LOG == 1)
+#include "log.h"
+#endif
+#if (MSDK_CFG_USE_TRACE == 1)
+#include "trace.h"
+#endif
 #if defined(MSDK_CFG_BOARD_HEADER)
 #include MSDK_CFG_BOARD_HEADER
 #endif

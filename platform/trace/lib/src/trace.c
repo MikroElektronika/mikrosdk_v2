@@ -45,6 +45,9 @@
  * traceBuffFullBreak are read or written by the debugger and must not change.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "trace.h"
 #include "trace_hooks.h"
 #include "drv_i2c_master.h"
@@ -1245,3 +1248,4 @@ uint8_t trace_hook_fault_one_wire( const void *obj, pin_name_t pin )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -119,9 +119,15 @@ endforeach()
 target_link_options(lib_trace INTERFACE "LINKER:--undefined=trace_init")
 target_compile_definitions(lib_trace PUBLIC MIKROSDK_TRACE)
 
+# The wrappers have a source guard (msdk_config.h) like every SDK source, but the application
+# compiles them: it needs what mikrosdk_add_library gives the SDK's own libraries.
+target_compile_definitions(lib_trace INTERFACE MSDK_LEGACY_CMAKE_BUILD=1)
+target_include_directories(lib_trace INTERFACE $<BUILD_INTERFACE:${MikroSDK_SOURCE_DIR}/msdk/include>)
+
 mikrosdk_install(MikroSDK.Trace)
 install_headers(${CMAKE_INSTALL_PREFIX}/include/platform MikroSDK.Trace include/trace.h)
 # The wrappers, one folder below the private header they include (../trace_hooks.h).
 list(TRANSFORM trace_wrappers PREPEND src/wrappers/)
-install(FILES ${trace_wrappers} DESTINATION src/platform/trace/wrappers)
+install(FILES ${trace_wrappers} ${MikroSDK_SOURCE_DIR}/msdk/include/msdk_config.h
+        DESTINATION src/platform/trace/wrappers)
 install(FILES src/trace_hooks.h DESTINATION src/platform/trace)

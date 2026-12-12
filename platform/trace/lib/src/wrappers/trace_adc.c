@@ -43,6 +43,9 @@
  * @details See trace_i2c.c.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_ADC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_analog_in.h"
 #include "../trace_hooks.h"
 
@@ -85,3 +88,4 @@ err_t __wrap_analog_in_read_voltage( analog_in_t *obj, float *readDatabuf )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

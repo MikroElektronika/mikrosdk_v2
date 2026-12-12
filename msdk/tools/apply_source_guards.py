@@ -418,6 +418,28 @@ GUARDS = {
     'drv/lib/src/lib_drv_dma/drv_dma.c': '(MSDK_CFG_USE_DMA == 1)',
     'drv/lib/src/lib_drv_rtc/drv_rtc.c': '(MSDK_CFG_USE_RTC == 1)',
     'platform/ring/lib/src/ring.c': '(MSDK_CFG_USE_RING == 1)',
+    'platform/conversions/lib/src/conversions.c': '(MSDK_CFG_USE_CONVERSIONS == 1)',
+    'platform/sprint/lib/src/sprint.c': '(MSDK_CFG_USE_SPRINT == 1)',
+    'platform/simulation/button/lib/src/simulation_button.c': '(MSDK_CFG_USE_SIM_BUTTON == 1)',
+    'platform/trace/lib/src/trace.c': '(MSDK_CFG_USE_TRACE == 1)',
+    'platform/trace/lib/src/wrappers/trace_adc.c':
+        '(MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_ADC == 1)',
+    'platform/trace/lib/src/wrappers/trace_gpio_in.c':
+        '(MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_GPIO == 1)',
+    'platform/trace/lib/src/wrappers/trace_gpio_out.c':
+        '(MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_GPIO == 1)',
+    'platform/trace/lib/src/wrappers/trace_i2c.c':
+        '(MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_I2C == 1)',
+    'platform/trace/lib/src/wrappers/trace_one_wire.c':
+        '(MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_ONEWIRE == 1)',
+    'platform/trace/lib/src/wrappers/trace_spi.c':
+        '(MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_SPI == 1)',
+    'platform/trace/lib/src/wrappers/trace_uart.c':
+        '(MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_UART == 1)',
+    'api/log/lib/src/uart/log.c': '(MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0)',
+    'api/log/lib/src/uart/log_printf_implementation.c':
+        '(MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0)',
+    'api/log/lib/src/std_out/log.c': '(MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 1)',
 }
 
 

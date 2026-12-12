@@ -43,6 +43,9 @@
  * @details See trace_i2c.c.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_SPI == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_spi_master.h"
 #include "../trace_hooks.h"
 
@@ -119,3 +122,4 @@ err_t __wrap_spi_master_transfer( spi_master_t *obj, uint8_t *write_data_buffer,
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

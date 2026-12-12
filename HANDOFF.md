@@ -29,6 +29,7 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, RISC-V | `spike/phase3-riscv` | #906 | `spike/phase3-avr` | passed |
 | 3: `targets/` layer, RX | `spike/phase3-rx` | #907 | `spike/phase3-riscv` | passed |
 | 4: HAL and DRV | `spike/phase4-hal-drv` | not opened yet | `spike/phase3-rx` | — |
+| 4: platform and LOG | `spike/phase4-platform-log` | not opened yet | `spike/phase4-hal-drv` | — |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -123,13 +124,15 @@ Not done: the AI-generated STM32 tree (decision 15); a link and size test on a r
 
 First slice, HAL and DRV: done on `spike/phase4-hal-drv` (results in `msdk/PHASE4_RESULTS.md`). `check_targets.py` now covers these layers too, so full runs take longer than the Phase 3 times above.
 
-Still to do, one branch each: platform, API, components, middleware, board support, and the files CMake generates (they become static headers).
+Second slice, platform and LOG: `spike/phase4-platform-log`.
+
+Still to do, one branch each: the display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT components and display drivers), the other components and middleware, board support, and the files CMake generates (they become static headers).
 
 ## Next work
 
 1. Commit the HAL and DRV slice and open its PR (base `spike/phase3-rx`).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. The next Phase 4 slice: platform and API. The generic board fallback (decision 10) is needed for board support.
+3. The next Phase 4 slice: the display stack. The generic board fallback (decision 10) is needed for board support.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -146,6 +149,7 @@ Still to do, one branch each: platform, API, components, middleware, board suppo
 - **PIC24 GB606/GB610 ADC (finding 14, 2026-12-12):** fix the CMake pattern order, so both builds use the right registers.
 - **dsPIC/PIC24 in CI (2026-12-12):** left out; XC16 for Linux would need an unattended licence acceptance.
 - **Default ADC resolution on RX (Phase 4 finding 3, 2026-12-12):** 12-bit, in CMake and in the profiles.
+- **Float conversion (Phase 4 finding 8, 2026-12-12):** the IEEE variant whenever the compiler is not mikroC, in both builds.
 
 ### Waiting for you
 

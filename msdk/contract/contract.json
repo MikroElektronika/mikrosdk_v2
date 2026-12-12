@@ -64,7 +64,24 @@
         { "id": "CAN",     "legacy_usage": "MACRO_USAGE_CAN",      "legacy_driver": ["MikroSDKDriverCAN"], "drv_headers": ["drv_can.h"] },
         { "id": "DMA",     "legacy_usage": "MACRO_USAGE_DMA",      "legacy_driver": ["MikroSDKDriverDMA"], "drv_headers": ["drv_dma.h"] },
         { "id": "RTC",     "legacy_usage": "MACRO_USAGE_RTC",      "legacy_driver": ["MikroSDKDriverRTC"], "drv_headers": ["drv_rtc.h"] },
-        { "id": "RING",    "legacy_usage": null,                   "drv_headers": ["ring.h"], "platform": true }
+        { "id": "RING",    "legacy_usage": null,                   "drv_headers": ["ring.h"], "platform": true },
+        { "id": "CONVERSIONS", "legacy_usage": null,               "drv_headers": ["conversions.h"], "platform": true },
+        { "id": "SPRINT",  "legacy_usage": null,                   "drv_headers": ["sprint.h"], "platform": true, "requires": ["CONVERSIONS"] },
+        { "id": "SIM_BUTTON", "legacy_usage": null,                "drv_headers": ["simulation_button.h"], "platform": true, "requires": ["GPIO"] },
+        { "id": "LOG",     "legacy_usage": null,                   "drv_headers": ["log.h"], "platform": true,
+          "requires_if": [{ "module": "UART", "option": "MSDK_CFG_LOG_INTERFACE", "value": 0 }] },
+        { "id": "TRACE",   "legacy_usage": null,                   "drv_headers": ["trace.h"], "platform": true, "archs": ["ARM", "RISCV", "PIC32"],
+          "legacy_defines": ["MIKROSDK_TRACE"],
+          "linker_undefined": ["trace_init"],
+          "linker_wrap": [
+              "i2c_master_write", "i2c_master_read", "i2c_master_write_then_read", "spi_master_select_device",
+              "spi_master_deselect_device", "spi_master_write", "spi_master_read", "spi_master_write_then_read",
+              "spi_master_transfer", "uart_write", "uart_print", "uart_println",
+              "uart_read", "digital_out_init", "digital_out_high", "digital_out_low",
+              "digital_out_toggle", "digital_out_write", "digital_in_init", "digital_in_read",
+              "analog_in_read", "analog_in_read_voltage", "one_wire_reset", "one_wire_read_rom",
+              "one_wire_skip_rom", "one_wire_match_rom", "one_wire_search_first_device", "one_wire_search_next_device",
+              "one_wire_write_byte", "one_wire_read_byte" ] }
     ],
 
     "impl_variants": ["CORE", "GPIO", "UART", "UART_PIN_MAP", "I2C", "I2C_PIN_MAP", "SPI", "SPI_PIN_MAP",
@@ -98,6 +115,9 @@
           "doc": "0 = none, 1 = HAL_LL, 2 = HAL_LL + HAL, 3 = HAL_LL + HAL + DRV." },
         { "name": "MSDK_CFG_RING_ASSERT", "default": 0, "min": 0, "max": 1,
           "doc": "1: ring_buf8_pop() asserts the buffer is not empty. Off: that assert has never been compiled in the CMake build (see platform/ring/lib/src/ring.c)." },
+        { "name": "MSDK_CFG_LOG_INTERFACE", "default": 0, "min": 0, "max": 1,
+          "doc": "Where the LOG module prints: 0 = UART, 1 = standard output, read by the debugger (NECTO: 'Application output', LOG_INTERFACE_STDOUT).",
+          "legacy_values": { "0": ["INTERFACE_LOGGER_UART"], "1": ["INTERFACE_LOGGER_STDOUT"] } },
         { "name": "MSDK_CFG_TP_TSC2003", "default": 0, "min": 0, "max": 1,
           "doc": "1: the display's touch panel is a TSC2003 on the I2C bus (NECTO: _MSDK_TFT_TP_ is __TP_TSC2003__). The I2C drivers then add the delays the TSC2003 needs.",
           "legacy_values": { "0": ["__TFT_NON_TSC2003__"], "1": ["__TFT_RESISTIVE_TSC2003__"] } }

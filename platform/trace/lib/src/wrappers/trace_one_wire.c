@@ -43,6 +43,9 @@
  * @details See trace_i2c.c.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_TRACE == 1) && (MSDK_CFG_USE_ONEWIRE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_one_wire.h"
 #include "../trace_hooks.h"
 
@@ -169,3 +172,4 @@ err_t __wrap_one_wire_read_byte( one_wire_t *obj, uint8_t *read_data_buffer, siz
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

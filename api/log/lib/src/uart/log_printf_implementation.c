@@ -37,6 +37,9 @@
 **
 ****************************************************************************/
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0)) /* MSDK_SOURCE_GUARD */
+
 #include <stdarg.h>
 
 #include <ctype.h>
@@ -842,3 +845,4 @@ dostring:
     }
     return ccnt;
 }
+#endif /* MSDK_SOURCE_GUARD */

@@ -99,24 +99,47 @@ def hw_modules(c):
 
 
 def required_by(c, mod_id):
-    return [m['id'] for m in c['modules'] if mod_id in m.get('requires', [])]
+    """(module, condition) for every module that needs mod_id; requires_if adds
+    a test of an option to the condition."""
+    out = []
+    for m in c['modules']:
+        on = f"(MSDK_CFG_USE_{m['id']} == 1)"
+        if mod_id in m.get('requires', []):
+            out.append((m['id'], on))
+        out += [(m['id'], f"({on} && ({r['option']} == {r['value']}))")
+                for r in m.get('requires_if', []) if r['module'] == mod_id]
+    return out
+
+
+def default_order(c):
+    """Modules so that each one comes after the modules that need it: its
+    default tests theirs."""
+    done, order = set(), []
+    while len(order) < len(c['modules']):
+        ready = [m for m in c['modules'] if m['id'] not in done
+                 and all(u in done for u, _ in required_by(c, m['id']))]
+        if not ready:
+            raise ValueError('modules require each other in a circle')
+        order += ready
+        done |= {m['id'] for m in ready}
+    return order
 
 
 def gen_defaults(c):
-    out = [section('Module switches (set by NECTO from the Library Manager, or by the user)')]
-    for m in c['modules']:
+    out = [section('Options')]
+    for o in c['options']:
+        out.append(f"/* {o['doc']} */\n" + default(o['name'], o['default']))
+
+    out.append('\n' + section('Module switches (set by NECTO from the Library Manager, or by the user)'))
+    for m in default_order(c):
         users = required_by(c, m['id'])
         name = f"MSDK_CFG_USE_{m['id']}"
         if users:
-            cond = ' || '.join(f'(MSDK_CFG_USE_{u} == 1)' for u in users)
-            out.append(f'/* On whenever a module that needs it is on: {", ".join(users)}. */\n'
+            cond = ' || '.join(test for _, test in users)
+            out.append(f'/* On whenever a module that needs it is on: {", ".join(u for u, _ in users)}. */\n'
                        f'#ifndef {name}\n#if {cond}\n#define {name} (1)\n#else\n#define {name} (0)\n#endif\n#endif\n')
         else:
             out.append(default(name, 0))
-
-    out.append('\n' + section('Options'))
-    for o in c['options']:
-        out.append(f"/* {o['doc']} */\n" + default(o['name'], o['default']))
 
     out.append('\n' + section('Profile values: the MCU profile sets the ones that apply to it.'))
     out.append(default('MSDK_PROFILE_VERSION', 0))
@@ -204,11 +227,23 @@ def gen_check(c):
                    f"#error \"MSDK_CFG_USE_{m['id']} is 1, but the selected MCU has no supported "
                    f"{m['id']} module.\"\n#endif\n")
 
+    for m in c['modules']:
+        if m.get('archs'):
+            cond = ' && '.join(f'(MSDK_MCU_ARCH_{a} != 1)' for a in m['archs'])
+            out.append(f"#if ((MSDK_CFG_USE_{m['id']} == 1) && {cond})\n"
+                       f"#error \"MSDK_CFG_USE_{m['id']} is 1, but {m['id']} does not support this "
+                       f"architecture.\"\n#endif\n")
+
     out.append('\n' + section('Module dependencies'))
     for m in c['modules']:
         for r in m.get('requires', []):
             out.append(f"#if ((MSDK_CFG_USE_{m['id']} == 1) && (MSDK_CFG_USE_{r} != 1))\n"
                        f"#error \"MSDK_CFG_USE_{m['id']} needs MSDK_CFG_USE_{r} = 1.\"\n#endif\n")
+        for r in m.get('requires_if', []):
+            out.append(f"#if ((MSDK_CFG_USE_{m['id']} == 1) && ({r['option']} == {r['value']}) && "
+                       f"(MSDK_CFG_USE_{r['module']} != 1))\n"
+                       f"#error \"MSDK_CFG_USE_{m['id']} with {r['option']} = {r['value']} needs "
+                       f"MSDK_CFG_USE_{r['module']} = 1.\"\n#endif\n")
 
     return header('msdk_config_check.h', 'Compile-time validation of the mikroSDK configuration.',
                   ['Stops the build with a readable #error when the configuration is',
@@ -253,6 +288,26 @@ def gen_legacy(c):
                 body = ''.join(f'#define {n} 1\n' for n in names)
                 chain.append(f"{kw} ({o['name']} == {val})\n{body}")
             out.append(''.join(chain) + '#endif\n')
+
+    out.append('\n/* Modules whose CMake library defines a macro for its users. */\n')
+    for m in c['modules']:
+        if m.get('legacy_defines'):
+            body = ''.join(f'#define {n} 1\n' for n in m['legacy_defines'])
+            out.append(f"#if (MSDK_CFG_USE_{m['id']} == 1)\n{body}#endif\n")
+
+    out.append('\n/* Conversions: which functions the MCU gets, and the float layout they assume.\n'
+               ' * CMake tests the MCU name for "AT", so SAM (ATSAM...) counts as 8-bit. */\n'
+               '#if ((MSDK_MCU_ARCH_PIC8 == 1) || (MSDK_MCU_ARCH_AVR8 == 1) || (MSDK_MCU_VENDOR_SAM == 1))\n'
+               '#define __CONVERSIONS_CHIPS_8BIT__ 1\n#define __CONVERSIONS_SUBSET__ 1\n#else\n'
+               '#define __CONVERSIONS_CHIPS_16BIT_32BIT__ 1\n'
+               '#if ((MSDK_MCU_ARCH_PIC16 == 1) || \\\n'
+               '     ((MSDK_MCU_VENDOR_STM32 == 1) && ((MSDK_MCU_CORE_CM0 == 1) || (MSDK_MCU_CORE_CM0PLUS == 1))))\n'
+               '#define __CONVERSIONS_SUBSET__ 1\n#else\n#define __CONVERSIONS_SET__ 1\n#endif\n#endif\n')
+    out.append('\n/* LOG: bits after the exponent of a float, and the two toolchain names log.h tests. */\n'
+               '#if ((MSDK_COMPILER_MIKROC == 1) && ((MSDK_MCU_ARCH_PIC8 == 1) || (MSDK_MCU_ARCH_PIC32 == 1)))\n'
+               '#define __mantis_value__ 24\n#else\n#define __mantis_value__ 23\n#endif\n'
+               '#if ((MSDK_COMPILER_GCC == 1) && (MSDK_MCU_ARCH_ARM == 1))\n#define gcc_arm_none_eabi 1\n#endif\n'
+               '#if (MSDK_COMPILER_XC32 == 1)\n#define mchp_xc32 1\n#endif\n')
 
     out.append('\n/* Profile values with legacy names. */\n')
     for v in c['profile_values']:

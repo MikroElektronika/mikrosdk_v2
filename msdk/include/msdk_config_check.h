@@ -214,6 +214,21 @@
 #if ((MSDK_CFG_USE_RING != 0) && (MSDK_CFG_USE_RING != 1))
 #error "MSDK_CFG_USE_RING must be 0 or 1."
 #endif
+#if ((MSDK_CFG_USE_CONVERSIONS != 0) && (MSDK_CFG_USE_CONVERSIONS != 1))
+#error "MSDK_CFG_USE_CONVERSIONS must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_SPRINT != 0) && (MSDK_CFG_USE_SPRINT != 1))
+#error "MSDK_CFG_USE_SPRINT must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_SIM_BUTTON != 0) && (MSDK_CFG_USE_SIM_BUTTON != 1))
+#error "MSDK_CFG_USE_SIM_BUTTON must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_LOG != 0) && (MSDK_CFG_USE_LOG != 1))
+#error "MSDK_CFG_USE_LOG must be 0 or 1."
+#endif
+#if ((MSDK_CFG_USE_TRACE != 0) && (MSDK_CFG_USE_TRACE != 1))
+#error "MSDK_CFG_USE_TRACE must be 0 or 1."
+#endif
 #if ((MSDK_CFG_DRV_TO_HAL != 0) && (MSDK_CFG_DRV_TO_HAL != 1))
 #error "MSDK_CFG_DRV_TO_HAL must be 0 or 1."
 #endif
@@ -222,6 +237,9 @@
 #endif
 #if ((MSDK_CFG_RING_ASSERT != 0) && (MSDK_CFG_RING_ASSERT != 1))
 #error "MSDK_CFG_RING_ASSERT must be 0 or 1."
+#endif
+#if ((MSDK_CFG_LOG_INTERFACE != 0) && (MSDK_CFG_LOG_INTERFACE != 1))
+#error "MSDK_CFG_LOG_INTERFACE must be 0 or 1."
 #endif
 #if ((MSDK_CFG_TP_TSC2003 != 0) && (MSDK_CFG_TP_TSC2003 != 1))
 #error "MSDK_CFG_TP_TSC2003 must be 0 or 1."
@@ -263,12 +281,24 @@
 #if ((MSDK_CFG_USE_RTC == 1) && (MSDK_MCU_HAS_RTC != 1))
 #error "MSDK_CFG_USE_RTC is 1, but the selected MCU has no supported RTC module."
 #endif
+#if ((MSDK_CFG_USE_TRACE == 1) && (MSDK_MCU_ARCH_ARM != 1) && (MSDK_MCU_ARCH_RISCV != 1) && (MSDK_MCU_ARCH_PIC32 != 1))
+#error "MSDK_CFG_USE_TRACE is 1, but TRACE does not support this architecture."
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Module dependencies                                                      */
 /* ------------------------------------------------------------------------ */
 #if ((MSDK_CFG_USE_UART == 1) && (MSDK_CFG_USE_RING != 1))
 #error "MSDK_CFG_USE_UART needs MSDK_CFG_USE_RING = 1."
+#endif
+#if ((MSDK_CFG_USE_SPRINT == 1) && (MSDK_CFG_USE_CONVERSIONS != 1))
+#error "MSDK_CFG_USE_SPRINT needs MSDK_CFG_USE_CONVERSIONS = 1."
+#endif
+#if ((MSDK_CFG_USE_SIM_BUTTON == 1) && (MSDK_CFG_USE_GPIO != 1))
+#error "MSDK_CFG_USE_SIM_BUTTON needs MSDK_CFG_USE_GPIO = 1."
+#endif
+#if ((MSDK_CFG_USE_LOG == 1) && (MSDK_CFG_LOG_INTERFACE == 0) && (MSDK_CFG_USE_UART != 1))
+#error "MSDK_CFG_USE_LOG with MSDK_CFG_LOG_INTERFACE = 0 needs MSDK_CFG_USE_UART = 1."
 #endif
 
 #endif /* MSDK_CONFIG_CHECK_H */

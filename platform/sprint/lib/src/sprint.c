@@ -43,6 +43,9 @@
 
 // ------------------------------------------------------------------- INCLUDES
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_SPRINT == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "conversions.h"
 #include "sprint.h"
 #include <string.h>
@@ -1466,3 +1469,4 @@ static int ltoa_me( long value, char *str ) {
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

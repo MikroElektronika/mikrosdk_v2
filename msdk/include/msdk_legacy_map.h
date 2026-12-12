@@ -174,10 +174,48 @@
 #endif
 
 /* Options whose value selects which legacy names are defined. */
+#if (MSDK_CFG_LOG_INTERFACE == 0)
+#define INTERFACE_LOGGER_UART 1
+#elif (MSDK_CFG_LOG_INTERFACE == 1)
+#define INTERFACE_LOGGER_STDOUT 1
+#endif
 #if (MSDK_CFG_TP_TSC2003 == 0)
 #define __TFT_NON_TSC2003__ 1
 #elif (MSDK_CFG_TP_TSC2003 == 1)
 #define __TFT_RESISTIVE_TSC2003__ 1
+#endif
+
+/* Modules whose CMake library defines a macro for its users. */
+#if (MSDK_CFG_USE_TRACE == 1)
+#define MIKROSDK_TRACE 1
+#endif
+
+/* Conversions: which functions the MCU gets, and the float layout they assume.
+ * CMake tests the MCU name for "AT", so SAM (ATSAM...) counts as 8-bit. */
+#if ((MSDK_MCU_ARCH_PIC8 == 1) || (MSDK_MCU_ARCH_AVR8 == 1) || (MSDK_MCU_VENDOR_SAM == 1))
+#define __CONVERSIONS_CHIPS_8BIT__ 1
+#define __CONVERSIONS_SUBSET__ 1
+#else
+#define __CONVERSIONS_CHIPS_16BIT_32BIT__ 1
+#if ((MSDK_MCU_ARCH_PIC16 == 1) || \
+     ((MSDK_MCU_VENDOR_STM32 == 1) && ((MSDK_MCU_CORE_CM0 == 1) || (MSDK_MCU_CORE_CM0PLUS == 1))))
+#define __CONVERSIONS_SUBSET__ 1
+#else
+#define __CONVERSIONS_SET__ 1
+#endif
+#endif
+
+/* LOG: bits after the exponent of a float, and the two toolchain names log.h tests. */
+#if ((MSDK_COMPILER_MIKROC == 1) && ((MSDK_MCU_ARCH_PIC8 == 1) || (MSDK_MCU_ARCH_PIC32 == 1)))
+#define __mantis_value__ 24
+#else
+#define __mantis_value__ 23
+#endif
+#if ((MSDK_COMPILER_GCC == 1) && (MSDK_MCU_ARCH_ARM == 1))
+#define gcc_arm_none_eabi 1
+#endif
+#if (MSDK_COMPILER_XC32 == 1)
+#define mchp_xc32 1
 #endif
 
 /* Profile values with legacy names. */
