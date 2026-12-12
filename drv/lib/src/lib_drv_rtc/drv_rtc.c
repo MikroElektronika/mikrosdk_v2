@@ -41,6 +41,9 @@
  * @brief lib_drv_rtc library.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_RTC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_rtc.h"
 
 #if !DRV_TO_HAL
@@ -162,3 +165,4 @@ void rtc_system_reset() {
     }
     #endif
 }
+#endif /* MSDK_SOURCE_GUARD */

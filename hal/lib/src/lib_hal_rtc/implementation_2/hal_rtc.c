@@ -41,6 +41,9 @@
  * @brief RTC HAL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_RTC == 1) && (MSDK_COMPILER_MIKROC == 0)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_rtc.h"
 
 // -------------------------------------------------------------------- VARIABLES
@@ -119,3 +122,4 @@ void hal_rtc_system_reset() {
         hal_ll_rtc_system_reset();
     }
 }
+#endif /* MSDK_SOURCE_GUARD */

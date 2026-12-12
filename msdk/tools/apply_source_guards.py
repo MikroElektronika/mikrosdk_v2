@@ -393,9 +393,30 @@ GUARDS = {
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',
     'hal/lib/src/lib_hal_uart/hal_uart.c': '(MSDK_CFG_USE_UART == 1)',
+    'hal/lib/src/lib_hal_i2c_master/hal_i2c_master.c': '(MSDK_CFG_USE_I2C == 1)',
+    'hal/lib/src/lib_hal_spi_master/hal_spi_master.c': '(MSDK_CFG_USE_SPI == 1)',
+    'hal/lib/src/lib_hal_pwm/hal_pwm.c': '(MSDK_CFG_USE_PWM == 1)',
+    'hal/lib/src/lib_hal_adc/hal_adc.c': '(MSDK_CFG_USE_ADC == 1)',
+    'hal/lib/src/lib_hal_one_wire/hal_one_wire.c': '(MSDK_CFG_USE_ONEWIRE == 1)',
+    'hal/lib/src/lib_hal_can/hal_can.c': '(MSDK_CFG_USE_CAN == 1)',
+    'hal/lib/src/lib_hal_dma/hal_dma.c': '(MSDK_CFG_USE_DMA == 1)',
+    # The mikroC variant cannot test functions against NULL.
+    'hal/lib/src/lib_hal_rtc/implementation_1/hal_rtc.c':
+        '(MSDK_CFG_USE_RTC == 1) && (MSDK_COMPILER_MIKROC == 1)',
+    'hal/lib/src/lib_hal_rtc/implementation_2/hal_rtc.c':
+        '(MSDK_CFG_USE_RTC == 1) && (MSDK_COMPILER_MIKROC == 0)',
     'drv/lib/src/lib_drv_digital_out/drv_digital_out.c': '(MSDK_CFG_USE_GPIO == 1)',
     'drv/lib/src/lib_drv_digital_in/drv_digital_in.c': '(MSDK_CFG_USE_GPIO == 1)',
+    'drv/lib/src/lib_drv_port/drv_port.c': '(MSDK_CFG_USE_GPIO == 1)',
     'drv/lib/src/lib_drv_uart/drv_uart.c': '(MSDK_CFG_USE_UART == 1)',
+    'drv/lib/src/lib_drv_i2c_master/drv_i2c_master.c': '(MSDK_CFG_USE_I2C == 1)',
+    'drv/lib/src/lib_drv_spi_master/drv_spi_master.c': '(MSDK_CFG_USE_SPI == 1)',
+    'drv/lib/src/lib_drv_pwm/drv_pwm.c': '(MSDK_CFG_USE_PWM == 1)',
+    'drv/lib/src/lib_drv_analog_in/drv_analog_in.c': '(MSDK_CFG_USE_ADC == 1)',
+    'drv/lib/src/lib_drv_one_wire/drv_one_wire.c': '(MSDK_CFG_USE_ONEWIRE == 1)',
+    'drv/lib/src/lib_drv_can/drv_can.c': '(MSDK_CFG_USE_CAN == 1)',
+    'drv/lib/src/lib_drv_dma/drv_dma.c': '(MSDK_CFG_USE_DMA == 1)',
+    'drv/lib/src/lib_drv_rtc/drv_rtc.c': '(MSDK_CFG_USE_RTC == 1)',
     'platform/ring/lib/src/ring.c': '(MSDK_CFG_USE_RING == 1)',
 }
 

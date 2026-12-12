@@ -51,18 +51,6 @@ extern "C"{
 #include "hal_ll_target.h"
 
 /**
- * @brief I2C master low level pin config structure.
- *
- * The context structure for storing low level pin configuration.
- *
- */
-typedef struct
-{
-    hal_ll_pin_name_t pin_name;
-    uint8_t pin_pps;
-} hal_ll_pin_pps_t;
-
-/**
  * @brief I2C master low level pins config structure.
  *
  * The context structure for storing low level pin configuration

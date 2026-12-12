@@ -41,6 +41,9 @@
  * @brief DMA driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_DMA == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_dma.h"
 
 #if !DRV_TO_HAL
@@ -319,3 +322,4 @@ err_t dma_close( dma_t *obj )
 
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

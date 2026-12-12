@@ -41,6 +41,9 @@
  * @brief CAN driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_CAN == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_can.h"
 
 static can_t *_owner = NULL;
@@ -408,3 +411,4 @@ err_t can_close( can_t *obj )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

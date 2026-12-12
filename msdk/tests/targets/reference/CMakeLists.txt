@@ -1,12 +1,12 @@
 ## Reference build for msdk/tests/targets/check_targets.py.
 ##
-## Configures only the parts of today's CMake build that the targets/ layer
-## needs (HAL_LL, ARM core, hal/interface, ring buffer), with the SDK's own
+## Configures only the converted layers of today's CMake build (HAL_LL, ARM
+## core, HAL, DRV, ring buffer), with the SDK's own
 ## cmake/utils.cmake functions, so CMake writes the exact compile commands it
 ## uses today (CMAKE_EXPORT_COMPILE_COMMANDS). Nothing is compiled.
 ##
 ## The full SDK configure also needs a board, a display, flash/RAM limits and
-## more NECTO inputs that do not change the targets/ layer; this project
+## more NECTO inputs that do not change these layers; this project
 ## skips them.
 ##
 ## Required cache variables: MSDK_ROOT, MCU_NAME, CORE_NAME and the device's
@@ -61,7 +61,8 @@ include_directories(BEFORE "${MSDK_DSPIC_CORE_MACROS_DIR}")
 add_subdirectory("${MSDK_ROOT}/platform/ring/lib" platform_ring)
 ## generic_pointer.h: used by the PIC18 and AVR SPI low level.
 add_subdirectory("${MSDK_ROOT}/bsp/generic" bsp_generic)
-add_subdirectory("${MSDK_ROOT}/hal/interface" hal_interface)
+add_subdirectory("${MSDK_ROOT}/hal" hal)
+add_subdirectory("${MSDK_ROOT}/drv" drv)
 add_subdirectory("${MSDK_ROOT}/targets" targets)
 
 ## hal/interface names the vendor include folders as ${CMAKE_SOURCE_DIR}/targets/...,

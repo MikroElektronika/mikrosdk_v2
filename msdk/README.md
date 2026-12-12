@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 3 — the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
+**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); platform, API, components, middleware and board support are next. Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -30,7 +30,7 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
-| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/` sources and same code as today's CMake build. `tests/targets/reference/` is the CMake project it compares against. |
+| `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV and ring buffer sources and same code as today's CMake build; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -129,6 +129,7 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 | `MSDK_IMPL_<X>`, `MSDK_SUBIMPL_<X>` | implementation / sub-implementation variant, `0` = none (replaces the `implementation_N` / `subimplementation_M` selection in CMake) |
 | `MSDK_MCU_DEFINITIONS_HEADER`, `MSDK_MCU_REG_ADDRESSES_HEADER`, and where present `MSDK_MCU_CAN_DEFINITIONS_HEADER`, `MSDK_MCU_DMA_DEFINITIONS_HEADER`, `MSDK_PPS_CONNECTION_DEFS_HEADER`, `MSDK_MCU_CARD_HEADER` | paths of the MCU's existing per-MCU headers |
 | `MSDK_MCU_DIP_SOCKET` | DIP socket pin count on DIP-socket boards, `0` = none |
+| `MSDK_MCU_ADC_RESOLUTION` | default ADC resolution of the HAL and DRV layers in bits: `10` or `12`, `0` = not set (replaces `set_resolution()`) |
 
 The board header sets `MSDK_BOARD_HAS_MCU_CARD`, `_DIP_SOCKET`, `_PIM_SOCKET`, `_SHIELD`, `_MIKROBUS` and the paths of the board's headers, picks the MCU card and DIP socket from the profile values above, and includes the board's `board.h`.
 

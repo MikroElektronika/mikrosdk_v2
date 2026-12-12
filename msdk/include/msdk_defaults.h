@@ -366,6 +366,10 @@
 #ifndef MSDK_MCU_DIP_SOCKET
 #define MSDK_MCU_DIP_SOCKET (0)
 #endif
+/* Default ADC resolution of the HAL and DRV layers, in bits (set_resolution() in cmake/utils.cmake), 0 = not set. */
+#ifndef MSDK_MCU_ADC_RESOLUTION
+#define MSDK_MCU_ADC_RESOLUTION (0)
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Board values: the board header (MSDK_CFG_BOARD_HEADER) sets the ones that apply. */

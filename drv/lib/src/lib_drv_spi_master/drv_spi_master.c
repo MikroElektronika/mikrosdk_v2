@@ -41,6 +41,9 @@
  * @brief SPI master driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_SPI == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_spi_master.h"
 
 static spi_master_t *_owner = NULL;
@@ -497,3 +500,4 @@ err_t spi_master_close( spi_master_t *obj )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

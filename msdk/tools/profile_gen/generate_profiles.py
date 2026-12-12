@@ -199,6 +199,7 @@ def derive(dev, con):
 
     return {
         'dip': int(dip.group(1)) if dip else 0,
+        'adc_resolution': rules.adc_resolution(rules.Device(dev)),
         'mcu': cfg['MCU_NAME'], 'arch': arch, 'vendor': vendor['id'], 'core': core['id'],
         'fpu': 1 if cfg.get('CORE_NAME') in con.c['fpu_db_cores'] else 0,
         'flash': dev.get('flash', 0), 'ram': dev.get('ram', 0),
@@ -250,6 +251,8 @@ def render(dev, p, stem):
     o.append('\n/* Peripheral availability */\n')
     for mod, v in p['has'].items():
         o.append(value(f'MSDK_MCU_HAS_{mod}', num(v)))
+    o.append('\n/* Default ADC resolution of the HAL and DRV layers (bits) */\n')
+    o.append(value('MSDK_MCU_ADC_RESOLUTION', num(p['adc_resolution'])))
     o.append('\n/* Implementation variants (folders implementation_N / subimplementation_M) */\n')
     for var, v in sorted(p['impl'].items()):
         o.append(value(f'MSDK_IMPL_{var}', num(v)))

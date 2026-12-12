@@ -41,6 +41,9 @@
  * @brief Analog input driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ADC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_analog_in.h"
 
 static analog_in_t *_owner = NULL;
@@ -327,3 +330,4 @@ err_t analog_in_close( analog_in_t *obj )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

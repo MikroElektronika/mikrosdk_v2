@@ -7,7 +7,7 @@ Vendors not ported yet raise NotImplementedError.
 
 from . import avr, dspic, pic18, pic32, riscv, rx
 from . import arm, arm_nxp, arm_renesas, arm_sam, arm_simple, arm_stm32, arm_tiva, arm_toshiba
-from .base import Build, Device, errata_check, find_chip_architecture
+from .base import Build, Device, adc_resolution, errata_check, find_chip_architecture
 
 ARCH_ROOT_GENERATED = {
     # Files targets/CMakeLists.txt (flatten_code_level_selection) and the

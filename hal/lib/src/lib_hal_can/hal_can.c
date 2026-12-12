@@ -41,6 +41,9 @@
  * @brief This file contains all the functions prototypes for the CAN library.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_CAN == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_can.h"
 #include "hal_ll_can.h"
 
@@ -360,3 +363,4 @@ err_t hal_can_close( handle_t *handle )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

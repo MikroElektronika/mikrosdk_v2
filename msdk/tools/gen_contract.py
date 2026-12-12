@@ -192,6 +192,12 @@ def gen_check(c):
             cond = f'({n} > {hi})' if lo == 0 else f'(({n} < {lo}) || ({n} > {hi}))'
             out.append(f'#if {cond}\n#error "{n} must be between {lo} and {hi}."\n#endif\n')
 
+    for v in c['profile_values']:
+        if v.get('legacy_values'):
+            allowed = sorted(int(x) for x in v['legacy_values'])
+            cond = ' && '.join(f"({v['name']} != {x})" for x in allowed)
+            text = ', '.join(map(str, allowed[:-1])) + f' or {allowed[-1]}'
+            out.append(f"#if ({cond})\n#error \"{v['name']} must be {text}.\"\n#endif\n")
     out.append('\n' + section('Modules the MCU must support'))
     for m in hw_modules(c):
         out.append(f"#if ((MSDK_CFG_USE_{m['id']} == 1) && (MSDK_MCU_HAS_{m['id']} != 1))\n"
@@ -247,6 +253,18 @@ def gen_legacy(c):
                 body = ''.join(f'#define {n} 1\n' for n in names)
                 chain.append(f"{kw} ({o['name']} == {val})\n{body}")
             out.append(''.join(chain) + '#endif\n')
+
+    out.append('\n/* Profile values with legacy names. */\n')
+    for v in c['profile_values']:
+        if v.get('legacy_values'):
+            chain = []
+            for i, (val, names) in enumerate(sorted(v['legacy_values'].items())):
+                kw = '#if' if i == 0 else '#elif'
+                body = ''.join(f'#define {n} {x}\n' for n, x in names.items())
+                chain.append(f"{kw} ({v['name']} == {val})\n{body}")
+            out.append(''.join(chain) + '#endif\n')
+    out.append('\n/* DRV RTC: 0 where the RTC API functions cannot be tested against NULL (mikroC). */\n'
+               '#if (MSDK_COMPILER_MIKROC == 1)\n#define API_EXISTS 0\n#else\n#define API_EXISTS 1\n#endif\n')
 
     return header('msdk_legacy_map.h', 'TRANSITIONAL: maps MSDK_* configuration to the legacy macro names.',
                   ["Today's sources test macros that the CMake build passes as -D flags.",

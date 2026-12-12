@@ -194,6 +194,27 @@ def set_module_support(dev):
     return mods
 
 
+def adc_resolution(dev):
+    """set_resolution(): default ADC resolution of the HAL and DRV layers, in bits."""
+    mcu, arch = dev.mcu, find_chip_architecture(dev)
+    if arch == 'pic_32bit':
+        return 10 if matches(mcu, '^PIC32M[XZ](.+)$') else 12
+    if arch == 'avr_8bit':
+        return 12 if matches(mcu, '^ATXMEGA.+') else 10
+    if arch == 'pic_8bit':
+        last3 = mcu[-3:]
+        if last3 == 'J94':
+            return 12
+        if last3 == 'K50' or matches(mcu, '(^PIC18(((.+)4[56]K22$)|((.+)26K22$)))'):
+            return 10
+        if last3 in ('K22', 'K80', 'K90', 'K42', 'Q43', 'J55') or mcu[-5:] in ('66J16', '86J16'):
+            return 12
+        return 10
+    if arch in ('arm', 'riscv', 'pic_16bit', 'rx'):
+        return 12
+    return 0  # RESOLUTION_NOT_SET
+
+
 def core_implementation_select(dev):
     if find_chip_architecture(dev) == 'arm':
         if matches(dev.mcu, r'(^STM32.*)|(^MK.*)|(^TM4C.*)|(^(AT)?SAM.*)|(^R7.+)|(^TMPM.+)|(^M2354.+)|^(AD|MAX).+'):

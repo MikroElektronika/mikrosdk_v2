@@ -1,4 +1,4 @@
-# Handoff: header-configured mikroSDK build (Phases 0–3)
+# Handoff: header-configured mikroSDK build (Phases 0–4)
 
 State as of 2026-12-12. Read this first, then `sdk_restructure_analysis_report.md` (the plan) and `msdk/PHASE{0,1,2,3}_RESULTS.md` (what each phase did and found).
 
@@ -27,7 +27,8 @@ Stop building mikroSDK with CMake at NECTO setup time. Instead, macros in header
 | 3: `targets/` layer, PIC18 | `spike/phase3-pic18` | #904 | `spike/phase3-dspic` | passed |
 | 3: `targets/` layer, AVR | `spike/phase3-avr` | #905 | `spike/phase3-pic18` | passed |
 | 3: `targets/` layer, RISC-V | `spike/phase3-riscv` | #906 | `spike/phase3-avr` | passed |
-| 3: `targets/` layer, RX | `spike/phase3-rx` | #907 | `spike/phase3-riscv` | see the PR |
+| 3: `targets/` layer, RX | `spike/phase3-rx` | #907 | `spike/phase3-riscv` | passed |
+| 4: HAL and DRV | `spike/phase4-hal-drv` | not opened yet | `spike/phase3-rx` | — |
 
 Each new phase gets its own branch off the previous one, and its PR targets the previous phase's branch.
 
@@ -116,13 +117,19 @@ Done for RISC-V (committed on `spike/phase3-riscv`, PR #906): guards on 14 sourc
 
 Done for RX (committed on `spike/phase3-rx`, PR #907): guards on 12 sources, `msdk/manifest/rx_renesas.json` (no redirects needed), rx-elf-gcc in `check_targets.py`, with clang as a stand-in for CI; 132 of 132 devices identical with both. Not linked: no RX MikroC.Core on the home PC. Every architecture is now converted.
 
-Not done: the AI-generated STM32 tree (decision 15); the HAL/DRV libraries other than GPIO/UART (Phase 4); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
+Not done: the AI-generated STM32 tree (decision 15); a link and size test on a real STM32, NXP, TIVA or SAM device (needs a core package).
+
+## Where Phase 4 is
+
+First slice, HAL and DRV: done on `spike/phase4-hal-drv` (results in `msdk/PHASE4_RESULTS.md`). `check_targets.py` now covers these layers too, so full runs take longer than the Phase 3 times above.
+
+Still to do, one branch each: platform, API, components, middleware, board support, and the files CMake generates (they become static headers).
 
 ## Next work
 
-1. RX is in draft PR #907 (base `spike/phase3-riscv`).
+1. Commit the HAL and DRV slice and open its PR (base `spike/phase3-rx`).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Then Phase 4: the HAL, DRV and other upper layers.
+3. The next Phase 4 slice: platform and API. The generic board fallback (decision 10) is needed for board support.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -138,6 +145,7 @@ Not done: the AI-generated STM32 tree (decision 15); the HAL/DRV libraries other
 - **PIC32 in CI:** install Microchip's free XC32 for Linux in the `targets` job.
 - **PIC24 GB606/GB610 ADC (finding 14, 2026-12-12):** fix the CMake pattern order, so both builds use the right registers.
 - **dsPIC/PIC24 in CI (2026-12-12):** left out; XC16 for Linux would need an unattended licence acceptance.
+- **Default ADC resolution on RX (Phase 4 finding 3, 2026-12-12):** 12-bit, in CMake and in the profiles.
 
 ### Waiting for you
 

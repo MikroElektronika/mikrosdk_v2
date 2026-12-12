@@ -226,6 +226,9 @@
 #if ((MSDK_CFG_TP_TSC2003 != 0) && (MSDK_CFG_TP_TSC2003 != 1))
 #error "MSDK_CFG_TP_TSC2003 must be 0 or 1."
 #endif
+#if ((MSDK_MCU_ADC_RESOLUTION != 0) && (MSDK_MCU_ADC_RESOLUTION != 10) && (MSDK_MCU_ADC_RESOLUTION != 12))
+#error "MSDK_MCU_ADC_RESOLUTION must be 0, 10 or 12."
+#endif
 
 /* ------------------------------------------------------------------------ */
 /* Modules the MCU must support                                             */

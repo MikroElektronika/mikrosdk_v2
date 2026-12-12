@@ -41,6 +41,9 @@
  * @brief This file contains all the functions prototypes for the ADC library.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ADC == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_adc.h"
 #include "hal_ll_adc.h"
 
@@ -315,3 +318,4 @@ err_t hal_adc_close( handle_t *handle )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

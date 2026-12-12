@@ -41,6 +41,9 @@
  * @brief SPI Master HAL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_SPI == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_spi_master.h"
 #include "hal_ll_spi_master.h"
 
@@ -463,3 +466,4 @@ err_t hal_spi_master_close( handle_t *handle )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

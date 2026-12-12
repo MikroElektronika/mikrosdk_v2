@@ -41,6 +41,9 @@
  * @brief This file contains all the functions prototypes for the DMA library.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_DMA == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_dma.h"
 #include "hal_ll_dma.h"
 
@@ -364,3 +367,4 @@ err_t hal_dma_close( hal_dma_t *obj )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

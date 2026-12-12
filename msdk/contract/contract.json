@@ -81,7 +81,12 @@
     ],
     "profile_values": [
         { "name": "MSDK_MCU_DIP_SOCKET", "default": 0,
-          "doc": "Pin count of the DIP socket the device sits in on DIP-socket boards (_MSDK_DIP_SOCKET_TYPE_), 0 = none." }
+          "doc": "Pin count of the DIP socket the device sits in on DIP-socket boards (_MSDK_DIP_SOCKET_TYPE_), 0 = none." },
+        { "name": "MSDK_MCU_ADC_RESOLUTION", "default": 0,
+          "doc": "Default ADC resolution of the HAL and DRV layers, in bits (set_resolution() in cmake/utils.cmake), 0 = not set.",
+          "legacy_values": { "0": { "HAL_ADC_RESOLUTION_CMAKE": "HAL_ADC_RESOLUTION_NOT_SET", "ANALOG_IN_RESOLUTION_CMAKE": "ANALOG_IN_RESOLUTION_NOT_SET" },
+                             "10": { "HAL_ADC_RESOLUTION_CMAKE": "HAL_ADC_RESOLUTION_10_BIT", "ANALOG_IN_RESOLUTION_CMAKE": "ANALOG_IN_RESOLUTION_10_BIT" },
+                             "12": { "HAL_ADC_RESOLUTION_CMAKE": "HAL_ADC_RESOLUTION_12_BIT", "ANALOG_IN_RESOLUTION_CMAKE": "ANALOG_IN_RESOLUTION_12_BIT" } } }
     ],
     "board_flags": ["MCU_CARD", "DIP_SOCKET", "PIM_SOCKET", "SHIELD", "MIKROBUS"],
 

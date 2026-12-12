@@ -41,6 +41,9 @@
  * @brief Port driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_GPIO == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_port.h"
 
 err_t port_init( port_t *port, port_name_t name, port_size_t mask,
@@ -100,3 +103,4 @@ port_size_t port_read_output( port_t *port )
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

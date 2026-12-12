@@ -41,6 +41,9 @@
  * @brief I2C master driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_I2C == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_i2c_master.h"
 
 static i2c_master_t *_owner = NULL;
@@ -366,3 +369,4 @@ err_t i2c_master_close( i2c_master_t *obj )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

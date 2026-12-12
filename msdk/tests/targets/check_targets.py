@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Prove that a converted HAL_LL target builds the same code as today's CMake build.
+"""Prove that the converted layers build the same code as today's CMake build.
 
 For every device whose MCU profile names the given manifest (msdk/manifest/),
-this compares two builds of the targets/ layer:
+this compares two builds of the targets/, HAL and DRV layers and the ring
+buffer (LAYERS below):
 
   reference  today's CMake files, configured with the device's NECTO inputs
              (msdk/tests/targets/reference/), which write compile_commands.json;
@@ -12,7 +13,7 @@ this compares two builds of the targets/ layer:
 
 Checks, per device:
   1. Selection: the manifest sources whose guard is on are exactly the
-     targets/ sources the reference compiles.
+     sources of these layers that the reference compiles.
   2. Code: each of those sources preprocesses (-E -P) to the same text in
      both builds. Only the order of top-level lines may differ, because the
      new build includes <stdint.h> earlier (msdk_config.h). Where the text
@@ -21,6 +22,8 @@ Checks, per device:
      become global in the new build, so a translation unit may see extra
      declarations (e.g. a typedef it does not use) but its code must not
      change.
+  3. User file: a source that includes mikrosdk.h with every supported
+     module on compiles (headers of different modules must not clash).
 
 MikroC.Core is replaced by empty stub headers in both builds: the
 comparison is about what the SDK selects, not about the core package.
@@ -48,6 +51,7 @@ TRANSITIONAL: deleted together with the CMake build.
 import argparse
 import concurrent.futures
 import difflib
+import hashlib
 import json
 import os
 import pathlib
@@ -63,6 +67,8 @@ SDK_ROOT = HERE.parents[2]
 MSDK = SDK_ROOT / 'msdk'
 REFERENCE = HERE / 'reference'
 CONTRACT = json.loads((MSDK / 'contract' / 'contract.json').read_text(encoding='utf-8'))
+# Converted layers: the sources that are compared.
+LAYERS = ('targets/', 'hal/', 'drv/', 'platform/ring/')
 HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
 GUARD_RE = re.compile(r'^#if \(MSDK_LEGACY_CMAKE_BUILD == 1\) \|\| \((.*)\) /\* MSDK_SOURCE_GUARD \*/\s*$', re.M)
 
@@ -228,8 +234,21 @@ def compile_object(args, src, cwd, obj, opt):
     return code, ''
 
 
-def same_objects(ref_args, new_args, src, ref_cwd, work):
-    """Compile the source in both builds at -Os and -O0; None if identical, else why not."""
+OBJECT_RESULTS = {}
+
+
+def same_objects(ref_args, new_args, src, ref_cwd, work, texts):
+    """Compile the source in both builds at -Os and -O0; None if identical, else why not.
+    The HAL and DRV sources give the same two preprocessed texts on many devices:
+    a pair of texts is compiled once per set of compiler flags."""
+    key = hashlib.sha256(repr((src, machine_flags(ref_args + [src]), machine_flags(new_args + [src]), texts))
+                         .encode()).hexdigest()
+    if key not in OBJECT_RESULTS:
+        OBJECT_RESULTS[key] = compare_objects(ref_args, new_args, src, ref_cwd, work)
+    return OBJECT_RESULTS[key]
+
+
+def compare_objects(ref_args, new_args, src, ref_cwd, work):
     for opt in ('-Os', '-O0'):
         a, err_a = compile_object(ref_args, src, ref_cwd, work / 'ref.o', opt)
         b, err_b = compile_object(new_args, src, SDK_ROOT, work / 'new.o', opt)
@@ -281,7 +300,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     ref = {}
     for e in json.loads((build / 'compile_commands.json').read_text(encoding='utf-8')):
         f = norm(os.path.join(e['directory'], e['file']))
-        if f.startswith(norm(SDK_ROOT / 'targets') + '/'):
+        if f.startswith(tuple(norm(SDK_ROOT / layer) + '/' for layer in LAYERS)):
             ref[rel(f)] = e
 
     # --- new: config/ folder for this device
@@ -297,16 +316,16 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
                                               for x in ('-I', str(SDK_ROOT / d))]
     new_flags += ['-I' if is_xc8(machine) else '-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES + args.define]
 
-    # 1. Selection: evaluate every guard of the manifest's targets/ sources at once.
-    targets_srcs = [s for s in manifest['sources'] if s.startswith('targets/')]
+    # 1. Selection: evaluate every guard of the manifest's sources at once.
+    srcs = [s for s in manifest['sources'] if s.startswith(LAYERS)]
     probe = ['#include "msdk_config.h"']
-    for i, s in enumerate(targets_srcs):
+    for i, s in enumerate(srcs):
         probe.append(f'#if {guards[s]}\nMSDK_ACTIVE_SOURCE_{i}\n#endif')
     (work / 'probe.c').write_text('\n'.join(probe) + '\n', encoding='utf-8')
     lines, err = preprocess(new_flags, str(work / 'probe.c'), SDK_ROOT)
     if lines is None:
         return key, [f'config chain failed: {err[:600]}'], {}
-    active = {targets_srcs[int(m.group(1))] for ln in lines for m in [re.fullmatch(r'MSDK_ACTIVE_SOURCE_(\d+)', ln)] if m}
+    active = {srcs[int(m.group(1))] for ln in lines for m in [re.fullmatch(r'MSDK_ACTIVE_SOURCE_(\d+)', ln)] if m}
     for s in sorted(set(ref) - active):
         problems.append(f'reference compiles {s}, the new build does not')
     for s in sorted(active - set(ref)):
@@ -326,7 +345,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
         elif sorted(a) == sorted(b):
             stats['reordered'] += 1
         else:
-            why = same_objects(ref_args, new_flags, str(SDK_ROOT / s), e['directory'], work)
+            why = same_objects(ref_args, new_flags, str(SDK_ROOT / s), e['directory'], work, (a, b))
             if why is None:
                 stats['same object'] += 1
                 kind = 'same-object'
@@ -342,6 +361,16 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
                 if args.out:
                     name = f'{kind}__' + re.sub(r'[^A-Za-z0-9]', '_', key) + '__' + s.replace('/', '__') + '.diff'
                     (pathlib.Path(args.out) / name).write_text('\n'.join(d) + '\n', encoding='utf-8')
+
+    # 3. User file: the headers of all modules together. With mikroC's macros the
+    # headers use mikroC-only keywords, which no other compiler accepts.
+    if not any(d.split('=')[0] == '__MIKROC__' for d in args.define):
+        user = work / 'user.c'
+        user.write_text('#include "mikrosdk.h"\nint main( void ) { return 0; }\n', encoding='utf-8')
+        code, err = compile_object(new_flags, str(user), SDK_ROOT, work / 'user.o', '-O0')
+        if code is None:
+            problems.append(f'mikrosdk.h with every module on does not compile: {err[:600]}')
+
     if not args.keep:
         shutil.rmtree(work, ignore_errors=True)
     return key, problems, stats

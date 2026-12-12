@@ -41,6 +41,9 @@
  * @brief PWM HAL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_PWM == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_pwm.h"
 
 static handle_t *hal_owner = NULL;
@@ -290,3 +293,4 @@ err_t hal_pwm_close( handle_t *handle )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

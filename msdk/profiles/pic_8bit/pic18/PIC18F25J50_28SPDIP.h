@@ -129,6 +129,11 @@
 #define MSDK_MCU_HAS_RTC (0)
 #endif
 
+/* Default ADC resolution of the HAL and DRV layers (bits) */
+#ifndef MSDK_MCU_ADC_RESOLUTION
+#define MSDK_MCU_ADC_RESOLUTION (10)
+#endif
+
 /* Implementation variants (folders implementation_N / subimplementation_M) */
 #ifndef MSDK_IMPL_ADC
 #define MSDK_IMPL_ADC (4)

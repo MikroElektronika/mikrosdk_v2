@@ -41,6 +41,9 @@
  * @brief PWM driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_PWM == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_pwm.h"
 
 static pwm_t *_owner = NULL;
@@ -300,3 +303,4 @@ err_t pwm_close( pwm_t *obj )
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

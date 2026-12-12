@@ -41,6 +41,9 @@
  * @brief One Wire driver implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ONEWIRE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "drv_one_wire.h"
 
 // TODO - Redefined for OW, as 
@@ -318,3 +321,4 @@ err_t one_wire_read_byte( one_wire_t *obj, uint8_t *read_data_buffer, size_t rea
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

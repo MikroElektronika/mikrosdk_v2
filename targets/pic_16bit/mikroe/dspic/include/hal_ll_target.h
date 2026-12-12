@@ -57,6 +57,18 @@ extern "C"{
 #define HAL_LL_PIN_NC (hal_ll_pin_name_t)(0xFFFFFFFF)
 #define HAL_LL_PORT_NC (hal_ll_port_name_t)(0xFFFFFFFF)
 
+/**
+ * @brief Low level pin config structure (I2C and CAN).
+ *
+ * The context structure for storing low level pin configuration.
+ *
+ */
+typedef struct
+{
+    hal_ll_pin_name_t pin_name;
+    uint8_t pin_pps;
+} hal_ll_pin_pps_t;
+
 #ifdef __cplusplus
 }
 #endif

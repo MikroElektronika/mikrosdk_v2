@@ -180,5 +180,24 @@
 #define __TFT_RESISTIVE_TSC2003__ 1
 #endif
 
+/* Profile values with legacy names. */
+#if (MSDK_MCU_ADC_RESOLUTION == 0)
+#define HAL_ADC_RESOLUTION_CMAKE HAL_ADC_RESOLUTION_NOT_SET
+#define ANALOG_IN_RESOLUTION_CMAKE ANALOG_IN_RESOLUTION_NOT_SET
+#elif (MSDK_MCU_ADC_RESOLUTION == 10)
+#define HAL_ADC_RESOLUTION_CMAKE HAL_ADC_RESOLUTION_10_BIT
+#define ANALOG_IN_RESOLUTION_CMAKE ANALOG_IN_RESOLUTION_10_BIT
+#elif (MSDK_MCU_ADC_RESOLUTION == 12)
+#define HAL_ADC_RESOLUTION_CMAKE HAL_ADC_RESOLUTION_12_BIT
+#define ANALOG_IN_RESOLUTION_CMAKE ANALOG_IN_RESOLUTION_12_BIT
+#endif
+
+/* DRV RTC: 0 where the RTC API functions cannot be tested against NULL (mikroC). */
+#if (MSDK_COMPILER_MIKROC == 1)
+#define API_EXISTS 0
+#else
+#define API_EXISTS 1
+#endif
+
 #endif /* MSDK_LEGACY_MAP_H */
 // ------------------------------------------------------------------------- END

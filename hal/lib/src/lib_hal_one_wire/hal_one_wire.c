@@ -41,17 +41,15 @@
  * @brief One Wire HAL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_ONEWIRE == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_one_wire.h"
 #include "hal_ll_one_wire.h"
 
-// TODO - Redefined for OW, as 
-// there is no real benefit at the moment
-#ifdef DRV_TO_HAL
-#undef DRV_TO_HAL_STATIC
-#define DRV_TO_HAL_STATIC static
-#endif
-
-DRV_TO_HAL_STATIC handle_t *hal_owner = NULL;
+// The DRV layer always calls the HAL functions for one-wire (see
+// hal_one_wire.h), so nothing outside this file uses the owner.
+static handle_t *hal_owner = NULL;
 
 err_t hal_one_wire_open( hal_one_wire_t *obj ) {
     if ( HAL_PIN_NC == obj->data_pin || obj->state ) {
@@ -257,3 +255,4 @@ err_t hal_one_wire_read_byte( hal_one_wire_t *obj, uint8_t *read_data_buffer, si
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
