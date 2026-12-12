@@ -120,7 +120,8 @@ jobs:
       matrix:
         # About 10 s of CPU per device (2 cores per runner): large targets are split into shards.
         # toolchain: clang (ARM), xc32 (PIC32) or xc8 (PIC18): Microchip's, downloaded below; avr (avr-gcc, stands in for mikroC);
-        # riscv (clang with picolibc's headers).
+        # riscv (clang with picolibc's headers). RX has no toolchain entry: rx-elf-gcc is not
+        # available here, so the ARM clang stands in for it (the check preprocesses only).
         # dsPIC/PIC24 is not here: XC16 for Linux comes only as an installer with a licence prompt.
         include:
           - { manifest: arm_stm32, shard: 1, shards: 4 }
@@ -145,6 +146,7 @@ jobs:
           - { manifest: pic_8bit_pic18, shard: 4, shards: 4, toolchain: xc8 }
           - { manifest: avr_8bit_avr, shard: 1, shards: 1, toolchain: avr }
           - { manifest: riscv_gigadevice, shard: 1, shards: 1, toolchain: riscv }
+          - { manifest: rx_renesas, shard: 1, shards: 1 }
     steps:
       - uses: actions/checkout@v7
 
