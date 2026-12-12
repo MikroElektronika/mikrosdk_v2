@@ -44,6 +44,7 @@ DSPIC = '(MSDK_MCU_VENDOR_DSPIC == 1)'
 PIC18 = '(MSDK_MCU_VENDOR_PIC18 == 1)'
 AVR = '(MSDK_MCU_VENDOR_AVR == 1)'
 GIGADEVICE = '(MSDK_MCU_VENDOR_GIGADEVICE == 1)'
+RENESAS_RX = '(MSDK_MCU_VENDOR_RENESAS_RX == 1)'
 SCI_USERS = '((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1))'
 
 
@@ -367,6 +368,27 @@ GUARDS = {
     **impl_guards(GIGADEVICE, 'RTC', 'RTC', 'targets/riscv/mikroe/gigadevice/src/rtc/implementation_{}/hal_ll_rtc.c', 1),
     'targets/riscv/mikroe/gigadevice/src/one_wire/hal_ll_one_wire.c':
         GIGADEVICE + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
+
+    # RX core layer.
+    'targets/rx/mikroe/core/src/implementation_1/hal_ll_core.c':
+        '(MSDK_MCU_ARCH_RX == 1) && (MSDK_IMPL_CORE == 1)',
+    'targets/rx/mikroe/core/src/renesas/rx/hal_ll_core_port.c':
+        RENESAS_RX,
+
+    # Renesas RX low level: one implementation per module. UART, I2C and SPI
+    # use the serial interface (SCI); I3C is compiled with I2C.
+    'targets/rx/mikroe/renesas/src/gpio/hal_ll_gpio.c': RENESAS_RX,
+    **impl_guards(RENESAS_RX, 'GPIO', None, 'targets/rx/mikroe/renesas/src/gpio/implementation_{}/hal_ll_gpio_port.c', 1),
+    'targets/rx/mikroe/renesas/src/sci/implementation_1/hal_ll_sci.c':
+        RENESAS_RX + ' && ' + SCI_USERS + ' && (MSDK_IMPL_SCI == 1)',
+    **impl_guards(RENESAS_RX, 'UART', 'UART', 'targets/rx/mikroe/renesas/src/uart/implementation_{}/hal_ll_uart.c', 1),
+    **impl_guards(RENESAS_RX, 'I2C', 'I2C', 'targets/rx/mikroe/renesas/src/i2c/implementation_{}/hal_ll_i2c_master.c', 1),
+    **impl_guards(RENESAS_RX, 'I3C', 'I2C', 'targets/rx/mikroe/renesas/src/i3c/implementation_{}/hal_ll_i3c.c', 1),
+    **impl_guards(RENESAS_RX, 'SPI', 'SPI', 'targets/rx/mikroe/renesas/src/spi_master/implementation_{}/hal_ll_spi_master.c', 1),
+    **impl_guards(RENESAS_RX, 'PWM', 'PWM', 'targets/rx/mikroe/renesas/src/tim/implementation_{}/hal_ll_tim.c', 1),
+    **impl_guards(RENESAS_RX, 'ADC', 'ADC', 'targets/rx/mikroe/renesas/src/adc/implementation_{}/hal_ll_adc.c', 1),
+    'targets/rx/mikroe/renesas/src/one_wire/hal_ll_one_wire.c':
+        RENESAS_RX + ' && (MSDK_CFG_USE_ONEWIRE == 1)',
 
     # Upper layers (vendor independent).
     'hal/lib/src/lib_hal_gpio/hal_gpio.c': '(MSDK_CFG_USE_GPIO == 1)',

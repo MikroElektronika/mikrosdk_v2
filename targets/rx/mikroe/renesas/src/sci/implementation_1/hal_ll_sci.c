@@ -41,6 +41,9 @@
  * @brief SCI HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_RENESAS_RX == 1) && ((MSDK_CFG_USE_UART == 1) || (MSDK_CFG_USE_I2C == 1) || (MSDK_CFG_USE_SPI == 1)) && (MSDK_IMPL_SCI == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio.h"
 #include "hal_ll_sci.h"
 #include "hal_ll_mstpcr.h"
@@ -2086,3 +2089,4 @@ static void hal_ll_rsci_spi_transfer_bare_metal( hal_ll_sci_spi_hw_specifics_map
 }
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
