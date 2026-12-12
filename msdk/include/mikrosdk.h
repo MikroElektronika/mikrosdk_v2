@@ -170,6 +170,9 @@
 #include "dir.h"
 #include "fatfs.h"
 #endif
+#if (MSDK_CFG_USE_USB == 1)
+#include "tusb.h"
+#endif
 #if (MSDK_CFG_USE_ETH_TRANSPORT == 1)
 #include "eth_transport.h"
 #endif

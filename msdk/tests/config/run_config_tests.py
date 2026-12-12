@@ -251,6 +251,20 @@ CASES = [
          user=user('MSDK_CFG_USE_PHYSICAL_DRIVE (0)'),
          necto=necto('MSDK_CFG_USE_FILE_SYSTEM (1)'),
          error='MSDK_CFG_USE_FILE_SYSTEM needs MSDK_CFG_USE_PHYSICAL_DRIVE = 1'),
+    # ---------------------------------------------------------------- USB
+    dict(name='usb_is_off_by_default',
+         necto=necto(profile=STM32F4),
+         expect=['MSDK_CFG_USE_USB == 0', 'MSDK_MCU_HAS_USB == 1']),
+    dict(name='usb_gets_its_settings_from_the_profile',
+         necto=necto('MSDK_CFG_USE_USB (1)', 'MSDK_CFG_MCU_CLOCK_MHZ (48)', profile=STM32F4),
+         expect=['MSDK_CFG_USE_USB == 1', 'MSDK_USB_PIC32MX460_DRIVER == 0', 'MSDK_USB_HXTAL_HZ == 0']),
+    dict(name='usb_without_a_port_fails',
+         necto=necto('MSDK_CFG_USE_USB (1)', 'MSDK_CFG_MCU_CLOCK_MHZ (48)'),
+         error='MSDK_CFG_USE_USB is 1, but the selected MCU has no supported USB module'),
+    dict(name='usb_without_memory_fails',
+         user=user('MSDK_MCU_RAM_SIZE (2048UL)'),
+         necto=necto('MSDK_CFG_USE_USB (1)', 'MSDK_CFG_MCU_CLOCK_MHZ (48)', profile=STM32F4),
+         error='MSDK_CFG_USE_USB is 1, but the selected MCU does not have enough memory'),
     # ---------------------------------------------------------------- board
     dict(name='custom_board_outside_the_sdk',
          files={'my board/board.h': '#ifndef MY_BOARD_H\n#define MY_BOARD_H\n#define BOARD_NAME "My board"\n'

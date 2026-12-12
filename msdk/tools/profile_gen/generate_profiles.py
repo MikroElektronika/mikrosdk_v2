@@ -217,6 +217,9 @@ def derive(dev, con):
         'flash': dev.get('flash', 0), 'ram': dev.get('ram', 0),
         'headers': headers, 'has': has, 'impl': impl, 'subimpl': subimpl,
         'usb': (connectivity.tusb_mcu(mcu), *connectivity.usb_isr(mcu)) if usb else None,
+        'usb_hw': f'{connectivity.USB_HW_DIR}/{connectivity.usb_hw_folder(mcu)}/usb_hw.h',
+        'usb_pic32mx460': connectivity.usb_pic32mx460_driver(mcu),
+        'usb_hxtal': connectivity.usb_hxtal_hz(card),
         'eth': connectivity.eth_driver(mcu) if connectivity.has_eth(mcu) else None,
         'legacy': legacy, 'skipped': skipped, 'core_macros': f['core_macros'],
         'sdk_dirs': (f['arch'], f['vendor']),
@@ -279,6 +282,11 @@ def render(dev, p, stem):
         o.append(value('MSDK_USB_ISR', isr))
         if attribute:
             o.append(value('MSDK_USB_ISR_ATTRIBUTE', attribute))
+        o.append(value('MSDK_USB_HW_HEADER', f'"{p["usb_hw"]}"'))
+        if p['usb_pic32mx460']:
+            o.append(value('MSDK_USB_PIC32MX460_DRIVER', num(1)))
+        if p['usb_hxtal']:
+            o.append(value('MSDK_USB_HXTAL_HZ', num(p['usb_hxtal'], 'UL')))
     if p['eth']:
         o.append('\n/* Ethernet MAC (CycloneTCP) */\n')
         o.append(value('MSDK_MCU_HAS_ETH', num(1)))

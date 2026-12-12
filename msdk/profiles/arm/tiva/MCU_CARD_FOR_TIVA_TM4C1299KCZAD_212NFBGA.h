@@ -134,6 +134,9 @@
 #ifndef MSDK_USB_ISR
 #define MSDK_USB_ISR USB0_IRQHandler
 #endif
+#ifndef MSDK_USB_HW_HEADER
+#define MSDK_USB_HW_HEADER "middleware/hw/hw_usb/include/arm/ti/implementation_1/usb_hw.h"
+#endif
 
 /* Ethernet MAC (CycloneTCP) */
 #ifndef MSDK_MCU_HAS_ETH

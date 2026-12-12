@@ -134,6 +134,9 @@
 #ifndef MSDK_USB_ISR
 #define MSDK_USB_ISR USB_LP_CAN1_RX0_IRQHandler
 #endif
+#ifndef MSDK_USB_HW_HEADER
+#define MSDK_USB_HW_HEADER "middleware/hw/hw_usb/include/arm/st/implementation_9/usb_hw.h"
+#endif
 
 /* Default ADC resolution of the HAL and DRV layers (bits) */
 #ifndef MSDK_MCU_ADC_RESOLUTION

@@ -50,6 +50,7 @@ extern "C"{
 #endif
 
 #include "mcu.h"
+#include "interrupts.h"
 #include <stdint.h>
 
 /**

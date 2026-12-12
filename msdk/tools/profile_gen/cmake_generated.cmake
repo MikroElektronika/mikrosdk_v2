@@ -2,7 +2,8 @@
 #
 # Runs the real functions in CMake script mode, once per line of MCU_LIST, and
 # writes the generated files to OUT/<MCU>/. OUT/<MCU>/has.txt says whether CMake
-# builds USB and Ethernet for the MCU. Run by check_generated.py.
+# builds USB and Ethernet for the MCU, OUT/<MCU>/usb.txt which usb_hw.h folder
+# and which TinyUSB device drivers it uses. Run by check_generated.py.
 #
 # TRANSITIONAL: deleted together with the CMake build.
 #
@@ -27,6 +28,10 @@ function(generate MCU_NAME CORE_NAME OSC)
         usb_generate_config("${dir}" tusb_config.h ${opt})
         usb_generate_isr_source("${dir}" usb_isr_routines.c)
         usb_generate_isr_header("${dir}" usb_isr_routines.h)
+        usb_set_init_sequence(usb_hw)
+        usb_get_device_lib_files(drivers headers)
+        string(REGEX REPLACE "[^;]*/lib/portable/" "" drivers "${drivers}")
+        file(WRITE "${dir}/usb.txt" "${usb_hw} ${drivers}")
     endif()
     if(has_eth STREQUAL "true")
         set_active_driver("${dir}" eth_driver.h)

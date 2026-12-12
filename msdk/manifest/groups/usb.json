@@ -1,0 +1,46 @@
+{
+    "manifest_version": 1,
+    "group": "usb",
+    "module": "USB",
+    "description": "USB device with the third-party TinyUSB library. TinyUSB's device drivers check the MCU themselves; msdk/src/usb_dcd_pic.c picks between the two for PIC32MX.",
+    "third_party": [
+        "thirdparty/usb/tinyusb/lib"
+    ],
+    "include_dirs": [
+        "thirdparty/usb/tinyusb/lib",
+        "thirdparty/usb/tinyusb/lib/device",
+        "thirdparty/usb/tinyusb/lib/host",
+        "thirdparty/usb/tinyusb/lib/networking"
+    ],
+    "sources": [
+        "msdk/src/usb_isr_routines.c",
+        "msdk/src/usb_dcd_pic.c",
+        "thirdparty/usb/tinyusb/callbacks/callbacks_default.c",
+        "thirdparty/usb/tinyusb/lib/tusb.c",
+        "thirdparty/usb/tinyusb/lib/common/tusb_fifo.c",
+        "thirdparty/usb/tinyusb/lib/typec/usbc.c",
+        "thirdparty/usb/tinyusb/lib/device/usbd.c",
+        "thirdparty/usb/tinyusb/lib/device/usbd_control.c",
+        "thirdparty/usb/tinyusb/lib/class/audio/audio_device.c",
+        "thirdparty/usb/tinyusb/lib/class/cdc/cdc_device.c",
+        "thirdparty/usb/tinyusb/lib/class/dfu/dfu_device.c",
+        "thirdparty/usb/tinyusb/lib/class/dfu/dfu_rt_device.c",
+        "thirdparty/usb/tinyusb/lib/class/hid/hid_device.c",
+        "thirdparty/usb/tinyusb/lib/class/midi/midi_device.c",
+        "thirdparty/usb/tinyusb/lib/class/msc/msc_device.c",
+        "thirdparty/usb/tinyusb/lib/class/net/ecm_rndis_device.c",
+        "thirdparty/usb/tinyusb/lib/class/net/ncm_device.c",
+        "thirdparty/usb/tinyusb/lib/class/usbtmc/usbtmc_device.c",
+        "thirdparty/usb/tinyusb/lib/class/vendor/vendor_device.c",
+        "thirdparty/usb/tinyusb/lib/class/video/video_device.c",
+        "thirdparty/usb/tinyusb/lib/class/bth/bth_device.c",
+        "thirdparty/usb/tinyusb/lib/portable/st/stm32_fsdev/dcd_stm32_fsdev.c",
+        "thirdparty/usb/tinyusb/lib/portable/synopsys/dwc2/dcd_dwc2.c",
+        "thirdparty/usb/tinyusb/lib/portable/synopsys/dwc2/dwc2_common.c",
+        "thirdparty/usb/tinyusb/lib/portable/mentor/musb/dcd_musb.c",
+        "thirdparty/usb/tinyusb/lib/portable/mentor/musb/hcd_musb.c",
+        "thirdparty/usb/tinyusb/lib/portable/nxp/khci/dcd_khci.c",
+        "thirdparty/usb/tinyusb/lib/portable/nxp/khci/hcd_khci.c",
+        "thirdparty/usb/tinyusb/lib/portable/microchip/pic32mz/dcd_pic32mz.c"
+    ]
+}

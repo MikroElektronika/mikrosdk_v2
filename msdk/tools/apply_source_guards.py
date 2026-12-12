@@ -477,6 +477,10 @@ GUARDS = {
     'middleware/filesystem/src/file.c': '(MSDK_CFG_USE_FILE_SYSTEM == 1)',
     'middleware/filesystem/src/dir.c': '(MSDK_CFG_USE_FILE_SYSTEM == 1)',
     'middleware/filesystem/fat/src/fatfs.c': '(MSDK_CFG_USE_FILE_SYSTEM == 1)',
+    # USB (group usb; the TinyUSB sources have no guard).
+    'msdk/src/usb_isr_routines.c': '(MSDK_CFG_USE_USB == 1)',
+    'msdk/src/usb_dcd_pic.c': '(MSDK_CFG_USE_USB == 1)',
+    'thirdparty/usb/tinyusb/callbacks/callbacks_default.c': '(MSDK_CFG_USE_USB == 1)',
     'middleware/ethernet/core/eth_transport.c': '(MSDK_CFG_USE_ETH_TRANSPORT == 1)',
     'middleware/ethernet/spi/eth_bus_spi.c': '(MSDK_CFG_USE_ETH_BUS_SPI == 1)',
     'middleware/ethernet/net/eth_net.c': '(MSDK_CFG_USE_ETH_NET == 1)',

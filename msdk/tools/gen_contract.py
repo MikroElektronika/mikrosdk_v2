@@ -265,6 +265,9 @@ def gen_check(c):
         if m.get('needs_board'):
             out.append(f'#if (({n} == 1) && !defined(MSDK_CFG_BOARD_HEADER))\n#error "{n} needs a board '
                        '(MSDK_CFG_BOARD_HEADER)."\n#endif\n')
+        if m.get('needs_profile'):
+            out.append(f"#if (({n} == 1) && ({m['needs_profile']} != 1))\n"
+                       f"#error \"{n} is 1, but the selected MCU has no supported {m['id']} module.\"\n#endif\n")
         if m.get('min_flash'):
             out.append(f"#if (({n} == 1) && ((MSDK_MCU_FLASH_SIZE < {m['min_flash']}UL) || (MSDK_MCU_RAM_SIZE < {m['min_ram']}UL)))\n"
                        f'#error "{n} is 1, but the selected MCU does not have enough memory for it."\n#endif\n')

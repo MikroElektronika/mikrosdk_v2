@@ -41,6 +41,9 @@
  * @brief Default MikroE USB ISR.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_USB == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "tusb.h"
 
 #if defined(__PROJECT_MIKROSDK_MIKROE__) && (__USE_MIKROE_ISR__==1)
@@ -72,3 +75,4 @@ void MSDK_USB_ISR_ATTRIBUTE MSDK_USB_ISR(void)
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

@@ -172,6 +172,9 @@
 #ifndef MSDK_CFG_USE_FILE_SYSTEM
 #define MSDK_CFG_USE_FILE_SYSTEM (0)
 #endif
+#ifndef MSDK_CFG_USE_USB
+#define MSDK_CFG_USE_USB (0)
+#endif
 #ifndef MSDK_CFG_USE_ETH_NET
 #define MSDK_CFG_USE_ETH_NET (0)
 #endif
@@ -639,9 +642,17 @@
 #ifndef MSDK_MCU_CARD_NO_TFT
 #define MSDK_MCU_CARD_NO_TFT (0)
 #endif
-/* 1: the MCU has a USB device port TinyUSB supports (check_usb_components() in cmake/usbUtils.cmake). The profile then also sets MSDK_USB_TUSB_MCU and MSDK_USB_ISR, and MSDK_USB_ISR_ATTRIBUTE where the compiler needs one. */
+/* 1: the MCU has a USB device port TinyUSB supports (check_usb_components() in cmake/usbUtils.cmake). The profile then also sets MSDK_USB_TUSB_MCU, MSDK_USB_ISR and MSDK_USB_HW_HEADER, and MSDK_USB_ISR_ATTRIBUTE where the compiler needs one. */
 #ifndef MSDK_MCU_HAS_USB
 #define MSDK_MCU_HAS_USB (0)
+#endif
+/* 1: the MCU needs TinyUSB's dcd_pic32mx460.c instead of dcd_pic.c (PIC32MX42x, 44x and 46x; usb_get_device_lib_files() in cmake/usbUtils.cmake). */
+#ifndef MSDK_USB_PIC32MX460_DRIVER
+#define MSDK_USB_PIC32MX460_DRIVER (0)
+#endif
+/* Frequency of the board's high speed crystal in Hz, for the USB clock of GD32VF103 MCUs. 0: what usb_hw.h assumes (8 MHz). */
+#ifndef MSDK_USB_HXTAL_HZ
+#define MSDK_USB_HXTAL_HZ (0)
 #endif
 /* 1: the MCU has an Ethernet MAC CycloneTCP supports (check_eth_components() in cmake/ethUtils.cmake). The profile then also sets MSDK_ETH_DRIVER and MSDK_ETH_DRIVER_HEADER. */
 #ifndef MSDK_MCU_HAS_ETH

@@ -42,6 +42,9 @@
  * @details Defined as weak so the user defined routine can take over.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_CFG_USE_USB == 1)) /* MSDK_SOURCE_GUARD */
+
 #include "tusb.h"
 
 //--------------------------------------------------------------------+
@@ -336,3 +339,4 @@ TU_ATTR_WEAK void rndis_class_set_handler(uint8_t *data, int size) {
 #endif
 
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */

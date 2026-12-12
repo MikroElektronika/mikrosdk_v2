@@ -9,11 +9,13 @@ checks that
 
   - the profiles say the MCU has USB and Ethernet exactly where CMake does;
   - a program that includes the three headers gets the same macros and
-    declarations, and usb_isr_routines.c preprocesses to the same text.
+    declarations, and usb_isr_routines.c preprocesses to the same text;
+  - the profile names the usb_hw.h CMake uses, and the TinyUSB device drivers
+    whose own #if is true are the ones CMake builds.
 
 Every profile of an MCU (one per package) must give the same values, so one
-of them is preprocessed. tusb.h and the MAC driver headers are stubs: only the
-generated files are compared here.
+of them is preprocessed. tusb.h, mcu.h and the MAC driver headers are stubs:
+only the generated files and the selection are compared here.
 
 TRANSITIONAL: deleted together with the CMake build.
 
@@ -33,12 +35,15 @@ import subprocess
 import sys
 
 from oracle import SDK_ROOT
-from rules.connectivity import MAC_DRIVER_DIR
+from rules.connectivity import MAC_DRIVER_DIR, USB_HW_DIR
 
 HERE = pathlib.Path(__file__).resolve().parent
 VALUE_RE = re.compile(r'^#define (MSDK_(?:MCU_HAS_USB|MCU_HAS_ETH|USB_\w+|ETH_\w+)) (.*)$', re.M)
 DIRECTIVE = re.compile(r'#\s*(define|undef)\s+(\w+)(.*)')
-CLOCK = '#define MSDK_CFG_MCU_CLOCK_MHZ 48\n'  # OSC in cmake_generated.cmake
+CONFIG = '#define MSDK_CFG_MCU_CLOCK_MHZ 48\n'  # OSC in cmake_generated.cmake
+USB_GROUP = json.loads((SDK_ROOT / 'msdk/manifest/groups/usb.json').read_text(encoding='utf-8'))
+PORTABLE = 'thirdparty/usb/tinyusb/lib/portable/'
+PIC_WRAPPER = 'msdk/src/usb_dcd_pic.c'
 # Our configuration, and the include guard of CMake's eth_driver.h.
 IGNORED = re.compile(r'^(MSDK_\w+|__ETH_DRIVER_H__)$')
 
@@ -60,11 +65,53 @@ def contents(cmd):
     return {k: v for k, v in macros.items() if not IGNORED.match(k)}, ' '.join(' '.join(text).split())
 
 
+def driver_condition(path):
+    """The #if around the whole driver: the first one after it includes tusb_option.h."""
+    text = (SDK_ROOT / path).read_text(encoding='utf-8').replace('\\\n', ' ')
+    text = text[text.index('#include "tusb_option.h"'):]
+    return next(m.group(1) for m in re.finditer(r'^#if\s(.*)$', text, re.M))
+
+
+def drivers_to_check():
+    """[(TinyUSB driver, #if lines that are true when the new build compiles its body)]"""
+    out = [(s[len(PORTABLE):], driver_condition(s)) for s in USB_GROUP['sources'] if s.startswith(PORTABLE)]
+    for name, value in (('microchip/pic/dcd_pic.c', 0), ('microchip/pic32mx460/dcd_pic32mx460.c', 1)):
+        assert PIC_WRAPPER in USB_GROUP['sources'] and name in (SDK_ROOT / PIC_WRAPPER).read_text(encoding='utf-8')
+        out.append((name, f'(MSDK_USB_PIC32MX460_DRIVER == {value}) && ({driver_condition(PORTABLE + name)})'))
+    return out
+
+
+DRIVERS = drivers_to_check()
+
+
+def check_usb_files(gen, values, work, new):
+    """usb_hw.h and the TinyUSB device drivers: the same as CMake's. Host drivers (hcd_*) are empty in both."""
+    folder, files = (gen / 'usb.txt').read_text(encoding='utf-8').split()
+    problems = []
+    if values.get('MSDK_USB_HW_HEADER') != f'"{USB_HW_DIR}/{folder}/usb_hw.h"':
+        problems.append(f'usb_hw.h: CMake {folder}, profile {values.get("MSDK_USB_HW_HEADER")}')
+    probe = work / 'drivers.c'
+    probe.write_text('#include "tusb_option.h"\n' + ''.join(
+        f'#if {condition}\nMSDK_ACTIVE_DRIVER_{i}\n#endif\n' for i, (_, condition) in enumerate(DRIVERS)),
+        encoding='utf-8')
+    lib = [x for d in USB_GROUP['include_dirs'] for x in ('-I', str(SDK_ROOT / d))]
+    macros, text = contents([*new, *lib, str(probe)])
+    if macros is None:
+        return problems + [f'TinyUSB configuration: {text}']
+    active = {DRIVERS[int(i)][0] for i in re.findall(r'MSDK_ACTIVE_DRIVER_(\d+)', text)}
+    cmake = {f for f in files.split(';') if not pathlib.PurePosixPath(f).name.startswith('hcd_')}
+    if active != cmake:
+        problems.append(f'TinyUSB drivers: CMake {sorted(cmake)}, headers {sorted(active)}')
+    return problems
+
+
 def check(mcu, profiles, args):
     gen = args.out / 'cmake' / mcu
     has = (gen / 'has.txt').read_text(encoding='utf-8').split()
     usb, eth = has[0] == 'true', has[1] == 'true'
-    values = {tuple(VALUE_RE.findall((SDK_ROOT / p).read_text(encoding='utf-8'))) for p in profiles}
+    # MSDK_USB_HXTAL_HZ depends on the MCU card, not on the MCU: check_targets.py compares it.
+    values = {tuple(x for x in VALUE_RE.findall((SDK_ROOT / p).read_text(encoding='utf-8'))
+                    if x[0] != 'MSDK_USB_HXTAL_HZ') for p in profiles}
     if len(values) != 1:
         return ['the profiles of its packages differ']
     v = dict(values.pop())
@@ -76,7 +123,7 @@ def check(mcu, profiles, args):
 
     work = args.out / 'work' / mcu
     work.mkdir(parents=True, exist_ok=True)
-    (work / 'msdk_user_config.h').write_text(CLOCK, encoding='utf-8')
+    (work / 'msdk_user_config.h').write_text(CONFIG + '#define MSDK_CFG_USE_USB (1)\n' * usb, encoding='utf-8')
     (work / 'msdk_necto_config.h').write_text(f'#define MSDK_CFG_MCU_PROFILE "{profiles[0]}"\n', encoding='utf-8')
     headers = ['tusb_config.h', 'usb_isr_routines.h'] * usb + ['eth_driver.h'] * eth
     # msdk_config.h on both sides: what the profile defines is compared by check_rules.py.
@@ -88,7 +135,7 @@ def check(mcu, profiles, args):
     if usb:
         old += [f'-D{d}=' for d in has[2].split(';')] + ['-D__PROJECT_MIKROSDK_MIKROE__=']
     new = [*flags, '-include', 'msdk_config.h', '-I', str(SDK_ROOT / 'msdk/compat'), *chain, '-I', str(SDK_ROOT)]
-    problems = []
+    problems = check_usb_files(gen, v, work, new) if usb else []
     sources = [('headers', work / 'main.c', work / 'main.c')]
     if usb:
         sources.append(('usb_isr_routines.c', gen / 'usb_isr_routines.c', SDK_ROOT / 'msdk/src/usb_isr_routines.c'))
@@ -141,6 +188,7 @@ def main():
     for d in macs:
         d.mkdir(parents=True, exist_ok=True)
     (args.out / 'stubs' / 'tusb.h').write_text('#include <stdint.h>\n#include "tusb_config.h"\n', encoding='utf-8')
+    (args.out / 'stubs' / 'mcu.h').write_text('', encoding='utf-8')
     for f in (SDK_ROOT / MAC_DRIVER_DIR).glob('*_eth_driver.h'):
         for d in macs:
             (d / f.name).write_text(f'extern const int stub_{f.stem};\n', encoding='utf-8')

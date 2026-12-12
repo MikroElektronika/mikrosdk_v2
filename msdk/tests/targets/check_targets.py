@@ -3,8 +3,8 @@
 
 For every device whose MCU profile names the given manifest (msdk/manifest/),
 this compares two builds of the targets/, HAL, DRV, platform and LOG layers,
-the display stack, the LCD, GLCD, SD card and SPI Ethernet drivers, and the
-file system with FatFs (LAYERS below):
+the display stack, the LCD, GLCD, SD card and SPI Ethernet drivers, the file
+system with FatFs, and USB with TinyUSB (LAYERS below):
 
   reference  today's CMake files, configured with the device's NECTO inputs
              (msdk/tests/targets/reference/), which write compile_commands.json;
@@ -29,7 +29,7 @@ Checks, per device:
      declarations (e.g. a typedef it does not use) but its code must not
      change.
   3. User file: a source that includes mikrosdk.h with every supported
-     module on compiles (headers of different modules must not clash).
+     module but USB on compiles (headers of different modules must not clash).
 
 MikroC.Core is replaced by empty stub headers in both builds: the
 comparison is about what the SDK selects, not about the core package.
@@ -80,10 +80,15 @@ LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/', 'components/tft7/', '
           *(f'middleware/{d}/' for d in ('ssd1963', 'ili9341', 'st7789', 'ft5xx6', 'ft800', 'stmpe811', 'tsc2003',
                                          'tp_mikroe', 'touch_controller', 'lcd', 'glcd', 'physical_drive', 'filesystem',
                                          'ethernet')),
-          'components/ethernet/',
+          'components/ethernet/', 'thirdparty/usb/', 'msdk/src/',
           'msdk/tests/targets/reference/')
 LVGL_USER = 'msdk/tests/targets/reference/lvgl_common_user.c'
 NEEDS_SETUP = ('GL', 'TP', 'VTFT', 'LCD', 'GLCD', 'PHYSICAL_DRIVE', 'FILE_SYSTEM')
+# Fixed SDK sources -> what CMake builds in their place: a file it generates, or one of two drivers.
+REPLACED = {
+    'msdk/src/usb_isr_routines.c': ('usb_isr/usb_isr_routines.c',),
+    'msdk/src/usb_dcd_pic.c': tuple(f'thirdparty/usb/tinyusb/lib/portable/microchip/{d}/dcd_{d}.c' for d in ('pic', 'pic32mx460')),
+}
 KNOWN_DIR_CLASH = "redefinition of 'DIR' as different kind of symbol"
 HW_MODULES = [m['id'] for m in CONTRACT['modules'] if not m.get('platform')]
 PLATFORM_MODULES = [m for m in CONTRACT['modules'] if m.get('platform')]
@@ -167,7 +172,9 @@ STUB_HEADERS = {
                 'void debugStdOut( char ch );\n'
                 'int printf_me( const char *f, ... );\n'
                 'int vfprintf_me( void (*out)( char ch ), const char *f, va_list ap );\n',
-    'mcu.h': '',
+    # STM32 FSDEV: TinyUSB stops without the addresses of the USB registers and memory.
+    'mcu.h': '#define USB_BASE (0x40005C00UL)\n#define USB_PMAADDR (0x40006000UL)\n',
+    'interrupts.h': '',
     # GD32VF: clock values.
     'rcu_typedef.h': '#include <stdint.h>\n'
                      'typedef struct { uint32_t rcu_clocks_ahb, rcu_clocks_apb1, rcu_clocks_apb2; } rcu_clocks_t;\n'
@@ -276,20 +283,20 @@ def compile_object(args, src, cwd, obj, opt):
 OBJECT_RESULTS = {}
 
 
-def same_objects(ref_args, new_args, src, ref_cwd, work, texts):
+def same_objects(ref_args, new_args, src, ref_cwd, work, texts, ref_src):
     """Compile the source in both builds at -Os and -O0; None if identical, else why not.
     The HAL and DRV sources give the same two preprocessed texts on many devices:
     a pair of texts is compiled once per set of compiler flags."""
     key = hashlib.sha256(repr((src, machine_flags(ref_args + [src]), machine_flags(new_args + [src]), texts))
                          .encode()).hexdigest()
     if key not in OBJECT_RESULTS:
-        OBJECT_RESULTS[key] = compare_objects(ref_args, new_args, src, ref_cwd, work)
+        OBJECT_RESULTS[key] = compare_objects(ref_args, new_args, src, ref_cwd, work, ref_src)
     return OBJECT_RESULTS[key]
 
 
-def compare_objects(ref_args, new_args, src, ref_cwd, work):
+def compare_objects(ref_args, new_args, src, ref_cwd, work, ref_src):
     for opt in ('-Os', '-O0'):
-        a, err_a = compile_object(ref_args, src, ref_cwd, work / 'ref.o', opt)
+        a, err_a = compile_object(ref_args, ref_src, ref_cwd, work / 'ref.o', opt)
         b, err_b = compile_object(new_args, src, SDK_ROOT, work / 'new.o', opt)
         if a is None or b is None:
             return f'compile failed ({opt}): {(err_a or err_b)[:600]}'
@@ -303,14 +310,15 @@ def profile_values(path):
     has = [m for m in HW_MODULES if re.search(rf'#define MSDK_MCU_HAS_{m} \(1\)', text)]
     core = re.search(r'#define MSDK_MCU_CORE_(\w+) \(1\)', text).group(1)
     arch = re.search(r'#define MSDK_MCU_ARCH_(\w+) \(1\)', text).group(1)
-    return has, core, arch
+    return has, core, arch, re.findall(r'#define (MSDK_MCU_HAS_\w+) \(1\)', text)
 
 
-def platform_modules(has, arch, kind, log, flash, ram):
+def platform_modules(has, arch, kind, log, flash, ram, flags):
     """The platform, API and display modules this MCU and display can have.
 
     kind None: no board and no display, where CMake has no display stack, and no
-    LCD, GLCD and SD card either (they link the board library)."""
+    LCD, GLCD and SD card either (they link the board library).
+    flags: the MSDK_MCU_HAS_* values of the profile that are 1."""
     on = set(has)
     options = {'MSDK_CFG_LOG_INTERFACE': int(log == 'stdout')}
     changed = True
@@ -319,13 +327,23 @@ def platform_modules(has, arch, kind, log, flash, ram):
         for m in PLATFORM_MODULES:
             needs = m.get('requires', []) + [r['module'] for r in m.get('requires_if', [])
                                              if options.get(r['option']) == r['value']]
-            if (m['id'] not in on and arch in m.get('archs', [arch]) and set(needs) <= on
+            if (m['id'] not in on and m.get('needs_profile') in (None, *flags) and arch in m.get('archs', [arch]) and set(needs) <= on
                     and kind in m.get('displays', [kind])
                     and flash >= m.get('min_flash', 0) and ram >= m.get('min_ram', 0)
                     and not (kind is None and ('displays' in m or m['id'] in NEEDS_SETUP))):
                 on.add(m['id'])
                 changed = True
     return sorted(on)
+
+
+def empty_tusb(work):
+    """Sources with nothing but headers: what a TinyUSB driver for another MCU comes to.
+    (dcd_khci.c includes usb_hw.h before its #if.)"""
+    paths = []
+    for n, headers in enumerate((['tusb_option.h'], ['tusb_option.h', 'usb_hw.h'])):
+        paths.append(work / f'empty_tusb_{n}.c')
+        paths[-1].write_text(''.join(f'#include "{h}"\n' for h in ['msdk_config.h', *headers]), encoding='utf-8')
+    return [str(p) for p in paths]
 
 
 def load_manifest(name):
@@ -354,7 +372,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     work = tmp / re.sub(r'[^A-Za-z0-9]', '_', key)
     work.mkdir(parents=True, exist_ok=True)
     problems = []
-    has, core, arch = profile_values(SDK_ROOT / prof['profile'])
+    has, core, arch, flags = profile_values(SDK_ROOT / prof['profile'])
     kind, display_cfg, cmake_cfg = None, {}, dict(dev['sdk_config'])
     if setup:
         board, display, mikrobus = setup
@@ -366,7 +384,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         cmake_cfg.update(display['sdk_config'])
         if kind == 'IPS':
             cmake_cfg[displays.click_variable(tft_board)] = f'MIKROBUS_{mikrobus}'
-    has = platform_modules(has, arch, kind, args.log, dev['flash'], dev['ram'])
+    has = platform_modules(has, arch, kind, args.log, dev['flash'], dev['ram'], flags)
 
     # --- reference: today's CMake files -> compile_commands.json
     build = work / 'ref'
@@ -389,6 +407,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         cmd.append(f'-DMSDK_TEST_DFP={pack.as_posix()}')
     if args.sysroot:
         cmd.append(f'-DMSDK_TEST_SYSROOT={args.sysroot}')
+    cmd.append('-DOSC=48')
     cmd += [f"-DMCU_FLASH={dev['flash']}", f"-DMCU_RAM={dev['ram']}"]
     cmd += [f'-D{k}={v}' for k, v in cmake_cfg.items()]
     cmd += ['-S', str(REFERENCE), '-B', str(build)]
@@ -401,12 +420,15 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         f = norm(os.path.join(e['directory'], e['file']))
         if f.startswith(tuple(norm(SDK_ROOT / layer) + '/' for layer in LAYERS)):
             ref[rel(f)] = e
+        elif f.startswith(norm(build) + '/usb_isr/'):
+            ref['usb_isr/' + os.path.basename(f)] = e
 
     # --- new: config/ folder for this device
     cfg = work / 'config'
     cfg.mkdir(exist_ok=True)
     (cfg / 'msdk_user_config.h').write_text(
         ''.join(f'#ifndef MSDK_CFG_USE_{m}\n#define MSDK_CFG_USE_{m} (1)\n#endif\n' for m in has)
+        + '#define MSDK_CFG_MCU_CLOCK_MHZ 48\n'  # OSC below
         + f"#define MSDK_CFG_LOG_INTERFACE ({int(args.log == 'stdout')})\n"
         + ''.join(f'#define {k} {v}\n' for k, v in display_cfg.items()), encoding='utf-8')
     (cfg / 'msdk_necto_config.h').write_text(
@@ -439,6 +461,19 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     active = {srcs[int(m.group(1))] for ln in lines for m in [re.fullmatch(r'MSDK_ACTIVE_SOURCE_(\d+)', ln)] if m}
     if LVGL_USER in ref:
         active.add(LVGL_USER)  # not an SDK source: only its preprocessed text is compared
+    # Compare a fixed source with what CMake builds in its place.
+    replaced = {}
+    for s, originals in REPLACED.items():
+        found = [o for o in originals if o in ref]
+        if s in active and found:
+            replaced[s] = ref[s] = ref.pop(found[0])
+    # TinyUSB's drivers for other MCUs, and a fixed source that has nothing to add here, are empty.
+    nothing = [preprocess(new_flags, f, SDK_ROOT)[0] for f in empty_tusb(work)] if 'USB' in has else []
+    for s in sorted(active - set(ref)):
+        if s.startswith(('thirdparty/usb/tinyusb/lib/portable/', 'msdk/src/')):
+            text, _ = preprocess(new_flags, str(SDK_ROOT / s), SDK_ROOT)
+            if text is not None and text in nothing:
+                active.discard(s)
     for s in sorted(set(ref) - active):
         problems.append(f'reference compiles {s}, the new build does not')
     for s in sorted(active - set(ref)):
@@ -449,7 +484,8 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     for s in sorted(active & set(ref)):
         e = ref[s]
         ref_args = strip_output(args_of(e)) + [f'-D{d}' for d in args.define]
-        a, err_a = preprocess(ref_args, str(SDK_ROOT / s), e['directory'])
+        ref_src = os.path.join(e['directory'], e['file']) if s in replaced else str(SDK_ROOT / s)
+        a, err_a = preprocess(ref_args, ref_src, e['directory'])
         b, err_b = preprocess(new_flags, str(SDK_ROOT / s), SDK_ROOT)
         if a is None or b is None:
             problems.append(f'{s}: preprocessing failed: {(err_a or err_b)[:600]}')
@@ -458,7 +494,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         elif sorted(a) == sorted(b):
             stats['reordered'] += 1
         else:
-            why = same_objects(ref_args, new_flags, str(SDK_ROOT / s), e['directory'], work, (a, b))
+            why = same_objects(ref_args, new_flags, str(SDK_ROOT / s), e['directory'], work, (a, b), ref_src)
             if why is None:
                 stats['same object'] += 1
                 kind = 'same-object'
@@ -480,13 +516,15 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     if not uses_mikroc_macros(args):
         user = work / 'user.c'
         user.write_text('#include "mikrosdk.h"\nint main( void ) { return 0; }\n', encoding='utf-8')
-        code, err = compile_object(new_flags, str(user), SDK_ROOT, work / 'user.o', '-O0')
+        # Without USB: tusb.h sets registers up (usb_hw.h), which the stub mcu.h does not have.
+        user_flags = new_flags + ['-DMSDK_CFG_USE_USB=0']
+        code, err = compile_object(user_flags, str(user), SDK_ROOT, work / 'user.o', '-O0')
         if code is None and KNOWN_DIR_CLASH in err:
             # PIC18 with USB and XC8: mcu.h declares the USTAT bit DIR, which is also FatFs's
             # folder type. Today's build fails the same way (msdk/PHASE5_RESULTS.md, finding 24):
             # count the device and check the headers of the other modules.
             stats['known DIR clash (user file)'] = 1
-            code, err = compile_object(new_flags + ['-DMSDK_CFG_USE_FILE_SYSTEM=0'], str(user), SDK_ROOT,
+            code, err = compile_object(user_flags + ['-DMSDK_CFG_USE_FILE_SYSTEM=0'], str(user), SDK_ROOT,
                                        work / 'user.o', '-O0')
         if code is None:
             problems.append(f'mikrosdk.h with every module on does not compile: {err[:600]}')

@@ -3,6 +3,9 @@
 ## Every SDK CMakeLists.txt that runs include(utils) lands here first: load the
 ## real functions, then replace the two that install files. Package export
 ## and header install do not change compile commands.
+## Once is enough (it only defines functions), and loading it again would undo
+## the replacements.
+include_guard(GLOBAL)
 include("${MSDK_ROOT}/cmake/utils.cmake")
 
 function(mikrosdk_install)
@@ -33,6 +36,20 @@ macro(flatten_code_level_selection fileDestination fileList)
         endif()
         configure_file(${MSDK_ROOT}/cmake/InstallHeadersFlatten.cmake.in ${fileDestination}/${fileList})
     endif()
+endmacro()
+
+## cmake/usbUtils.cmake writes tusb_config.h and usb_isr_routines.c/.h into the
+## source tree, different for each device. Write them into the build folder
+## instead; CMakeLists.txt points lib_tinyusb there. Calling the SDK's macro by
+## its old name with a leading underscore is how CMake reaches a replaced one.
+macro(usb_generate_config fileDestination fileList)
+    _usb_generate_config("${CMAKE_BINARY_DIR}/usb_config" "${fileList}" ${ARGN})
+endmacro()
+macro(usb_generate_isr_source fileDestination fileList)
+    _usb_generate_isr_source("${CMAKE_BINARY_DIR}/usb_isr" "${fileList}")
+endmacro()
+macro(usb_generate_isr_header fileDestination fileList)
+    _usb_generate_isr_header("${CMAKE_BINARY_DIR}/usb_isr" "${fileList}")
 endmacro()
 
 ## cmake/dsPicUtils.cmake writes the dsPIC core's hal_ll_core_macros.h into

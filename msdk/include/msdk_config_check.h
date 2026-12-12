@@ -289,6 +289,9 @@
 #if ((MSDK_CFG_USE_FILE_SYSTEM != 0) && (MSDK_CFG_USE_FILE_SYSTEM != 1))
 #error "MSDK_CFG_USE_FILE_SYSTEM must be 0 or 1."
 #endif
+#if ((MSDK_CFG_USE_USB != 0) && (MSDK_CFG_USE_USB != 1))
+#error "MSDK_CFG_USE_USB must be 0 or 1."
+#endif
 #if ((MSDK_CFG_USE_ETH_TRANSPORT != 0) && (MSDK_CFG_USE_ETH_TRANSPORT != 1))
 #error "MSDK_CFG_USE_ETH_TRANSPORT must be 0 or 1."
 #endif
@@ -361,6 +364,9 @@
 #if ((MSDK_MCU_HAS_USB != 0) && (MSDK_MCU_HAS_USB != 1))
 #error "MSDK_MCU_HAS_USB must be 0 or 1."
 #endif
+#if ((MSDK_USB_PIC32MX460_DRIVER != 0) && (MSDK_USB_PIC32MX460_DRIVER != 1))
+#error "MSDK_USB_PIC32MX460_DRIVER must be 0 or 1."
+#endif
 #if ((MSDK_MCU_HAS_ETH != 0) && (MSDK_MCU_HAS_ETH != 1))
 #error "MSDK_MCU_HAS_ETH must be 0 or 1."
 #endif
@@ -424,6 +430,12 @@
 #endif
 #if ((MSDK_CFG_USE_FILE_SYSTEM == 1) && ((MSDK_MCU_FLASH_SIZE < 65535UL) || (MSDK_MCU_RAM_SIZE < 3071UL)))
 #error "MSDK_CFG_USE_FILE_SYSTEM is 1, but the selected MCU does not have enough memory for it."
+#endif
+#if ((MSDK_CFG_USE_USB == 1) && (MSDK_MCU_HAS_USB != 1))
+#error "MSDK_CFG_USE_USB is 1, but the selected MCU has no supported USB module."
+#endif
+#if ((MSDK_CFG_USE_USB == 1) && ((MSDK_MCU_FLASH_SIZE < 10239UL) || (MSDK_MCU_RAM_SIZE < 3071UL)))
+#error "MSDK_CFG_USE_USB is 1, but the selected MCU does not have enough memory for it."
 #endif
 
 /* ------------------------------------------------------------------------ */

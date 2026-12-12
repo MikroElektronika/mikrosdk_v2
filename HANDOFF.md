@@ -41,6 +41,7 @@ The older branches were based on `master`, which has 433 board files that the 2.
 | 4: board support | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: generated files | only on `feature/header-config-2.21.2` | none | — | — |
 | 5: optional groups, file system (FatFs) | only on `feature/header-config-2.21.2` | none | — | — |
+| 5: USB (TinyUSB) | only on `feature/header-config-2.21.2` | none | — | — |
 
 
 ## Machine-specific paths (home PC values; adjust)
@@ -151,11 +152,13 @@ All Phase 4 slices are done. What is left of Phase 4 is the full device comparis
 
 First slice, the group format and the file system with FatFs: done (results in `msdk/PHASE5_RESULTS.md`). A module that needs third-party code has a file in `msdk/manifest/groups/`; NECTO adds its files when the module is on. `check_targets.py` compares the file system too.
 
-Still to do: USB, Ethernet MAC and LVGL (see "Next work").
+Second slice, USB with TinyUSB (group `usb`): done. NECTO must add the group and set `MSDK_CFG_MCU_CLOCK_MHZ`. `check_targets.py` compares it too.
+
+Still to do: Ethernet MAC and LVGL (see "Next work").
 
 ## Full device comparison (to do)
 
-It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers and the file system were added after that, so run all 14 targets, including the four that had finished.
+It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers, the file system and USB were added after that, so run all 14 targets, including the four that had finished.
 
 | Target | Devices | Result |
 |---|---|---|
@@ -199,6 +202,14 @@ run pic_8bit_pic18 "$P/compilers/xc8/XC8/bin/xc8-cc.exe"
 run pic_16bit_dspic "$P/compilers/xc16/XC16/bin/xc16-gcc.exe"
 ```
 
+Also compare the generated USB and Ethernet settings of all 2,832 MCUs. It should end with `0 differ`:
+
+```sh
+python msdk/tools/profile_gen/check_generated.py --cmake "$P/CMake/bin/cmake.exe" --cc "$CL" --cflags="--target=arm-none-eabi" --out "$OUT/generated"
+```
+
+On the home PC only a few devices per check are run; everything larger belongs on the work PC.
+
 On the home PC (8 cores) the ARM targets took about 5 seconds per device, and the whole run was estimated at 7 to 9 hours.
 
 It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log also prints a number of devices with the known `DIR` clash (Phase 5 finding 24); that is expected. Then put the numbers in `msdk/PHASE4_RESULTS.md` (status and the two "Devices" lines under Verification) and delete this section. If a device differs, its log names the file and `diff_<target>/` holds the difference. Repeat one target alone with its `run` line, or a few devices with `-k <device>`.
@@ -207,7 +218,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log 
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Phase 5, third-party code, each as an optional group: `hw_usb` with TinyUSB (and `msdk/src/usb_isr_routines.c`), `hw_eth` with CycloneTCP, and LVGL.
+3. Phase 5, third-party code, each as an optional group: `hw_eth` with CycloneTCP, and LVGL.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
