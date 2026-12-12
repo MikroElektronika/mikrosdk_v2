@@ -27,7 +27,8 @@ comparison is about what the SDK selects, not about the core package.
 
 The compiler depends on the architecture (TOOLCHAINS below): clang with the
 ARM backend for arm_* manifests, Microchip XC32 for pic_32bit_*, Microchip
-XC16 for pic_16bit_*, Microchip XC8 for pic_8bit_*.
+XC16 for pic_16bit_*, Microchip XC8 for pic_8bit_*, avr-gcc for avr_8bit_*
+(NECTO builds AVR only with mikroC: --define also compares its #if branches).
 
 Usage:
     python msdk/tests/targets/check_targets.py --manifest arm_stm32 \\
@@ -35,6 +36,7 @@ Usage:
         [-k TEXT] [--shard I/N] [-j N] [--out DIR [--keep]]
     python msdk/tests/targets/check_targets.py --manifest pic_32bit_pic32 --cc PATH/xc32-gcc [--dfp DIR] ...
     python msdk/tests/targets/check_targets.py --manifest pic_8bit_pic18 --cc PATH/xc8-cc [--dfp DIR] ...
+    python msdk/tests/targets/check_targets.py --manifest avr_8bit_avr --cc PATH/avr-gcc [--define NAME ...] ...
 Exit code 1 if any device differs. With --out, differences are written there.
 
 TRANSITIONAL: deleted together with the CMake build.
@@ -73,6 +75,8 @@ TOOLCHAINS = {
     'arm_': ('toolchain-clang-arm.cmake', lambda core, mcu: CPU[core]),
     'pic_32bit_': ('toolchain-xc32.cmake', lambda core, mcu: mcu[3:]),  # PIC32MX795F512L -> 32MX795F512L
     'pic_8bit_': ('toolchain-xc8.cmake', lambda core, mcu: mcu[3:]),  # PIC18F47K42 -> 18F47K42
+    # NECTO builds AVR only with mikroC; avr-gcc stands in for it here.
+    'avr_8bit_': ('toolchain-gcc-avr.cmake', lambda core, mcu: {'AVR_GT64K': 'avr51', 'AVR_LTE64K': 'avr5'}[core]),
     # dsPIC33EP512MU810 -> 33EP512MU810, PIC24FJ256GB110 -> 24FJ256GB110
     'pic_16bit_': ('toolchain-xc16.cmake', lambda core, mcu: mcu[5:] if mcu.startswith('dsPIC') else mcu[3:]),
 }
@@ -88,9 +92,9 @@ def toolchain_for(manifest_name):
 def device_pack(dfp_root, cpu):
     """XC32 v5 and newer ship without PIC32MX/MZ device files, XC8 v4 without
     PIC18 ones: find the unpacked Microchip Device Family Pack under dfp_root
-    that has the device. Returns (-mprocessor or -mcpu value, -mdfp folder). MCUs with a trailing B (bootloader
-    variants, e.g. 32MX270F256DB) are not in the packs: they use the same
-    device without it."""
+    that has the device. Returns (-mprocessor or -mcpu value, -mdfp folder).
+    MCUs with a trailing B (bootloader variants, e.g. 32MX270F256DB) are not in
+    the packs: they use the same device without it."""
     for name in [cpu] + ([cpu[:-1]] if re.search(r'[A-Z]B$', cpu) else []):
         for info in sorted(pathlib.Path(dfp_root).glob(f'*/xc32/device_files/{name}.info')):
             return name, info.parents[2]
@@ -192,8 +196,8 @@ def compile_object(args, src, cwd, obj, opt):
     if is_xc8(args):
         # XC8 writes intermediate code, always as .p1. It also records types and symbols,
         # so an unused declaration counts as a difference (stricter than other compilers).
-        # The name must not start
-        # with "ref": XC8 cuts the current folder (.../ref) off any path that starts with it.
+        # The name must not start with "ref": XC8 cuts the current folder (.../ref)
+        # off any path that starts with it.
         obj = obj.with_name(f'xc8_{obj.stem}.p1')
         # Errors in XC8 v4: the SDK assigns integers to pointers (hal_ll_bit_control.h),
         # and the stub delays.h declares nothing.
@@ -282,7 +286,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     machine = machine_flags(args_of(next(iter(ref.values())))) if ref else [args.cc]
     new_flags = machine + ['-I', str(cfg)] + [x for d in manifest['include_dirs']
                                               for x in ('-I', str(SDK_ROOT / d))]
-    new_flags += ['-I' if is_xc8(machine) else '-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES]
+    new_flags += ['-I' if is_xc8(machine) else '-isystem', str(stub / 'include')] + [f'-D{d}' for d in STUB_DEFINES + args.define]
 
     # 1. Selection: evaluate every guard of the manifest's targets/ sources at once.
     targets_srcs = [s for s in manifest['sources'] if s.startswith('targets/')]
@@ -303,7 +307,7 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
     stats = {'identical': 0, 'reordered': 0, 'same object': 0}
     for s in sorted(active & set(ref)):
         e = ref[s]
-        ref_args = strip_output(args_of(e))
+        ref_args = strip_output(args_of(e)) + [f'-D{d}' for d in args.define]
         a, err_a = preprocess(ref_args, str(SDK_ROOT / s), e['directory'])
         b, err_b = preprocess(new_flags, str(SDK_ROOT / s), SDK_ROOT)
         if a is None or b is None:
@@ -337,11 +341,13 @@ def check_device(dev, prof, manifest, guards, args, tmp, stub):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('--manifest', required=True, help='manifest name, e.g. arm_stm32')
-    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, xc32-gcc for PIC32, xc16-gcc for dsPIC/PIC24 or xc8-cc for PIC18')
+    parser.add_argument('--cc', required=True, help='compiler: clang with the ARM backend, xc32-gcc for PIC32, xc16-gcc for dsPIC/PIC24, xc8-cc for PIC18 or avr-gcc for AVR')
     parser.add_argument('--cmake', default='cmake')
     parser.add_argument('--ninja', default='ninja')
     parser.add_argument('--sysroot', help='arm-none-eabi C library headers, if clang does not find them')
     parser.add_argument('--dfp', help='folder with unpacked Microchip device packs (XC32 v5, XC8 v4 and newer)')
+    parser.add_argument('--define', action='append', default=[], metavar='NAME[=VALUE]',
+                        help='define a macro in both builds, e.g. to compare code for a compiler this check cannot run')
     parser.add_argument('-k', dest='only', help='only devices whose uid contains this text')
     parser.add_argument('-j', type=int, default=os.cpu_count() or 4)
     parser.add_argument('--shard', help='I/N: check only every N-th device, starting at the I-th (CI)')

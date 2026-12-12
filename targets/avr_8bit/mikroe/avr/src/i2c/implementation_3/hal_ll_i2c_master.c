@@ -41,6 +41,9 @@
  * @brief I2C master HAL LOW LEVEL layer implementation.
  */
 
+#include "msdk_config.h"
+#if (MSDK_LEGACY_CMAKE_BUILD == 1) || ((MSDK_MCU_VENDOR_AVR == 1) && (MSDK_CFG_USE_I2C == 1) && (MSDK_IMPL_I2C == 3)) /* MSDK_SOURCE_GUARD */
+
 #include "hal_ll_gpio.h"
 #include "hal_ll_i2c_master.h"
 #include "delays.h"
@@ -927,3 +930,4 @@ static inline hal_ll_err_t ptr_function_software_i2c_signal_read_bytes( hal_ll_i
     return HAL_LL_I2C_MASTER_SUCCESS;
 }
 // ------------------------------------------------------------------------- END
+#endif /* MSDK_SOURCE_GUARD */
