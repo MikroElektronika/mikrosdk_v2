@@ -8,7 +8,8 @@ name: mikroSDK header configuration checks
 #   - the configuration chain behaves as specified (precedence, defaults, #error cases) on gcc and clang;
 #   - the MCU profiles and board headers are up to date, and each one passes the configuration chain;
 #   - equivalence (job "equivalence"): the Python port of the CMake rules gives what today's CMake files
-#     give, for every device and every board + device pair (CMake runs in script mode, no toolchain);
+#     give, for every device and every board + device pair (CMake runs in script mode, no toolchain),
+#     and the board headers give a program the same pins;
 #   - converted targets (job "targets"): for every device, the header-configured build compiles the
 #     same SDK sources (targets/ up to the middleware without third-party code) as today's CMake build, to the same code, and a file that
 #     includes mikrosdk.h with every module on compiles (clang for ARM, stub MikroC.Core).
@@ -112,6 +113,9 @@ jobs:
 
       - name: Headers give CMake's display settings for every board + MCU card
         run: python msdk/tools/profile_gen/check_displays.py --cmake cmake --cc gcc --out "$RUNNER_TEMP/displays"
+
+      - name: Board headers give a program the contents CMake gives it, for every board + device pair
+        run: python msdk/tests/config/check_board_contents.py --cc gcc
 
   targets:
     # TRANSITIONAL: removed together with the CMake build.

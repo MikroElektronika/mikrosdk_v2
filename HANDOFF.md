@@ -38,6 +38,7 @@ The older branches were based on `master`, which has 433 board files that the 2.
 | 4: platform and LOG | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: display stack | only on `feature/header-config-2.21.2` | none | — | — |
 | 4: LCD, GLCD, SD card, SPI Ethernet | only on `feature/header-config-2.21.2` | none | — | — |
+| 4: board support | only on `feature/header-config-2.21.2` | none | — | — |
 
 
 ## Machine-specific paths (home PC values; adjust)
@@ -76,6 +77,7 @@ python msdk/tools/profile_gen/board_oracle.py --cmake <cmake> --out <scratch> -j
 python msdk/tools/profile_gen/check_boards.py --oracle <scratch>/board_oracle.json
 python msdk/tools/profile_gen/generate_boards.py [--check]
 python msdk/tests/config/check_board_headers.py --cc clang --cflags="-Wall -Wextra -Werror -Wundef"
+python msdk/tests/config/check_board_contents.py --cc clang --cflags="--target=arm-none-eabi"
 python msdk/tools/gen_contract.py [--check]                                  # after editing msdk/contract/contract.json
 python msdk/tests/config/run_config_tests.py --cc <clang> --cflags="--target=arm-none-eabi -Wall -Wextra -Werror -Wundef"
 
@@ -137,7 +139,9 @@ Third slice, display stack (`api/gl`, `api/tp`, `api/vtft`, the TFT and IPS comp
 
 Fourth slice, LCD, GLCD, SD card and SPI Ethernet drivers: done. The file system, `hw_eth` and `hw_usb` need third-party code and wait for Phase 5.
 
-Still to do: board support, and the files CMake generates (they become static headers).
+Fifth slice, board support: done. Custom boards use `msdk/boards/CUSTOM_BOARD.h`.
+
+Still to do: the files CMake generates (they become static headers).
 
 ## Full device comparison (to do)
 
@@ -193,7 +197,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. The next Phase 4 slice: board support. A card or DIP board with no matching device keeps its `#error` (decision 10).
+3. The last Phase 4 slice: the files CMake still generates become static headers.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -229,7 +233,19 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. Then put the n
 
 #### From Phase 2
 
-9. **Shields for 102 boards:** their `board.cmake` needs a shield but the database has no `_MSDK_SHIELD_`, so today's CMake fails for every device on them. The board headers take it from a new `MSDK_CFG_SHIELD_HEADER`. Where should NECTO get the shield value from?
+9. **Shields for 102 boards:** their `board.cmake` needs a shield but the database has no `_MSDK_SHIELD_`, so today's CMake fails for every device on them. The board headers take it from a new `MSDK_CFG_SHIELD_HEADER`. NECTO has no shield setting. Where should the value come from?
+
+   *Recommended: add `_MSDK_SHIELD_` to these boards in the NECTO database, then run `export_boards.py` and `generate_boards.py`.* 49 of the 102 have a board folder in the 2.21.2 release. Proposed values, from the board names and the connector names in their `board.h`; confirm the ones marked (?) with the hardware team:
+
+   | Boards | `_MSDK_SHIELD_` |
+   |---|---|
+   | 19 Infineon / Cypress boards (`BOARD_CY8CKIT_*`, `BOARD_FM0_*`, `BOARD_FM4_*`, `BOARD_KIT_PSOC4_*`, `BOARD_KIT_XMC*`); none has a supported device yet | `shield_for_arduino_uno` |
+   | `MIKROMEDIA_3_FOR_*` (12) | `shield_mikromedia_v8_3` |
+   | `MIKROMEDIA_4_FOR_PIC32MZ_CAPACITIVE` | `shield_mikromedia_v8_4` |
+   | `MIKROMEDIA_5_FOR_PIC32MZ_CAPACITIVE` | `shield_mikromedia_v8_5` |
+   | `MIKROMEDIA_7_CAPACITIVE`, `_CAPACITIVE_FPI_BEZEL`, `_CAPACITIVE_FPI_FRAME`, `_RESISTIVE` | `shield_mikromedia_7_stm32` or `shield_mikromedia_v8_7` (?) |
+   | `MIKROMEDIA_FOR_*` (10) | `shield_mikromedia` |
+   | `MIKROMEDIA_PLUS_FOR_STM32`, `_STM32F7` | `shield_mikromedia_plus_stm32` |
 11. **TIVA `__cortex_m4__`:** the legacy map now defines it on TIVA, which CMake never did, so `platform/trace` behaves differently there. Accept, or exclude TIVA in the legacy map?
 12. **SiBRAIN STM32L4R5ZI card, 100/TQFP package:** no STM32 package config exists, so it is skipped (listed in `msdk/profiles/index.json`). Fix the database entry, or leave it skipped?
 

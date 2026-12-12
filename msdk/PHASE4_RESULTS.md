@@ -2,7 +2,7 @@
 
 Phase 4 converts the layers above `targets/` to the header-configured build, in slices: HAL and DRV first, then platform, API, components, middleware, board support, and the generated files. Third-party libraries are Phase 5.
 
-**Status:** the HAL, DRV, platform, LOG and display layers are converted for every target, and so are the character LCD, GLCD, SD card and SPI Ethernet drivers. The goal is that, for all 4,742 device + package combinations with a profile, the new build compiles the same sources to the same code as today's CMake build. **That full comparison of all layers together is not finished yet.** What has been compared so far, with no differences left:
+**Status:** the HAL, DRV, platform, LOG and display layers are converted for every target, and so are the character LCD, GLCD, SD card and SPI Ethernet drivers, and board support. The goal is that, for all 4,742 device + package combinations with a profile, the new build compiles the same sources to the same code as today's CMake build. **That full comparison of all layers together is not finished yet.** What has been compared so far, with no differences left:
 
 | Layers | Compared |
 |---|---|
@@ -154,6 +154,39 @@ Both also apply to today's CMake build.
 18. **GLCD would have used another value of `PI`.** `glcd.h` defines `PI` as 3.14159265359 unless it already exists. The graphics library's build flags set it to `M_PI`. Today each library is built with its own flags. In the new build all sources share one configuration, so GLCD would have changed whenever `GL` is on. `glcd.c` now uses its own constant, with the value it has today.
 19. **Too little memory for the SD card is now an error.** CMake silently leaves the SD card driver and the file system out when the MCU has less than 64 KB of flash or 3 KB of RAM. The new build stops with an `#error` that says why. mikroC has other limits (32 KB flash and 2.5 KB RAM on ARM, 96 KB flash on PIC), which belong to the mikroC iteration.
 
+## Board support
+
+`bsp/` has no C sources, only headers, so there are no guards and no new modules. Phase 2 wrote the board headers (`msdk/boards/`). This slice adds custom boards and proves the contents.
+
+### What was added
+
+| Item | Where |
+|---|---|
+| Board header for boards made with NECTO's custom board tool | `msdk/boards/CUSTOM_BOARD.h`, written by `generate_boards.py`; `custom_board` in `msdk/boards/index.json` |
+| Check that `board.h` and the other board headers give a program the same contents as today | `msdk/tests/config/check_board_contents.py`, in the `equivalence` CI job |
+| 4 config tests (61 in all) | `msdk/tests/config/run_config_tests.py` |
+
+**Custom boards.** NECTO's tool writes a `board.h` and a `board.cmake` outside the SDK, and CMake gets the list of `board.cmake` files. In the new build NECTO writes two macros instead, and `board.cmake` is no longer needed:
+
+```c
+#define MSDK_CFG_BOARD_HEADER        "msdk/boards/CUSTOM_BOARD.h"
+#define MSDK_CFG_CUSTOM_BOARD_HEADER "<path>/custom_board/<name>/board.h"
+```
+
+The path can be absolute, or relative to the project's `config/` folder if NECTO copies `board.h` there (then the project also builds on another PC).
+
+### Verification
+
+- **Contents:** all 7,033 board and device pairs that today's CMake files can select headers for give a program the same macros and declarations in both builds. 222 of them are boards without a shield in the database, compared with a shield named for the check. The other 2,010 pairs stop in both builds. Only the preprocessor runs; about 8 minutes on 8 cores.
+- **The check notices mistakes.** On a copy of the SDK, each of these made it fail: the wrong DIP socket file, the wrong shield, the wrong board folder, and an empty `mcu_card.h` redirect.
+- **Custom board:** a board folder written from NECTO's own templates gives the same 1,743 macros as today's CMake files (run with `__MSDK_CUSTOM_BOARD_INCLUDES__`), and a program that uses its pins compiles.
+
+### Findings
+
+20. **Every board without a shield has one that fits in the SDK.** In the 2.21.2 release, 49 boards that need a shield and have a board folder have no `_MSDK_SHIELD_` in the database (Phase 2 finding 18). 30 of them take supported devices, and all 30 are Mikromedia boards; today's build fails for those. NECTO has no shield setting either. The gaps look like omissions: the resistive 4" PIC32MZ Mikromedia has its shield, the capacitive one does not. `HANDOFF.md`, decision 9, lists a proposed shield for each board.
+21. **Many Nucleo boards leave `shield.h` to the program.** Their `board.h` does not include it. It is found by name in both builds.
+22. **The Explorer 8 kit only works with DIP devices.** Its `board.h` uses the PIM socket when the C macro `_MSDK_MCU_CARD_NAME_` is defined, but that name is only a CMake variable, so the macro is never set. 113 other device pairs on this board stop in both builds. Not changed here.
+
 ## How to run
 
 ```sh
@@ -163,6 +196,10 @@ python msdk/tests/targets/check_targets.py --manifest <target> --cc <compiler> -
 ```sh
 python msdk/tools/profile_gen/export_displays.py --db <necto_db.db>   # only when the database changes
 python msdk/tools/profile_gen/check_displays.py --cmake <cmake> --cc <clang> --out <scratch>
+```
+
+```sh
+python msdk/tests/config/check_board_contents.py --cc <clang> --cflags="--target=arm-none-eabi" [-k <board or device>]
 ```
 
 Compilers and paths per target are in `HANDOFF.md`.

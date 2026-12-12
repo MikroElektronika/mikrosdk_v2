@@ -19,7 +19,7 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `include/msdk_legacy_map.h` | **Transitional.** Maps `MSDK_*` to the macro names today's sources test. *Generated.* |
 | `compat/` | Redirect headers that replace the per-MCU and board include folders (`mcu_definitions.h`, `board.h`, `mcu_card.h`, `shield.h`, ...), the headers CMake picks by display or option (`tp.h`, `lvgl_common.h`, `log.h`), and the generated `flatten_me.h` and `ips_lvgl_mikrobus.h`. Only on the new build's include path. |
 | `profiles/<arch>/<vendor>/<uid>_<pins><package>[_<core>].h` | MCU profiles, one per device + package (+ core). *Generated.* `profiles/index.json` maps each device to its profile. |
-| `boards/<board uid>.h` | Board headers, one per board. *Generated.* `boards/index.json` maps each board uid to its header. |
+| `boards/<board uid>.h` | Board headers, one per board. *Generated.* `boards/index.json` maps each board uid to its header. `boards/CUSTOM_BOARD.h` is for boards made with NECTO's custom board tool. |
 | `tools/profile_gen/` | Profile and board generators, the Python port of the CMake rules, and the CMake oracle that proves the port (see `PHASE2_RESULTS.md`). `displays.json` holds every display and the boards it fits; `check_displays.py` compares the display settings with CMake (see `PHASE4_RESULTS.md`). |
 | `manifest/<target>.json` | Fixed list of SDK include folders and sources per HAL_LL target. |
 | `manifest/schema.json` | JSON Schema of the manifest format. |
@@ -30,6 +30,7 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `tests/config/run_config_tests.py` | Host tests of the configuration chain: precedence, defaults, every `#error`. |
 | `tests/config/check_profiles.py` | Compiles the configuration chain once per MCU profile. |
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
+| `tests/config/check_board_contents.py` | **Transitional.** Compares what the board's headers give a program (pins, mikroBUS sockets, declarations) with today's include folders, for every board + device pair. |
 | `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform, LOG, display, LCD, GLCD, SD card and SPI Ethernet sources and same code as today's CMake build, with a board and display the device can have; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
@@ -99,6 +100,7 @@ The contract is defined in `contract/contract.json`. To change it, edit that fil
 |---|---|---|---|
 | `MSDK_CFG_MCU_PROFILE` | yes | `"msdk/profiles/..."` from `msdk/profiles/index.json` | `Devices.uid` + package uid (+ core) |
 | `MSDK_CFG_BOARD_HEADER` | if a board is selected | `"msdk/boards/<board uid>.h"` from `msdk/boards/index.json` | `Boards.uid` |
+| `MSDK_CFG_CUSTOM_BOARD_HEADER` | for boards made with the custom board tool, with `MSDK_CFG_BOARD_HEADER` set to `"msdk/boards/CUSTOM_BOARD.h"` | path of the board's own `board.h`: absolute, or relative to `config/` | `<application data>/custom_board/<name>/` (today `__MSDK_CUSTOM_BOARD_INCLUDES__`) |
 | `MSDK_CFG_SHIELD_HEADER` | for shield boards without a shield in the database | `"bsp/board/include/shields/<shield>/shield.h"` | the shield selection (`_MSDK_SHIELD_`) |
 | `MSDK_CFG_USE_<MODULE>` | no (default `0`) | `0`/`1` | Library Manager selection |
 | `MSDK_CFG_FLATTEN_LEVEL` | no (default `0`) | `0`–`3` | `sdk.flatten_level` |
@@ -253,7 +255,7 @@ python msdk/tests/config/check_profiles.py --cc gcc --cflags="-Wall -Wextra -Wer
 python msdk/tests/config/check_board_headers.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
 ```
 
-The `equivalence` job also runs the CMake oracle and compares it with the Python port (`PHASE2_RESULTS.md`, "How to run"). The `targets` job runs `tests/targets/check_targets.py` for every converted target (`PHASE3_RESULTS.md`, "How to run").
+The `equivalence` job also runs the CMake oracle and compares it with the Python port (`PHASE2_RESULTS.md`, "How to run"), and runs `tests/config/check_board_contents.py`. The `targets` job runs `tests/targets/check_targets.py` for every converted target (`PHASE3_RESULTS.md`, "How to run").
 
 `-Wundef` makes a macro tested in `#if` without being defined an error (Rule 20.9). Any C99 compiler works for the configuration tests; pass a cross compiler with its target flags, e.g. `--cc clang --cflags="--target=arm-none-eabi -Wundef"`.
 
@@ -262,7 +264,7 @@ The `equivalence` job also runs the CMake oracle and compares it with the Python
 - **`include/msdk_legacy_map.h`** defines `code`, vendor and core names (`RENESAS`/`renesas`, `__cortex_m33__`), `MACRO_USAGE_*`, the board's `MikroSDKDriver*` names and `DRV_TO_HAL` from the new configuration, as the CMake `-D` flags did.
 - **The profile's "legacy" section** defines every other `-D` definition the CMake build passes to the HAL_LL libraries (MCU and family names such as `R7FA4M2AD3CFP`, `RA4M2`, variant macros, and the dsPIC core macros).
 - **`tools/profile_gen/` oracle scripts** (`cmake_oracle.cmake`, `oracle.py`, `board_oracle.py`, `check_rules.py`, `check_boards.py`, `check_displays.py`) exist only to prove the port against the CMake build.
-- **`tests/targets/`** compares converted targets with the CMake build.
+- **`tests/config/check_board_contents.py`** and **`tests/targets/`** compare converted targets with the CMake build.
 - **`MSDK_LEGACY_CMAKE_BUILD`** stays until the CMake build of the SDK is deleted.
 
 These carry reserved identifiers (MISRA C:2012 Rules 21.1 and 21.2) and go away in Phases 3–4.

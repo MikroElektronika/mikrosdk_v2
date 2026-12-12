@@ -238,6 +238,27 @@ CASES = [
          user=user('MSDK_MCU_RAM_SIZE (2048UL)'),
          necto=necto('MSDK_CFG_USE_PHYSICAL_DRIVE (1)'),
          error='does not have enough memory'),
+    # ---------------------------------------------------------------- board
+    dict(name='custom_board_outside_the_sdk',
+         files={'my board/board.h': '#ifndef MY_BOARD_H\n#define MY_BOARD_H\n#define BOARD_NAME "My board"\n'
+                                    '#define CUSTOM_PIN (7)\n#endif\n'},
+         necto=necto('MSDK_CFG_BOARD_HEADER "msdk/boards/CUSTOM_BOARD.h"',
+                     'MSDK_CFG_CUSTOM_BOARD_HEADER "@DIR@/my board/board.h"'),
+         extra_includes=['board.h'],
+         expect=['CUSTOM_PIN == 7', 'MSDK_BOARD_HAS_MIKROBUS == 1', 'MSDK_BOARD_HAS_MCU_CARD == 0',
+                 'MSDK_BOARD_HAS_DIP_SOCKET == 0', 'MSDK_BOARD_HAS_SHIELD == 0']),
+    dict(name='custom_board_next_to_the_configuration',
+         files={'config/my_board.h': '#define CUSTOM_PIN (8)\n'},
+         necto=necto('MSDK_CFG_BOARD_HEADER "msdk/boards/CUSTOM_BOARD.h"',
+                     'MSDK_CFG_CUSTOM_BOARD_HEADER "my_board.h"'),
+         extra_includes=['board.h'],
+         expect=['CUSTOM_PIN == 8']),
+    dict(name='custom_board_without_header_fails',
+         necto=necto('MSDK_CFG_BOARD_HEADER "msdk/boards/CUSTOM_BOARD.h"'),
+         error='MSDK_CFG_CUSTOM_BOARD_HEADER does not name its board.h'),
+    dict(name='shield_board_without_shield_fails',
+         necto=necto('MSDK_CFG_BOARD_HEADER "msdk/boards/MIKROMEDIA_3_FOR_KINETIS_CAPACITIVE.h"'),
+         error='set MSDK_CFG_SHIELD_HEADER'),
     # ---------------------------------------------------------------- display
     dict(name='no_display_by_default',
          necto=necto('MSDK_CFG_USE_GL (1)'),
@@ -323,7 +344,10 @@ def run_case(case, cc, cflags, workdir):
     (d / 'config').mkdir(parents=True)
     (d / 'config' / 'msdk_user_config.h').write_text(case.get('user', ''), encoding='utf-8')
     if case.get('necto') is not None:
-        (d / 'config' / 'msdk_necto_config.h').write_text(case['necto'], encoding='utf-8')
+        (d / 'config' / 'msdk_necto_config.h').write_text(case['necto'].replace('@DIR@', d.as_posix()), encoding='utf-8')
+    for name, text in case.get('files', {}).items():
+        (d / name).parent.mkdir(parents=True, exist_ok=True)
+        (d / name).write_text(text, encoding='utf-8')
     if 'profile' in case:
         (d / 'test_profile.h').write_text(case['profile'], encoding='utf-8')
 
