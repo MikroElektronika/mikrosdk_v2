@@ -112,6 +112,7 @@
         { "id": "USB", "legacy_usage": null, "drv_headers": ["tusb.h"], "platform": true, "needs_profile": "MSDK_MCU_HAS_USB", "min_flash": 10239, "min_ram": 3071 },
         { "id": "ETH", "legacy_usage": null, "drv_headers": ["core/net.h", "eth_driver.h", "drivers/phy/lan8720_driver.h"], "platform": true, "requires": ["LOG"], "needs_profile": "MSDK_MCU_HAS_ETH", "min_flash": 10239, "min_ram": 3071,
           "min_memory_by_arch": { "PIC32": { "min_flash": 307200, "min_ram": 49152 } } },
+        { "id": "LVGL", "legacy_usage": null, "drv_headers": ["lvgl.h"], "platform": true, "archs": ["ARM", "RISCV", "PIC32", "RX"] },
         { "id": "ETH_TRANSPORT", "legacy_usage": null, "drv_headers": ["eth_transport.h"], "platform": true, "requires": ["GPIO"] },
         { "id": "ETH_BUS_SPI", "legacy_usage": null, "drv_headers": ["eth_bus_spi.h"], "platform": true, "requires": ["SPI", "ETH_TRANSPORT"] },
         { "id": "ETH_NET", "legacy_usage": null, "drv_headers": ["eth_net.h"], "platform": true, "requires": ["ETH_TRANSPORT"] },

@@ -56,6 +56,11 @@
 #define MIKROSDK_H
 
 #include "msdk_config.h"
+/* LVGL names variables "code", so lvgl.h before this file leaves it undefined
+ * (msdk/compat/lv_conf.h). */
+#if (MSDK_COMPILER_MIKROC == 0) && !defined(code)
+#define code
+#endif
 #if (MSDK_CFG_USE_GPIO == 1)
 #include "drv_digital_out.h"
 #include "drv_digital_in.h"
@@ -177,6 +182,9 @@
 #include "core/net.h"
 #include "eth_driver.h"
 #include "drivers/phy/lan8720_driver.h"
+#endif
+#if (MSDK_CFG_USE_LVGL == 1)
+#include "lvgl.h"
 #endif
 #if (MSDK_CFG_USE_ETH_TRANSPORT == 1)
 #include "eth_transport.h"

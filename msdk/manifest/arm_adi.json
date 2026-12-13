@@ -152,6 +152,7 @@
         "components/ethernet/w6100/w6100.c"
     ],
     "groups": [
-        "file_system"
+        "file_system",
+        "lvgl"
     ]
 }

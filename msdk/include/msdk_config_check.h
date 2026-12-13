@@ -295,6 +295,9 @@
 #if ((MSDK_CFG_USE_ETH != 0) && (MSDK_CFG_USE_ETH != 1))
 #error "MSDK_CFG_USE_ETH must be 0 or 1."
 #endif
+#if ((MSDK_CFG_USE_LVGL != 0) && (MSDK_CFG_USE_LVGL != 1))
+#error "MSDK_CFG_USE_LVGL must be 0 or 1."
+#endif
 #if ((MSDK_CFG_USE_ETH_TRANSPORT != 0) && (MSDK_CFG_USE_ETH_TRANSPORT != 1))
 #error "MSDK_CFG_USE_ETH_TRANSPORT must be 0 or 1."
 #endif
@@ -424,6 +427,9 @@
 #endif
 #if ((MSDK_CFG_USE_FT800 == 1) && (MSDK_MCU_ARCH_ARM != 1) && (MSDK_MCU_ARCH_RISCV != 1) && (MSDK_MCU_ARCH_PIC8 != 1) && (MSDK_MCU_ARCH_PIC16 != 1) && (MSDK_MCU_ARCH_PIC32 != 1) && (MSDK_MCU_ARCH_RX != 1))
 #error "MSDK_CFG_USE_FT800 is 1, but FT800 does not support this architecture."
+#endif
+#if ((MSDK_CFG_USE_LVGL == 1) && (MSDK_MCU_ARCH_ARM != 1) && (MSDK_MCU_ARCH_RISCV != 1) && (MSDK_MCU_ARCH_PIC32 != 1) && (MSDK_MCU_ARCH_RX != 1))
+#error "MSDK_CFG_USE_LVGL is 1, but LVGL does not support this architecture."
 #endif
 #if ((MSDK_CFG_USE_LCD == 1) && !defined(MSDK_CFG_BOARD_HEADER))
 #error "MSDK_CFG_USE_LCD needs a board (MSDK_CFG_BOARD_HEADER)."

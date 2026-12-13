@@ -163,6 +163,7 @@
         "file_system",
         "usb",
         "ethernet",
-        "ethernet_tiva"
+        "ethernet_tiva",
+        "lvgl"
     ]
 }

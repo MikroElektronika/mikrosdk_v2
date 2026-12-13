@@ -175,6 +175,9 @@
 #ifndef MSDK_CFG_USE_ETH
 #define MSDK_CFG_USE_ETH (0)
 #endif
+#ifndef MSDK_CFG_USE_LVGL
+#define MSDK_CFG_USE_LVGL (0)
+#endif
 #ifndef MSDK_CFG_USE_ETH_NET
 #define MSDK_CFG_USE_ETH_NET (0)
 #endif

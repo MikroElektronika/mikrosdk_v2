@@ -30,6 +30,7 @@ SDK_ROOT = pathlib.Path(__file__).resolve().parents[3]
 RA4M2 = '"msdk/profiles/arm/renesas/R7FA4M2AD3CFP_100LQFP.h"'
 
 STM32F4 = '"msdk/profiles/arm/stm32/STM32F407ZG_144LQFP.h"'
+PIC18 = '"msdk/profiles/pic_8bit/pic18/PIC18F47K42_40PDIP.h"'
 PIC32MX = '"msdk/profiles/pic_32bit/pic32/PIC32MX795F512L_100TQFP.h"'
 
 
@@ -288,6 +289,33 @@ CASES = [
          user=user('MSDK_MCU_RAM_SIZE (32768UL)'),
          necto=necto('MSDK_CFG_USE_ETH (1)', profile=PIC32MX),
          error='MSDK_CFG_USE_ETH is 1, but the selected MCU does not have enough memory'),
+    # ---------------------------------------------------------------- LVGL
+    dict(name='lvgl_is_off_by_default',
+         necto=necto(profile=STM32F4),
+         expect=['MSDK_CFG_USE_LVGL == 0']),
+    dict(name='lvgl_heavy_configuration_with_enough_memory',
+         necto=necto(profile=STM32F4),
+         extra_includes=['lv_conf.h'], cflags=['-Wno-undef'],  # LVGL's own file
+         expect=['LV_USE_CHART == 1', 'LV_USE_FLEX == 1', 'defined(code)']),
+    dict(name='lvgl_light_configuration_with_less_flash',
+         user=user('MSDK_MCU_FLASH_SIZE (524287UL)'),
+         necto=necto(profile=STM32F4),
+         extra_includes=['lv_conf.h'], cflags=['-Wno-undef'],
+         expect=['LV_USE_CHART == 0', 'LV_USE_FLEX == 0']),
+    dict(name='lvgl_light_configuration_with_less_ram',
+         user=user('MSDK_MCU_RAM_SIZE (131071UL)'),
+         necto=necto(profile=STM32F4),
+         extra_includes=['lv_conf.h'], cflags=['-Wno-undef'],
+         expect=['LV_USE_CHART == 0', 'LV_USE_FLEX == 0']),
+    dict(name='lvgl_configuration_of_the_project',
+         files={'config/my_lv_conf.h': '#define LV_USE_CHART 7\n'},
+         user=user('MSDK_CFG_LVGL_CONF_HEADER "my_lv_conf.h"'),
+         necto=necto(profile=STM32F4),
+         extra_includes=['lv_conf.h'],
+         expect=['LV_USE_CHART == 7', '!defined(LV_USE_FLEX)']),
+    dict(name='lvgl_on_pic18_fails',
+         necto=necto('MSDK_CFG_USE_LVGL (1)', profile=PIC18),
+         error='LVGL does not support this architecture'),
     # ---------------------------------------------------------------- board
     dict(name='custom_board_outside_the_sdk',
          files={'my board/board.h': '#ifndef MY_BOARD_H\n#define MY_BOARD_H\n#define BOARD_NAME "My board"\n'

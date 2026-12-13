@@ -182,6 +182,21 @@ if(TARGET MikroSDK.LVGL.Common)
     endif()
 endif()
 
+## LVGL: thirdparty/CMakeLists.txt tests the same things. NECTO's TOOLCHAIN_LANGUAGE
+## is XC8 for XC8 and MikroC for AVR, which have no LVGL.
+if(MSDK_BUILD_TFT_MODULES AND (TOOLCHAIN_LANGUAGE STREQUAL "GNU")
+   AND NOT (TOOLCHAIN_ID MATCHES "^(mchp_xc16|mchp_xc8|mikrocavr)$"))
+    set(BUILD_LVGL_FROM_NECTO TRUE)  # only skips the install
+    add_subdirectory("${MSDK_ROOT}/thirdparty/lvgl" thirdparty/lvgl)
+    ## What an application sees of LVGL and its configuration.
+    add_library(lvgl_user STATIC "${CMAKE_CURRENT_LIST_DIR}/lvgl_user.c")
+    target_link_libraries(lvgl_user PRIVATE MikroSDK.LVGL)
+    get_target_property(std lvgl C_STANDARD)
+    if(std)
+        set_target_properties(lvgl_user PROPERTIES C_STANDARD ${std})
+    endif()
+endif()
+
 ## hal/interface names the vendor include folders as ${CMAKE_SOURCE_DIR}/targets/...,
 ## which in this project is this folder: point them at the SDK instead.
 get_target_property(hal_interface_incs lib_hal_interface INTERFACE_INCLUDE_DIRECTORIES)

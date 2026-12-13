@@ -161,6 +161,7 @@
     "groups": [
         "file_system",
         "usb",
-        "ethernet"
+        "ethernet",
+        "lvgl"
     ]
 }

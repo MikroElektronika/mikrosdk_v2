@@ -43,6 +43,7 @@ The older branches were based on `master`, which has 433 board files that the 2.
 | 5: optional groups, file system (FatFs) | only on `feature/header-config-2.21.2` | none | — | — |
 | 5: USB (TinyUSB) | only on `feature/header-config-2.21.2` | none | — | — |
 | 5: Ethernet (CycloneTCP) | only on `feature/header-config-2.21.2` | none | — | — |
+| 5: LVGL | only on `feature/header-config-2.21.2` | none | — | — |
 
 
 ## Machine-specific paths (home PC values; adjust)
@@ -157,11 +158,13 @@ Second slice, USB with TinyUSB (group `usb`): done. NECTO must add the group and
 
 Third slice, Ethernet with CycloneTCP (module `ETH`, groups `ethernet` and `ethernet_<vendor>`): done. NECTO must add every group of the manifest whose module is on. The release step that renames `code` to `_code` in CycloneTCP must stay (finding 31). `check_targets.py` compares it too.
 
-Still to do: LVGL (see "Next work").
+Fourth slice, LVGL (module and group `lvgl`): done. NECTO can turn the module on, or leave it off and keep copying LVGL into the project. `check_targets.py` compares it too.
+
+All Phase 5 slices are done.
 
 ## Full device comparison (to do)
 
-It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers, the file system, USB and Ethernet were added after that, so run all 14 targets, including the four that had finished.
+It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers, the file system, USB, Ethernet and LVGL were added after that, so run all 14 targets, including the four that had finished.
 
 | Target | Devices | Result |
 |---|---|---|
@@ -213,7 +216,7 @@ python msdk/tools/profile_gen/check_generated.py --cmake "$P/CMake/bin/cmake.exe
 
 On the home PC only a few devices per check are run; everything larger belongs on the work PC.
 
-On the home PC (8 cores) the ARM targets took about 5 seconds per device, and the whole run was estimated at 7 to 9 hours.
+On the home PC (8 cores) the ARM targets took about 5 seconds per device, and the whole run was estimated at 7 to 9 hours. That was before USB, Ethernet and LVGL were added, so expect it to take longer.
 
 It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log also prints a number of devices with the known `DIR` clash (Phase 5 finding 24); that is expected. Then put the numbers in `msdk/PHASE4_RESULTS.md` (status and the two "Devices" lines under Verification) and delete this section. If a device differs, its log names the file and `diff_<target>/` holds the difference. Repeat one target alone with its `run` line, or a few devices with `-k <device>`.
 
@@ -221,7 +224,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log 
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Phase 5, third-party code, each as an optional group: LVGL is left. It has the same `code` problem as CycloneTCP (finding 31).
+3. Phase 6: convert `tests/`, extend CI, feed the real config headers to the MISRA workflow, write a migration guide.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).

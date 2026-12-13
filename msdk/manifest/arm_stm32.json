@@ -181,6 +181,7 @@
         "file_system",
         "usb",
         "ethernet",
-        "ethernet_stm32"
+        "ethernet_stm32",
+        "lvgl"
     ]
 }

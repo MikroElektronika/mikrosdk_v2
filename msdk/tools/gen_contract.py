@@ -494,7 +494,10 @@ def legacy_display(c):
 
 
 def gen_main(c):
-    out = ['#include "msdk_config.h"\n']
+    out = ['#include "msdk_config.h"\n',
+           '/* LVGL names variables "code", so lvgl.h before this file leaves it undefined\n'
+           ' * (msdk/compat/lv_conf.h). */\n'
+           '#if (MSDK_COMPILER_MIKROC == 0) && !defined(code)\n#define code\n#endif\n']
     for m in c['modules']:
         if m['drv_headers']:
             inc = ''.join(f'#include "{h}"\n' for h in m['drv_headers'])

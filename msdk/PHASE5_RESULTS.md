@@ -1,6 +1,6 @@
 # Phase 5 results: third-party code
 
-**Status:** the group format, the file system (FatFs), USB (TinyUSB) and Ethernet (CycloneTCP) are done. Next: LVGL.
+**Status:** the group format, the file system (FatFs), USB (TinyUSB), Ethernet (CycloneTCP) and LVGL are done. Only the full device runs are left (`HANDOFF.md`).
 
 Branch `feature/header-config-2.21.2`. Findings continue the numbering of `PHASE4_RESULTS.md`.
 
@@ -130,3 +130,42 @@ Only a small number of devices was run here. The full runs are in `HANDOFF.md`.
 33. **Today NECTO's build offers Ethernet only with GCC for ARM and XC32.** The new build does not check the compiler. With Clang the sources compile on STM32F407ZG, but no program was linked.
 34. **MK65 has no pin setup.** Its `hw_eth.h` is a placeholder, as today.
 35. **CycloneTCP's options cannot be set in `msdk_user_config.h`,** as today. `net_config.h` defines them without `#ifndef`.
+
+## LVGL
+
+### What was added
+
+| Item | Where |
+|---|---|
+| Group `lvgl`: LVGL 9.4.0 with the 459 sources CMake builds, offered by the ARM, PIC32, RISC-V and RX targets, as today | `msdk/manifest/groups/lvgl.json` |
+| Module `LVGL`, header `lvgl.h`; `#error` on the other architectures | `msdk/contract/contract.json` |
+| `lv_conf.h`: picks the heavy configuration with at least 512 KB of flash and 128 KB of RAM, otherwise the light one, as CMake does | `msdk/compat/lv_conf.h` |
+| `MSDK_CFG_LVGL_CONF_HEADER`: names the project's own `lv_conf.h` | `msdk/compat/lv_conf.h` |
+| `check_targets.py` compares LVGL with CMake | `msdk/tests/targets/` |
+| 6 config tests (84 in all) | `msdk/tests/config/run_config_tests.py` |
+
+LVGL's sources are not changed.
+
+**What NECTO has to do:** today NECTO copies LVGL (8.3.5 or 9.4.0) into every LVGL project and builds it there. It can now do one of two things:
+
+- **Turn the module `LVGL` on** and add the group. The project then uses the SDK's LVGL 9.4.0 and needs no copy.
+- **Leave the module off** and keep adding the project's copy, for example for LVGL 8.3.5. `lvgl_common.h` works in both cases. NECTO then still chooses between the light and the heavy `lv_conf.h` itself.
+
+NECTO changes `LV_USE_OS` in the copied `lv_conf.h` for FreeRTOS projects. With the module on, such a project needs its own `lv_conf.h`, named by `MSDK_CFG_LVGL_CONF_HEADER`.
+
+### Verification
+
+Only a small number of devices was run here. The full runs are in `HANDOFF.md`.
+
+- **Same code as today's CMake build:** two STM32F407ZG devices, STM32F103RB (light configuration), PIC32MZ2048EFH144, GD32VF103VBT6, R5F526T8ADFL and R7FA4M2AD3CFP compile the same sources to the same code. So does PIC18F47K42, which has no LVGL.
+- **One full LVGL comparison serves many devices.** LVGL depends only on the compiler flags and `lv_conf.h`. `check_targets.py` compares the list of sources and every setting of `lv_conf.h` on each device, and the 459 sources once for each combination of flags and settings. Otherwise the full run would take days.
+- **Compilers:** all 459 sources and a file that includes `mikrosdk.h` compile with Clang (Cortex-M33), GCC for RISC-V and GCC for RX, and with GCC for ARM and XC32 in the links below.
+- **Links:** an LVGL program links on PIC32MX795F512L with its real MikroC.Core (470 KB of flash, 72 KB of RAM, without optimization). `tests/lvgl/lvgl_button_grid` was linked without MikroC.Core on the STM32F407ZG and TM4C129XNCZAD MCU cards with a 5" display: only MikroC.Core's delay and clock functions are missing. On TM4C129XNCZAD it was also linked with USB, Ethernet, the file system, the LCD and the basic modules on, and with a project's own `lv_conf.h`.
+- **The checks notice mistakes:** on a copy of the SDK, a source missing from the group, a wrong memory limit and `code` left empty each made `check_targets.py` fail.
+- **Nothing was run on hardware.**
+
+### Findings
+
+36. **LVGL no longer needs the packaging step for `code`.** LVGL names variables `code`, which the SDK defines as empty. `lv_conf.h` now leaves the name alone for LVGL's own files, so the repository's LVGL compiles as it is. An application still must not name its own variables `code`, as today: event handlers copied from LVGL's documentation often do. The release step does no harm and is still needed for NECTO's copies and for CycloneTCP (finding 31).
+37. **LVGL is large.** There is no minimum memory check, as today: LVGL's own heap is 64 KB in both configurations, so on smaller MCUs the linker reports that memory is full. A project can lower `LV_MEM_SIZE` in its own `lv_conf.h`.
+38. **The LVGL test `lvgl_button` is disabled today** because it was written for LVGL 8 (`tests/lvgl/CMakeLists.txt`).

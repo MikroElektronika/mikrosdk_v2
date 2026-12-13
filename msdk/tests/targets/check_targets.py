@@ -4,7 +4,7 @@
 For every device whose MCU profile names the given manifest (msdk/manifest/),
 this compares two builds of the targets/, HAL, DRV, platform and LOG layers,
 the display stack, the LCD, GLCD, SD card and SPI Ethernet drivers, the file
-system with FatFs, and USB with TinyUSB (LAYERS below):
+system with FatFs, USB with TinyUSB, Ethernet with CycloneTCP and LVGL (LAYERS below):
 
   reference  today's CMake files, configured with the device's NECTO inputs
              (msdk/tests/targets/reference/), which write compile_commands.json;
@@ -67,6 +67,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 
 HERE = pathlib.Path(__file__).resolve().parent
 SDK_ROOT = HERE.parents[2]
@@ -80,12 +81,14 @@ LAYERS = ('targets/', 'hal/', 'drv/', 'platform/', 'api/', 'components/tft7/', '
           *(f'middleware/{d}/' for d in ('ssd1963', 'ili9341', 'st7789', 'ft5xx6', 'ft800', 'stmpe811', 'tsc2003',
                                          'tp_mikroe', 'touch_controller', 'lcd', 'glcd', 'physical_drive', 'filesystem',
                                          'ethernet')),
-          'components/ethernet/', 'thirdparty/usb/', 'thirdparty/ethernet/', 'msdk/src/',
+          'components/ethernet/', 'thirdparty/usb/', 'thirdparty/ethernet/', 'thirdparty/lvgl/', 'msdk/src/',
           'msdk/tests/targets/reference/')
-LVGL_USER = 'msdk/tests/targets/reference/lvgl_common_user.c'
+LVGL_COMMON_USER = 'msdk/tests/targets/reference/lvgl_common_user.c'
+LVGL_USER = 'msdk/tests/targets/reference/lvgl_user.c'
+LVGL = 'thirdparty/lvgl/'
 ETH_USER = 'msdk/tests/targets/reference/eth_user.c'
 CYCLONE = 'thirdparty/ethernet/cyclonetcp'
-NEEDS_SETUP = ('GL', 'TP', 'VTFT', 'LCD', 'GLCD', 'PHYSICAL_DRIVE', 'FILE_SYSTEM')
+NEEDS_SETUP = ('GL', 'TP', 'VTFT', 'LCD', 'GLCD', 'PHYSICAL_DRIVE', 'FILE_SYSTEM', 'LVGL')
 # Fixed SDK sources -> what CMake builds in their place: a file it generates, or one of two drivers.
 REPLACED = {
     'msdk/src/usb_isr_routines.c': ('usb_isr/usb_isr_routines.c',),
@@ -255,7 +258,8 @@ def is_xc8(args):
 
 def preprocess(args, src, cwd):
     no_markers = [] if is_xc8(args) else ['-P']
-    r = subprocess.run(args + ['-E', *no_markers, '-w', src], cwd=cwd, capture_output=True, text=True)
+    r = subprocess.run(args + ['-E', *no_markers, '-w', src], cwd=cwd, capture_output=True,
+                       encoding='utf-8', errors='surrogateescape')  # LVGL has UTF-8 text
     if r.returncode != 0:
         return None, r.stderr.strip()
     text = re.sub(r'[ \t]+', ' ', r.stdout)
@@ -294,6 +298,18 @@ def compile_object(args, src, cwd, obj, opt):
 
 
 OBJECT_RESULTS = {}
+LVGL_RESULTS = {}
+LVGL_LOCK = threading.Lock()
+
+
+def lvgl_key(ref_args, new_flags, texts):
+    """Devices with the same key compile LVGL the same way: same compiler flags and, in both builds,
+    the same lvgl.h and lv_conf.h (the two preprocessed texts of lvgl_user.c). LVGL includes nothing
+    else of the SDK. Its 459 sources are compared once per key, not once per device."""
+    def flags(args):
+        # XC32 gets the device's name; LVGL includes no device header, so the family is enough.
+        return [re.sub(r'^(-mprocessor=32[A-Z]+).*', r'\1', a) for a in machine_flags(args + ['x.c'])]
+    return hashlib.sha256(repr((flags(ref_args), flags(new_flags), texts)).encode('utf-8', 'surrogateescape')).hexdigest()
 
 
 def same_objects(ref_args, new_args, src, ref_cwd, work, texts, ref_src):
@@ -301,7 +317,7 @@ def same_objects(ref_args, new_args, src, ref_cwd, work, texts, ref_src):
     The HAL and DRV sources give the same two preprocessed texts on many devices:
     a pair of texts is compiled once per set of compiler flags."""
     key = hashlib.sha256(repr((src, machine_flags(ref_args + [src]), machine_flags(new_args + [src]), texts))
-                         .encode()).hexdigest()
+                         .encode('utf-8', 'surrogateescape')).hexdigest()
     if key not in OBJECT_RESULTS:
         OBJECT_RESULTS[key] = compare_objects(ref_args, new_args, src, ref_cwd, work, ref_src)
     return OBJECT_RESULTS[key]
@@ -473,7 +489,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     if lines is None:
         return key, [f'config chain failed: {err[:600]}'], {}
     active = {srcs[int(m.group(1))] for ln in lines for m in [re.fullmatch(r'MSDK_ACTIVE_SOURCE_(\d+)', ln)] if m}
-    active |= {LVGL_USER, ETH_USER} & set(ref)  # not SDK sources: only their preprocessed text is compared
+    active |= {LVGL_COMMON_USER, LVGL_USER, ETH_USER} & set(ref)  # not SDK sources: only their preprocessed text is compared
     # Compare a fixed source with what CMake builds in its place.
     replaced = {}
     for s, originals in REPLACED.items():
@@ -494,7 +510,22 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
 
     # 2. Code: same preprocessed text, or else byte-identical objects.
     stats = {'identical': 0, 'reordered': 0, 'same object': 0}
-    for s in sorted(active & set(ref)):
+    both = sorted(active & set(ref))
+    if any(s.startswith(LVGL) for s in both):
+        if LVGL_USER not in ref:
+            return key, [f'the reference has no {LVGL_USER}'], {}
+        e = ref[LVGL_USER]
+        ref_args = strip_output(args_of(e)) + [f'-D{d}' for d in args.define]
+        texts = (preprocess(ref_args, str(SDK_ROOT / LVGL_USER), e['directory'])[0],
+                 preprocess(new_flags, str(SDK_ROOT / LVGL_USER), SDK_ROOT)[0])
+        same = lvgl_key(ref_args, new_flags, texts)
+        with LVGL_LOCK:
+            known = same in LVGL_RESULTS
+            LVGL_RESULTS.setdefault(same, key)
+        if known:  # compared, and reported, with another device
+            both = [s for s in both if not s.startswith(LVGL)]
+            stats['devices with LVGL like another device'] = 1
+    for s in both:
         e = ref[s]
         ref_args = strip_output(args_of(e)) + [f'-D{d}' for d in args.define]
         ref_src = os.path.join(e['directory'], e['file']) if s in replaced else str(SDK_ROOT / s)
@@ -522,7 +553,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
                     problems.append(f'{s}: {why}; preprocessed output differs ({changed} lines)')
                 if args.out:
                     name = f'{kind}__' + re.sub(r'[^A-Za-z0-9]', '_', key) + '__' + s.replace('/', '__') + '.diff'
-                    (pathlib.Path(args.out) / name).write_text('\n'.join(d) + '\n', encoding='utf-8')
+                    (pathlib.Path(args.out) / name).write_text('\n'.join(d) + '\n', encoding='utf-8', errors='surrogateescape')
 
     # 3. User file: the headers of all modules together. With mikroC's macros the
     # headers use mikroC-only keywords, which no other compiler accepts.
@@ -624,8 +655,11 @@ def main():
             print(f'    {p}')
     real = sum(1 for job in jobs if job[3])
     print(f'displays: {real} devices with one NECTO offers, {sum(1 for j in jobs if j[2]) - real} with a stand-in')
+    shared = totals.pop('devices with LVGL like another device', 0)
     clashes = totals.pop('known DIR clash (user file)', 0)
     print('sources compared: ' + ', '.join(f'{v} {k}' for k, v in totals.items()))
+    if LVGL_RESULTS:
+        print(f'LVGL: {len(LVGL_RESULTS)} configurations compared in full, {shared} devices have the same as one of them')
     if clashes:
         print(f'{clashes} devices: the file system headers clash with the DIR bit in mcu.h, as today (known)')
     print(f'{len(jobs) - len(failed)} of {len(jobs)} devices identical, {len(failed)} differ')
