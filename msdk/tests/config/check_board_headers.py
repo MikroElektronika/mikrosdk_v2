@@ -9,7 +9,7 @@ which need the HAL, are not compiled) and dumps the macros. The header must:
   - choose the board, MCU card, DIP socket, PIM socket and shield headers that
     bsp/board's CMake logic (msdk/tools/profile_gen/rules/board.py, proven equal
     to CMake by check_boards.py) chooses, with every file present; the MCU card
-    is the card's own folder (see PHASE2_RESULTS.md: CMake's setup build names
+    is the card's own folder (see branch_notes/PHASE2_RESULTS.md: CMake's setup build names
     a <card>/<MCU> folder that does not exist);
   - stop with #error exactly where the CMake build stops with an error.
 

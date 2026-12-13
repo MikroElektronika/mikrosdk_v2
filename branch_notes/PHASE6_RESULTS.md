@@ -1,6 +1,6 @@
 # Phase 6 results: tests, CI, MISRA, docs
 
-**Status:** in progress. The test programs, their CI job and the migration guide are done. The MISRA check and a build on hardware are not.
+**Status:** in progress. The test programs, their CI job, the migration guide and the size comparison are done. The MISRA check and a build on hardware are not.
 
 ## Test programs
 
@@ -36,7 +36,7 @@ python msdk/tests/programs/check_programs.py --cc <arm-none-eabi-gcc> --core <co
 
 ### Verification
 
-Only one or two devices per architecture were run, on the home PC. "Links" means without startup code: nothing but MikroC.Core's own functions is missing, and nothing is defined twice.
+Only one or two devices per architecture were run, on the home PC. The dsPIC, RX, PIC32 and RISC-V rows were run again after the link fixes of finding 48. "Links" means without startup code: nothing but MikroC.Core's own functions is missing, and nothing is defined twice.
 
 | Device | Compiler | Result |
 |---|---|---|
@@ -63,10 +63,43 @@ The other programs do not fit the device: no such module, too little memory, or 
 41. **`lvgl_button_grid` only works on ARM.** It uses the SysTick interrupt, and XC32 rejects the handler. CMake has no such limit for this program. The catalogue marks it as ARM only; a PIC32 and RISC-V version needs another timer.
 42. **The UNI CLICKER board names an MCU pin for a button.** `BUTTON_4` is `GPIO_PG4` in `bsp/board/include/boards/clicker_uni/board.h`, while the other buttons use connector pins. With an MCU card whose MCU has no such pin, for example MK64 or PIC32MX795F512L, a program that uses the button does not compile. Both builds use this header, so this is not new. The right connector pin has to come from the board's schematic. The check builds the button test only with STM32 cards on this board.
 43. **Many programs need a board that names its pins.** On generic boards and some evaluation boards, `USB_UART_TX` or `MIKROBUS_1` does not exist, and the user must fill the pins in, as today. The check skips these combinations (`pins` in the catalogue).
-44. **`click_oledc` does not fit the data memory of dsPIC33EP512MU810.** The linker cannot place its image and the SDK's pin tables, with constants in data or in program memory. CMake already leaves `click_eink_290_inch` out on PIC24E and dsPIC33E, but not this one. Whether it links with today's SDK was not checked.
+44. **`click_oledc` does not fit the data memory of dsPIC33EP512MU810.** The linker cannot place its image and the SDK's pin tables, with constants in data or in program memory. CMake already leaves `click_eink_290_inch` out on PIC24E and dsPIC33E, but not this one. It does not link with today's SDK either, so this is not new.
+
+## Size
+
+`msdk/tests/programs/compare_size.py` links each test program three times, with the same compiler and `-Os`:
+
+| Link | Against |
+|---|---|
+| today | the static libraries that today's CMake files build for the device, board and display (`msdk/tests/targets/reference/`) |
+| library | one static library made of the new build's SDK objects, in the project |
+| objects | the same objects, linked one by one |
+
+The program's own objects are the same in all three. MikroC.Core's library is not linked: its functions are set to address 0, and any other missing function fails the comparison. The 2 % target applies to flash (text + data) and RAM (data + bss) separately, and a growth of up to 16 bytes is not counted: the default linker scripts align the data section to 16 bytes.
+
+```sh
+python msdk/tests/programs/compare_size.py --cc <compiler> --core <core_packages checkout> -k <device> [-p <program>]
+```
+
+### Results
+
+| Device | Compiler | Compared | Same size | Largest growth, library | Largest growth, objects |
+|---|---|---|---|---|---|
+| STM32F407ZG and TM4C129XNCZAD MCU cards | GCC for ARM 14.2 | 143 | 85 | +0.1 % | +7.4 % (`test_mikrobus_pwm`, TM4C) |
+| PIC32MX795F512L MCU card | XC32 | 70 | 15 | +0.3 % | +77.8 % (`test_conversions`) |
+| GD32VF103VBT6 | GCC for RISC-V | 48 | 8 | +1.2 % flash, +12 bytes data | +6.2 % (`test_default_adc`) |
+| dsPIC33EP512MU810 MCU card | XC16 | 53 | 53 | 0 | +134 % (`test_conversions`) |
+
+No program is more than 2 % larger when the SDK is a static library. `click_oledc` does not link on the dsPIC with either SDK (finding 44). XC8 and Clang are not compared: they do not link here.
+
+### Findings
+
+45. **The SDK must be a static library in the project, not a list of sources in the program.** Linked as loose objects, every enabled module is loaded, also when the program does not call it. `--gc-sections` removes the unused functions, but not what they pull from the compiler's library: the TIVA UART driver brings in libgcc's double-precision division, in one section with the multiplication (+461 bytes for a PWM program). XC16 and XC32 lose more (`test_conversions` +2.4 KB on dsPIC). With the same objects in a static library, the size is today's. NECTO should compile the manifest's sources into a static library target of the project (`add_library(... STATIC ...)`) and link the program with it. This changes point 4 of what NECTO must do in the plan.
+46. **Small differences on RISC-V come from the order of the files.** The code is the same, but the linker shortens a call to 2 bytes only when the target is close, and the order of the objects changes the distances. The functions differ by 2 to 12 bytes either way.
+47. **The reference build left LCD, GLCD and the file system out without a display.** In today's SDK they need only a board (and enough memory for the file system). Fixed in `msdk/tests/targets/reference/CMakeLists.txt`; `check_targets.py` is not affected, because it passes a board only with a display.
+48. **Two link mistakes in `check_programs.py` hid errors on dsPIC and RX.** The entry point there is `_main`, not `main`, so the linker could drop the whole program. XC16 also drops the backslashes from the output path and wrote no file. Both are fixed. Links now run a second time with MikroC.Core's functions at address 0, so other errors (memory, heap) show too; on RX this needs the underscore the objects have, which the RX linker does not print, and the startup code's vector table `rvectors_start` counts as MikroC.Core's. The two Ethernet programs need a heap on XC32 (`heap` in the catalogue), as their CMake files set. After the fixes the results above are the same: dsPIC 53, RX 35, PIC32 70 and RISC-V 48 link.
 
 ## Left to do in Phase 6
 
 - **MISRA:** the workflow and its settings (`.github/misra/`) are on `master`, not on this branch. They use made-up values (`defines.txt`) instead of a real configuration. The analysis script is in a private repository.
-- **Size:** compare a project's flash and RAM with one built against today's prebuilt SDK (target: within 2%).
 - **Hardware:** run the programs on boards.

@@ -11,6 +11,7 @@
         "pins": "macros the board (with its MCU card) must define",
         "archs": "MSDK_MCU_ARCH_* the program is written for, if not all",
         "not_mcu": "regular expression for MCU names the program does not fit, as in its CMake file",
+        "heap": "heap size in bytes; XC32 gets it as _min_heap_size, as in the program's CMake file",
         "disabled": "why the program is not built"
     },
     "programs": [
@@ -58,8 +59,8 @@
         {"name": "test_dma_m2p", "modules": ["GPIO", "SPI", "DMA"], "sources": ["tests/dma/test_dma_m2p/main.c"], "min_flash": 12288, "min_ram": 4096},
         {"name": "test_dma_m2p_uart", "modules": ["GPIO", "UART", "DMA"], "sources": ["tests/dma/test_dma_m2p_uart/main.c"], "include_dirs": ["tests/dma/inc"], "min_flash": 12288, "min_ram": 4096, "pins": ["USB_UART_TX"]},
         {"name": "test_dma_p2p_uart_echo", "modules": ["GPIO", "UART", "DMA"], "sources": ["tests/dma/test_dma_p2p_uart_echo/main.c"], "include_dirs": ["tests/dma/inc"], "min_flash": 12288, "min_ram": 4096, "pins": ["USB_UART_TX"]},
-        {"name": "test_ethernet_ftp_client", "modules": ["GPIO", "LOG", "ETH"], "sources": ["tests/ethernet/test_ftp_client/main.c"], "include_dirs": ["tests/ethernet"], "min_flash": 32768, "min_ram": 8192},
-        {"name": "test_ethernet_http_client", "modules": ["GPIO", "LOG", "ETH"], "sources": ["tests/ethernet/test_http_client/main.c"], "include_dirs": ["tests/ethernet"], "min_flash": 32768, "min_ram": 8192},
+        {"name": "test_ethernet_ftp_client", "modules": ["GPIO", "LOG", "ETH"], "sources": ["tests/ethernet/test_ftp_client/main.c"], "include_dirs": ["tests/ethernet"], "min_flash": 32768, "min_ram": 8192, "heap": 16384},
+        {"name": "test_ethernet_http_client", "modules": ["GPIO", "LOG", "ETH"], "sources": ["tests/ethernet/test_http_client/main.c"], "include_dirs": ["tests/ethernet"], "min_flash": 32768, "min_ram": 8192, "heap": 16384},
         {"name": "test_fatfs_sdspi", "modules": ["LOG", "PHYSICAL_DRIVE", "FILE_SYSTEM"], "sources": ["tests/file_system/test_fatfs_sdspi/main.c"], "min_flash": 65537, "min_ram": 4096, "pins": ["MIKROBUS_1", "USB_UART_TX"]},
         {"name": "test_gl_ellipse", "modules": ["TFT8"], "sources": ["tests/gl/ellipse/main.c"], "displays": ["TFT8"]},
         {"name": "test_glcd", "modules": ["GLCD"], "sources": ["tests/glcd/src/main.c"], "min_flash": 12288, "min_ram": 4096, "pins": ["TFT_E", "TFT_CS2", "TFT_8BIT_DATA_PORT_CH0"]},

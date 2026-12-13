@@ -27,7 +27,7 @@ target_link_libraries(my_app PUBLIC MikroC.Core MikroSDK.Driver.UART MikroSDK.Lo
 target_link_libraries(my_app PUBLIC MikroC.Core)
 ```
 
-NECTO adds the SDK's include folders and sources to the project. A project built without NECTO must do this itself: see "What a project contains" in [README.md](README.md).
+NECTO adds the SDK's include folders and sources to the project. A project built without NECTO must do this itself: see "What a project contains" in [README.md](README.md). Compile the SDK's sources into a static library of the project and link the program with it: linked one by one, they make the program larger.
 
 The project must be compiled with `-ffunction-sections -fdata-sections` and linked with `-Wl,--gc-sections`, otherwise unused SDK functions stay in the program.
 

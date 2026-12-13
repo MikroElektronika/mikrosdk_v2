@@ -397,6 +397,35 @@ def source_guards(manifest):
     return guards
 
 
+def reference_command(args, dev, core, cmake_cfg, stub, build):
+    """The CMake command that configures today's build (reference/) for the device, or None
+    if no device pack has it. stub: the MikroC.Core package folder (make_stub_core())."""
+    toolchain, cpu_of = toolchain_for(args.manifest)
+    cpu, pack = cpu_of(core, dev['sdk_config']['MCU_NAME']), None
+    if args.dfp:
+        found = device_pack(args.dfp, cpu)
+        if not found:
+            return None
+        cpu, pack = found
+    cmd = [args.cmake, '-G', 'Ninja', f'-DCMAKE_MAKE_PROGRAM={args.ninja}',
+           f'-DCMAKE_TOOLCHAIN_FILE={(REFERENCE / toolchain).as_posix()}',
+           f'-DMSDK_TEST_CC={args.cc}', f'-DMSDK_TEST_CPU={cpu}',
+           '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON', f'-DCMAKE_PREFIX_PATH={stub.as_posix()}',
+           f'-DMSDK_ROOT={SDK_ROOT.as_posix()}']
+    cmd.append(f'-DTOOLCHAIN_ID={toolchain_id(args.manifest, args.cc)}')
+    if args.log == 'stdout':
+        cmd.append('-DLOG_INTERFACE=LOG_INTERFACE_STDOUT')
+    if pack:
+        cmd.append(f'-DMSDK_TEST_DFP={pack.as_posix()}')
+    if args.sysroot:
+        cmd.append(f'-DMSDK_TEST_SYSROOT={args.sysroot}')
+    cmd.append('-DOSC=48')
+    cmd += [f"-DMCU_FLASH={dev['flash']}", f"-DMCU_RAM={dev['ram']}"]
+    cmd += [f'-D{k}={v}' for k, v in cmake_cfg.items()]
+    cmd += ['-S', str(REFERENCE), '-B', str(build)]
+    return cmd
+
+
 def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
     key = '|'.join(x for x in (dev['uid'], dev['package'], dev.get('core')) if x)
     work = tmp / re.sub(r'[^A-Za-z0-9]', '_', key)
@@ -418,29 +447,9 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
 
     # --- reference: today's CMake files -> compile_commands.json
     build = work / 'ref'
-    toolchain, cpu_of = toolchain_for(args.manifest)
-    cpu, pack = cpu_of(core, dev['sdk_config']['MCU_NAME']), None
-    if args.dfp:
-        found = device_pack(args.dfp, cpu)
-        if not found:
-            return key, [f'no device pack under {args.dfp} has {cpu}'], {}
-        cpu, pack = found
-    cmd = [args.cmake, '-G', 'Ninja', f'-DCMAKE_MAKE_PROGRAM={args.ninja}',
-           f'-DCMAKE_TOOLCHAIN_FILE={(REFERENCE / toolchain).as_posix()}',
-           f'-DMSDK_TEST_CC={args.cc}', f'-DMSDK_TEST_CPU={cpu}',
-           '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON', f'-DCMAKE_PREFIX_PATH={stub.as_posix()}',
-           f'-DMSDK_ROOT={SDK_ROOT.as_posix()}']
-    cmd.append(f'-DTOOLCHAIN_ID={toolchain_id(args.manifest, args.cc)}')
-    if args.log == 'stdout':
-        cmd.append('-DLOG_INTERFACE=LOG_INTERFACE_STDOUT')
-    if pack:
-        cmd.append(f'-DMSDK_TEST_DFP={pack.as_posix()}')
-    if args.sysroot:
-        cmd.append(f'-DMSDK_TEST_SYSROOT={args.sysroot}')
-    cmd.append('-DOSC=48')
-    cmd += [f"-DMCU_FLASH={dev['flash']}", f"-DMCU_RAM={dev['ram']}"]
-    cmd += [f'-D{k}={v}' for k, v in cmake_cfg.items()]
-    cmd += ['-S', str(REFERENCE), '-B', str(build)]
+    cmd = reference_command(args, dev, core, cmake_cfg, stub, build)
+    if cmd is None:
+        return key, [f'no device pack under {args.dfp} has the device'], {}
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
         errs = [ln.strip() for ln in (r.stdout + r.stderr).splitlines() if 'error' in ln.lower()]
@@ -565,7 +574,7 @@ def check_device(dev, prof, setup, manifest, guards, args, tmp, stub):
         code, err = compile_object(user_flags, str(user), SDK_ROOT, work / 'user.o', '-O0')
         if code is None and KNOWN_DIR_CLASH in err:
             # PIC18 with USB and XC8: mcu.h declares the USTAT bit DIR, which is also FatFs's
-            # folder type. Today's build fails the same way (msdk/PHASE5_RESULTS.md, finding 24):
+            # folder type. Today's build fails the same way (branch_notes/PHASE5_RESULTS.md, finding 24):
             # count the device and check the headers of the other modules.
             stats['known DIR clash (user file)'] = 1
             code, err = compile_object(user_flags + ['-DMSDK_CFG_USE_FILE_SYSTEM=0'], str(user), SDK_ROOT,

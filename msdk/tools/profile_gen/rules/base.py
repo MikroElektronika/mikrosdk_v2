@@ -9,7 +9,7 @@ Only what the facts use is recorded: sources, definitions, and the include
 folders that select something (pin maps, per-MCU folders).
 
 Behaviour is ported as CMake actually behaves, bugs included (they are
-listed in msdk/PHASE2_RESULTS.md); the equivalence test proves it.
+listed in branch_notes/PHASE2_RESULTS.md); the equivalence test proves it.
 """
 
 import re

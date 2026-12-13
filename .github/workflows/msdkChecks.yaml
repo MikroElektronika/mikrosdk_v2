@@ -35,6 +35,7 @@ on:
   push:
     branches:
       - 'feature/header-config'
+      - 'feature/header-config-2.21.2'
     paths:
       - 'msdk/**'
       - '**.c'
@@ -63,6 +64,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+
+      # TEMPORARY: branch_notes/ holds the working notes of this branch and must not reach master.
+      # Remove this step together with the folder (branch_notes/README.md).
+      - name: Branch notes are removed
+        if: github.event_name == 'pull_request' && github.base_ref == 'master'
+        run: |
+          if [ -d branch_notes ]; then
+            echo "::error::Delete branch_notes/ before merging into master (see branch_notes/README.md)."
+            exit 1
+          fi
 
       - uses: actions/setup-python@v6
         with:
@@ -258,7 +269,7 @@ jobs:
           path: core_packages
           sparse-checkout: ${{ matrix.core }}
 
-      # CycloneTCP only compiles after this step, as in release.yaml (msdk/PHASE5_RESULTS.md, finding 31).
+      # CycloneTCP only compiles after this step, as in release.yaml (branch_notes/PHASE5_RESULTS.md, finding 31).
       - name: Rename CycloneTCP's code fields, as the release does
         run: python -u scripts/keyword_replace.py "code" "_code" "thirdparty/ethernet/cyclonetcp" "cp1252"
 

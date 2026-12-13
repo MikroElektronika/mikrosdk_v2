@@ -48,16 +48,18 @@ MODULES = {m['id']: m for m in CONTRACT['modules']}
 PROGRAMS = json.loads((HERE / 'programs.json').read_text(encoding='utf-8'))['programs']
 # Modules that need the registers in MikroC.Core's mcu.h.
 NEEDS_CORE = ('USB',)
-# CycloneTCP only compiles after the release step that renames its `code` fields (msdk/PHASE5_RESULTS.md, finding 31).
+# CycloneTCP only compiles after the release step that renames its `code` fields (branch_notes/PHASE5_RESULTS.md, finding 31).
 CYCLONE_RENAMED = not re.search(r'^\s*uint8_t\s+code\s*;', (SDK_ROOT / 'thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/ipv4/icmp.h')
                                 .read_text(encoding='utf-8', errors='replace'), re.M)
 
 # What the MikroC.Core package defines for a project.
 CORE_DEFINES = [*ct.STUB_DEFINES, 'PREINIT_SUPPORTED', 'MikroCCoreVersion=1']
-# Defined by MikroC.Core: delays, clock and interrupt functions, the output of the debugger and some string functions.
+# Defined by MikroC.Core: delays, clock and interrupt functions, the output of the debugger, some string functions,
+# and the RX vector table of its startup code.
 CORE_SYMBOLS = re.compile(r'Delay_\w+|SystemCoreClock|systemCoreClock|system_rcu_get_clocks|debugStdOut|printf_me|vfprintf_me|'
                           r'\w+_GetClocksFrequency|strn?casecmp|'
-                          r'interrupts_enable|interrupts_disable|interrupt_enable|interrupt_disable|preinit|str_cut_chr')
+                          r'interrupts_enable|interrupts_disable|interrupt_enable|interrupt_disable|preinit|str_cut_chr|'
+                          r'rvectors_start')
 
 DELAYS = ('1us', '5us', '6us', '9us', '10us', '22us', '50us', '55us', '60us', '64us', '70us', '80us', '410us', '480us',
           '500us', '5500us', '1ms', '5ms', '8ms', '10ms', '100ms', '1sec')
@@ -298,29 +300,52 @@ class Build:
 
         results = [f.result() for f in [pool.submit(compile_one, n, *j) for n, j in enumerate(jobs)]]
         problems = [p for _, p in results if p]
+        self.objects = [o for o, _ in results]
+        self.program_objects = self.objects[:len(self.program['sources'])]
         if problems or not self.args.link:
             return problems, False
-        listing = self.work / 'objects.rsp'
-        listing.write_text('\n'.join(o.as_posix() for o, _ in results), encoding='utf-8')
+        unknown, twice, code, out = self.link_complete(self.objects, 'program')
+        if unknown:
+            problems.append(f'not linked: {", ".join(unknown[:8])}')
+        if twice:
+            problems.append(f'defined twice: {", ".join(twice[:8])}')
+        if code and not unknown and not twice:
+            problems.append(f'link: {errors(out)}')
+        return problems, not problems
+
+    def link_complete(self, inputs, name):
+        """Link <name>.elf: (undefined functions that are not MikroC.Core's, functions
+        defined twice, exit code, output). MikroC.Core's library is not linked, so a
+        second link defines its functions at address 0: other errors, such as a full
+        data memory, show only then."""
+        code, out = self.link(inputs, name)
+        found = set(re.findall(r"undefined reference to [`'\u2018]([^'\u2019]+)['\u2019]", out))
+        plain = {s: s.lstrip('_') if self.args.manifest.startswith(('rx_', 'pic_16bit_')) else s for s in found}
+        unknown = sorted(v for v in plain.values() if not CORE_SYMBOLS.fullmatch(v))
+        twice = sorted(set(re.findall(r"multiple definition of [`'\u2018]([^'\u2019]+)['\u2019]", out)))
+        if found and not unknown and not twice:
+            # The RX linker prints names without the underscore the objects have.
+            if self.args.manifest.startswith(('rx_', 'pic_16bit_')):
+                found = {'_' + v for v in plain.values()}
+            code, out = self.link(inputs, name, [f'-Wl,--defsym={s}=0' for s in sorted(found)])
+        return unknown, twice, code, out
+
+    def link(self, inputs, name, extra=()):
+        """Link object files and libraries without startup code into <name>.elf: (exit code, output)."""
+        listing = self.work / f'{name}.rsp'
+        listing.write_text('\n'.join(pathlib.Path(o).as_posix() for o in inputs), encoding='utf-8')
         target = [f for f in self.cmd[1:] if f.startswith('-m')]
         specs = ['--specs=nosys.specs'] if self.args.manifest.startswith('arm_') else []
         if self.args.manifest.startswith('pic_16bit_'):
             # The device's linker script has the register addresses. It also names the startup code.
             cpu = next(f for f in target if f.startswith('-mcpu=')).removeprefix('-mcpu=')
             specs += [f'-Wl,--script=p{cpu}.gld', '-Wl,--defsym=__reset=0', '-Wl,--defsym=___reset=0']
-        code, out = run([self.args.cc, *target, '-nostartfiles', *specs, '-Wl,--gc-sections', '-Wl,-e,main', '-Wl,-u,main',
-                         f'@{listing.as_posix()}', '-lm', '-o', str(self.work / 'program.elf')])
-        missing = {s.lstrip('_') if self.args.manifest.startswith(('rx_', 'pic_16bit_')) else s
-                   for s in re.findall(r"undefined reference to [`'‘]([^'’]+)['’]", out)}
-        unknown = sorted(s for s in missing if not CORE_SYMBOLS.fullmatch(s))
-        twice = sorted(set(re.findall(r"multiple definition of [`'‘]([^'’]+)['’]", out)))
-        if unknown:
-            problems.append(f'not linked: {", ".join(unknown[:8])}')
-        if twice:
-            problems.append(f'defined twice: {", ".join(twice[:8])}')
-        if code and not missing and not twice:
-            problems.append(f'link: {errors(out)}')
-        return problems, not problems
+        if self.args.manifest.startswith('pic_32bit_') and self.program.get('heap'):
+            specs.append(f'-Wl,--defsym=_min_heap_size={self.program["heap"]}')
+        # XC16 and RX put an underscore in front of C names.
+        entry = '_main' if self.args.manifest.startswith(('pic_16bit_', 'rx_')) else 'main'
+        return run([self.args.cc, *target, '-nostartfiles', *specs, '-Wl,--gc-sections', f'-Wl,-e,{entry}', f'-Wl,-u,{entry}',
+                    *extra, f'@{listing.as_posix()}', '-lm', '-o', (self.work / f'{name}.elf').as_posix()])
 
 
 def check_catalogue():

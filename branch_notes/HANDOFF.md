@@ -1,6 +1,6 @@
 # Handoff: header-configured mikroSDK build (Phases 0–5)
 
-State as of 2026-12-12. Read this first, then `sdk_restructure_analysis_report.md` (the plan) and `msdk/PHASE{0,1,2,3,4,5}_RESULTS.md` (what each phase did and found).
+State as of 2026-12-12. Read this first, then `plan.md` (the plan; `analysis_prompt.md` is the request it answers) and `PHASE{0,1,2,3,4,5,6}_RESULTS.md` (what each phase did and found). Everything in `branch_notes/` is temporary: see `README.md` here.
 
 ## Goal in one paragraph
 
@@ -97,7 +97,7 @@ python msdk/tests/targets/check_targets.py --manifest arm_stm32|arm_nxp|arm_tiva
 
 ## Where Phase 3 is
 
-Done for STM32 (committed on `spike/phase3-stm32`, PR #894; see `msdk/PHASE3_RESULTS.md`):
+Done for STM32 (committed on `spike/phase3-stm32`, PR #894; see `PHASE3_RESULTS.md`):
 
 - source guards on all 36 STM32 HAL_LL and STM32 core-port sources;
 - generated pin-map redirects (`targets/arm/mikroe/stm32/include/msdk_compat/`);
@@ -136,7 +136,7 @@ Not done: the AI-generated STM32 tree (decision 15); a link and size test on a r
 
 ## Where Phase 4 is
 
-First slice, HAL and DRV: done (results in `msdk/PHASE4_RESULTS.md`). `check_targets.py` now covers these layers too, so full runs take longer than the Phase 3 times above.
+First slice, HAL and DRV: done (results in `PHASE4_RESULTS.md`). `check_targets.py` now covers these layers too, so full runs take longer than the Phase 3 times above.
 
 Second slice, platform and LOG: done.
 
@@ -152,7 +152,7 @@ All Phase 4 slices are done. What is left of Phase 4 is the full device comparis
 
 ## Where Phase 5 is
 
-First slice, the group format and the file system with FatFs: done (results in `msdk/PHASE5_RESULTS.md`). A module that needs third-party code has a file in `msdk/manifest/groups/`; NECTO adds its files when the module is on. `check_targets.py` compares the file system too.
+First slice, the group format and the file system with FatFs: done (results in `PHASE5_RESULTS.md`). A module that needs third-party code has a file in `msdk/manifest/groups/`; NECTO adds its files when the module is on. `check_targets.py` compares the file system too.
 
 Second slice, USB with TinyUSB (group `usb`): done. NECTO must add the group and set `MSDK_CFG_MCU_CLOCK_MHZ`. `check_targets.py` compares it too.
 
@@ -164,7 +164,7 @@ All Phase 5 slices are done.
 
 ## Where Phase 6 is
 
-First slice, the test programs: done (results in `msdk/PHASE6_RESULTS.md`). `msdk/tests/programs/check_programs.py` builds each program of `tests/` as a project does. A new program in `tests/` must also get a line in `msdk/tests/programs/programs.json`; `--catalogue` checks that. The migration guide is `msdk/MIGRATION.md`. Not done: MISRA with the real configuration headers, the size comparison, hardware.
+First slice, the test programs: done (results in `PHASE6_RESULTS.md`). `msdk/tests/programs/check_programs.py` builds each program of `tests/` as a project does. A new program in `tests/` must also get a line in `msdk/tests/programs/programs.json`; `--catalogue` checks that. The migration guide is `msdk/MIGRATION.md`. Second slice, the size comparison: done. `msdk/tests/programs/compare_size.py` links each program against today's CMake libraries and against the new build's objects, as a static library and one by one. As a static library, no program is more than 2 % larger on the five devices run (ARM, PIC32, RISC-V, dsPIC); one by one, some are much larger (finding 45, decision 21). Not done: MISRA with the real configuration headers, hardware.
 
 ## Full device comparison (to do)
 
@@ -222,13 +222,13 @@ On the home PC only a few devices per check are run; everything larger belongs o
 
 On the home PC (8 cores) the ARM targets took about 5 seconds per device, and the whole run was estimated at 7 to 9 hours. That was before USB, Ethernet and LVGL were added, so expect it to take longer.
 
-It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log also prints a number of devices with the known `DIR` clash (Phase 5 finding 24); that is expected. Then put the numbers in `msdk/PHASE4_RESULTS.md` (status and the two "Devices" lines under Verification) and delete this section. If a device differs, its log names the file and `diff_<target>/` holds the difference. Repeat one target alone with its `run` line, or a few devices with `-k <device>`.
+It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log also prints a number of devices with the known `DIR` clash (Phase 5 finding 24); that is expected. Then put the numbers in `PHASE4_RESULTS.md` (status and the two "Devices" lines under Verification) and delete this section. If a device differs, its log names the file and `diff_<target>/` holds the difference. Repeat one target alone with its `run` line, or a few devices with `-k <device>`.
 
 ## Next work
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Phase 6: feed the real config headers to the MISRA workflow, compare sizes with today's SDK, run the programs on hardware.
+3. Phase 6: feed the real config headers to the MISRA workflow, run the programs on hardware. Run `compare_size.py` on more devices on the work PC.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -296,6 +296,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log 
 #### From Phase 6
 
 20. **UNI CLICKER `BUTTON_4` (finding 42):** the board header names `GPIO_PG4`, which not every MCU card has. Which connector pin is the button on? Needs the board's schematic.
+21. **The SDK as a static library in the project (finding 45):** the plan has NECTO add the manifest's sources to the program. Linked that way, enabled modules the program does not call still pull in code from the compiler's library: +7 % to +134 % on some test programs. *Recommended: NECTO compiles the sources into a static library target of the project and links the program with it; the size is then today's.* `msdk/README.md` already says so as a recommendation.
 
 #### Other PRs
 
@@ -308,6 +309,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log 
 - Ask rather than assume on important decisions.
 - MikroC.Core (mcu.h, delays.h, startup, linker scripts, compiler flags) and the mikroC compiler are out of scope.
 - Everything goes on the one branch, `feature/header-config-2.21.2`. Open no PR unless explicitly asked.
+- The working notes (this file, the plan, the prompt and the phase reports) live in `branch_notes/` on the branch. Delete the folder before merging anywhere (`branch_notes/README.md`).
 - Commit and push only when explicitly asked. Commits end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; PR bodies end with `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
 - Never commit `sdk_restructure_analysis_prompt.md` (it stays local, untracked).
 - On Windows, heredoc-based Python edits broke on escapes and CRLF; use a proper editor/Edit tool for multi-line source changes.
