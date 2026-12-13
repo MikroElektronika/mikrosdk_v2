@@ -470,9 +470,10 @@ def legacy_display(c):
                    for t in c['touch_controllers']]
                   + [(f"MSDK_CFG_TP_TYPE == {t['value']}", f"#define SELECTED_CONTROLLER {t['db']}\n")
                      for t in c['touch_panels'] if t['id'] == 'ST7789']),
+            '\n/* Configuration structure of the selected display, for the touch controller and for programs. */\n',
+            chain([(f"MSDK_CFG_TFT_BOARD == {b['value']}", f"#define _TFT_BOARD_ {b['id']}\n") for b in c['display_boards']]),
             '\n/* Touch controller: the names of the selected display and touch panel drivers. */\n',
             '#if (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)\n',
-            chain([(f"MSDK_CFG_TFT_BOARD == {b['value']}", f"#define _TFT_BOARD_ {b['id']}\n") for b in c['display_boards']]),
             chain([(f'MSDK_CFG_TP_ROTATE == {d}', f'#define _TFT_TP_ROTATE_ TP_ROTATE_{d}\n') for d in (0, 90, 180, 270)]),
             '#define _TFT_WIDTH_ MSDK_CFG_TFT_WIDTH\n#define _TFT_HEIGHT_ MSDK_CFG_TFT_HEIGHT\n',
             chain([(f'MSDK_DISPLAY_{k} == 1', f'#define {k.lower()} 1\n#define tft_cfg_t {k.lower()}_cfg_t\n'

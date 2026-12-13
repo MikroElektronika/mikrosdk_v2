@@ -1,6 +1,14 @@
 #include "drv_digital_out.h"
 #include "board.h"
 
+// Today's CMake build passes the controller. Otherwise the configuration headers
+// tell that a TFT board is selected (and its bus: __8/16_bit_interface__).
+#if !defined(__SSD1963__) && defined(MSDK_DISPLAY_TFT8)
+#if (MSDK_DISPLAY_TFT8 == 1)
+#define __SSD1963__
+#endif
+#endif
+
 #ifdef __SSD1963__
 #if defined(__8_bit_interface__) || defined(__16_bit_interface__) || defined(__24_bit_interface__)
 #define __8_bit_data_port__

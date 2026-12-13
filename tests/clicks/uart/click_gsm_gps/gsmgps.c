@@ -33,6 +33,11 @@
 #include "conversions.h"
 #include "delays.h"
 
+// MikroC.Core function. Only mikroC declares it in string.h.
+#ifndef __MIKROC__
+void str_cut_chr ( char * str, char num );
+#endif
+
 // ------------------------------------------------------------- PRIVATE MACROS
 
 #define PARSER_READY 0

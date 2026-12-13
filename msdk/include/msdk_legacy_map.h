@@ -348,8 +348,7 @@
 #define SELECTED_CONTROLLER __TP_ST7789__
 #endif
 
-/* Touch controller: the names of the selected display and touch panel drivers. */
-#if (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)
+/* Configuration structure of the selected display, for the touch controller and for programs. */
 #if (MSDK_CFG_TFT_BOARD == 1)
 #define _TFT_BOARD_ TFT_BOARD_EASY
 #elif (MSDK_CFG_TFT_BOARD == 2)
@@ -377,6 +376,9 @@
 #elif (MSDK_CFG_TFT_BOARD == 13)
 #define _TFT_BOARD_ IPS_DISPLAY_2_CLICK
 #endif
+
+/* Touch controller: the names of the selected display and touch panel drivers. */
+#if (MSDK_CFG_USE_TOUCH_CONTROLLER == 1)
 #if (MSDK_CFG_TP_ROTATE == 0)
 #define _TFT_TP_ROTATE_ TP_ROTATE_0
 #elif (MSDK_CFG_TP_ROTATE == 90)

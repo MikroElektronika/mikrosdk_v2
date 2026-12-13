@@ -13,7 +13,9 @@ name: mikroSDK header configuration checks
 #     and the board headers give a program the same pins;
 #   - converted targets (job "targets"): for every device, the header-configured build compiles the
 #     same SDK sources (targets/ up to the middleware, with the file system, USB, Ethernet and LVGL) as today's CMake build, to the same code, and a file that
-#     includes mikrosdk.h with every module on compiles (clang for ARM, stub MikroC.Core).
+#     includes mikrosdk.h with every module on compiles (clang for ARM, stub MikroC.Core);
+#   - test programs (job "programs"): the programs of tests/ build the way a project does, each with
+#     only its own modules on, for one device per architecture or vendor, with MikroC.Core's headers.
 on:
   pull_request:
     paths:
@@ -29,6 +31,7 @@ on:
       - '**/CMakeLists.txt'
       - '**/board.cmake'
       - '.github/workflows/msdkChecks.yaml'
+      - '.github/actions/microchip-compiler/**'
   push:
     branches:
       - 'feature/header-config'
@@ -45,6 +48,7 @@ on:
       - '**/CMakeLists.txt'
       - '**/board.cmake'
       - '.github/workflows/msdkChecks.yaml'
+      - '.github/actions/microchip-compiler/**'
   workflow_dispatch:
 
 permissions:
@@ -78,6 +82,9 @@ jobs:
 
       - name: Manifests valid
         run: python msdk/tools/check_manifests.py
+
+      - name: Test program list matches tests/
+        run: python msdk/tests/programs/check_programs.py --catalogue
 
       - name: Configuration chain tests (gcc)
         run: python msdk/tests/config/run_config_tests.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
@@ -177,76 +184,10 @@ jobs:
       - name: Install clang, Ninja and newlib headers
         run: sudo apt-get update && sudo apt-get install -y clang ninja-build libnewlib-arm-none-eabi
 
-      # PIC32: Microchip's MPLAB XC32 for Linux (free, no licence restrictions since v5).
-      # Each check compares both builds with the same compiler, so this version need
-      # not match NECTO's.
-      - name: Cache XC32
-        if: matrix.toolchain == 'xc32'
-        id: xc32-cache
-        uses: actions/cache@v4
+      - name: Install the Microchip compiler
+        uses: ./.github/actions/microchip-compiler
         with:
-          path: ${{ runner.temp }}/xc32
-          key: xc32-v6.00-linux-x64
-
-      - name: Download XC32
-        if: matrix.toolchain == 'xc32' && steps.xc32-cache.outputs.cache-hit != 'true'
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/xc32.tar.xz" \
-            https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc32-v6.00-full-install-linux-x64.tar.xz
-          echo "a87e747a9df5cdc33069cd2bdcbac7e8d67e14fcaf3e75c46da831817f204eb4  $RUNNER_TEMP/xc32.tar.xz" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/xc32"
-          tar -xJf "$RUNNER_TEMP/xc32.tar.xz" -C "$RUNNER_TEMP/xc32" --strip-components=1
-          rm "$RUNNER_TEMP/xc32.tar.xz"
-
-      # XC32 v5 and newer have no PIC32MX/MZ device files: they come in Microchip's
-      # Device Family Packs (Apache 2.0). An .atpack is a zip file.
-      - name: Download PIC32 device packs
-        if: matrix.toolchain == 'xc32'
-        run: |
-          mkdir -p "$RUNNER_TEMP/dfp"
-          while read -r sum pack; do
-            curl -fsSL -o "$RUNNER_TEMP/pack.zip" "https://packs.download.microchip.com/Microchip.$pack.atpack"
-            echo "$sum  $RUNNER_TEMP/pack.zip" | sha256sum -c -
-            python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2], [n for n in z.namelist() if n.startswith('xc32/')])" "$RUNNER_TEMP/pack.zip" "$RUNNER_TEMP/dfp/$pack"
-          done <<'EOP'
-          bf7e8ad4b707efb98eb3b142954405e4dc389af3fc73c67ec05e817a0ae79d04 PIC32MX_DFP.1.7.380
-          c91deeb7f0bcecbe0b37eed3f67220265097103f3f2da0a183944270ba8f5b67 PIC32MZ-EC_DFP.1.6.159
-          cc6d6601edf60f956390a94112acb1dbcb8dd5e9c8da720f091548528ac851ae PIC32MZ-EF_DFP.1.6.179
-          EOP
-
-      # PIC18: Microchip's MPLAB XC8 for Linux, and its device packs (v4 has no PIC18 device files).
-      - name: Cache XC8
-        if: matrix.toolchain == 'xc8'
-        id: xc8-cache
-        uses: actions/cache@v4
-        with:
-          path: ${{ runner.temp }}/xc8
-          key: xc8-v4.00-linux-x64
-
-      - name: Download XC8
-        if: matrix.toolchain == 'xc8' && steps.xc8-cache.outputs.cache-hit != 'true'
-        run: |
-          curl -fsSL -o "$RUNNER_TEMP/xc8.tar.xz" \
-            https://ww1.microchip.com/downloads/aemDocuments/documents/DEV/ProductDocuments/SoftwareTools/xc8-v4.00-full-install-linux-x64.tar.xz
-          echo "a24104a8f1fa3dcd2e18d8e42c08485a6c26d5789960ed8bcc7e6bdc2c6b46c6  $RUNNER_TEMP/xc8.tar.xz" | sha256sum -c -
-          mkdir -p "$RUNNER_TEMP/xc8"
-          tar -xJf "$RUNNER_TEMP/xc8.tar.xz" -C "$RUNNER_TEMP/xc8" --strip-components=1
-          rm "$RUNNER_TEMP/xc8.tar.xz"
-
-      - name: Download PIC18 device packs
-        if: matrix.toolchain == 'xc8'
-        run: |
-          mkdir -p "$RUNNER_TEMP/dfp"
-          while read -r sum pack; do
-            curl -fsSL -o "$RUNNER_TEMP/pack.zip" "https://packs.download.microchip.com/Microchip.$pack.atpack"
-            echo "$sum  $RUNNER_TEMP/pack.zip" | sha256sum -c -
-            python -c "import sys, zipfile; z = zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2], [n for n in z.namelist() if n.startswith('xc8/')])" "$RUNNER_TEMP/pack.zip" "$RUNNER_TEMP/dfp/$pack"
-          done <<'EOP'
-          1b60f39e7b5ae81b66f2bec38da27460e6d2a8d4dd54b18cd775ceb230f07433 PIC18F-J_DFP.1.11.178
-          9d213d2dab355134670101250ed00772d87d2e5ab9a6cb6e6b9e8db317188105 PIC18F-K_DFP.1.17.312
-          fd739b8fa2e90a2bef7748cf4bb9e010a5a3f75196dc60a4c30d7ba15a8bbee5 PIC18F-Q_DFP.1.31.492
-          951886c4987e862dd62e3af9ddcac65fccbcc29e42dff3e50eb1b611a2176a4a PIC18Fxxxx_DFP.1.8.178
-          EOP
+          toolchain: ${{ matrix.toolchain }}
 
       - name: Install avr-gcc
         if: matrix.toolchain == 'avr'
@@ -285,3 +226,56 @@ jobs:
           name: targets-${{ matrix.manifest }}-${{ matrix.shard }}
           path: ${{ runner.temp }}/targets
           if-no-files-found: ignore
+
+  programs:
+    # The programs of tests/, built the way a project builds the SDK (msdk/tests/programs/check_programs.py).
+    # One device per architecture, and one per ARM vendor with its own HAL_LL code.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # core: the folder of the core packages with this compiler's headers.
+        include:
+          - { device: MCU_CARD_FOR_STM32_STM32F407ZG, core: ARM/gcc_clang, toolchain: arm }
+          - { device: MCU_CARD_FOR_KINETIS_MK64FN1M0VDC12, core: ARM/gcc_clang, toolchain: arm }
+          - { device: MCU_CARD_FOR_TIVA_TM4C129XNCZAD, core: ARM/gcc_clang, toolchain: arm }
+          - { device: MCU_CARD_FOR_PIC32_PIC32MX795F512L, core: PIC32/XC32, toolchain: xc32 }
+          - { device: PIC18F47K42, core: PIC/XC8, toolchain: xc8 }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      # A fixed commit, so a change there does not break this check.
+      - name: Get MikroC.Core's headers
+        uses: actions/checkout@v7
+        with:
+          repository: MikroElektronika/core_packages
+          ref: 33b729e04ba0f6137b0726481eb287cfef500695
+          path: core_packages
+          sparse-checkout: ${{ matrix.core }}
+
+      # CycloneTCP only compiles after this step, as in release.yaml (msdk/PHASE5_RESULTS.md, finding 31).
+      - name: Rename CycloneTCP's code fields, as the release does
+        run: python -u scripts/keyword_replace.py "code" "_code" "thirdparty/ethernet/cyclonetcp" "cp1252"
+
+      - name: Install GCC for ARM
+        if: matrix.toolchain == 'arm'
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi
+
+      - name: Install the Microchip compiler
+        uses: ./.github/actions/microchip-compiler
+        with:
+          toolchain: ${{ matrix.toolchain }}
+
+      - name: Build the test programs (${{ matrix.device }})
+        run: |
+          case "${{ matrix.toolchain }}" in
+            xc32) CC_ARGS="--cc $RUNNER_TEMP/xc32/bin/xc32-gcc --dfp $RUNNER_TEMP/dfp" ;;
+            xc8) CC_ARGS="--cc $RUNNER_TEMP/xc8/bin/xc8-cc --dfp $RUNNER_TEMP/dfp" ;;
+            *) CC_ARGS="--cc arm-none-eabi-gcc" ;;
+          esac
+          python msdk/tests/programs/check_programs.py $CC_ARGS --core core_packages -k ${{ matrix.device }} -v

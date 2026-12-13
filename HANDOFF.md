@@ -162,6 +162,10 @@ Fourth slice, LVGL (module and group `lvgl`): done. NECTO can turn the module on
 
 All Phase 5 slices are done.
 
+## Where Phase 6 is
+
+First slice, the test programs: done (results in `msdk/PHASE6_RESULTS.md`). `msdk/tests/programs/check_programs.py` builds each program of `tests/` as a project does. A new program in `tests/` must also get a line in `msdk/tests/programs/programs.json`; `--catalogue` checks that. The migration guide is `msdk/MIGRATION.md`. Not done: MISRA with the real configuration headers, the size comparison, hardware.
+
 ## Full device comparison (to do)
 
 It proves that all converted layers together compile to the same code as today's CMake build, for all 4,742 device + package combinations. It was started on the home PC on 2026-12-12 (commit `0ab301e25`) and stopped on purpose, to run on the work PC. The LCD, GLCD, SD card and SPI Ethernet drivers, the file system, USB, Ethernet and LVGL were added after that, so run all 14 targets, including the four that had finished.
@@ -224,7 +228,7 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log 
 
 1. Run the full device comparison on the work PC (see "Full device comparison (to do)" below).
 2. CI jobs that fail with HTTP 403 from `packages.microsoft.com` in `apt-get update` only need a rerun.
-3. Phase 6: convert `tests/`, extend CI, feed the real config headers to the MISRA workflow, write a migration guide.
+3. Phase 6: feed the real config headers to the MISRA workflow, compare sizes with today's SDK, run the programs on hardware.
 4. Items already flagged for Phase 3:
    - move sources to `MSDK_WEAK` (92 conflicting `#define __weak` lines under `targets/`, Phase 1 finding 2);
    - fill the `"legacy": null` entries in the contract as each target is converted (Phase 1 finding 6).
@@ -288,6 +292,10 @@ It passes when all 14 lines of `summary.txt` end with `0 differ`. The PIC18 log 
 #### From Phase 5
 
 19. **`DIR` on PIC18 with USB (finding 24):** FatFs's `DIR` type clashes with a register bit in MikroC.Core's `mcu.h` on 24 MCUs, today and in the new build. *Recommended: rename the bit in `mcu.h`, where other clashing bits are already renamed. That is in MikroC.Core, so the core team has to do it.* Until then the file system and UART do not work together there.
+
+#### From Phase 6
+
+20. **UNI CLICKER `BUTTON_4` (finding 42):** the board header names `GPIO_PG4`, which not every MCU card has. Which connector pin is the button on? Needs the board's schematic.
 
 #### Other PRs
 

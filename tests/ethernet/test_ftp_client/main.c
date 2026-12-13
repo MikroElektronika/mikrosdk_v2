@@ -15,6 +15,19 @@
 
 #include "log.h"
 #include "board.h"
+
+// Today's CMake build passes these names. Otherwise they come from the MCU profile.
+#if defined(MSDK_MCU_NAME) && !defined(MCU_NAME_CMAKE)
+#define MCU_NAME_CMAKE MSDK_MCU_NAME
+#if (MSDK_MCU_ARCH_PIC32 == 0)
+#define SYSTICK_PRESENT
+#elif defined(__PIC32MZ__) && !defined(PIC32MZ)
+#define PIC32MZ
+#elif defined(__PIC32MX__) && !defined(PIC32MX)
+#define PIC32MX
+#endif
+#endif
+
 #ifdef SYSTICK_PRESENT
 #include "systick.h"
 #endif

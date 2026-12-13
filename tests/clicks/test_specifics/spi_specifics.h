@@ -31,6 +31,7 @@
 extern "C"{
 #endif
 
+#include "drv_name.h" // Types that mcu_definitions.h uses on RX.
 #include "mcu_definitions.h"
 
 // mikroE toolchain specific

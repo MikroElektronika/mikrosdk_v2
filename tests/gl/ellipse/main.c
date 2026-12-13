@@ -5,6 +5,15 @@
 /* === APPLICATION CONFIGURATION === */
 
 /*
+ * The display selected for the project. Today's CMake build passes these names,
+ * otherwise they come from the configuration headers (msdk_legacy_map.h).
+ */
+
+#ifndef TFT_BOARD_DRIVER
+#define TFT_BOARD_DRIVER                    _TFT_BOARD_
+#endif
+
+/*
  * TFT configuration.
  */
 

@@ -1,6 +1,6 @@
 # mikroSDK header configuration (`msdk/`)
 
-**Status:** Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform, LOG, the display stack, and the LCD, GLCD, SD card and SPI Ethernet drivers; so are board support and the files CMake generates. Phase 5 (third-party code, `PHASE5_RESULTS.md`): done (the optional groups, the file system, USB, Ethernet and LVGL). Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
+**Status:** Phase 6 — the test programs of `tests/` build with the new SDK (`PHASE6_RESULTS.md`); [MIGRATION.md](MIGRATION.md) tells how to move a project. Phase 4 — the HAL and DRV layers are converted for every target (`PHASE4_RESULTS.md`); so are platform, LOG, the display stack, and the LCD, GLCD, SD card and SPI Ethernet drivers; so are board support and the files CMake generates. Phase 5 (third-party code, `PHASE5_RESULTS.md`): done (the optional groups, the file system, USB, Ethernet and LVGL). Phase 3: the `targets/` layer is converted for every architecture: STM32, NXP Kinetis, TI Tiva C, Microchip SAM, Renesas RA, Toshiba, Nuvoton and Analog Devices, i.e. every ARM vendor, and PIC32, dsPIC/PIC24, PIC18, AVR, RISC-V and RX (core and every HAL_LL module, `manifest/arm_stm32.json`, `manifest/arm_nxp.json`, `manifest/arm_tiva.json`, `manifest/arm_sam.json`, `manifest/arm_renesas.json`, `manifest/arm_toshiba.json`, `manifest/arm_nuvoton.json`, `manifest/arm_adi.json`, `manifest/pic_32bit_pic32.json`, `manifest/pic_16bit_dspic.json`, `manifest/pic_8bit_pic18.json`, `manifest/avr_8bit_avr.json`, `manifest/riscv_gigadevice.json`, `manifest/rx_renesas.json`), proven to compile the same sources to the same code as today's CMake build for every device of those vendors (`PHASE3_RESULTS.md`). Earlier: generated profiles for every device with SDK support (4,742) and headers for every board (860), proven equal to today's CMake choices (Phase 2); Renesas RA4M2 (GPIO, UART) works end to end with Clang ARM (Phase 0).
 
 This folder holds what lets a project compile mikroSDK from source, configured by C headers instead of a CMake build of the SDK. NECTO stops building and installing the SDK per setup. Instead, it generates one config header and adds a fixed list of SDK files to the project.
 
@@ -36,6 +36,7 @@ MikroC.Core (core headers, `lib_core`, startup, linker script, compiler flags) i
 | `tests/config/check_board_headers.py` | Checks each board header's selection for every board + device pair. |
 | `tests/config/check_board_contents.py` | **Transitional.** Compares what the board's headers give a program (pins, mikroBUS sockets, declarations) with today's include folders, for every board + device pair. |
 | `tests/targets/check_targets.py` | **Transitional.** For every device of a converted target: same `targets/`, HAL, DRV, platform, LOG, display, LCD, GLCD, SD card, SPI Ethernet, file system, USB, Ethernet and LVGL sources and same code as today's CMake build, with a board and display the device can have; a file that includes `mikrosdk.h` with every module on compiles. `tests/targets/reference/` is the CMake project it compares against. |
+| `tests/programs/check_programs.py` | Builds the programs of `tests/` as a project does, each with only its own modules on, and links them. `programs.json` lists the modules, sources and needs of each. |
 | `tools/compare_preprocessed.py` | Equivalence check: preprocessed output of two builds, file by file. |
 | `examples/phase0_ra4m2/` | A project built the way NECTO will build it. |
 
@@ -284,6 +285,7 @@ python msdk/tools/gen_contract.py --check
 python msdk/tools/apply_source_guards.py --check
 python msdk/tools/gen_pin_map_redirects.py --check
 python msdk/tools/check_manifests.py
+python msdk/tests/programs/check_programs.py --catalogue
 python msdk/tests/config/run_config_tests.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
 python msdk/tools/profile_gen/generate_profiles.py --check
 python msdk/tools/profile_gen/generate_boards.py --check
@@ -291,7 +293,7 @@ python msdk/tests/config/check_profiles.py --cc gcc --cflags="-Wall -Wextra -Wer
 python msdk/tests/config/check_board_headers.py --cc gcc --cflags="-Wall -Wextra -Werror -Wundef"
 ```
 
-The `equivalence` job also runs the CMake oracle and compares it with the Python port (`PHASE2_RESULTS.md`, "How to run"), and runs `tests/config/check_board_contents.py`. The `targets` job runs `tests/targets/check_targets.py` for every converted target (`PHASE3_RESULTS.md`, "How to run").
+The `equivalence` job also runs the CMake oracle and compares it with the Python port (`PHASE2_RESULTS.md`, "How to run"), and runs `tests/config/check_board_contents.py`. The `targets` job runs `tests/targets/check_targets.py` for every converted target (`PHASE3_RESULTS.md`, "How to run"). The `programs` job runs `tests/programs/check_programs.py` for five devices (`PHASE6_RESULTS.md`).
 
 `-Wundef` makes a macro tested in `#if` without being defined an error (Rule 20.9). Any C99 compiler works for the configuration tests; pass a cross compiler with its target flags, e.g. `--cc clang --cflags="--target=arm-none-eabi -Wundef"`.
 

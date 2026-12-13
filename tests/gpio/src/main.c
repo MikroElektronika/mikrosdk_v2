@@ -23,6 +23,19 @@
 #include "delays.h"
 
 // -------------------------------------------------------------------- MACROS
+// Number of port pins to test. Today's CMake build passes it,
+// otherwise the MCU profile (msdk/profiles) selects it.
+#ifndef port_count_size
+#if (MSDK_MCU_ARCH_PIC8 == 1) || (MSDK_MCU_ARCH_AVR8 == 1) || (MSDK_MCU_ARCH_RX == 1) || \
+    (MSDK_MCU_VENDOR_TIVA == 1) || (MSDK_MCU_VENDOR_SAM == 1) || (MSDK_MCU_VENDOR_TOSHIBA == 1)
+#define port_count_size 8
+#elif (MSDK_MCU_VENDOR_NXP == 1) || (MSDK_MCU_VENDOR_ADI == 1)
+#define port_count_size 32
+#else
+#define port_count_size 16
+#endif
+#endif
+
 // TODO
 #define TEST_CLOCK        true
 #define CLOCK_TEST_PORT   HAL_PORT_NC
@@ -74,7 +87,7 @@ static port_t test_port;          // PORT driver context structure.
 static digital_in_t input_pin;    // Digital input driver context structure.
 static digital_out_t output_pin;  // Digital output driver context structure.
 
-static uint8_t port_counter = port_count_size;  // Defined in memake file.
+static uint8_t port_counter = port_count_size;
 // ----------------------------------------------------------------- USER CODE
 int main( void ) {
     /* Do not remove this line or clock might not be set correctly. */
