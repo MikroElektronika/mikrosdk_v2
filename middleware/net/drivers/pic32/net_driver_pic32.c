@@ -67,43 +67,43 @@
 /* ------------------------------------------------------------ Registers --- */
 
 /* ETHCON1 */
-#define ETHCON1_ON          ( 1ul << 15 )
-#define ETHCON1_TXRTS       ( 1ul << 9 )
-#define ETHCON1_RXEN        ( 1ul << 8 )
-#define ETHCON1_BUFCDEC     ( 1ul << 0 )
+#define ETHCON1_ON          ( ( uint32_t )1u << 15 )
+#define ETHCON1_TXRTS       ( ( uint32_t )1u << 9 )
+#define ETHCON1_RXEN        ( ( uint32_t )1u << 8 )
+#define ETHCON1_BUFCDEC     ( ( uint32_t )1u << 0 )
 /* ETHSTAT */
-#define ETHSTAT_BUSY        ( 1ul << 7 )
-#define ETHSTAT_BUFCNT_MASK ( 0xFFul << 16 )
+#define ETHSTAT_BUSY        ( ( uint32_t )1u << 7 )
+#define ETHSTAT_BUFCNT_MASK ( ( uint32_t )0xFFu << 16 )
 /* ETHIRQ */
-#define ETHIRQ_RXOVFLW      ( 1ul << 0 )
-#define ETHIRQ_RXBUFNA      ( 1ul << 1 )
+#define ETHIRQ_RXOVFLW      ( ( uint32_t )1u << 0 )
+#define ETHIRQ_RXBUFNA      ( ( uint32_t )1u << 1 )
 /* ETHRXFC */
-#define ETHRXFC_BCEN        ( 1ul << 0 )
-#define ETHRXFC_MCEN        ( 1ul << 1 )
-#define ETHRXFC_UCEN        ( 1ul << 3 )
-#define ETHRXFC_CRCOKEN     ( 1ul << 6 )
+#define ETHRXFC_BCEN        ( ( uint32_t )1u << 0 )
+#define ETHRXFC_MCEN        ( ( uint32_t )1u << 1 )
+#define ETHRXFC_UCEN        ( ( uint32_t )1u << 3 )
+#define ETHRXFC_CRCOKEN     ( ( uint32_t )1u << 6 )
 /* EMAC1CFG1 */
-#define EMAC1CFG1_RXENABLE  ( 1ul << 0 )
-#define EMAC1CFG1_SOFTRESET ( 1ul << 15 )
+#define EMAC1CFG1_RXENABLE  ( ( uint32_t )1u << 0 )
+#define EMAC1CFG1_SOFTRESET ( ( uint32_t )1u << 15 )
 /* EMAC1CFG2 */
-#define EMAC1CFG2_FULLDPLX  ( 1ul << 0 )
-#define EMAC1CFG2_CRCENABLE ( 1ul << 4 )
-#define EMAC1CFG2_PADENABLE ( 1ul << 5 )
-#define EMAC1CFG2_EXCESSDFR ( 1ul << 14 )
+#define EMAC1CFG2_FULLDPLX  ( ( uint32_t )1u << 0 )
+#define EMAC1CFG2_CRCENABLE ( ( uint32_t )1u << 4 )
+#define EMAC1CFG2_PADENABLE ( ( uint32_t )1u << 5 )
+#define EMAC1CFG2_EXCESSDFR ( ( uint32_t )1u << 14 )
 /* EMAC1SUPP */
-#define EMAC1SUPP_SPEEDRMII ( 1ul << 8 )
-#define EMAC1SUPP_RESETRMII ( 1ul << 11 )
+#define EMAC1SUPP_SPEEDRMII ( ( uint32_t )1u << 8 )
+#define EMAC1SUPP_RESETRMII ( ( uint32_t )1u << 11 )
 /* EMAC1MCFG */
-#define EMAC1MCFG_RESETMGMT ( 1ul << 15 )
+#define EMAC1MCFG_RESETMGMT ( ( uint32_t )1u << 15 )
 #if defined( __PIC32MX__ )
-#define EMAC1MCFG_CLKSEL_50 ( 0x8ul << 2 )  /* MDC = SYSCLK / 40 (the largest divider on PIC32MX): 2 MHz at 80 MHz */
+#define EMAC1MCFG_CLKSEL_50 ( ( uint32_t )0x8u << 2 )  /* MDC = SYSCLK / 40 (the largest divider on PIC32MX): 2 MHz at 80 MHz */
 #else
-#define EMAC1MCFG_CLKSEL_50 ( 0xAul << 2 )  /* MDC = TPBCLK5 / 50: 2 MHz at 100 MHz, MDIO allows 2.5 MHz */
+#define EMAC1MCFG_CLKSEL_50 ( ( uint32_t )0xAu << 2 )  /* MDC = TPBCLK5 / 50: 2 MHz at 100 MHz, MDIO allows 2.5 MHz */
 #endif
 /* EMAC1MCMD */
-#define EMAC1MCMD_READ      ( 1ul << 0 )
+#define EMAC1MCMD_READ      ( ( uint32_t )1u << 0 )
 /* EMAC1MIND */
-#define EMAC1MIND_MIIMBUSY  ( 1ul << 0 )
+#define EMAC1MIND_MIIMBUSY  ( ( uint32_t )1u << 0 )
 
 /* Inter-packet gaps (data sheet recommendations). */
 #define IPGT_FULL_DUPLEX    0x15u
@@ -113,11 +113,11 @@
 
 /* --------------------------------------------------------- Descriptors --- */
 
-#define DCPT_EOWN           ( 1ul << 7 )
-#define DCPT_NPV            ( 1ul << 8 )
-#define DCPT_EOP            ( 1ul << 30 )
-#define DCPT_SOP            ( 1ul << 31 )
-#define DCPT_COUNT( hdr )   ( ( ( hdr ) >> 16 ) & 0x7FFul )
+#define DCPT_EOWN           ( ( uint32_t )1u << 7 )
+#define DCPT_NPV            ( ( uint32_t )1u << 8 )
+#define DCPT_EOP            ( ( uint32_t )1u << 30 )
+#define DCPT_SOP            ( ( uint32_t )1u << 31 )
+#define DCPT_COUNT( hdr )   ( ( ( hdr ) >> 16 ) & 0x7FFu )
 
 #define RX_BUF_SIZE         1536u           /* multiple of 16, holds a full frame */
 #define TX_BUF_SIZE         1536u
@@ -142,10 +142,10 @@ static DMA_MEMORY uint8_t rx_buf[ NET_PIC32_RX_BUFFERS ][ RX_BUF_SIZE ];
 static DMA_MEMORY uint8_t tx_buf[ TX_BUF_SIZE ];
 
 /* Physical address of a kernel virtual address (KSEG0 or KSEG1). */
-#define PHYS( p )           ( ( uint32_t )( p ) & 0x1FFFFFFFul )
+#define PHYS( p )           ( ( uint32_t )( p ) & 0x1FFFFFFFu )
 
 /* Bounded waits on hardware flags. */
-#define WAIT_LOOPS          100000ul
+#define WAIT_LOOPS          100000u
 
 /* ---------------------------------------------------------------- State --- */
 
@@ -174,11 +174,11 @@ static int32_t mdio_wait( void )
 static int32_t mdio_read( void *ctx, uint8_t addr, uint8_t reg, uint16_t *value )
 {
     ( void )ctx;
-    if ( mdio_wait() )
+    if ( 0 != mdio_wait() )
     {
         return -1;
     }
-    EMAC1MADR = ( ( uint32_t )( addr & 0x1F ) << 8 ) | ( reg & 0x1F );
+    EMAC1MADR = ( ( ( uint32_t )addr & 0x1Fu ) << 8 ) | ( ( uint32_t )reg & 0x1Fu );
     EMAC1MCMD = EMAC1MCMD_READ;
     /* MIIMBUSY is set a few clocks after the command: do not test it at once. */
     __asm__ volatile ( "nop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop" );
@@ -191,11 +191,11 @@ static int32_t mdio_read( void *ctx, uint8_t addr, uint8_t reg, uint16_t *value 
 static int32_t mdio_write( void *ctx, uint8_t addr, uint8_t reg, uint16_t value )
 {
     ( void )ctx;
-    if ( mdio_wait() )
+    if ( 0 != mdio_wait() )
     {
         return -1;
     }
-    EMAC1MADR = ( ( uint32_t )( addr & 0x1F ) << 8 ) | ( reg & 0x1F );
+    EMAC1MADR = ( ( ( uint32_t )addr & 0x1Fu ) << 8 ) | ( ( uint32_t )reg & 0x1Fu );
     EMAC1MWTD = value;      /* writing the data starts the transfer */
     __asm__ volatile ( "nop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop" );
     return mdio_wait();
@@ -205,12 +205,12 @@ static int32_t mdio_write( void *ctx, uint8_t addr, uint8_t reg, uint16_t value 
 
 static void descriptors_init( void )
 {
-    for ( uint8_t i = 0; i < NET_PIC32_RX_BUFFERS; i++ )
+    for ( uint8_t i = 0; ( uint32_t )i < ( uint32_t )NET_PIC32_RX_BUFFERS; i++ )
     {
         rx_dcpt[ i ].buffer = PHYS( rx_buf[ i ] );
         rx_dcpt[ i ].status[ 0 ] = 0;
         rx_dcpt[ i ].status[ 1 ] = 0;
-        rx_dcpt[ i ].next = PHYS( &rx_dcpt[ ( i + 1 ) % NET_PIC32_RX_BUFFERS ] );
+        rx_dcpt[ i ].next = PHYS( &rx_dcpt[ ( ( uint32_t )i + 1u ) % ( uint32_t )NET_PIC32_RX_BUFFERS ] );
         rx_dcpt[ i ].hdr = DCPT_EOWN | DCPT_NPV;
     }
     eth.rx_next = 0;
@@ -247,7 +247,7 @@ static int32_t pic32_init( void *ctx, const uint8_t *mac )
 {
     ( void )ctx;
 
-    if ( eth.cfg.pins_init )
+    if ( NULL != eth.cfg.pins_init )
     {
         eth.cfg.pins_init();
     }
@@ -258,9 +258,9 @@ static int32_t pic32_init( void *ctx, const uint8_t *mac )
         digital_out_t rst;
         if ( digital_out_init( &rst, eth.cfg.phy_reset ) == DIGITAL_OUT_SUCCESS )
         {
-            digital_out_low( &rst );
+            ( void )digital_out_low( &rst );
             Delay_ms( 1 );
-            digital_out_high( &rst );
+            ( void )digital_out_high( &rst );
             Delay_ms( 10 );     /* PHY ready after reset */
         }
     }
@@ -302,7 +302,7 @@ static int32_t pic32_init( void *ctx, const uint8_t *mac )
     eth.phy.addr = eth.cfg.phy_addr;
     eth.phy.read = mdio_read;
     eth.phy.write = mdio_write;
-    if ( net_phy_init( &eth.phy ) )
+    if ( 0 != net_phy_init( &eth.phy ) )
     {
         ETHCON1CLR = ETHCON1_ON;
         return -1;
@@ -318,22 +318,25 @@ static int32_t pic32_init( void *ctx, const uint8_t *mac )
     return 0;
 }
 
-static int32_t pic32_send( void *ctx, const uint8_t *frame, uint16_t len )
+/* cppcheck-suppress constParameterCallback ; signature fixed by net_driver_t */
+static int32_t pic32_send( void *ctx, uint8_t *frame, uint16_t len )
 {
     ( void )ctx;
-    if ( ( len == 0 ) || ( len > TX_BUF_SIZE ) )
+    if ( ( len == 0u ) || ( len > TX_BUF_SIZE ) )
     {
         return -1;
     }
     /* The previous frame must be out: the controller clears TXRTS when done. */
-    for ( uint32_t i = 0; ETHCON1 & ETHCON1_TXRTS; i++ )
+    uint32_t i = 0u;
+    while ( 0u != ( ETHCON1 & ETHCON1_TXRTS ) )
     {
         if ( i >= WAIT_LOOPS )
         {
             return -1;
         }
+        i++;
     }
-    memcpy( tx_buf, frame, len );
+    ( void )memcpy( tx_buf, frame, len );
     tx_dcpt[ 1 ].hdr = 0;
     tx_dcpt[ 0 ].hdr = DCPT_SOP | DCPT_EOP | DCPT_NPV | DCPT_EOWN | ( ( uint32_t )len << 16 );
     ETHTXST = PHYS( &tx_dcpt[ 0 ] );
@@ -347,18 +350,18 @@ static int32_t pic32_receive( void *ctx, uint8_t *buf, uint16_t size )
 
     /* No free descriptor or FIFO overflow: frames were dropped, clear the flags
      * so the controller goes on once descriptors are returned. */
-    if ( ETHIRQ & ( ETHIRQ_RXBUFNA | ETHIRQ_RXOVFLW ) )
+    if ( 0u != ( ETHIRQ & ( ETHIRQ_RXBUFNA | ETHIRQ_RXOVFLW ) ) )
     {
         ETHIRQCLR = ETHIRQ_RXBUFNA | ETHIRQ_RXOVFLW;
     }
 
     /* At most one pass over the ring per call: bounded even if the descriptors
      * are in an unexpected state. */
-    for ( uint8_t pass = 0; pass < NET_PIC32_RX_BUFFERS; pass++ )
+    for ( uint8_t pass = 0; ( uint32_t )pass < ( uint32_t )NET_PIC32_RX_BUFFERS; pass++ )
     {
         dcpt_t *d = &rx_dcpt[ eth.rx_next ];
         uint32_t hdr = d->hdr;
-        if ( hdr & DCPT_EOWN )
+        if ( 0u != ( hdr & DCPT_EOWN ) )
         {
             return 0;       /* nothing received */
         }
@@ -366,7 +369,7 @@ static int32_t pic32_receive( void *ctx, uint8_t *buf, uint16_t size )
         int32_t result = -1;
         bool whole = ( hdr & DCPT_SOP ) && ( hdr & DCPT_EOP );
         uint32_t len = DCPT_COUNT( hdr );
-        if ( whole && ( len >= 14 ) )
+        if ( whole && ( len >= 14u ) )
         {
             /* The count may include the 4 CRC bytes: lwIP trims frames to the IP
              * length, so passing them on is harmless, cutting them would not be. */
@@ -374,14 +377,14 @@ static int32_t pic32_receive( void *ctx, uint8_t *buf, uint16_t size )
             {
                 len = size;
             }
-            memcpy( buf, rx_buf[ eth.rx_next ], len );
+            ( void )memcpy( buf, rx_buf[ eth.rx_next ], len );
             result = ( int32_t )len;
         }
 
         /* Give the descriptor back and count the buffer as free. */
         d->hdr = DCPT_EOWN | DCPT_NPV;
         ETHCON1SET = ETHCON1_BUFCDEC;
-        eth.rx_next = ( uint8_t )( ( eth.rx_next + 1 ) % NET_PIC32_RX_BUFFERS );
+        eth.rx_next = ( uint8_t )( ( ( uint32_t )eth.rx_next + 1u ) % ( uint32_t )NET_PIC32_RX_BUFFERS );
 
         if ( result > 0 )
         {

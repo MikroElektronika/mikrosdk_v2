@@ -57,7 +57,7 @@ static void close_data( net_ftp_t *f )
 {
     if ( f->transfer )
     {
-        net_close( f->data );
+        ( void )net_close( f->data );
         f->data = NET_SOCKET_INVALID;
         f->transfer = false;
     }
@@ -68,7 +68,7 @@ static net_err_t lost( net_ftp_t *f, net_err_t why )
     close_data( f );
     if ( f->connected )
     {
-        net_close( f->ctrl );
+        ( void )net_close( f->ctrl );
         f->ctrl = NET_SOCKET_INVALID;
         f->connected = false;
     }
@@ -78,7 +78,7 @@ static net_err_t lost( net_ftp_t *f, net_err_t why )
 static uint32_t remaining( const net_ftp_t *f, uint32_t start )
 {
     uint32_t used = net_now_ms() - start;
-    return ( used < f->timeout_ms ) ? ( f->timeout_ms - used ) : 0;
+    return ( used < f->timeout_ms ) ? ( f->timeout_ms - used ) : 0u;
 }
 
 static bool arg_ok( const char *s )
@@ -106,7 +106,7 @@ static net_err_t read_reply( net_ftp_t *f )
     {
         char c;
         uint32_t left = remaining( f, start );
-        if ( 0 == left )
+        if ( 0u == left )
         {
             return lost( f, NET_TIMEOUT );
         }
@@ -121,7 +121,7 @@ static net_err_t read_reply( net_ftp_t *f )
             {
                 head[ col ] = c;
             }
-            if ( first && '\r' != c && kept < sizeof( f->reply ) - 1 )
+            if ( first && '\r' != c && kept < sizeof( f->reply ) - 1u )
             {
                 f->reply[ kept++ ] = c;
                 f->reply[ kept ] = '\0';
@@ -130,16 +130,17 @@ static net_err_t read_reply( net_ftp_t *f )
             continue;
         }
         /* End of a line: head holds its first characters (col of them, '\r' included). */
-        bool has_code = col >= 3 && is_digit( head[ 0 ] ) && is_digit( head[ 1 ] ) && is_digit( head[ 2 ] );
-        char sep = ( col >= 4 ) ? head[ 3 ] : ' ';
+        bool has_code = col >= 3u && is_digit( head[ 0 ] ) && is_digit( head[ 1 ] ) && is_digit( head[ 2 ] );
+        char sep = ( col >= 4u ) ? head[ 3 ] : ' ';
         if ( first )
         {
             if ( !has_code || ( '-' != sep && ' ' != sep && '\r' != sep ) )
             {
                 return lost( f, NET_ERROR );
             }
-            rc = ( uint16_t )( ( head[ 0 ] - '0' ) * 100 + ( head[ 1 ] - '0' ) * 10 + ( head[ 2 ] - '0' ) );
-            if ( rc < 100 || rc > 599 )
+            rc = ( uint16_t )( ( ( uint32_t )head[ 0 ] - ( uint32_t )'0' ) * 100u + ( ( uint32_t )head[ 1 ] - ( uint32_t )'0' ) * 10u +
+                               ( ( uint32_t )head[ 2 ] - ( uint32_t )'0' ) );
+            if ( rc < 100u || rc > 599u )
             {
                 return lost( f, NET_ERROR );
             }
@@ -147,9 +148,14 @@ static net_err_t read_reply( net_ftp_t *f )
             first = false;
         }
         else if ( has_code && ' ' == sep &&
-                  ( uint16_t )( ( head[ 0 ] - '0' ) * 100 + ( head[ 1 ] - '0' ) * 10 + ( head[ 2 ] - '0' ) ) == rc )
+                  ( uint16_t )( ( ( uint32_t )head[ 0 ] - ( uint32_t )'0' ) * 100u + ( ( uint32_t )head[ 1 ] - ( uint32_t )'0' ) * 10u +
+                                ( ( uint32_t )head[ 2 ] - ( uint32_t )'0' ) ) == rc )
         {
             multi = false;              /* "123 text" ends a multi-line reply */
+        }
+        else
+        {
+            /* a continuation line of a multi-line reply */
         }
         col = 0;
         if ( !multi )
@@ -164,20 +170,20 @@ static net_err_t send_cmd( net_ftp_t *f, const char *cmd, const char *arg )
 {
     char line[ CMD_MAX ];
     size_t len = strlen( cmd );
-    size_t alen = arg ? strlen( arg ) : 0;
+    size_t alen = arg ? strlen( arg ) : 0u;
     if ( !f->connected )
     {
         return NET_CLOSED;
     }
-    if ( ( arg && !arg_ok( arg ) ) || len + 1 + alen + 2 > sizeof( line ) )
+    if ( ( arg && !arg_ok( arg ) ) || len + 1u + alen + 2u > sizeof( line ) )
     {
         return NET_INVALID;
     }
-    memcpy( line, cmd, len );
-    if ( arg )
+    ( void )memcpy( line, cmd, len );
+    if ( NULL != arg )
     {
         line[ len++ ] = ' ';
-        memcpy( line + len, arg, alen );
+        ( void )memcpy( line + len, arg, alen );
         len += alen;
     }
     line[ len++ ] = '\r';
@@ -198,7 +204,7 @@ static net_err_t command( net_ftp_t *f, const char *cmd, const char *arg, uint8_
     {
         err = read_reply( f );
     }
-    if ( NET_OK == err && ( f->status / 100 ) != want )
+    if ( NET_OK == err && ( f->status / 100u ) != want )
     {
         err = NET_REFUSED;
     }
@@ -214,27 +220,38 @@ static uint16_t pasv_port( const char *text )
     {
         p++;
     }
-    for ( uint8_t i = 0; i < 6; i++ )
+    for ( uint8_t i = 0; i < 6u; i++ )
     {
         if ( !is_digit( *p ) )
         {
             return 0;
         }
         v[ i ] = 0;
-        for ( uint8_t d = 0; is_digit( *p ); d++, p++ )
+        uint8_t d = 0;
+        while ( is_digit( *p ) )
         {
-            if ( d >= 3 )
+            if ( d >= 3u )
             {
                 return 0;
             }
-            v[ i ] = v[ i ] * 10 + ( uint32_t )( *p - '0' );
+            v[ i ] = v[ i ] * 10u + ( uint32_t )( *p - '0' );
+            d++;
+            p++;
         }
-        if ( v[ i ] > 255 || ( i < 5 && ',' != *p++ ) )
+        if ( v[ i ] > 255u )
         {
             return 0;
         }
+        if ( i < 5u )
+        {
+            if ( ',' != *p )
+            {
+                return 0;
+            }
+            p++;
+        }
     }
-    return ( uint16_t )( v[ 4 ] * 256 + v[ 5 ] );
+    return ( uint16_t )( v[ 4 ] * 256u + v[ 5 ] );
 }
 
 /* ---------------------------------------------------------------- API --- */
@@ -245,7 +262,7 @@ net_err_t net_ftp_connect( net_ftp_t *f, const char *host, uint16_t port, uint32
     {
         return NET_INVALID;
     }
-    memset( f, 0, sizeof( *f ) );
+    ( void )memset( f, 0, sizeof( *f ) );
     f->ctrl = NET_SOCKET_INVALID;
     f->data = NET_SOCKET_INVALID;
     f->timeout_ms = timeout_ms;
@@ -255,7 +272,7 @@ net_err_t net_ftp_connect( net_ftp_t *f, const char *host, uint16_t port, uint32
     {
         return err;
     }
-    err = net_tcp_connect( &f->ctrl, &f->server, port ? port : NET_FTP_PORT, timeout_ms );
+    err = net_tcp_connect( &f->ctrl, &f->server, port ? port : ( uint16_t )NET_FTP_PORT, timeout_ms );
     if ( NET_OK != err )
     {
         return err;
@@ -264,8 +281,8 @@ net_err_t net_ftp_connect( net_ftp_t *f, const char *host, uint16_t port, uint32
     do
     {
         err = read_reply( f );          /* 120 "ready in n minutes" comes before the 220 */
-    } while ( NET_OK == err && 120 == f->status );
-    if ( NET_OK == err && 2 != f->status / 100 )
+    } while ( NET_OK == err && 120u == f->status );
+    if ( NET_OK == err && 2u != f->status / 100u )
     {
         return lost( f, NET_REFUSED );
     }
@@ -283,7 +300,7 @@ net_err_t net_ftp_login( net_ftp_t *f, const char *user, const char *password )
     {
         err = read_reply( f );
     }
-    if ( NET_OK == err && 331 == f->status )
+    if ( NET_OK == err && 331u == f->status )
     {
         err = send_cmd( f, "PASS", password ? password : "" );
         if ( NET_OK == err )
@@ -295,7 +312,7 @@ net_err_t net_ftp_login( net_ftp_t *f, const char *user, const char *password )
     {
         return err;
     }
-    if ( 230 != f->status && 202 != f->status )     /* 202: no login needed */
+    if ( 230u != f->status && 202u != f->status )     /* 202: no login needed */
     {
         return NET_REFUSED;
     }
@@ -305,7 +322,7 @@ net_err_t net_ftp_login( net_ftp_t *f, const char *user, const char *password )
 net_err_t net_ftp_open( net_ftp_t *f, const char *path, net_ftp_mode_t mode )
 {
     static const char *const verbs[] = { "RETR", "STOR", "APPE", "LIST", "NLST" };
-    if ( !f || f->transfer || ( unsigned )mode > NET_FTP_NAMES || ( path && !arg_ok( path ) ) ||
+    if ( !f || f->transfer || ( unsigned )mode > ( unsigned )NET_FTP_NAMES || ( path && !arg_ok( path ) ) ||
          ( !path && mode < NET_FTP_LIST ) || ( path && !path[ 0 ] ) )
     {
         return NET_INVALID;
@@ -315,8 +332,8 @@ net_err_t net_ftp_open( net_ftp_t *f, const char *path, net_ftp_mode_t mode )
     {
         return err;
     }
-    uint16_t port = ( 227 == f->status ) ? pasv_port( f->reply ) : 0;
-    if ( 0 == port )
+    uint16_t port = ( 227u == f->status ) ? pasv_port( f->reply ) : 0u;
+    if ( 0u == port )
     {
         return lost( f, NET_ERROR );
     }
@@ -341,11 +358,11 @@ net_err_t net_ftp_open( net_ftp_t *f, const char *path, net_ftp_mode_t mode )
         close_data( f );
         return err;
     }
-    if ( 1 == f->status / 100 )
+    if ( 1u == f->status / 100u )
     {
         return NET_OK;                  /* 125 / 150: transfer starting */
     }
-    if ( 2 == f->status / 100 )
+    if ( 2u == f->status / 100u )
     {
         f->replied = true;              /* already complete (e.g. an empty listing) */
         return NET_OK;
@@ -365,7 +382,7 @@ int32_t net_ftp_read( net_ftp_t *f, void *buf, uint32_t size )
         return 0;
     }
     int32_t n = net_tcp_receive( f->data, buf, size, f->timeout_ms );
-    if ( NET_CLOSED == n )
+    if ( ( int32_t )NET_CLOSED == n )
     {
         f->data_done = true;
         return 0;
@@ -373,7 +390,7 @@ int32_t net_ftp_read( net_ftp_t *f, void *buf, uint32_t size )
     return n;
 }
 
-int32_t net_ftp_write( net_ftp_t *f, const void *data, uint32_t len )
+int32_t net_ftp_write( const net_ftp_t *f, const void *data, uint32_t len )
 {
     if ( !f || !f->transfer || f->reading || ( len && !data ) )
     {
@@ -399,7 +416,7 @@ net_err_t net_ftp_close( net_ftp_t *f )
     {
         return err;
     }
-    if ( 2 == f->status / 100 || ( early && ( 426 == f->status || 451 == f->status ) ) )
+    if ( 2u == f->status / 100u || ( early && ( 426u == f->status || 451u == f->status ) ) )
     {
         return NET_OK;
     }
@@ -424,12 +441,13 @@ net_err_t net_ftp_pwd( net_ftp_t *f, char *buf, uint32_t size )
     }
     /* 257 "<path>" comment; a '"' in the path is doubled. */
     const char *p = strchr( f->reply, '"' );
-    if ( 257 != f->status || !p )
+    if ( 257u != f->status || !p )
     {
         return NET_ERROR;
     }
     uint32_t n = 0;
-    for ( p++; *p; p++ )
+    p++;
+    while ( '\0' != *p )
     {
         if ( '"' == *p )
         {
@@ -439,10 +457,11 @@ net_err_t net_ftp_pwd( net_ftp_t *f, char *buf, uint32_t size )
             }
             p++;
         }
-        if ( n + 1 < size )
+        if ( n + 1u < size )
         {
             buf[ n++ ] = *p;
         }
+        p++;
     }
     buf[ n ] = '\0';
     return ( '"' == *p ) ? NET_OK : NET_ERROR;   /* no closing quote: truncated reply */
@@ -489,7 +508,7 @@ net_err_t net_ftp_size( net_ftp_t *f, const char *path, uint32_t *size )
     {
         p++;
     }
-    if ( 213 != f->status || !is_digit( *p ) )
+    if ( 213u != f->status || !is_digit( *p ) )
     {
         return NET_ERROR;
     }
@@ -518,9 +537,9 @@ void net_ftp_quit( net_ftp_t *f )
     {
         if ( NET_OK == send_cmd( f, "QUIT", NULL ) )
         {
-            read_reply( f );            /* 221; whatever comes, the connection ends */
+            ( void )read_reply( f );    /* 221; whatever comes, the connection ends */
         }
-        lost( f, NET_CLOSED );
+        ( void )lost( f, NET_CLOSED );
     }
 }
 

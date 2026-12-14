@@ -62,8 +62,8 @@
  * @endcode
  */
 
-#ifndef _NET_FTP_H
-#define _NET_FTP_H
+#ifndef NET_FTP_H
+#define NET_FTP_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -134,7 +134,7 @@ net_err_t net_ftp_open( net_ftp_t *ftp, const char *path, net_ftp_mode_t mode );
 int32_t net_ftp_read( net_ftp_t *ftp, void *buf, uint32_t size );
 
 /*! @brief Write to an upload. @return Bytes written (all of len) or a negative net_err_t. */
-int32_t net_ftp_write( net_ftp_t *ftp, const void *data, uint32_t len );
+int32_t net_ftp_write( const net_ftp_t *ftp, const void *data, uint32_t len );
 
 /*!
  * @brief End the transfer and read the server's result.
@@ -172,5 +172,5 @@ void net_ftp_quit( net_ftp_t *ftp );
 }
 #endif
 
-#endif // _NET_FTP_H
+#endif // NET_FTP_H
 // ------------------------------------------------------------------------- END

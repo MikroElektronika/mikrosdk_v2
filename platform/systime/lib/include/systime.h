@@ -55,8 +55,8 @@
  * @endcode
  */
 
-#ifndef _SYSTIME_H_
-#define _SYSTIME_H_
+#ifndef SYSTIME_H_
+#define SYSTIME_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -79,5 +79,5 @@ uint32_t systime_ms( void );
 }
 #endif
 
-#endif // _SYSTIME_H_
+#endif // SYSTIME_H_
 // ------------------------------------------------------------------------- END

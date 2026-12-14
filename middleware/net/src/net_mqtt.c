@@ -63,7 +63,7 @@
 #define T_DISCONNECT    14u
 
 #define SEND_TIMEOUT_MS 5000u
-#define MAX_REMAINING   268435455ul     /* 4-byte remaining length */
+#define MAX_REMAINING   268435455UL     /* 4-byte remaining length */
 #define SUBACK_FAILURE  0x80u
 
 enum { RX_HEADER = 0, RX_LENGTH, RX_BODY };
@@ -74,7 +74,7 @@ static net_err_t lost( net_mqtt_t *m, net_err_t why )
 {
     if ( m->connected )
     {
-        net_close( m->sock );
+        ( void )net_close( m->sock );
         m->connected = false;
         m->sock = NET_SOCKET_INVALID;
     }
@@ -87,7 +87,7 @@ static net_err_t send_raw( net_mqtt_t *m, const void *data, uint32_t len )
     {
         return NET_CLOSED;
     }
-    if ( 0 == len )
+    if ( 0u == len )
     {
         return NET_OK;
     }
@@ -109,7 +109,7 @@ static net_err_t send_header( net_mqtt_t *m, uint8_t first, uint32_t remaining )
     {
         uint8_t digit = ( uint8_t )( remaining % 128u );
         remaining /= 128u;
-        if ( remaining )
+        if ( 0u != remaining )
         {
             digit |= 0x80u;
         }
@@ -120,7 +120,7 @@ static net_err_t send_header( net_mqtt_t *m, uint8_t first, uint32_t remaining )
 
 static net_err_t send_u16( net_mqtt_t *m, uint16_t v )
 {
-    uint8_t b[ 2 ] = { ( uint8_t )( v >> 8 ), ( uint8_t )v };
+    const uint8_t b[ 2 ] = { ( uint8_t )( v >> 8 ), ( uint8_t )v };
     return send_raw( m, b, 2 );
 }
 
@@ -148,7 +148,7 @@ static uint16_t next_id( net_mqtt_t *m )
 static uint32_t remaining_ms( uint32_t start, uint32_t timeout_ms )
 {
     uint32_t used = net_now_ms() - start;
-    return ( used < timeout_ms ) ? ( timeout_ms - used ) : 0;
+    return ( used < timeout_ms ) ? ( timeout_ms - used ) : 0u;
 }
 
 /* Wait for the acknowledgement of type `type` (and packet id `id`, 0 = any),
@@ -164,12 +164,12 @@ static net_err_t wait_ack( net_mqtt_t *m, uint8_t type, uint16_t id, uint32_t ti
         {
             return err;
         }
-        if ( m->ack_seen && ( m->ack_type == type ) && ( ( 0 == id ) || ( m->ack_id == id ) ) )
+        if ( m->ack_seen && ( m->ack_type == type ) && ( ( 0u == id ) || ( m->ack_id == id ) ) )
         {
             m->ack_seen = false;
             return NET_OK;
         }
-        if ( 0 == remaining_ms( start, timeout_ms ) )
+        if ( 0u == remaining_ms( start, timeout_ms ) )
         {
             return NET_TIMEOUT;
         }
@@ -197,7 +197,7 @@ static net_err_t dispatch( net_mqtt_t *m )
     switch ( type )
     {
         case T_CONNACK:
-            if ( 2 != m->rx_len )
+            if ( 2u != m->rx_len )
             {
                 return lost( m, NET_ERROR );
             }
@@ -206,7 +206,7 @@ static net_err_t dispatch( net_mqtt_t *m )
 
         case T_PUBACK:
         case T_UNSUBACK:
-            if ( 2 != m->rx_len )
+            if ( 2u != m->rx_len )
             {
                 return lost( m, NET_ERROR );
             }
@@ -214,7 +214,7 @@ static net_err_t dispatch( net_mqtt_t *m )
             return NET_OK;
 
         case T_SUBACK:
-            if ( m->rx_len < 3 )
+            if ( m->rx_len < 3u )
             {
                 return lost( m, NET_ERROR );
             }
@@ -222,7 +222,7 @@ static net_err_t dispatch( net_mqtt_t *m )
             return NET_OK;
 
         case T_PINGRESP:
-            if ( 0 != m->rx_len )
+            if ( 0u != m->rx_len )
             {
                 return lost( m, NET_ERROR );
             }
@@ -232,13 +232,13 @@ static net_err_t dispatch( net_mqtt_t *m )
         case T_PUBLISH:
         {
             uint8_t qos = ( uint8_t )( ( flags >> 1 ) & 0x3u );
-            if ( qos > 1 || m->rx_len < 2 )
+            if ( qos > 1u || m->rx_len < 2u )
             {
                 return lost( m, NET_ERROR );    /* QoS 2 never subscribed for, or malformed */
             }
             uint32_t topic_len = ( ( uint32_t )b[ 0 ] << 8 ) | b[ 1 ];
             uint32_t head = 2u + topic_len + ( qos ? 2u : 0u );
-            if ( head > m->rx_len || 0 == topic_len )
+            if ( head > m->rx_len || 0u == topic_len )
             {
                 return lost( m, NET_ERROR );
             }
@@ -247,13 +247,13 @@ static net_err_t dispatch( net_mqtt_t *m )
                 m->dropped++;                   /* not even the topic fits: cannot acknowledge */
                 return NET_OK;
             }
-            uint16_t id = ( uint16_t )( qos ? ( ( b[ 2 + topic_len ] << 8 ) | b[ 3 + topic_len ] ) : 0 );
+            uint16_t id = ( uint16_t )( qos ? ( ( ( uint32_t )b[ 2u + topic_len ] << 8 ) | b[ 3u + topic_len ] ) : 0u );
             if ( m->rx_len <= m->size )
             {
                 /* Topic to the front, '\0'-terminated; the payload stays where it is. */
-                memmove( b, b + 2, topic_len );
+                ( void )memmove( b, b + 2, topic_len );
                 b[ topic_len ] = '\0';
-                if ( m->on_message )
+                if ( NULL != m->on_message )
                 {
                     m->on_message( m->ctx, ( const char * )b, b + head, m->rx_len - head );
                 }
@@ -262,7 +262,7 @@ static net_err_t dispatch( net_mqtt_t *m )
             {
                 m->dropped++;
             }
-            if ( qos )
+            if ( 0u != qos )
             {
                 net_err_t err = send_header( m, T_PUBACK << 4, 2 );
                 return ( NET_OK == err ) ? send_u16( m, id ) : err;
@@ -304,7 +304,7 @@ net_err_t net_mqtt_poll( net_mqtt_t *m )
         {
             n = net_tcp_receive( m->sock, &byte, 1, 0 );
         }
-        if ( NET_TIMEOUT == n )
+        if ( ( int32_t )NET_TIMEOUT == n )
         {
             break;                              /* nothing more waiting */
         }
@@ -324,7 +324,7 @@ net_err_t net_mqtt_poll( net_mqtt_t *m )
                 m->rx_state = RX_LENGTH;
                 break;
             case RX_LENGTH:
-                m->rx_len += ( uint32_t )( byte & 0x7Fu ) * m->rx_multiplier;
+                m->rx_len += ( ( uint32_t )byte & 0x7Fu ) * m->rx_multiplier;
                 m->rx_multiplier *= 128u;
                 if ( ++m->rx_len_bytes > 4 )
                 {
@@ -334,7 +334,7 @@ net_err_t net_mqtt_poll( net_mqtt_t *m )
                 {
                     m->rx_got = 0;
                     m->rx_state = RX_BODY;
-                    complete = ( 0 == m->rx_len );
+                    complete = ( 0u == m->rx_len );
                 }
                 break;
             default:
@@ -354,7 +354,7 @@ net_err_t net_mqtt_poll( net_mqtt_t *m )
     }
 
     /* Keep-alive: ping when idle, give up when the ping is not answered. */
-    if ( m->keepalive_s )
+    if ( 0u != m->keepalive_s )
     {
         uint32_t period = ( uint32_t )m->keepalive_s * 1000u;
         uint32_t now = net_now_ms();
@@ -380,7 +380,7 @@ net_err_t net_mqtt_poll( net_mqtt_t *m )
 
 void net_mqtt_cfg_setup( net_mqtt_cfg_t *cfg )
 {
-    memset( cfg, 0, sizeof( *cfg ) );
+    ( void )memset( cfg, 0, sizeof( *cfg ) );
     cfg->port = 1883;
     cfg->keepalive_s = 60;
     cfg->clean_session = true;
@@ -389,14 +389,14 @@ void net_mqtt_cfg_setup( net_mqtt_cfg_t *cfg )
 net_err_t net_mqtt_connect( net_mqtt_t *m, const net_mqtt_cfg_t *cfg, uint8_t *buffer, uint32_t size,
                             net_mqtt_on_message_t on_message, void *ctx, uint32_t timeout_ms )
 {
-    if ( !m || !cfg || !cfg->host || !buffer || size < 64 || cfg->will_qos > 1 ||
+    if ( !m || !cfg || !cfg->host || !buffer || size < 64u || cfg->will_qos > 1u ||
          ( cfg->client_id && !string_ok( cfg->client_id ) ) || ( cfg->username && !string_ok( cfg->username ) ) ||
          ( cfg->password && ( !cfg->username || !string_ok( cfg->password ) ) ) ||
          ( cfg->will_topic && ( !string_ok( cfg->will_topic ) || ( cfg->will_len && !cfg->will_message ) ) ) )
     {
         return NET_INVALID;
     }
-    memset( m, 0, sizeof( *m ) );
+    ( void )memset( m, 0, sizeof( *m ) );
     m->sock = NET_SOCKET_INVALID;
     m->buf = buffer;
     m->size = size;
@@ -412,7 +412,7 @@ net_err_t net_mqtt_connect( net_mqtt_t *m, const net_mqtt_cfg_t *cfg, uint8_t *b
     {
         return err;
     }
-    err = net_tcp_connect( &m->sock, &ip, cfg->port ? cfg->port : 1883, remaining_ms( start, timeout_ms ) );
+    err = net_tcp_connect( &m->sock, &ip, cfg->port ? cfg->port : 1883u, remaining_ms( start, timeout_ms ) );
     if ( NET_OK != err )
     {
         return err;
@@ -425,10 +425,10 @@ net_err_t net_mqtt_connect( net_mqtt_t *m, const net_mqtt_cfg_t *cfg, uint8_t *b
     {
         static const char hex[] = "0123456789abcdef";
         uint32_t r = net_random();
-        memcpy( generated, "mikrosdk-", 9 );
-        for ( uint8_t i = 0; i < 8; i++ )
+        ( void )memcpy( generated, "mikrosdk-", 9 );
+        for ( uint8_t i = 0; i < 8u; i++ )
         {
-            generated[ 9 + i ] = hex[ ( r >> ( 28 - 4 * i ) ) & 0xFu ];
+            generated[ 9u + i ] = hex[ ( r >> ( 28u - ( 4u * ( uint32_t )i ) ) ) & 0xFu ];
         }
         generated[ 17 ] = '\0';
         client_id = generated;
@@ -436,40 +436,40 @@ net_err_t net_mqtt_connect( net_mqtt_t *m, const net_mqtt_cfg_t *cfg, uint8_t *b
 
     uint8_t flags = cfg->clean_session ? 0x02u : 0x00u;
     uint32_t remaining = 10u + 2u + ( uint32_t )strlen( client_id );
-    if ( cfg->will_topic )
+    if ( NULL != cfg->will_topic )
     {
         flags |= ( uint8_t )( 0x04u | ( cfg->will_qos << 3 ) | ( cfg->will_retain ? 0x20u : 0u ) );
         remaining += 2u + ( uint32_t )strlen( cfg->will_topic ) + 2u + cfg->will_len;
     }
-    if ( cfg->username )
+    if ( NULL != cfg->username )
     {
         flags |= 0x80u;
         remaining += 2u + ( uint32_t )strlen( cfg->username );
     }
-    if ( cfg->password )
+    if ( NULL != cfg->password )
     {
         flags |= 0x40u;
         remaining += 2u + ( uint32_t )strlen( cfg->password );
     }
 
     static const uint8_t protocol[] = { 0x00, 0x04, 'M', 'Q', 'T', 'T', 0x04 };
-#define TRY( call ) do { err = ( call ); if ( NET_OK != err ) return err; } while ( 0 )
+#define TRY( call ) do { err = ( call ); if ( NET_OK != err ) { return err; } } while ( 0 )
     TRY( send_header( m, T_CONNECT << 4, remaining ) );
     TRY( send_raw( m, protocol, sizeof( protocol ) ) );
     TRY( send_raw( m, &flags, 1 ) );
     TRY( send_u16( m, cfg->keepalive_s ) );
     TRY( send_string( m, client_id ) );
-    if ( cfg->will_topic )
+    if ( NULL != cfg->will_topic )
     {
         TRY( send_string( m, cfg->will_topic ) );
         TRY( send_u16( m, cfg->will_len ) );
         TRY( send_raw( m, cfg->will_message, cfg->will_len ) );
     }
-    if ( cfg->username )
+    if ( NULL != cfg->username )
     {
         TRY( send_string( m, cfg->username ) );
     }
-    if ( cfg->password )
+    if ( NULL != cfg->password )
     {
         TRY( send_string( m, cfg->password ) );
     }
@@ -480,7 +480,7 @@ net_err_t net_mqtt_connect( net_mqtt_t *m, const net_mqtt_cfg_t *cfg, uint8_t *b
     {
         return lost( m, err );
     }
-    if ( 0 != m->ack_code )
+    if ( 0u != m->ack_code )
     {
         m->connack_code = m->ack_code;
         return lost( m, NET_REFUSED );
@@ -491,7 +491,7 @@ net_err_t net_mqtt_connect( net_mqtt_t *m, const net_mqtt_cfg_t *cfg, uint8_t *b
 net_err_t net_mqtt_publish( net_mqtt_t *m, const char *topic, const void *payload, uint32_t len, uint8_t qos,
                             bool retain, uint32_t timeout_ms )
 {
-    if ( !m || !string_ok( topic ) || !topic[ 0 ] || strpbrk( topic, "+#" ) || qos > 1 || ( len && !payload ) )
+    if ( !m || !string_ok( topic ) || !topic[ 0 ] || strpbrk( topic, "+#" ) || qos > 1u || ( len && !payload ) )
     {
         return NET_INVALID;
     }
@@ -505,7 +505,7 @@ net_err_t net_mqtt_publish( net_mqtt_t *m, const char *topic, const void *payloa
     {
         return NET_CLOSED;
     }
-    uint16_t id = qos ? next_id( m ) : 0;
+    uint16_t id = qos ? next_id( m ) : 0u;
     m->ack_seen = false;
     net_err_t err = send_header( m, ( uint8_t )( ( T_PUBLISH << 4 ) | ( qos << 1 ) | ( retain ? 1u : 0u ) ), remaining );
     if ( NET_OK == err )
@@ -520,7 +520,7 @@ net_err_t net_mqtt_publish( net_mqtt_t *m, const char *topic, const void *payloa
     {
         err = send_raw( m, payload, len );
     }
-    if ( NET_OK != err || 0 == qos )
+    if ( NET_OK != err || 0u == qos )
     {
         return err;
     }
@@ -529,7 +529,7 @@ net_err_t net_mqtt_publish( net_mqtt_t *m, const char *topic, const void *payloa
 
 static net_err_t subscription( net_mqtt_t *m, uint8_t type, const char *filter, uint8_t qos, uint32_t timeout_ms )
 {
-    if ( !m || !string_ok( filter ) || !filter[ 0 ] || qos > 1 )
+    if ( !m || !string_ok( filter ) || !filter[ 0 ] || qos > 1u )
     {
         return NET_INVALID;
     }
@@ -585,8 +585,8 @@ void net_mqtt_disconnect( net_mqtt_t *m )
 {
     if ( m && m->connected )
     {
-        send_header( m, T_DISCONNECT << 4, 0 );
-        lost( m, NET_CLOSED );
+        ( void )send_header( m, T_DISCONNECT << 4, 0 );
+        ( void )lost( m, NET_CLOSED );
     }
 }
 

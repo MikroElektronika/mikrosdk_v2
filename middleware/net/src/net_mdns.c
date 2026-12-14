@@ -51,7 +51,7 @@
 
 #if LWIP_MDNS_RESPONDER
 
-#define TXT_SIZE 128
+#define TXT_SIZE 128u
 
 static struct
 {
@@ -66,28 +66,31 @@ static void on_result( struct netif *netif, u8_t result, s8_t slot )
 {
     ( void )netif;
     ( void )slot;                           /* host name (-1) and services alike */
-    mdns.state = ( int8_t )( ( MDNS_PROBING_SUCCESSFUL == result ) ? NET_OK : NET_REFUSED );
+    mdns.state = ( int8_t )( ( ( u8_t )MDNS_PROBING_SUCCESSFUL == result ) ? NET_OK : NET_REFUSED );
 }
 
 static void add_txt( struct mdns_service *service, void *userdata )
 {
     const char *item = userdata;
-    while ( *item )
+    while ( '\0' != *item )
     {
-        const char *end = strchr( item, ';' );
-        size_t len = end ? ( size_t )( end - item ) : strlen( item );
-        if ( len )
+        size_t len = strcspn( item, ";" );     /* up to the next ';' or the end */
+        if ( 0u != len )
         {
-            mdns_resp_add_service_txtitem( service, item, ( u8_t )len );
+            ( void )mdns_resp_add_service_txtitem( service, item, ( u8_t )len );
         }
-        item += len + ( end ? 1u : 0u );
+        item = &item[ len ];
+        if ( ';' == *item )
+        {
+            item++;   /* skip the separator */
+        }
     }
 }
 
 static bool label_ok( const char *s, bool hostname )
 {
-    size_t len = s ? strlen( s ) : 0;
-    if ( 0 == len || len > NET_MDNS_LABEL_MAX )
+    size_t len = ( NULL != s ) ? strlen( s ) : 0u;
+    if ( 0u == len || len > ( size_t )NET_MDNS_LABEL_MAX )
     {
         return false;
     }
@@ -125,6 +128,10 @@ static bool txt_ok( const char *txt )
         {
             return false;
         }
+        else
+        {
+            /* still within the item length limit */
+        }
     }
     return true;
 }
@@ -154,9 +161,9 @@ net_err_t net_mdns_start( const char *hostname )
     }
     mdns.state = NET_NOT_READY;
     err_t err = mdns_resp_add_netif( netif, hostname );
-    if ( ERR_OK != err )
+    if ( ( err_t )ERR_OK != err )
     {
-        return ( ERR_MEM == err ) ? NET_NO_MEMORY : NET_ERROR;
+        return ( ( err_t )ERR_MEM == err ) ? NET_NO_MEMORY : NET_ERROR;
     }
     mdns.started = true;
     return NET_OK;
@@ -173,7 +180,7 @@ net_err_t net_mdns_rename( const char *hostname )
         return NET_INVALID;
     }
     mdns.state = NET_NOT_READY;
-    return ( ERR_OK == mdns_resp_rename_netif( netif_default, hostname ) ) ? NET_OK : NET_ERROR;
+    return ( ( err_t )ERR_OK == mdns_resp_rename_netif( netif_default, hostname ) ) ? NET_OK : NET_ERROR;
 }
 
 net_err_t net_mdns_add_service( const char *instance, const char *service, net_mdns_proto_t proto, uint16_t port,
@@ -191,30 +198,30 @@ net_err_t net_mdns_add_service( const char *instance, const char *service, net_m
     /* The TXT copy goes to the first free slot; lwIP takes its own first free slot and
      * frees the same slots as we do, so the two stay in step (checked below). */
     uint8_t slot = 0;
-    while ( slot < MDNS_MAX_SERVICES && mdns.used[ slot ] )
+    while ( slot < ( uint32_t )MDNS_MAX_SERVICES && mdns.used[ slot ] )
     {
         slot++;
     }
-    if ( slot >= MDNS_MAX_SERVICES )
+    if ( slot >= ( uint32_t )MDNS_MAX_SERVICES )
     {
         return NET_NO_MEMORY;
     }
     char *copy = mdns.txt[ slot ];
-    strcpy( copy, txt ? txt : "" );
+    ( void )strcpy( copy, ( NULL != txt ) ? txt : "" );
     s8_t r = mdns_resp_add_service( netif_default, instance, service,
                                     ( NET_MDNS_TCP == proto ) ? DNSSD_PROTO_TCP : DNSSD_PROTO_UDP, port,
                                     add_txt, copy );
     if ( r < 0 )
     {
-        return ( ERR_MEM == r ) ? NET_NO_MEMORY : NET_ERROR;
+        return ( ( s8_t )ERR_MEM == r ) ? NET_NO_MEMORY : NET_ERROR;
     }
     if ( r != ( s8_t )slot )
     {
-        mdns_resp_del_service( netif_default, ( u8_t )r );
+        ( void )mdns_resp_del_service( netif_default, ( u8_t )r );
         return NET_ERROR;
     }
     mdns.used[ slot ] = true;
-    if ( id )
+    if ( NULL != id )
     {
         *id = slot;
     }
@@ -229,11 +236,11 @@ net_err_t net_mdns_status( void )
 
 net_err_t net_mdns_remove_service( uint8_t id )
 {
-    if ( !mdns.started || id >= MDNS_MAX_SERVICES || !mdns.used[ id ] )
+    if ( !mdns.started || id >= ( uint32_t )MDNS_MAX_SERVICES || !mdns.used[ id ] )
     {
         return NET_INVALID;
     }
-    if ( ERR_OK != mdns_resp_del_service( netif_default, id ) )
+    if ( ( err_t )ERR_OK != mdns_resp_del_service( netif_default, id ) )
     {
         return NET_ERROR;
     }

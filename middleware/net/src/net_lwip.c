@@ -57,6 +57,8 @@
 #endif
 
 #include "lwip/init.h"
+#include "lwip/def.h"
+#include "lwip/sys.h"
 #include "lwip/netif.h"
 #include "lwip/pbuf.h"
 #include "lwip/timeouts.h"
@@ -118,8 +120,8 @@ static struct
     uint32_t rand_state;
     uint8_t frame[ NET_DRIVER_FRAME_MAX ];
     net_sock_t socks[ NET_MAX_SOCKETS ];
-    /* DNS: one lookup at a time; a late answer to an old lookup is ignored. */
-    uint32_t dns_id;
+    /* DNS: one lookup at a time; a late answer to an old lookup of another name is ignored. */
+    const char *dns_host;       /* name being looked up, NULL when no lookup is in progress */
     bool dns_done;
     bool dns_found;
     ip_addr_t dns_result;
@@ -129,7 +131,7 @@ static struct
 
 u32_t sys_now( void )
 {
-    return net.cfg.now_ms ? net.cfg.now_ms() : 0;
+    return ( NULL != net.cfg.now_ms ) ? net.cfg.now_ms() : 0u;
 }
 
 uint32_t net_now_ms( void )
@@ -139,19 +141,19 @@ uint32_t net_now_ms( void )
 
 uint32_t net_port_rand( void )
 {
-    if ( net.cfg.random )
+    if ( NULL != net.cfg.random )
     {
         return net.cfg.random();
     }
-    if ( 0 == net.rand_state )
+    if ( 0u == net.rand_state )
     {
         /* Seed from the MAC address and the time of the first use. */
         uint32_t seed = sys_now() ^ 0x9E3779B9u;
-        for ( uint8_t i = 0; i < 6; i++ )
+        for ( uint8_t i = 0u; i < 6u; i++ )
         {
             seed = ( seed << 5 ) ^ ( seed >> 27 ) ^ net.cfg.mac[ i ];
         }
-        net.rand_state = seed ? seed : 0x2545F491u;
+        net.rand_state = ( 0u != seed ) ? seed : 0x2545F491u;
     }
     /* xorshift32 */
     uint32_t x = net.rand_state;
@@ -169,7 +171,7 @@ uint32_t net_random( void )
 
 void net_port_assert( const char *message, const char *file, int line )
 {
-    if ( net.cfg.assert_hook )
+    if ( NULL != net.cfg.assert_hook )
     {
         net.cfg.assert_hook( message, file, line );
     }
@@ -177,9 +179,19 @@ void net_port_assert( const char *message, const char *file, int line )
 
 /* ----------------------------------------------------------- Helpers --- */
 
+/* net_ip4_t holds the bytes in network order, the same order lwIP keeps in addr. */
+static void to_lwip4( const net_ip4_t *in, ip4_addr_t *out )
+{
+    uint32_t v = ( ( uint32_t )in->addr[ 0 ] << 24 ) | ( ( uint32_t )in->addr[ 1 ] << 16 ) |
+                 ( ( uint32_t )in->addr[ 2 ] << 8 ) | ( uint32_t )in->addr[ 3 ];
+    out->addr = lwip_htonl( v );
+}
+
 static void to_lwip( const net_ip4_t *in, ip_addr_t *out )
 {
-    IP_ADDR4( out, in->addr[ 0 ], in->addr[ 1 ], in->addr[ 2 ], in->addr[ 3 ] );
+    ip4_addr_t a;
+    to_lwip4( in, &a );
+    ip_addr_copy_from_ip4( *out, a );
 }
 
 static void from_lwip( const ip_addr_t *in, net_ip4_t *out )
@@ -211,7 +223,7 @@ static net_socket_t sock_alloc( sock_type_t type )
     {
         if ( SOCK_FREE == net.socks[ i ].type )
         {
-            memset( &net.socks[ i ], 0, sizeof( net.socks[ i ] ) );
+            ( void )memset( &net.socks[ i ], 0, sizeof( net.socks[ i ] ) );
             net.socks[ i ].type = type;
             return i;
         }
@@ -241,6 +253,7 @@ static net_err_t from_lwip_err( err_t err )
 
 /* ------------------------------------------------------ Interface --- */
 
+/* cppcheck-suppress constParameterCallback ; signature fixed by netif->linkoutput */
 static err_t netif_output( struct netif *netif, struct pbuf *p )
 {
     (void)netif;
@@ -260,7 +273,7 @@ static err_t netif_setup( struct netif *netif )
     netif->linkoutput = netif_output;
     netif->mtu = 1500;
     netif->hwaddr_len = ETH_HWADDR_LEN;
-    memcpy( netif->hwaddr, net.cfg.mac, ETH_HWADDR_LEN );
+    ( void )memcpy( netif->hwaddr, net.cfg.mac, ETH_HWADDR_LEN );
     netif->flags = NETIF_FLAG_BROADCAST | NETIF_FLAG_ETHARP | NETIF_FLAG_ETHERNET;
 #if LWIP_IGMP
     netif->flags |= NETIF_FLAG_IGMP;    /* the drivers pass all multicast, no MAC filter callback */
@@ -273,9 +286,9 @@ static err_t netif_setup( struct netif *netif )
 
 void net_config_default( net_config_t *cfg )
 {
-    if ( cfg )
+    if ( NULL != cfg )
     {
-        memset( cfg, 0, sizeof( *cfg ) );
+        ( void )memset( cfg, 0, sizeof( *cfg ) );
         cfg->use_dhcp = true;
 #ifdef NET_HAVE_SYSTIME
         cfg->now_ms = systime_ms;
@@ -289,7 +302,7 @@ net_err_t net_init( const net_config_t *cfg )
     {
         return NET_INVALID;
     }
-    memset( &net, 0, sizeof( net ) );
+    ( void )memset( &net, 0, sizeof( net ) );
     net.cfg = *cfg;
 
     if ( net.cfg.driver->init && ( net.cfg.driver->init( net.cfg.driver->ctx, net.cfg.mac ) < 0 ) )
@@ -308,9 +321,9 @@ net_err_t net_init( const net_config_t *cfg )
     }
     else
     {
-        IP4_ADDR( &ip, cfg->ip.addr[ 0 ], cfg->ip.addr[ 1 ], cfg->ip.addr[ 2 ], cfg->ip.addr[ 3 ] );
-        IP4_ADDR( &mask, cfg->netmask.addr[ 0 ], cfg->netmask.addr[ 1 ], cfg->netmask.addr[ 2 ], cfg->netmask.addr[ 3 ] );
-        IP4_ADDR( &gw, cfg->gateway.addr[ 0 ], cfg->gateway.addr[ 1 ], cfg->gateway.addr[ 2 ], cfg->gateway.addr[ 3 ] );
+        to_lwip4( &cfg->ip, &ip );
+        to_lwip4( &cfg->netmask, &mask );
+        to_lwip4( &cfg->gateway, &gw );
     }
     if ( !netif_add( &net.netif, &ip, &mask, &gw, NULL, netif_setup, ethernet_input ) )
     {
@@ -319,19 +332,20 @@ net_err_t net_init( const net_config_t *cfg )
     netif_set_default( &net.netif );
     netif_set_up( &net.netif );
 
-    if ( cfg->dns.addr[ 0 ] | cfg->dns.addr[ 1 ] | cfg->dns.addr[ 2 ] | cfg->dns.addr[ 3 ] )
+    if ( ( 0u != cfg->dns.addr[ 0 ] ) || ( 0u != cfg->dns.addr[ 1 ] ) || ( 0u != cfg->dns.addr[ 2 ] ) ||
+         ( 0u != cfg->dns.addr[ 3 ] ) )
     {
         ip_addr_t dns;
         to_lwip( &cfg->dns, &dns );
         dns_setserver( 0, &dns );
     }
-    if ( net.cfg.use_dhcp && ( ERR_OK != dhcp_start( &net.netif ) ) )
+    if ( net.cfg.use_dhcp && ( ( err_t )ERR_OK != dhcp_start( &net.netif ) ) )
     {
         return NET_NO_MEMORY;
     }
 
     net.started = true;
-    net.last_link_poll = sys_now() - NET_LINK_POLL_MS;
+    net.last_link_poll = sys_now() - ( uint32_t )NET_LINK_POLL_MS;
     net_poll();
     return NET_OK;
 }
@@ -344,7 +358,7 @@ void net_poll( void )
     }
     const net_driver_t *drv = net.cfg.driver;
 
-    if ( ( uint32_t )( sys_now() - net.last_link_poll ) >= NET_LINK_POLL_MS )
+    if ( ( uint32_t )( sys_now() - net.last_link_poll ) >= ( uint32_t )NET_LINK_POLL_MS )
     {
         net.last_link_poll = sys_now();
         bool up = drv->link_up ? drv->link_up( drv->ctx ) : true;
@@ -362,7 +376,7 @@ void net_poll( void )
         }
     }
 
-    for ( uint8_t i = 0; i < NET_POLL_RX_BURST; i++ )
+    for ( uint32_t i = 0u; i < ( uint32_t )NET_POLL_RX_BURST; i++ )
     {
         int32_t len = drv->receive( drv->ctx, net.frame, sizeof( net.frame ) );
         if ( len <= 0 )
@@ -378,10 +392,10 @@ void net_poll( void )
         {
             continue;   /* out of buffers: drop, TCP retransmits */
         }
-        pbuf_take( p, net.frame, ( u16_t )len );
-        if ( ERR_OK != net.netif.input( p, &net.netif ) )
+        ( void )pbuf_take( p, net.frame, ( u16_t )len );
+        if ( ( err_t )ERR_OK != ethernet_input( p, &net.netif ) )   /* the input function given to netif_add() */
         {
-            pbuf_free( p );
+            ( void )pbuf_free( p );
         }
     }
 
@@ -426,17 +440,17 @@ net_err_t net_get_address( net_ip4_t *ip, net_ip4_t *netmask, net_ip4_t *gateway
         return NET_NOT_READY;
     }
     ip_addr_t a;
-    if ( ip )
+    if ( NULL != ip )
     {
         ip_addr_copy_from_ip4( a, *netif_ip4_addr( &net.netif ) );
         from_lwip( &a, ip );
     }
-    if ( netmask )
+    if ( NULL != netmask )
     {
         ip_addr_copy_from_ip4( a, *netif_ip4_netmask( &net.netif ) );
         from_lwip( &a, netmask );
     }
-    if ( gateway )
+    if ( NULL != gateway )
     {
         ip_addr_copy_from_ip4( a, *netif_ip4_gw( &net.netif ) );
         from_lwip( &a, gateway );
@@ -448,14 +462,14 @@ net_err_t net_get_address( net_ip4_t *ip, net_ip4_t *netmask, net_ip4_t *gateway
 
 static void dns_found_cb( const char *name, const ip_addr_t *addr, void *arg )
 {
-    (void)name;
-    if ( ( uint32_t )( uintptr_t )arg != net.dns_id )
+    (void)arg;
+    if ( ( NULL == net.dns_host ) || ( NULL == name ) || ( 0 != lwip_stricmp( name, net.dns_host ) ) )
     {
         return;     /* answer to a lookup that already timed out */
     }
     net.dns_done = true;
     net.dns_found = ( NULL != addr );
-    if ( addr )
+    if ( NULL != addr )
     {
         ip_addr_copy( net.dns_result, *addr );
     }
@@ -476,19 +490,21 @@ net_err_t net_resolve( const char *host, net_ip4_t *ip, uint32_t timeout_ms )
         return NET_NOT_READY;
     }
 
-    net.dns_id++;
+    net.dns_host = host;
     net.dns_done = false;
     net.dns_found = false;
     ip_addr_t addr;
-    err_t err = dns_gethostbyname( host, &addr, dns_found_cb, ( void * )( uintptr_t )net.dns_id );
-    if ( ERR_OK == err )
+    err_t err = dns_gethostbyname( host, &addr, dns_found_cb, NULL );
+    if ( ( err_t )ERR_OK == err )
     {
+        net.dns_host = NULL;
         from_lwip( &addr, ip );
         return NET_OK;
     }
-    if ( ERR_INPROGRESS != err )
+    if ( ( err_t )ERR_INPROGRESS != err )
     {
-        return ( ERR_ARG == err ) ? NET_INVALID : NET_ERROR;
+        net.dns_host = NULL;
+        return ( ( err_t )ERR_ARG == err ) ? NET_INVALID : NET_ERROR;
     }
 
     uint32_t start = sys_now();
@@ -496,11 +512,12 @@ net_err_t net_resolve( const char *host, net_ip4_t *ip, uint32_t timeout_ms )
     {
         if ( !time_left( start, timeout_ms ) )
         {
-            net.dns_id++;   /* ignore a late answer */
+            net.dns_host = NULL;    /* ignore a late answer */
             return NET_TIMEOUT;
         }
         net_poll();
     }
+    net.dns_host = NULL;
     if ( !net.dns_found )
     {
         return NET_NOT_FOUND;
@@ -520,13 +537,13 @@ static err_t tcp_recv_cb( void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t
         s->state = TCP_PEER_CLOSED;
         return ERR_OK;
     }
-    if ( ERR_OK != err )
+    if ( ( err_t )ERR_OK != err )
     {
-        pbuf_free( p );
+        ( void )pbuf_free( p );
         return ERR_OK;
     }
     /* Keep the data; the window is opened again (tcp_recved) when it is read. */
-    if ( s->rx )
+    if ( NULL != s->rx )
     {
         pbuf_cat( s->rx, p );
     }
@@ -546,7 +563,7 @@ static void tcp_err_cb( void *arg, err_t err )
     }
     /* lwIP has already freed the pcb. */
     s->tpcb = NULL;
-    s->failure = ( TCP_CONNECTING == s->state && ERR_RST == err ) ? NET_REFUSED : from_lwip_err( err );
+    s->failure = ( ( TCP_CONNECTING == s->state ) && ( ( err_t )ERR_RST == err ) ) ? NET_REFUSED : from_lwip_err( err );
     s->state = TCP_FAILED;
 }
 
@@ -570,7 +587,7 @@ static void tcp_attach( net_sock_t *s, struct tcp_pcb *pcb )
 /* Detach a pcb from its socket and close it (abort if closing is not possible). */
 static void tcp_release( net_sock_t *s )
 {
-    if ( s->tpcb )
+    if ( NULL != s->tpcb )
     {
         struct tcp_pcb *pcb = s->tpcb;
         s->tpcb = NULL;
@@ -585,14 +602,14 @@ static void tcp_release( net_sock_t *s )
         {
             tcp_accept( pcb, NULL );
         }
-        if ( ERR_OK != tcp_close( pcb ) )
+        if ( ( err_t )ERR_OK != tcp_close( pcb ) )
         {
             tcp_abort( pcb );
         }
     }
-    if ( s->rx )
+    if ( NULL != s->rx )
     {
-        pbuf_free( s->rx );
+        ( void )pbuf_free( s->rx );
         s->rx = NULL;
     }
 }
@@ -626,7 +643,7 @@ net_err_t net_tcp_connect( net_socket_t *sock, const net_ip4_t *ip, uint16_t por
     ip_addr_t addr;
     to_lwip( ip, &addr );
     err_t err = tcp_connect( pcb, &addr, port, tcp_connected_cb );
-    if ( ERR_OK != err )
+    if ( ( err_t )ERR_OK != err )
     {
         tcp_release( s );
         s->type = SOCK_FREE;
@@ -670,14 +687,14 @@ int32_t net_tcp_send( net_socket_t sock, const void *data, uint32_t len, uint32_
     {
         if ( TCP_FAILED == s->state )
         {
-            return sent ? ( int32_t )sent : s->failure;
+            return ( 0u != sent ) ? ( int32_t )sent : ( int32_t )s->failure;
         }
         if ( !s->tpcb || ( TCP_CONNECTED != s->state && TCP_PEER_CLOSED != s->state ) )
         {
-            return sent ? ( int32_t )sent : NET_CLOSED;
+            return ( 0u != sent ) ? ( int32_t )sent : ( int32_t )NET_CLOSED;
         }
         u16_t room = tcp_sndbuf( s->tpcb );
-        if ( room && ( tcp_sndqueuelen( s->tpcb ) < TCP_SND_QUEUELEN ) )
+        if ( ( 0u != room ) && ( ( int32_t )tcp_sndqueuelen( s->tpcb ) < TCP_SND_QUEUELEN ) )
         {
             uint32_t chunk = len - sent;
             if ( chunk > room )
@@ -686,22 +703,22 @@ int32_t net_tcp_send( net_socket_t sock, const void *data, uint32_t len, uint32_
             }
             err_t err = tcp_write( s->tpcb, src + sent, ( u16_t )chunk,
                                    TCP_WRITE_FLAG_COPY | ( ( sent + chunk < len ) ? TCP_WRITE_FLAG_MORE : 0 ) );
-            if ( ERR_OK == err )
+            if ( ( err_t )ERR_OK == err )
             {
                 sent += chunk;
-                tcp_output( s->tpcb );
+                ( void )tcp_output( s->tpcb );
                 continue;
             }
-            if ( ERR_MEM != err )
+            if ( ( err_t )ERR_MEM != err )
             {
-                return sent ? ( int32_t )sent : from_lwip_err( err );
+                return ( 0u != sent ) ? ( int32_t )sent : ( int32_t )from_lwip_err( err );
             }
         }
         /* Send buffer full: let ACKs come in. */
-        tcp_output( s->tpcb );
+        ( void )tcp_output( s->tpcb );
         if ( !time_left( start, timeout_ms ) )
         {
-            return sent ? ( int32_t )sent : NET_TIMEOUT;
+            return ( 0u != sent ) ? ( int32_t )sent : ( int32_t )NET_TIMEOUT;
         }
         net_poll();
     }
@@ -718,7 +735,7 @@ int32_t net_tcp_receive( net_socket_t sock, void *buf, uint32_t size, uint32_t t
     uint32_t start = sys_now();
     for ( ; ; )
     {
-        if ( s->rx )
+        if ( NULL != s->rx )
         {
             uint32_t want = s->rx->tot_len;
             if ( want > size )
@@ -731,7 +748,7 @@ int32_t net_tcp_receive( net_socket_t sock, void *buf, uint32_t size, uint32_t t
             }
             u16_t got = pbuf_copy_partial( s->rx, buf, ( u16_t )want, 0 );
             s->rx = pbuf_free_header( s->rx, got );
-            if ( s->tpcb )
+            if ( NULL != s->tpcb )
             {
                 tcp_recved( s->tpcb, got );
             }
@@ -756,7 +773,8 @@ int32_t net_tcp_receive( net_socket_t sock, void *buf, uint32_t size, uint32_t t
 static err_t tcp_accept_cb( void *arg, struct tcp_pcb *newpcb, err_t err )
 {
     net_sock_t *listener = ( net_sock_t * )arg;
-    if ( ( ERR_OK != err ) || !newpcb || !listener || ( listener->pending_count >= NET_TCP_BACKLOG ) )
+    if ( ( ( err_t )ERR_OK != err ) || ( NULL == newpcb ) || ( NULL == listener ) ||
+         ( listener->pending_count >= ( uint8_t )NET_TCP_BACKLOG ) )
     {
         return ERR_MEM;     /* lwIP aborts the new connection */
     }
@@ -796,7 +814,7 @@ net_err_t net_tcp_listen( net_socket_t *sock, uint16_t port )
         return NET_NO_MEMORY;
     }
     err_t err = tcp_bind( pcb, IP4_ADDR_ANY, port );
-    if ( ERR_OK != err )
+    if ( ( err_t )ERR_OK != err )
     {
         tcp_abort( pcb );
         s->type = SOCK_FREE;
@@ -824,7 +842,7 @@ net_err_t net_tcp_accept( net_socket_t listener, net_socket_t *client, uint32_t 
         return NET_INVALID;
     }
     uint32_t start = sys_now();
-    while ( 0 == s->pending_count )
+    while ( 0u == s->pending_count )
     {
         if ( !time_left( start, timeout_ms ) )
         {
@@ -834,7 +852,7 @@ net_err_t net_tcp_accept( net_socket_t listener, net_socket_t *client, uint32_t 
     }
     *client = s->pending[ 0 ];
     s->pending_count--;
-    memmove( &s->pending[ 0 ], &s->pending[ 1 ], s->pending_count * sizeof( s->pending[ 0 ] ) );
+    ( void )memmove( &s->pending[ 0 ], &s->pending[ 1 ], s->pending_count * sizeof( s->pending[ 0 ] ) );
     return NET_OK;
 }
 
@@ -845,11 +863,11 @@ net_err_t net_tcp_peer( net_socket_t sock, net_ip4_t *ip, uint16_t *port )
     {
         return NET_INVALID;
     }
-    if ( ip )
+    if ( NULL != ip )
     {
         from_lwip( &s->tpcb->remote_ip, ip );
     }
-    if ( port )
+    if ( NULL != port )
     {
         *port = s->tpcb->remote_port;
     }
@@ -858,16 +876,22 @@ net_err_t net_tcp_peer( net_socket_t sock, net_ip4_t *ip, uint16_t *port )
 
 /* ------------------------------------------------------------- UDP --- */
 
+/* Index after i in the datagram ring. */
+static uint8_t udp_next( uint8_t i )
+{
+    return ( uint8_t )( ( ( uint32_t )i + 1u ) % ( uint32_t )NET_UDP_QUEUE_LEN );
+}
+
 static void udp_recv_cb( void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *addr, u16_t port )
 {
     net_sock_t *s = ( net_sock_t * )arg;
     (void)pcb;
-    if ( !s || ( s->dgram_count >= NET_UDP_QUEUE_LEN ) )
+    if ( ( NULL == s ) || ( s->dgram_count >= ( uint8_t )NET_UDP_QUEUE_LEN ) )
     {
-        pbuf_free( p );     /* queue full: drop, like a full socket buffer */
+        ( void )pbuf_free( p );     /* queue full: drop, like a full socket buffer */
         return;
     }
-    udp_dgram_t *d = &s->dgram[ ( s->dgram_head + s->dgram_count ) % NET_UDP_QUEUE_LEN ];
+    udp_dgram_t *d = &s->dgram[ ( ( uint32_t )s->dgram_head + s->dgram_count ) % ( uint32_t )NET_UDP_QUEUE_LEN ];
     d->p = p;
     ip_addr_copy( d->addr, *addr );
     d->port = port;
@@ -898,7 +922,7 @@ net_err_t net_udp_open( net_socket_t *sock, uint16_t local_port )
         return NET_NO_MEMORY;
     }
     err_t err = udp_bind( s->upcb, IP4_ADDR_ANY, local_port );
-    if ( ERR_OK != err )
+    if ( ( err_t )ERR_OK != err )
     {
         udp_remove( s->upcb );
         s->type = SOCK_FREE;
@@ -925,14 +949,14 @@ net_err_t net_udp_send_to( net_socket_t sock, const net_ip4_t *ip, uint16_t port
     {
         return NET_NO_MEMORY;
     }
-    if ( len )
+    if ( 0u != len )
     {
-        pbuf_take( p, data, len );
+        ( void )pbuf_take( p, data, len );
     }
     ip_addr_t addr;
     to_lwip( ip, &addr );
     err_t err = udp_sendto( s->upcb, p, &addr, port );
-    pbuf_free( p );
+    ( void )pbuf_free( p );
     return from_lwip_err( err );
 }
 
@@ -945,7 +969,7 @@ int32_t net_udp_receive_from( net_socket_t sock, void *buf, uint16_t size, net_i
         return NET_INVALID;
     }
     uint32_t start = sys_now();
-    while ( 0 == s->dgram_count )
+    while ( 0u == s->dgram_count )
     {
         if ( !time_left( start, timeout_ms ) )
         {
@@ -954,23 +978,30 @@ int32_t net_udp_receive_from( net_socket_t sock, void *buf, uint16_t size, net_i
         net_poll();
     }
     udp_dgram_t *d = &s->dgram[ s->dgram_head ];
-    u16_t got = size ? pbuf_copy_partial( d->p, buf, size, 0 ) : 0;
-    if ( ip )
+    u16_t got = ( 0u != size ) ? pbuf_copy_partial( d->p, buf, size, 0u ) : 0u;
+    if ( NULL != ip )
     {
         from_lwip( &d->addr, ip );
     }
-    if ( port )
+    if ( NULL != port )
     {
         *port = d->port;
     }
-    pbuf_free( d->p );
+    ( void )pbuf_free( d->p );
     d->p = NULL;
-    s->dgram_head = ( uint8_t )( ( s->dgram_head + 1 ) % NET_UDP_QUEUE_LEN );
+    s->dgram_head = udp_next( s->dgram_head );
     s->dgram_count--;
     return got;
 }
 
 /* ------------------------------------------------------------ Close --- */
+
+/* Close a TCP connection socket and free its slot. */
+static void tcp_sock_free( net_sock_t *s )
+{
+    tcp_release( s );
+    ( void )memset( s, 0, sizeof( *s ) );
+}
 
 net_err_t net_close( net_socket_t sock )
 {
@@ -986,20 +1017,24 @@ net_err_t net_close( net_socket_t sock )
             break;
         case SOCK_LISTEN:
             /* Connections accepted but never taken are closed too. */
-            for ( uint8_t i = 0; i < s->pending_count; i++ )
+            for ( uint8_t i = 0u; i < s->pending_count; i++ )
             {
-                net_close( s->pending[ i ] );
+                net_sock_t *pending = &net.socks[ s->pending[ i ] ];
+                if ( SOCK_TCP == pending->type )
+                {
+                    tcp_sock_free( pending );
+                }
             }
             tcp_release( s );
             break;
         case SOCK_UDP:
-            while ( s->dgram_count )
+            while ( 0u != s->dgram_count )
             {
-                pbuf_free( s->dgram[ s->dgram_head ].p );
-                s->dgram_head = ( uint8_t )( ( s->dgram_head + 1 ) % NET_UDP_QUEUE_LEN );
+                ( void )pbuf_free( s->dgram[ s->dgram_head ].p );
+                s->dgram_head = udp_next( s->dgram_head );
                 s->dgram_count--;
             }
-            if ( s->upcb )
+            if ( NULL != s->upcb )
             {
                 udp_remove( s->upcb );
             }
@@ -1007,7 +1042,7 @@ net_err_t net_close( net_socket_t sock )
         default:
             return NET_INVALID;
     }
-    memset( s, 0, sizeof( *s ) );
+    ( void )memset( s, 0, sizeof( *s ) );
     return NET_OK;
 }
 

@@ -55,8 +55,8 @@
  * @endcode
  */
 
-#ifndef _NET_DRIVER_TM4C_H
-#define _NET_DRIVER_TM4C_H
+#ifndef NET_DRIVER_TM4C_H
+#define NET_DRIVER_TM4C_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -98,5 +98,5 @@ const net_phy_t *net_driver_tm4c_phy( void );
 }
 #endif
 
-#endif // _NET_DRIVER_TM4C_H
+#endif // NET_DRIVER_TM4C_H
 // ------------------------------------------------------------------------- END

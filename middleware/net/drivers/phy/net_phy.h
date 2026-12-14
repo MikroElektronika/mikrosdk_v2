@@ -46,8 +46,8 @@
  * without PHY-specific code. The MAC driver supplies the MDIO access.
  */
 
-#ifndef _NET_PHY_H
-#define _NET_PHY_H
+#ifndef NET_PHY_H
+#define NET_PHY_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -102,5 +102,5 @@ bool net_phy_link( net_phy_t *phy, net_phy_mode_t *mode );
 }
 #endif
 
-#endif // _NET_PHY_H
+#endif // NET_PHY_H
 // ------------------------------------------------------------------------- END

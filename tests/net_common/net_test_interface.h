@@ -101,7 +101,7 @@ static void net_test_interface_init( net_driver_t *driver, const uint8_t *mac, l
     spi_eth_cfg_t eth_cfg;
     spi_eth_cfg_setup( &eth_cfg );
     SPI_ETH_MAP_MIKROBUS( eth_cfg, MIKROBUS_POSITION_SPI_ETH );
-    memcpy( eth_cfg.eth.mac, mac, 6 );
+    ( void )memcpy( eth_cfg.eth.mac, mac, 6 );
 
     if ( spi_eth_configure( &eth, &bus, &eth_cfg ) != ETH_TRANSPORT_SUCCESS ||
          eth_transport_init( &eth, &SPI_ETH_DRIVER ) != ETH_TRANSPORT_SUCCESS )

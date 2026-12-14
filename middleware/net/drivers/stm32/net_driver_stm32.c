@@ -572,7 +572,7 @@ static int32_t stm32_init( void *ctx, const uint8_t *mac )
     return 0;
 }
 
-static int32_t stm32_send( void *ctx, const uint8_t *frame, uint16_t len )
+static int32_t stm32_send( void *ctx, uint8_t *frame, uint16_t len )
 {
     ( void )ctx;
     if ( ( len == 0 ) || ( len > BUF_SIZE ) )

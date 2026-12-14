@@ -42,6 +42,7 @@
  * @brief HTTP/1.1 server built only on net_api.h (see net_http_server.h).
  */
 
+#include <stddef.h>
 #include <string.h>
 
 #include "net_http_server.h"
@@ -51,12 +52,12 @@
 static uint32_t remaining_ms( uint32_t start, uint32_t timeout_ms )
 {
     uint32_t used = net_now_ms() - start;
-    return ( used < timeout_ms ) ? ( timeout_ms - used ) : 0;
+    return ( used < timeout_ms ) ? ( timeout_ms - used ) : 0u;
 }
 
 static char lower( char c )
 {
-    return ( c >= 'A' && c <= 'Z' ) ? ( char )( c - 'A' + 'a' ) : c;
+    return ( ( c >= 'A' ) && ( c <= 'Z' ) ) ? ( char )( c + ( 'a' - 'A' ) ) : c;
 }
 
 static bool has_crlf( const char *s )
@@ -70,10 +71,10 @@ static void u32_to_dec( uint32_t v, char *buf )
     uint8_t n = 0;
     do
     {
-        tmp[ n++ ] = ( char )( '0' + v % 10 );
-        v /= 10;
-    } while ( v );
-    while ( n )
+        tmp[ n++ ] = "0123456789"[ v % 10u ];
+        v /= 10u;
+    } while ( 0u != v );
+    while ( 0u != n )
     {
         *buf++ = tmp[ --n ];
     }
@@ -109,7 +110,7 @@ static const char *reason( uint16_t status )
     }
 }
 
-static net_err_t send_str( net_http_server_conn_t *conn, const char *s )
+static net_err_t send_str( const net_http_server_conn_t *conn, const char *s )
 {
     uint32_t len = ( uint32_t )strlen( s );
     int32_t sent = net_tcp_send( conn->sock, s, len, NET_HTTP_SERVER_TIMEOUT_MS );
@@ -125,7 +126,7 @@ static net_err_t send_str( net_http_server_conn_t *conn, const char *s )
 net_err_t net_http_server_respond_begin( net_http_server_conn_t *conn, uint16_t status, const char *content_type,
                                          const char *extra_headers, uint32_t body_len )
 {
-    if ( !conn || conn->responded || status < 100 || status > 999 || has_crlf( content_type ) )
+    if ( ( NULL == conn ) || conn->responded || ( status < 100u ) || ( status > 999u ) || has_crlf( content_type ) )
     {
         return NET_INVALID;
     }
@@ -139,7 +140,7 @@ net_err_t net_http_server_respond_begin( net_http_server_conn_t *conn, uint16_t 
     SEND( " " );
     SEND( reason( status ) );
     SEND( "\r\n" );
-    if ( content_type )
+    if ( NULL != content_type )
     {
         SEND( "Content-Type: " );
         SEND( content_type );
@@ -149,7 +150,7 @@ net_err_t net_http_server_respond_begin( net_http_server_conn_t *conn, uint16_t 
     SEND( "Content-Length: " );
     SEND( num );
     SEND( "\r\n" );
-    if ( extra_headers )
+    if ( NULL != extra_headers )
     {
         SEND( extra_headers );
     }
@@ -187,7 +188,7 @@ net_err_t net_http_server_respond( net_http_server_conn_t *conn, uint16_t status
 static void respond_text( net_http_server_conn_t *conn, uint16_t status )
 {
     const char *text = reason( status );
-    net_http_server_respond( conn, status, "text/plain", text, ( uint32_t )strlen( text ) );
+    ( void )net_http_server_respond( conn, status, "text/plain", text, ( uint32_t )strlen( text ) );
 }
 
 /* -------------------------------------------------------------- Server --- */
@@ -195,11 +196,11 @@ static void respond_text( net_http_server_conn_t *conn, uint16_t status )
 net_err_t net_http_server_start( net_http_server_t *srv, uint16_t port, const net_http_route_t *routes,
                                  uint8_t route_count, char *buffer, uint32_t buffer_size )
 {
-    if ( !srv || ( route_count && !routes ) || !buffer || ( buffer_size < 64 ) )
+    if ( ( NULL == srv ) || ( ( 0u != route_count ) && ( NULL == routes ) ) || ( NULL == buffer ) || ( buffer_size < 64u ) )
     {
         return NET_INVALID;
     }
-    memset( srv, 0, sizeof( *srv ) );
+    ( void )memset( srv, 0, sizeof( *srv ) );
     srv->routes = routes;
     srv->route_count = route_count;
     srv->buffer = buffer;
@@ -211,7 +212,7 @@ void net_http_server_stop( net_http_server_t *srv )
 {
     if ( srv && NET_SOCKET_INVALID != srv->listener )
     {
-        net_close( srv->listener );
+        ( void )net_close( srv->listener );
         srv->listener = NET_SOCKET_INVALID;
     }
 }
@@ -220,18 +221,20 @@ void net_http_server_stop( net_http_server_t *srv )
 static const char *header_value( const char *line, const char *end, const char *name )
 {
     size_t n = strlen( name );
-    if ( ( size_t )( end - line ) <= n || line[ n ] != ':' )
+    ptrdiff_t avail = end - line;
+    if ( ( ( size_t )avail <= n ) || ( line[ n ] != ':' ) )
     {
         return NULL;
     }
-    for ( size_t i = 0; i < n; i++ )
+    for ( size_t i = 0u; i < n; i++ )
     {
-        if ( lower( line[ i ] ) != name[ i ] )
+        char c = lower( line[ i ] );
+        if ( c != name[ i ] )
         {
             return NULL;
         }
     }
-    const char *v = line + n + 1;
+    const char *v = &line[ n + 1u ];
     while ( v < end && ( *v == ' ' || *v == '\t' ) )
     {
         v++;
@@ -244,12 +247,12 @@ static const char *header_value( const char *line, const char *end, const char *
 static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, uint32_t start )
 {
     char *buf = srv->buffer;
-    uint32_t cap = srv->buffer_size - 1;    /* room for a '\0' */
-    uint32_t len = 0;
-    uint32_t header_end = 0;
+    uint32_t cap = srv->buffer_size - 1u;   /* room for a '\0' */
+    uint32_t len = 0u;
+    uint32_t header_end = 0u;
 
     /* Header block. */
-    while ( !header_end )
+    while ( 0u == header_end )
     {
         if ( len >= cap )
         {
@@ -258,15 +261,15 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
         int32_t got = net_tcp_receive( conn->sock, buf + len, cap - len, remaining_ms( start, NET_HTTP_SERVER_TIMEOUT_MS ) );
         if ( got <= 0 )
         {
-            return ( NET_TIMEOUT == got ) ? 408 : 1;   /* 1: client gone, nothing to send */
+            return ( ( int32_t )NET_TIMEOUT == got ) ? 408u : 1u;   /* 1: client gone, nothing to send */
         }
-        uint32_t from = ( len >= 3 ) ? len - 3 : 0;
+        uint32_t from = ( len >= 3u ) ? ( len - 3u ) : 0u;
         len += ( uint32_t )got;
-        for ( uint32_t i = from; i + 3 < len; i++ )
+        for ( uint32_t i = from; ( i + 3u ) < len; i++ )
         {
-            if ( buf[ i ] == '\r' && buf[ i + 1 ] == '\n' && buf[ i + 2 ] == '\r' && buf[ i + 3 ] == '\n' )
+            if ( ( buf[ i ] == '\r' ) && ( buf[ i + 1u ] == '\n' ) && ( buf[ i + 2u ] == '\r' ) && ( buf[ i + 3u ] == '\n' ) )
             {
-                header_end = i + 4;
+                header_end = i + 4u;
                 break;
             }
         }
@@ -274,7 +277,8 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
 
     /* Request line: METHOD SP target SP HTTP/1.x CRLF */
     char *line_end = memchr( buf, '\r', header_end );
-    char *sp1 = memchr( buf, ' ', ( size_t )( line_end - buf ) );
+    ptrdiff_t line_len = line_end - buf;
+    char *sp1 = memchr( buf, ' ', ( size_t )line_len );
     if ( !sp1 || sp1 == buf || ( sp1 - buf ) > METHOD_MAX )
     {
         return 400;
@@ -287,15 +291,16 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
         }
     }
     char *target = sp1 + 1;
-    char *sp2 = memchr( target, ' ', ( size_t )( line_end - target ) );
-    if ( !sp2 || target[ 0 ] != '/' || ( line_end - sp2 ) != 9 ||
-         0 != memcmp( sp2 + 1, "HTTP/1.", 7 ) || ( sp2[ 8 ] != '0' && sp2[ 8 ] != '1' ) )
+    ptrdiff_t target_len = line_end - target;
+    char *sp2 = memchr( target, ' ', ( size_t )target_len );
+    if ( ( NULL == sp2 ) || ( target[ 0 ] != '/' ) || ( ( line_end - sp2 ) != 9 ) ||
+         ( 0 != strncmp( &sp2[ 1 ], "HTTP/1.", 7u ) ) || ( ( sp2[ 8 ] != '0' ) && ( sp2[ 8 ] != '1' ) ) )
     {
         return 400;
     }
     for ( char *p = target; p < sp2; p++ )
     {
-        if ( ( unsigned char )*p <= ' ' || *p == 0x7F )
+        if ( ( ( uint8_t )*p <= ( uint8_t )' ' ) || ( ( uint8_t )*p == 0x7Fu ) )
         {
             return 400;
         }
@@ -303,17 +308,19 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
 
     /* Headers. */
     bool have_length = false, expect_continue = false;
-    uint32_t content_length = 0;
+    uint32_t content_length = 0u;
     char *line = line_end + 2;
-    while ( line < buf + header_end - 2 )
+    const char *headers_last = &buf[ header_end - 2u ];   /* the final empty line */
+    while ( line < headers_last )
     {
-        char *le = memchr( line, '\r', ( size_t )( buf + header_end - line ) );
-        if ( !le || le == line )
+        ptrdiff_t rest = &buf[ header_end ] - line;
+        char *le = memchr( line, '\r', ( size_t )rest );
+        if ( ( NULL == le ) || ( le == line ) )
         {
             break;
         }
-        const char *v;
-        if ( ( v = header_value( line, le, "content-length" ) ) )
+        const char *v = header_value( line, le, "content-length" );
+        if ( NULL != v )
         {
             if ( have_length || v >= le )
             {
@@ -325,17 +332,21 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
                 {
                     return 400;
                 }
-                content_length = content_length * 10 + ( uint32_t )( *v - '0' );
+                content_length = ( content_length * 10u ) + ( uint32_t )( *v - '0' );
             }
             have_length = true;
         }
-        else if ( header_value( line, le, "transfer-encoding" ) )
+        else if ( NULL != header_value( line, le, "transfer-encoding" ) )
         {
-            return 501;         /* chunked request bodies are not supported */
+            return 501u;        /* chunked request bodies are not supported */
         }
-        else if ( ( v = header_value( line, le, "expect" ) ) )
+        else
         {
-            expect_continue = ( ( le - v ) >= 12 ) && 0 == memcmp( v, "100-continue", 12 );
+            v = header_value( line, le, "expect" );
+            if ( NULL != v )
+            {
+                expect_continue = ( ( le - v ) >= 12 ) && ( 0 == strncmp( v, "100-continue", 12u ) );
+            }
         }
         line = le + 2;
     }
@@ -347,7 +358,7 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
     }
     if ( expect_continue && content_length && ( len - header_end ) < content_length )
     {
-        send_str( conn, "HTTP/1.1 100 Continue\r\n\r\n" );
+        ( void )send_str( conn, "HTTP/1.1 100 Continue\r\n\r\n" );
     }
     while ( len - header_end < content_length )
     {
@@ -355,7 +366,7 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
                                        remaining_ms( start, NET_HTTP_SERVER_TIMEOUT_MS ) );
         if ( got <= 0 )
         {
-            return ( NET_TIMEOUT == got ) ? 408 : 1;
+            return ( ( int32_t )NET_TIMEOUT == got ) ? 408u : 1u;
         }
         len += ( uint32_t )got;
     }
@@ -366,7 +377,7 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
     *sp2 = '\0';
     req.method = buf;
     char *q = strchr( target, '?' );
-    if ( q )
+    if ( NULL != q )
     {
         *q = '\0';
         req.query = q + 1;
@@ -379,7 +390,7 @@ static uint16_t handle( net_http_server_t *srv, net_http_server_conn_t *conn, ui
     buf[ header_end + content_length ] = '\0';
     req.body = buf + header_end;
     req.body_len = content_length;
-    net_tcp_peer( conn->sock, &req.peer, NULL );
+    ( void )net_tcp_peer( conn->sock, &req.peer, NULL );
 
     /* Route. */
     bool path_known = false;
@@ -410,80 +421,98 @@ bool net_http_server_poll( net_http_server_t *srv )
     conn.responded = false;
     conn.error = NET_OK;
     uint16_t status = handle( srv, &conn, net_now_ms() );
-    if ( status >= 100 && !conn.responded )
+    if ( ( status >= 100u ) && !conn.responded )
     {
         respond_text( &conn, status );
         /* Refused before the whole request was read: read and drop the rest for
          * a moment ("lingering close"), so the close is not a reset that could
          * make the client lose the response. */
         uint32_t start = net_now_ms();
-        while ( ( 408 != status ) && ( net_now_ms() - start < 200 ) )
+        while ( ( 408u != status ) && ( ( net_now_ms() - start ) < 200u ) )
         {
-            if ( net_tcp_receive( conn.sock, srv->buffer, srv->buffer_size, 50 ) <= 0 )
+            if ( net_tcp_receive( conn.sock, srv->buffer, srv->buffer_size, 50u ) <= 0 )
             {
                 break;      /* nothing more for 50 ms, or the client closed */
             }
         }
     }
-    net_close( conn.sock );
+    ( void )net_close( conn.sock );
     srv->requests++;
     return true;
 }
 
 /* -------------------------------------------------------------- Params --- */
 
-static int hex_value( char c )
+static int hex_value( char ch )
 {
-    if ( c >= '0' && c <= '9' ) return c - '0';
-    if ( c >= 'a' && c <= 'f' ) return c - 'a' + 10;
-    if ( c >= 'A' && c <= 'F' ) return c - 'A' + 10;
+    uint8_t c = ( uint8_t )ch;
+    if ( ( c >= ( uint8_t )'0' ) && ( c <= ( uint8_t )'9' ) )
+    {
+        return ( int )c - ( int )'0';
+    }
+    if ( ( c >= ( uint8_t )'a' ) && ( c <= ( uint8_t )'f' ) )
+    {
+        return ( int )c - ( int )'a' + 10;
+    }
+    if ( ( c >= ( uint8_t )'A' ) && ( c <= ( uint8_t )'F' ) )
+    {
+        return ( int )c - ( int )'A' + 10;
+    }
     return -1;
 }
 
 int32_t net_http_server_param( const char *query, const char *name, char *value, uint32_t size )
 {
-    if ( !query || !name || !name[ 0 ] || !value || !size )
+    if ( ( NULL == query ) || ( NULL == name ) || ( '\0' == name[ 0 ] ) || ( NULL == value ) || ( 0u == size ) )
     {
         return -1;
     }
     size_t name_len = strlen( name );
     const char *p = query;
-    while ( *p )
+    while ( '\0' != *p )
     {
         const char *end = strchr( p, '&' );
-        if ( !end )
+        if ( NULL == end )
         {
-            end = p + strlen( p );
+            end = &p[ strlen( p ) ];
         }
-        if ( ( size_t )( end - p ) > name_len && 0 == memcmp( p, name, name_len ) && p[ name_len ] == '=' )
+        ptrdiff_t item_len = end - p;
+        if ( ( ( size_t )item_len > name_len ) && ( 0 == strncmp( p, name, name_len ) ) && ( p[ name_len ] == '=' ) )
         {
-            uint32_t n = 0;
-            for ( const char *s = p + name_len + 1; s < end; s++ )
+            uint32_t n = 0u;
+            const char *s = &p[ name_len + 1u ];
+            while ( s < end )
             {
                 char c = *s;
                 if ( c == '+' )
                 {
                     c = ' ';
                 }
-                else if ( c == '%' && ( end - s ) > 2 && hex_value( s[ 1 ] ) >= 0 && hex_value( s[ 2 ] ) >= 0 )
+                else if ( ( c == '%' ) && ( ( end - s ) > 2 ) && ( hex_value( s[ 1 ] ) >= 0 ) && ( hex_value( s[ 2 ] ) >= 0 ) )
                 {
-                    c = ( char )( hex_value( s[ 1 ] ) * 16 + hex_value( s[ 2 ] ) );
-                    s += 2;
+                    int decoded = ( hex_value( s[ 1 ] ) * 16 ) + hex_value( s[ 2 ] );
+                    c = ( char )decoded;
+                    s = &s[ 2 ];
                     if ( c == '\0' )
                     {
                         return -1;      /* %00 would cut the string */
                     }
                 }
-                if ( n + 1 >= size )
+                else
+                {
+                    /* any other character is taken as it is */
+                }
+                if ( ( n + 1u ) >= size )
                 {
                     return -1;
                 }
                 value[ n++ ] = c;
+                s++;
             }
             value[ n ] = '\0';
             return ( int32_t )n;
         }
-        p = *end ? end + 1 : end;
+        p = ( '\0' != *end ) ? &end[ 1 ] : end;
     }
     /* "name" without "=value" or missing. */
     return -1;

@@ -61,8 +61,8 @@
  * @endcode
  */
 
-#ifndef _NET_DRIVER_KINETIS_H
-#define _NET_DRIVER_KINETIS_H
+#ifndef NET_DRIVER_KINETIS_H
+#define NET_DRIVER_KINETIS_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -123,5 +123,5 @@ const net_phy_t *net_driver_kinetis_phy( void );
 }
 #endif
 
-#endif // _NET_DRIVER_KINETIS_H
+#endif // NET_DRIVER_KINETIS_H
 // ------------------------------------------------------------------------- END

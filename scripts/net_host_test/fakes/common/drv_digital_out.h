@@ -7,7 +7,7 @@
 typedef int32_t err_t;
 typedef uint32_t pin_name_t;
 typedef struct { pin_name_t pin; } digital_out_t;
-#define HAL_PIN_NC ( ( pin_name_t )0xFFFFFFFF )
+#define HAL_PIN_NC ( ( pin_name_t )0xFFFFFFFFu )
 #define DIGITAL_OUT_SUCCESS 0
 
 err_t digital_out_init( digital_out_t *out, pin_name_t name );

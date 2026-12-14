@@ -13,7 +13,7 @@
 
 #include "tap_driver.h"
 
-static int32_t tap_send( void *ctx, const uint8_t *frame, uint16_t len )
+static int32_t tap_send( void *ctx, uint8_t *frame, uint16_t len )
 {
     tap_driver_t *tap = ( tap_driver_t * )ctx;
     tap->tx_frames++;
