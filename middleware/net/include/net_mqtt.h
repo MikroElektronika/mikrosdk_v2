@@ -69,8 +69,8 @@
  * @endcode
  */
 
-#ifndef _NET_MQTT_H
-#define _NET_MQTT_H
+#ifndef NET_MQTT_H
+#define NET_MQTT_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -175,5 +175,5 @@ void net_mqtt_disconnect( net_mqtt_t *mqtt );
 }
 #endif
 
-#endif // _NET_MQTT_H
+#endif // NET_MQTT_H
 // ------------------------------------------------------------------------- END

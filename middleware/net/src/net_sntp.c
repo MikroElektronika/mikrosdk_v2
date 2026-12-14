@@ -47,7 +47,7 @@
 #include "net_sntp.h"
 
 #define PACKET_SIZE         48u
-#define NTP_UNIX_OFFSET     2208988800ul    /* seconds from 1900-01-01 to 1970-01-01 */
+#define NTP_UNIX_OFFSET     2208988800UL    /* seconds from 1900-01-01 to 1970-01-01 */
 #define LI_ALARM            3u              /* leap indicator: server not synchronised */
 #define MODE_CLIENT         3u
 #define MODE_SERVER         4u
@@ -111,17 +111,17 @@ net_err_t net_sntp_sync( const char *server, uint32_t timeout_ms )
      * the server must echo in the originate field (RFC 4330, section 5). */
     uint8_t packet[ PACKET_SIZE ];
     uint8_t nonce[ 8 ];
-    memset( packet, 0, sizeof( packet ) );
+    ( void )memset( packet, 0, sizeof( packet ) );
     packet[ 0 ] = ( uint8_t )( ( VERSION << 3 ) | MODE_CLIENT );
     put_be32( nonce, net_random() );
     put_be32( nonce + 4, net_random() );
-    memcpy( packet + 40, nonce, 8 );
+    ( void )memcpy( packet + 40, nonce, 8 );
 
     uint32_t sent_at = net_now_ms();
     err = net_udp_send_to( sock, &ip, NET_SNTP_PORT, packet, sizeof( packet ) );
     if ( NET_OK != err )
     {
-        net_close( sock );
+        ( void )net_close( sock );
         return err;
     }
 
@@ -135,7 +135,7 @@ net_err_t net_sntp_sync( const char *server, uint32_t timeout_ms )
         }
         net_ip4_t from;
         uint16_t port = 0;
-        uint8_t reply[ PACKET_SIZE + 4 ];
+        uint8_t reply[ PACKET_SIZE + 4u ];
         int32_t n = net_udp_receive_from( sock, reply, sizeof( reply ), &from, &port, timeout_ms - used );
         uint32_t received_at = net_now_ms();
         if ( n < 0 )
@@ -143,20 +143,21 @@ net_err_t net_sntp_sync( const char *server, uint32_t timeout_ms )
             break;
         }
         /* Ignore anything that is not the answer to this request. */
-        if ( n < ( int32_t )PACKET_SIZE || 0 != memcmp( &from, &ip, sizeof( ip ) ) || NET_SNTP_PORT != port ||
+        if ( n < ( int32_t )PACKET_SIZE || from.addr[ 0 ] != ip.addr[ 0 ] || from.addr[ 1 ] != ip.addr[ 1 ] ||
+             from.addr[ 2 ] != ip.addr[ 2 ] || from.addr[ 3 ] != ip.addr[ 3 ] || ( uint16_t )NET_SNTP_PORT != port ||
              ( reply[ 0 ] & 0x7u ) != MODE_SERVER || 0 != memcmp( reply + 24, nonce, 8 ) )
         {
             continue;
         }
         uint8_t version = ( uint8_t )( ( reply[ 0 ] >> 3 ) & 0x7u );
         uint8_t stratum = reply[ 1 ];
-        if ( 0 == stratum )
+        if ( 0u == stratum )
         {
             err = NET_REFUSED;          /* kiss-of-death: the server asks us to go away */
             break;
         }
         if ( ( reply[ 0 ] >> 6 ) == LI_ALARM || stratum > 15u || version < 3u || version > 4u ||
-             0 == get_be32( reply + 40 ) )
+             0u == get_be32( reply + 40 ) )
         {
             continue;                   /* unsynchronised or malformed server answer */
         }
@@ -166,15 +167,15 @@ net_err_t net_sntp_sync( const char *server, uint32_t timeout_ms )
         uint64_t t2 = ntp_to_unix_ms( reply + 32 );
         uint64_t t3 = ntp_to_unix_ms( reply + 40 );
         uint32_t round_trip = received_at - sent_at;
-        uint64_t server_time = ( t3 >= t2 ) ? ( t3 - t2 ) : 0;
-        uint32_t delay = ( round_trip > server_time ) ? ( uint32_t )( round_trip - server_time ) : 0;
-        clock.unix_ms = t3 + delay / 2u;
+        uint64_t server_time = ( t3 >= t2 ) ? ( t3 - t2 ) : 0u;
+        uint32_t delay = ( round_trip > server_time ) ? ( uint32_t )( round_trip - server_time ) : 0u;
+        clock.unix_ms = t3 + ( uint64_t )delay / 2u;
         clock.local_ms = received_at;
         clock.synced = true;
         err = NET_OK;
         break;
     }
-    net_close( sock );
+    ( void )net_close( sock );
     return err;
 }
 
@@ -190,11 +191,11 @@ net_err_t net_sntp_now( uint32_t *unix_seconds, uint16_t *milliseconds )
         return NET_NOT_READY;
     }
     uint64_t now = clock.unix_ms + ( uint32_t )( net_now_ms() - clock.local_ms );
-    if ( unix_seconds )
+    if ( NULL != unix_seconds )
     {
         *unix_seconds = ( uint32_t )( now / 1000u );
     }
-    if ( milliseconds )
+    if ( NULL != milliseconds )
     {
         *milliseconds = ( uint16_t )( now % 1000u );
     }

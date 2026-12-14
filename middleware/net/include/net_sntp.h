@@ -56,8 +56,8 @@
  * @endcode
  */
 
-#ifndef _NET_SNTP_H
-#define _NET_SNTP_H
+#ifndef NET_SNTP_H
+#define NET_SNTP_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -90,5 +90,5 @@ net_err_t net_sntp_now( uint32_t *unix_seconds, uint16_t *milliseconds );
 }
 #endif
 
-#endif // _NET_SNTP_H
+#endif // NET_SNTP_H
 // ------------------------------------------------------------------------- END

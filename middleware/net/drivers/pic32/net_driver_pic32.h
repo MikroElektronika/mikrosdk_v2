@@ -61,8 +61,8 @@
  * @endcode
  */
 
-#ifndef _NET_DRIVER_PIC32_H
-#define _NET_DRIVER_PIC32_H
+#ifndef NET_DRIVER_PIC32_H
+#define NET_DRIVER_PIC32_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -102,5 +102,5 @@ const net_phy_t *net_driver_pic32_phy( void );
 }
 #endif
 
-#endif // _NET_DRIVER_PIC32_H
+#endif // NET_DRIVER_PIC32_H
 // ------------------------------------------------------------------------- END

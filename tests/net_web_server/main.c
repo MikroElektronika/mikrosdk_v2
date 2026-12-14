@@ -98,29 +98,28 @@ static char addr_text[ 16 ];
 
 // ------------------------------------------------------------------- Helpers
 
-static char *u32_to_text( uint32_t v, char *buf )
+static void u32_to_text( uint32_t v, char *buf )
 {
     char tmp[ 11 ];
-    uint8_t n = 0;
+    uint8_t n = 0u;
     char *out = buf;
     do
     {
-        tmp[ n++ ] = ( char )( '0' + v % 10 );
-        v /= 10;
-    } while ( v );
-    while ( n )
+        tmp[ n++ ] = "0123456789"[ v % 10u ];
+        v /= 10u;
+    } while ( 0u != v );
+    while ( 0u != n )
     {
         *out++ = tmp[ --n ];
     }
     *out = '\0';
-    return buf;
 }
 
 // Append src to dst (size bytes), always terminated.
 static void append( char *dst, uint32_t size, const char *src )
 {
     uint32_t len = ( uint32_t )strlen( dst );
-    while ( *src && ( len + 1 < size ) )
+    while ( ( '\0' != *src ) && ( ( len + 1u ) < size ) )
     {
         dst[ len++ ] = *src++;
     }
@@ -135,7 +134,7 @@ static void update_address( void )
     net_ip4_t ip;
     if ( NET_OK == net_get_address( &ip, NULL, NULL ) )
     {
-        net_ip4_to_string( &ip, addr_text );
+        ( void )net_ip4_to_string( &ip, addr_text );
     }
 }
 
@@ -151,11 +150,13 @@ static void on_index( const net_http_server_request_t *req, net_http_server_conn
                                   "</p><ul><li>Address: " );
     append( body, sizeof( body ), addr_text );
     append( body, sizeof( body ), "</li><li>Uptime: " );
-    append( body, sizeof( body ), u32_to_text( net_now_ms() / 1000u, num ) );
+    u32_to_text( net_now_ms() / 1000u, num );
+    append( body, sizeof( body ), num );
     append( body, sizeof( body ), " s</li><li>Requests: " );
-    append( body, sizeof( body ), u32_to_text( server.requests + 1, num ) );
+    u32_to_text( server.requests + 1u, num );
+    append( body, sizeof( body ), num );
     append( body, sizeof( body ), "</li></ul></body></html>" );
-    net_http_server_respond( conn, 200, "text/html", body, ( uint32_t )strlen( body ) );
+    ( void )net_http_server_respond( conn, 200u, "text/html", body, ( uint32_t )strlen( body ) );
     log_printf( &logger, "GET / -> 200\r\n" );
 }
 
@@ -169,11 +170,13 @@ static void on_status( const net_http_server_request_t *req, net_http_server_con
     append( body, sizeof( body ), "{\"interface\":\"" INTERFACE_NAME "\",\"address\":\"" );
     append( body, sizeof( body ), addr_text );
     append( body, sizeof( body ), "\",\"uptime_s\":" );
-    append( body, sizeof( body ), u32_to_text( net_now_ms() / 1000u, num ) );
+    u32_to_text( net_now_ms() / 1000u, num );
+    append( body, sizeof( body ), num );
     append( body, sizeof( body ), ",\"requests\":" );
-    append( body, sizeof( body ), u32_to_text( server.requests + 1, num ) );
+    u32_to_text( server.requests + 1u, num );
+    append( body, sizeof( body ), num );
     append( body, sizeof( body ), "}" );
-    net_http_server_respond( conn, 200, "application/json", body, ( uint32_t )strlen( body ) );
+    ( void )net_http_server_respond( conn, 200u, "application/json", body, ( uint32_t )strlen( body ) );
     log_printf( &logger, "GET /api/status -> 200\r\n" );
 }
 
@@ -193,7 +196,7 @@ int main( void )
 
     log_cfg_t log_cfg;
     LOG_MAP_USB_UART( log_cfg );
-    log_init( &logger, &log_cfg );
+    ( void )log_init( &logger, &log_cfg );
     log_printf( &logger, "\r\n=== mikroSDK network layer: web server over %s ===\r\n", INTERFACE_NAME );
 
     net_test_interface_init( &driver, local_mac, &logger );
@@ -202,7 +205,7 @@ int main( void )
     net_config_default( &cfg );      // time source: systime_ms (core cycle counter)
     cfg.driver = &driver;
     cfg.hostname = "mikrosdk";
-    memcpy( cfg.mac, local_mac, 6 );
+    ( void )memcpy( cfg.mac, local_mac, 6u );
     #if !USE_DHCP
     cfg.use_dhcp = false;
     cfg.ip = STATIC_IP;
@@ -213,17 +216,19 @@ int main( void )
     if ( NET_OK != net_init( &cfg ) )
     {
         log_printf( &logger, "net_init FAILED (driver, PHY or its reference clock)\r\n" );
-        for ( ; ; );
+        for ( ; ; )
+        {
+        }
     }
 
     log_printf( &logger, "Waiting for link and address" );
-    while ( NET_OK != net_wait_ready( 1000 ) )
+    while ( NET_OK != net_wait_ready( 1000u ) )
     {
         log_printf( &logger, net_link_up() ? "." : " (no link)" );
     }
     net_ip4_t ip;
-    net_get_address( &ip, NULL, NULL );
-    net_ip4_to_string( &ip, addr_text );
+    ( void )net_get_address( &ip, NULL, NULL );
+    ( void )net_ip4_to_string( &ip, addr_text );
     log_printf( &logger, "\r\nReady: open http://%s/\r\n", addr_text );
 
     static char request_buffer[ 1024 ];
@@ -231,7 +236,9 @@ int main( void )
                                           request_buffer, sizeof( request_buffer ) ) )
     {
         log_printf( &logger, "Cannot listen on port 80\r\n" );
-        for ( ; ; );
+        for ( ; ; )
+        {
+        }
     }
 
     // mDNS: http://mikrosdk.local/ and "mikroSDK web server" in service browsers
@@ -252,11 +259,11 @@ int main( void )
             if ( NET_REFUSED == mdns )
             {
                 log_printf( &logger, "mDNS: %s.local is used by another device, renaming\r\n", cfg.hostname );
-                net_mdns_rename( "mikrosdk-2" );
+                ( void )net_mdns_rename( "mikrosdk-2" );
             }
         }
         net_poll();
-        net_http_server_poll( &server );
+        ( void )net_http_server_poll( &server );
 
         if ( net_link_up() != link )
         {

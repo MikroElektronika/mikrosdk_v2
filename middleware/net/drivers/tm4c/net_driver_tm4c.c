@@ -71,7 +71,7 @@
 #define NET_TM4C_GPIOK_BASE     0x40061000UL
 #endif
 
-#define REG( base, offset )     ( *( volatile uint32_t * )( ( uintptr_t )( base ) + ( offset ) ) )
+#define REG( base, offset )     ( *( volatile uint32_t * )( ( uintptr_t )( base ) + ( uintptr_t )( offset ) ) )
 
 /* EMAC */
 #define EMAC_CFG                REG( NET_TM4C_EMAC_BASE, 0x000 )
@@ -99,9 +99,9 @@
 #define FRAMEFLTR_PM            ( 1UL << 4 )    /* pass all multicast (mDNS, IPv6) */
 #define MIIADDR_MIIB            ( 1UL << 0 )
 #define MIIADDR_MIIW            ( 1UL << 1 )
-#define MIIADDR_CR_POS          2
-#define MIIADDR_MII_POS         6
-#define MIIADDR_PLA_POS         11
+#define MIIADDR_CR_POS          2U
+#define MIIADDR_MII_POS         6U
+#define MIIADDR_PLA_POS         11U
 #define DMABUSMOD_SWR           ( 1UL << 0 )
 #define DMABUSMOD_PBL_32        ( 32UL << 8 )
 #define DMABUSMOD_FB            ( 1UL << 16 )
@@ -171,7 +171,7 @@ static uint8_t tx_buf[ NET_TM4C_TX_BUFFERS ][ BUF_SIZE ] __attribute__(( aligned
 
 /* Bounded waits on hardware flags. NET_TM4C_POLL_HOOK() runs in every wait:
  * empty here, the host unit test uses it to play the hardware. */
-#define WAIT_LOOPS              200000ul
+#define WAIT_LOOPS              200000UL
 #ifndef NET_TM4C_POLL_HOOK
 #define NET_TM4C_POLL_HOOK()    ( ( void )0 )
 #endif
@@ -190,7 +190,7 @@ static struct
 
 /* ------------------------------------------------------------- Helpers --- */
 
-static int32_t wait_set( volatile uint32_t *reg, uint32_t mask )
+static int32_t wait_set( const volatile uint32_t *reg, uint32_t mask )
 {
     for ( uint32_t i = 0; i < WAIT_LOOPS; i++ )
     {
@@ -203,7 +203,7 @@ static int32_t wait_set( volatile uint32_t *reg, uint32_t mask )
     return -1;
 }
 
-static int32_t wait_clear( volatile uint32_t *reg, uint32_t mask )
+static int32_t wait_clear( const volatile uint32_t *reg, uint32_t mask )
 {
     for ( uint32_t i = 0; i < WAIT_LOOPS; i++ )
     {
@@ -238,14 +238,14 @@ static uint32_t mdc_range( uint32_t sysclk_khz )
 
 static uint32_t mdio_command( uint8_t addr, uint8_t reg )
 {
-    return ( ( uint32_t )( addr & 0x1F ) << MIIADDR_PLA_POS ) | ( ( uint32_t )( reg & 0x1F ) << MIIADDR_MII_POS ) |
+    return ( ( ( uint32_t )addr & 0x1FU ) << MIIADDR_PLA_POS ) | ( ( ( uint32_t )reg & 0x1FU ) << MIIADDR_MII_POS ) |
            ( eth.mdc_range << MIIADDR_CR_POS ) | MIIADDR_MIIB;
 }
 
 static int32_t mdio_read( void *ctx, uint8_t addr, uint8_t reg, uint16_t *value )
 {
     ( void )ctx;
-    if ( wait_clear( &EMAC_MIIADDR, MIIADDR_MIIB ) )
+    if ( 0 != wait_clear( &EMAC_MIIADDR, MIIADDR_MIIB ) )
     {
         return -1;
     }
@@ -258,7 +258,7 @@ static int32_t mdio_read( void *ctx, uint8_t addr, uint8_t reg, uint16_t *value 
 static int32_t mdio_write( void *ctx, uint8_t addr, uint8_t reg, uint16_t value )
 {
     ( void )ctx;
-    if ( wait_clear( &EMAC_MIIADDR, MIIADDR_MIIB ) )
+    if ( 0 != wait_clear( &EMAC_MIIADDR, MIIADDR_MIIB ) )
     {
         return -1;
     }
@@ -272,33 +272,33 @@ static int32_t mdio_write( void *ctx, uint8_t addr, uint8_t reg, uint16_t value 
 static void leds_init( void )
 {
     SYSCTL_RCGCGPIO |= SYSCTL_GPIOK;
-    wait_set( &SYSCTL_PRGPIO, SYSCTL_GPIOK );
+    ( void )wait_set( &SYSCTL_PRGPIO, SYSCTL_GPIOK );
     /* PCTL of PK4/PK5/PK6 to the Ethernet LEDs; PK5 and PK6 switched to it
      * (as TivaWare's GPIOPinConfigure / GPIOPinTypeEthernetLED in hw_eth). */
     GPIOK_PCTL = ( GPIOK_PCTL & ~( 0xFFFUL << 16 ) ) |
-                 ( PCTL_EN0LED << 16 ) | ( PCTL_EN0LED << 20 ) | ( PCTL_EN0LED << 24 );
+                 ( ( uint32_t )PCTL_EN0LED << 16 ) | ( ( uint32_t )PCTL_EN0LED << 20 ) | ( ( uint32_t )PCTL_EN0LED << 24 );
     GPIOK_AFSEL |= ( 1UL << 5 ) | ( 1UL << 6 );
     GPIOK_DEN |= ( 1UL << 5 ) | ( 1UL << 6 );
 }
 
 static void descriptors_init( void )
 {
-    for ( uint8_t i = 0; i < NET_TM4C_RX_BUFFERS; i++ )
+    for ( uint8_t i = 0U; i < ( uint32_t )NET_TM4C_RX_BUFFERS; i++ )
     {
         rx_dcpt[ i ].des1 = RDES1_RCH | BUF_SIZE;
         rx_dcpt[ i ].des2 = ADDR( rx_buf[ i ] );
-        rx_dcpt[ i ].des3 = ADDR( &rx_dcpt[ ( i + 1 ) % NET_TM4C_RX_BUFFERS ] );
+        rx_dcpt[ i ].des3 = ADDR( &rx_dcpt[ ( ( uint32_t )i + 1U ) % ( uint32_t )NET_TM4C_RX_BUFFERS ] );
         rx_dcpt[ i ].des0 = DES0_OWN;
     }
-    for ( uint8_t i = 0; i < NET_TM4C_TX_BUFFERS; i++ )
+    for ( uint8_t i = 0U; i < ( uint32_t )NET_TM4C_TX_BUFFERS; i++ )
     {
         tx_dcpt[ i ].des0 = TDES0_TCH;
-        tx_dcpt[ i ].des1 = 0;
+        tx_dcpt[ i ].des1 = 0U;
         tx_dcpt[ i ].des2 = ADDR( tx_buf[ i ] );
-        tx_dcpt[ i ].des3 = ADDR( &tx_dcpt[ ( i + 1 ) % NET_TM4C_TX_BUFFERS ] );
+        tx_dcpt[ i ].des3 = ADDR( &tx_dcpt[ ( ( uint32_t )i + 1U ) % ( uint32_t )NET_TM4C_TX_BUFFERS ] );
     }
-    eth.rx_next = 0;
-    eth.tx_next = 0;
+    eth.rx_next = 0U;
+    eth.tx_next = 0U;
 }
 
 static void mac_set_mode( const net_phy_mode_t *mode )
@@ -306,11 +306,11 @@ static void mac_set_mode( const net_phy_mode_t *mode )
     uint32_t cfg = EMAC_CFG & ~( CFG_FES | CFG_DUPM );
     if ( mode->speed_100 )
     {
-        cfg |= CFG_FES;
+        cfg |= ( uint32_t )CFG_FES;
     }
     if ( mode->full_duplex )
     {
-        cfg |= CFG_DUPM;
+        cfg |= ( uint32_t )CFG_DUPM;
     }
     EMAC_CFG = cfg;
 }
@@ -329,7 +329,7 @@ static int32_t tm4c_init( void *ctx, const uint8_t *mac )
     SYSCTL_RCGCEPHY |= SYSCTL_EMAC0;
     SYSCTL_PCEMAC |= SYSCTL_EMAC0;
     SYSCTL_PCEPHY |= SYSCTL_EMAC0;
-    if ( wait_set( &SYSCTL_PREMAC, SYSCTL_EMAC0 ) || wait_set( &SYSCTL_PREPHY, SYSCTL_EMAC0 ) )
+    if ( ( 0 != wait_set( &SYSCTL_PREMAC, SYSCTL_EMAC0 ) ) || ( 0 != wait_set( &SYSCTL_PREPHY, SYSCTL_EMAC0 ) ) )
     {
         return -2;
     }
@@ -339,20 +339,20 @@ static int32_t tm4c_init( void *ctx, const uint8_t *mac )
     EMAC_PC = PC_MDIXEN | PC_ANEN | PC_ANMODE_ALL;      /* PHYEXT = 0: integrated PHY */
     SYSCTL_SREMAC |= SYSCTL_EMAC0;
     SYSCTL_SREPHY |= SYSCTL_EMAC0;
-    for ( volatile uint8_t hold = 0; hold < 16; hold++ )
+    for ( volatile uint8_t hold = 0U; hold < 16U; hold++ )
     {
         NET_TM4C_POLL_HOOK();       /* keep the reset asserted a moment, as TivaWare does */
     }
     SYSCTL_SREMAC &= ~SYSCTL_EMAC0;
     SYSCTL_SREPHY &= ~SYSCTL_EMAC0;
-    if ( wait_set( &SYSCTL_PREMAC, SYSCTL_EMAC0 ) || wait_set( &SYSCTL_PREPHY, SYSCTL_EMAC0 ) )
+    if ( ( 0 != wait_set( &SYSCTL_PREMAC, SYSCTL_EMAC0 ) ) || ( 0 != wait_set( &SYSCTL_PREPHY, SYSCTL_EMAC0 ) ) )
     {
         return -2;
     }
 
     /* 3. DMA software reset. */
     EMAC_DMABUSMOD |= DMABUSMOD_SWR;
-    if ( wait_clear( &EMAC_DMABUSMOD, DMABUSMOD_SWR ) )
+    if ( 0 != wait_clear( &EMAC_DMABUSMOD, DMABUSMOD_SWR ) )
     {
         return -2;
     }
@@ -363,7 +363,7 @@ static int32_t tm4c_init( void *ctx, const uint8_t *mac )
     eth.phy.addr = eth.cfg.phy_addr;
     eth.phy.read = mdio_read;
     eth.phy.write = mdio_write;
-    if ( net_phy_init( &eth.phy ) )
+    if ( 0 != net_phy_init( &eth.phy ) )
     {
         return -1;
     }
@@ -371,7 +371,7 @@ static int32_t tm4c_init( void *ctx, const uint8_t *mac )
     /* 5. MAC: MII port, 100 Mbit/s full duplex until the PHY reports the mode. */
     EMAC_CFG = CFG_PS | CFG_FES | CFG_DUPM;
     EMAC_FRAMEFLTR = FRAMEFLTR_PM;
-    EMAC_FLOWCTL = 0;
+    EMAC_FLOWCTL = 0U;
     EMAC_ADDR0H = ( uint32_t )mac[ 4 ] | ( ( uint32_t )mac[ 5 ] << 8 );
     EMAC_ADDR0L = ( uint32_t )mac[ 0 ] | ( ( uint32_t )mac[ 1 ] << 8 ) | ( ( uint32_t )mac[ 2 ] << 16 ) |
                   ( ( uint32_t )mac[ 3 ] << 24 );
@@ -381,13 +381,13 @@ static int32_t tm4c_init( void *ctx, const uint8_t *mac )
     EMAC_TXDLADDR = ADDR( &tx_dcpt[ 0 ] );
     EMAC_RXDLADDR = ADDR( &rx_dcpt[ 0 ] );
     EMAC_DMABUSMOD = DMABUSMOD_AAL | DMABUSMOD_USP | DMABUSMOD_RPBL_32 | DMABUSMOD_FB | DMABUSMOD_PBL_32;
-    EMAC_DMAIM = 0;
+    EMAC_DMAIM = 0U;
     EMAC_DMAOPMODE = DMAOPMODE_RSF | DMAOPMODE_TSF;
 
     /* 7. Start: transmitter, flush its FIFO, DMA transmit, receiver, DMA receive. */
     EMAC_CFG |= CFG_TE;
     EMAC_DMAOPMODE |= DMAOPMODE_FTF;
-    wait_clear( &EMAC_DMAOPMODE, DMAOPMODE_FTF );
+    ( void )wait_clear( &EMAC_DMAOPMODE, DMAOPMODE_FTF );
     EMAC_DMAOPMODE |= DMAOPMODE_ST;
     EMAC_CFG |= CFG_RE;
     EMAC_DMAOPMODE |= DMAOPMODE_SR;
@@ -395,27 +395,28 @@ static int32_t tm4c_init( void *ctx, const uint8_t *mac )
     return 0;
 }
 
-static int32_t tm4c_send( void *ctx, const uint8_t *frame, uint16_t len )
+/* cppcheck-suppress constParameterCallback ; signature fixed by net_driver_t */
+static int32_t tm4c_send( void *ctx, uint8_t *frame, uint16_t len )
 {
     ( void )ctx;
-    if ( ( len == 0 ) || ( len > BUF_SIZE ) )
+    if ( ( len == 0U ) || ( len > BUF_SIZE ) )
     {
         return -1;
     }
     dcpt_t *d = &tx_dcpt[ eth.tx_next ];
-    if ( wait_clear( &d->des0, DES0_OWN ) )
+    if ( 0 != wait_clear( &d->des0, DES0_OWN ) )
     {
         return -1;      /* the DMA still owns the descriptor: transmitter stuck */
     }
-    memcpy( tx_buf[ eth.tx_next ], frame, len );
+    ( void )memcpy( tx_buf[ eth.tx_next ], frame, len );
     d->des1 = len;
     d->des0 = DES0_OWN | TDES0_FS | TDES0_LS | TDES0_TCH;
-    if ( EMAC_DMARIS & DMARIS_TU )
+    if ( 0U != ( EMAC_DMARIS & DMARIS_TU ) )
     {
         EMAC_DMARIS = DMARIS_TU;
     }
-    EMAC_TXPOLLD = 0;
-    eth.tx_next = ( uint8_t )( ( eth.tx_next + 1 ) % NET_TM4C_TX_BUFFERS );
+    EMAC_TXPOLLD = 0U;
+    eth.tx_next = ( uint8_t )( ( ( uint32_t )eth.tx_next + 1U ) % ( uint32_t )NET_TM4C_TX_BUFFERS );
     return 0;
 }
 
@@ -424,15 +425,15 @@ static int32_t tm4c_receive( void *ctx, uint8_t *buf, uint16_t size )
     ( void )ctx;
     int32_t result = 0;
 
-    for ( uint8_t pass = 0; ( pass < NET_TM4C_RX_BUFFERS ) && ( result <= 0 ); pass++ )
+    for ( uint8_t pass = 0U; ( pass < ( uint32_t )NET_TM4C_RX_BUFFERS ) && ( result <= 0 ); pass++ )
     {
         dcpt_t *d = &rx_dcpt[ eth.rx_next ];
         uint32_t des0 = d->des0;
-        if ( des0 & DES0_OWN )
+        if ( 0U != ( des0 & DES0_OWN ) )
         {
             break;
         }
-        uint32_t len = RDES0_FL( des0 );
+        uint32_t len = ( uint32_t )RDES0_FL( des0 );
         bool whole = ( des0 & RDES0_FS ) && ( des0 & RDES0_LS ) && !( des0 & RDES0_ES );
         if ( whole && ( len >= 14u + CRC_SIZE ) )
         {
@@ -441,17 +442,17 @@ static int32_t tm4c_receive( void *ctx, uint8_t *buf, uint16_t size )
             {
                 len = size;
             }
-            memcpy( buf, rx_buf[ eth.rx_next ], len );
+            ( void )memcpy( buf, rx_buf[ eth.rx_next ], len );
             result = ( int32_t )len;
         }
         d->des0 = DES0_OWN;
-        eth.rx_next = ( uint8_t )( ( eth.rx_next + 1 ) % NET_TM4C_RX_BUFFERS );
+        eth.rx_next = ( uint8_t )( ( ( uint32_t )eth.rx_next + 1U ) % ( uint32_t )NET_TM4C_RX_BUFFERS );
     }
 
-    if ( EMAC_DMARIS & DMARIS_RU )
+    if ( 0U != ( EMAC_DMARIS & DMARIS_RU ) )
     {
         EMAC_DMARIS = DMARIS_RU;
-        EMAC_RXPOLLD = 0;
+        EMAC_RXPOLLD = 0U;
     }
     return result;
 }

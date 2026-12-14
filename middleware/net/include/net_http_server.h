@@ -60,8 +60,8 @@
  * @endcode
  */
 
-#ifndef _NET_HTTP_SERVER_H
-#define _NET_HTTP_SERVER_H
+#ifndef NET_HTTP_SERVER_H
+#define NET_HTTP_SERVER_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -164,5 +164,5 @@ int32_t net_http_server_param( const char *query, const char *name, char *value,
 }
 #endif
 
-#endif // _NET_HTTP_SERVER_H
+#endif // NET_HTTP_SERVER_H
 // ------------------------------------------------------------------------- END

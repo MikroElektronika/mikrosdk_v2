@@ -57,19 +57,19 @@ net_ip4_t net_ip4( uint8_t a, uint8_t b, uint8_t c, uint8_t d )
 char *net_ip4_to_string( const net_ip4_t *ip, char *buf )
 {
     char *out = buf;
-    for ( uint8_t i = 0; i < 4; i++ )
+    for ( uint8_t i = 0U; i < 4U; i++ )
     {
         uint8_t v = ip->addr[ i ];
-        if ( v >= 100 )
+        if ( v >= 100U )
         {
-            *out++ = ( char )( '0' + v / 100 );
+            *out++ = ( char )( '0' + v / 100U );
         }
-        if ( v >= 10 )
+        if ( v >= 10U )
         {
-            *out++ = ( char )( '0' + ( v / 10 ) % 10 );
+            *out++ = ( char )( '0' + ( v / 10U ) % 10U );
         }
-        *out++ = ( char )( '0' + v % 10 );
-        if ( i < 3 )
+        *out++ = ( char )( '0' + v % 10U );
+        if ( i < 3U )
         {
             *out++ = '.';
         }
@@ -85,25 +85,25 @@ net_err_t net_ip4_from_string( const char *str, net_ip4_t *ip )
         return NET_INVALID;
     }
     net_ip4_t result;
-    for ( uint8_t i = 0; i < 4; i++ )
+    for ( uint8_t i = 0U; i < 4U; i++ )
     {
         uint16_t value = 0;
         uint8_t digits = 0;
         while ( ( *str >= '0' ) && ( *str <= '9' ) )
         {
-            value = ( uint16_t )( value * 10 + ( uint16_t )( *str - '0' ) );
-            if ( ( ++digits > 3 ) || ( value > 255 ) )
+            value = ( uint16_t )( value * 10U + ( uint16_t )( *str - '0' ) );
+            if ( ( ++digits > 3U ) || ( value > 255U ) )
             {
                 return NET_INVALID;
             }
             str++;
         }
-        if ( 0 == digits )
+        if ( 0U == digits )
         {
             return NET_INVALID;
         }
         result.addr[ i ] = ( uint8_t )value;
-        if ( i < 3 )
+        if ( i < 3U )
         {
             if ( '.' != *str )
             {

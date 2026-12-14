@@ -62,8 +62,8 @@
  * @endcode
  */
 
-#ifndef _NET_MDNS_H
-#define _NET_MDNS_H
+#ifndef NET_MDNS_H
+#define NET_MDNS_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -122,5 +122,5 @@ net_err_t net_mdns_status( void );
 }
 #endif
 
-#endif // _NET_MDNS_H
+#endif // NET_MDNS_H
 // ------------------------------------------------------------------------- END

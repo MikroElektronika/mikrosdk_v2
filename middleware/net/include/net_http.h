@@ -46,8 +46,8 @@
  * only on net_api.h, so it works with any stack behind it.
  */
 
-#ifndef _NET_HTTP_H
-#define _NET_HTTP_H
+#ifndef NET_HTTP_H
+#define NET_HTTP_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -97,5 +97,5 @@ net_err_t net_http_request( const net_http_request_t *req, net_http_response_t *
 }
 #endif
 
-#endif // _NET_HTTP_H
+#endif // NET_HTTP_H
 // ------------------------------------------------------------------------- END

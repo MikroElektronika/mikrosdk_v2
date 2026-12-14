@@ -52,8 +52,8 @@
  * MACRAW socket of its eth_transport driver).
  */
 
-#ifndef _NET_DRIVER_ETH_TRANSPORT_H
-#define _NET_DRIVER_ETH_TRANSPORT_H
+#ifndef NET_DRIVER_ETH_TRANSPORT_H
+#define NET_DRIVER_ETH_TRANSPORT_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -74,5 +74,5 @@ void net_driver_eth_transport( net_driver_t *drv, eth_transport_t *eth );
 }
 #endif
 
-#endif // _NET_DRIVER_ETH_TRANSPORT_H
+#endif // NET_DRIVER_ETH_TRANSPORT_H
 // ------------------------------------------------------------------------- END

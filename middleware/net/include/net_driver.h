@@ -50,8 +50,8 @@
  * interrupts, so a driver needs no locking towards the network layer.
  */
 
-#ifndef _NET_DRIVER_H
-#define _NET_DRIVER_H
+#ifndef NET_DRIVER_H
+#define NET_DRIVER_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -82,9 +82,12 @@ typedef struct net_driver
     /*!
      * @brief Send one complete frame of @p len bytes (14 to NET_DRIVER_FRAME_MAX).
      * The controller pads frames shorter than 60 bytes and appends the FCS.
+     * @p frame is not const so that drivers can hand it to transports whose
+     * send functions take a non-const buffer (eth_transport_send()); drivers
+     * must not change it.
      * @return 0 when the frame was handed to the controller, negative on error.
      */
-    int32_t ( *send )( void *ctx, const uint8_t *frame, uint16_t len );
+    int32_t ( *send )( void *ctx, uint8_t *frame, uint16_t len );
 
     /*!
      * @brief Copy the next received frame into @p buf (@p size bytes available).
@@ -104,5 +107,5 @@ typedef struct net_driver
 }
 #endif
 
-#endif // _NET_DRIVER_H
+#endif // NET_DRIVER_H
 // ------------------------------------------------------------------------- END

@@ -80,7 +80,7 @@
 #define FTP_USER        "demo"
 #define FTP_PASSWORD    "password"
 #define FTP_FILE        "readme.txt"
-#define TIMEOUT_MS      10000
+#define TIMEOUT_MS      10000u
 
 // ------------------------------------------------------------------ Includes
 
@@ -133,17 +133,17 @@ static void check( const char *name, bool ok, const char *why, int32_t detail )
 static net_err_t http( const char *method, const char *path, const char *data, net_http_response_t *resp )
 {
     net_http_request_t req;
-    memset( &req, 0, sizeof( req ) );
+    ( void )memset( &req, 0, sizeof( req ) );
     req.method = method;
     req.host = HTTP_HOST;
     req.path = path;
-    if ( data )
+    if ( NULL != data )
     {
         req.content_type = "text/plain";
         req.body = data;
         req.body_len = ( uint32_t )strlen( data );
     }
-    memset( resp, 0, sizeof( *resp ) );
+    ( void )memset( resp, 0, sizeof( *resp ) );
     resp->body = body;
     resp->body_size = sizeof( body );
     return net_http_request( &req, resp, TIMEOUT_MS );
@@ -156,9 +156,9 @@ static void on_message( void *ctx, const char *t, const uint8_t *payload, uint32
     in->count++;
     if ( len >= sizeof( in->payload ) )
     {
-        len = sizeof( in->payload ) - 1;
+        len = sizeof( in->payload ) - 1u;
     }
-    memcpy( in->payload, payload, len );
+    ( void )memcpy( in->payload, payload, len );
     in->payload[ len ] = '\0';
 }
 
@@ -180,15 +180,16 @@ static void test_http( void )
 {
     net_http_response_t resp;
     net_err_t err = http( "GET", "/anything?board=mikrosdk", NULL, &resp );
-    check( "http get", NET_OK == err && 200 == resp.status && strstr( body, "\"board\": \"mikrosdk\"" ),
-           "status or echo wrong", NET_OK == err ? resp.status : err );
+    check( "http get", NET_OK == err && 200u == resp.status && NULL != strstr( body, "\"board\": \"mikrosdk\"" ),
+           "status or echo wrong", ( NET_OK == err ) ? ( int32_t )resp.status : ( int32_t )err );
 
     err = http( "POST", "/anything", "hello from mikroSDK", &resp );
-    check( "http post", NET_OK == err && 200 == resp.status && strstr( body, "hello from mikroSDK" ),
-           "status or echo wrong", NET_OK == err ? resp.status : err );
+    check( "http post", NET_OK == err && 200u == resp.status && NULL != strstr( body, "hello from mikroSDK" ),
+           "status or echo wrong", ( NET_OK == err ) ? ( int32_t )resp.status : ( int32_t )err );
 
     err = http( "GET", "/status/404", NULL, &resp );
-    check( "http 404", NET_OK == err && 404 == resp.status, "expected 404", NET_OK == err ? resp.status : err );
+    check( "http 404", NET_OK == err && 404u == resp.status, "expected 404",
+           ( NET_OK == err ) ? ( int32_t )resp.status : ( int32_t )err );
 }
 
 static void test_sntp( void )
@@ -198,7 +199,7 @@ static void test_sntp( void )
     uint16_t ms = 0;
     if ( NET_OK == err )
     {
-        net_sntp_now( &seconds, &ms );
+        ( void )net_sntp_now( &seconds, &ms );
     }
     // After 2026-01-01 00:00:00 UTC and before 2100: a plausible clock.
     check( "sntp " NTP_HOST, NET_OK == err && seconds > 1767225600UL && seconds < 4102444800UL, "no time", err );
@@ -229,12 +230,12 @@ static void test_mqtt( void )
     check( "mqtt publish qos1", NET_OK == err, "no PUBACK", err );
 
     uint32_t start = net_now_ms();
-    while ( 0 == inbox.count && ( net_now_ms() - start ) < TIMEOUT_MS && NET_OK == err )
+    while ( 0u == inbox.count && ( net_now_ms() - start ) < TIMEOUT_MS && NET_OK == err )
     {
         net_poll();
         err = net_mqtt_poll( &mqtt );
     }
-    check( "mqtt receive", 1 <= inbox.count && 0 == strcmp( inbox.payload, "ping" ), "message not back", err );
+    check( "mqtt receive", 1u <= inbox.count && 0 == strcmp( inbox.payload, "ping" ), "message not back", err );
     net_mqtt_disconnect( &mqtt );
 }
 
@@ -251,27 +252,28 @@ static void test_ftp( void )
 
     uint32_t size = 0;
     err = net_ftp_size( &ftp, FTP_FILE, &size );
-    check( "ftp size " FTP_FILE, NET_OK == err && size > 0, ftp.reply, err );
+    check( "ftp size " FTP_FILE, NET_OK == err && size > 0u, ftp.reply, err );
 
     // Download into body[]: the whole file when it fits, the rest is read and dropped.
-    uint32_t total = 0, kept = 0;
+    uint32_t total = 0;
     int32_t n = 0;
     err = net_ftp_open( &ftp, FTP_FILE, NET_FTP_READ );
     if ( NET_OK == err )
     {
         char chunk[ 128 ];
+        uint32_t kept = 0;
         while ( ( n = net_ftp_read( &ftp, chunk, sizeof( chunk ) ) ) > 0 )
         {
-            uint32_t take = ( kept + ( uint32_t )n < sizeof( body ) - 1 ) ? ( uint32_t )n : sizeof( body ) - 1 - kept;
-            memcpy( body + kept, chunk, take );
+            uint32_t take = ( kept + ( uint32_t )n < sizeof( body ) - 1u ) ? ( uint32_t )n : sizeof( body ) - 1u - kept;
+            ( void )memcpy( body + kept, chunk, take );
             kept += take;
             total += ( uint32_t )n;
         }
         body[ kept ] = '\0';
         err = net_ftp_close( &ftp );
     }
-    check( "ftp download " FTP_FILE, NET_OK == err && n == 0 && total == size, ftp.reply, NET_OK == err ? n : err );
-    if ( total )
+    check( "ftp download " FTP_FILE, NET_OK == err && n == 0 && total == size, ftp.reply, ( NET_OK == err ) ? n : ( int32_t )err );
+    if ( 0u != total )
     {
         log_printf( &logger, "     %lu bytes, starting: %.60s\r\n", ( unsigned long )total, body );
     }
@@ -286,7 +288,7 @@ static void test_ftp( void )
         }
         err = net_ftp_close( &ftp );
     }
-    check( "ftp list", NET_OK == err && listed > 0, ftp.reply, err );
+    check( "ftp list", NET_OK == err && listed > 0u, ftp.reply, err );
     net_ftp_quit( &ftp );
 }
 
@@ -300,7 +302,7 @@ int main( void )
 
     log_cfg_t log_cfg;
     LOG_MAP_USB_UART( log_cfg );
-    log_init( &logger, &log_cfg );
+    ( void )log_init( &logger, &log_cfg );
     log_printf( &logger, "\r\n=== mikroSDK network layer: clients over %s ===\r\n", INTERFACE_NAME );
 
     net_test_interface_init( &driver, local_mac, &logger );
@@ -309,11 +311,13 @@ int main( void )
     net_config_default( &cfg );      // time source: systime_ms (core cycle counter)
     cfg.driver = &driver;
     cfg.hostname = "mikrosdk-client";
-    memcpy( cfg.mac, local_mac, 6 );
+    ( void )memcpy( cfg.mac, local_mac, 6 );
     if ( NET_OK != net_init( &cfg ) )
     {
         log_printf( &logger, "net_init FAILED (driver, PHY or its reference clock)\r\n" );
-        for ( ; ; );
+        for ( ; ; )
+        {
+        }
     }
 
     log_printf( &logger, "Waiting for link and address" );
@@ -324,17 +328,17 @@ int main( void )
     {
         net_ip4_t ip;
         char text[ 16 ];
-        net_get_address( &ip, NULL, NULL );
+        ( void )net_get_address( &ip, NULL, NULL );
         log_printf( &logger, "     address %s\r\n", net_ip4_to_string( &ip, text ) );
 
         // A topic of this board: mikrosdk/test/<MAC>.
         static const char hex[] = "0123456789abcdef";
-        strcpy( topic, "mikrosdk/test/" );
+        ( void )strcpy( topic, "mikrosdk/test/" );
         char *p = topic + strlen( topic );
-        for ( uint8_t i = 0; i < 6; i++ )
+        for ( uint8_t i = 0; i < 6u; i++ )
         {
             *p++ = hex[ local_mac[ i ] >> 4 ];
-            *p++ = hex[ local_mac[ i ] & 0xF ];
+            *p++ = hex[ local_mac[ i ] & 0xFu ];
         }
         *p = '\0';
 

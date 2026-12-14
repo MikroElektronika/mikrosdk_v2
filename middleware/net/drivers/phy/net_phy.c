@@ -42,6 +42,8 @@
  * @brief Generic clause 22 PHY control, written from IEEE 802.3 clause 22.
  */
 
+#include <stddef.h>
+
 #include "net_phy.h"
 
 /* BMCR */
@@ -74,9 +76,9 @@ int32_t net_phy_init( net_phy_t *phy )
         return -1;
     }
 
-    if ( NET_PHY_ADDR_AUTO == phy->addr )
+    if ( ( uint8_t )NET_PHY_ADDR_AUTO == phy->addr )
     {
-        for ( uint8_t a = 0; a < 32; a++ )
+        for ( uint8_t a = 0U; a < 32U; a++ )
         {
             if ( 0 == phy->read( phy->ctx, a, NET_PHY_REG_ID1, &id1 ) &&
                  0 == phy->read( phy->ctx, a, NET_PHY_REG_ID2, &id2 ) && id_valid( id1, id2 ) )
@@ -85,7 +87,7 @@ int32_t net_phy_init( net_phy_t *phy )
                 break;
             }
         }
-        if ( NET_PHY_ADDR_AUTO == phy->addr )
+        if ( ( uint8_t )NET_PHY_ADDR_AUTO == phy->addr )
         {
             return -1;      /* nothing answers on MDIO */
         }
@@ -95,22 +97,26 @@ int32_t net_phy_init( net_phy_t *phy )
     {
         return -1;
     }
+    else
+    {
+        /* fixed address: the PHY answers with a valid ID */
+    }
     phy->id = ( ( uint32_t )id1 << 16 ) | id2;
 
     /* Software reset; the bit clears itself when the reset is done. */
-    if ( phy->write( phy->ctx, phy->addr, NET_PHY_REG_BMCR, BMCR_RESET ) )
+    if ( 0 != phy->write( phy->ctx, phy->addr, NET_PHY_REG_BMCR, BMCR_RESET ) )
     {
         return -1;
     }
     uint16_t bmcr = BMCR_RESET;
     for ( uint32_t i = 0; ( i < RESET_POLLS ) && ( bmcr & BMCR_RESET ); i++ )
     {
-        if ( phy->read( phy->ctx, phy->addr, NET_PHY_REG_BMCR, &bmcr ) )
+        if ( 0 != phy->read( phy->ctx, phy->addr, NET_PHY_REG_BMCR, &bmcr ) )
         {
             return -1;
         }
     }
-    if ( bmcr & BMCR_RESET )
+    if ( 0U != ( bmcr & BMCR_RESET ) )
     {
         return -1;
     }
@@ -138,7 +144,7 @@ bool net_phy_link( net_phy_t *phy, net_phy_mode_t *mode )
     {
         return false;
     }
-    if ( mode )
+    if ( NULL != mode )
     {
         uint16_t anar = 0, anlpar = 0;
         if ( phy->read( phy->ctx, phy->addr, NET_PHY_REG_ANAR, &anar ) ||
@@ -148,15 +154,15 @@ bool net_phy_link( net_phy_t *phy, net_phy_mode_t *mode )
         }
         /* Highest mode both sides offer (IEEE 802.3 priority order). */
         uint16_t common = anar & anlpar;
-        if ( common & AN_100_FULL )
+        if ( 0U != ( common & AN_100_FULL ) )
         {
             mode->speed_100 = true;  mode->full_duplex = true;
         }
-        else if ( common & AN_100_HALF )
+        else if ( 0U != ( common & AN_100_HALF ) )
         {
             mode->speed_100 = true;  mode->full_duplex = false;
         }
-        else if ( common & AN_10_FULL )
+        else if ( 0U != ( common & AN_10_FULL ) )
         {
             mode->speed_100 = false; mode->full_duplex = true;
         }

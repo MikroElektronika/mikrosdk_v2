@@ -59,8 +59,8 @@
  * @endcode
  */
 
-#ifndef _NET_API_H
-#define _NET_API_H
+#ifndef NET_API_H
+#define NET_API_H
 
 #ifdef __cplusplus
 extern "C"{
@@ -289,5 +289,5 @@ net_err_t net_close( net_socket_t sock );
 }
 #endif
 
-#endif // _NET_API_H
+#endif // NET_API_H
 // ------------------------------------------------------------------------- END

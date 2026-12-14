@@ -44,18 +44,23 @@
  * types of mikroSDK and lwIP never meet in one file.
  */
 
+#include <string.h>
+
 #include "net_driver_eth_transport.h"
 
 static int32_t ethtr_init( void *ctx, const uint8_t *mac )
 {
-    /* Writes the address to the controller if its driver supports it, and to the cache. */
-    return ( ETH_TRANSPORT_SUCCESS == eth_transport_set_mac( ( eth_transport_t * )ctx, ( uint8_t * )mac ) ) ? 0 : -1;
+    /* Writes the address to the controller if its driver supports it, and to the cache.
+     * eth_transport_set_mac() takes a non-const buffer: pass it a copy. */
+    uint8_t copy[ 6 ];
+    ( void )memcpy( copy, mac, sizeof( copy ) );
+    return ( ETH_TRANSPORT_SUCCESS == eth_transport_set_mac( ( eth_transport_t * )ctx, copy ) ) ? 0 : -1;
 }
 
-static int32_t ethtr_send( void *ctx, const uint8_t *frame, uint16_t len )
+static int32_t ethtr_send( void *ctx, uint8_t *frame, uint16_t len )
 {
     eth_transport_t *eth = ( eth_transport_t * )ctx;
-    return ( eth_transport_send( eth, ( uint8_t * )frame, len ) == len ) ? 0 : -1;
+    return ( eth_transport_send( eth, frame, len ) == len ) ? 0 : -1;
 }
 
 static int32_t ethtr_receive( void *ctx, uint8_t *buf, uint16_t size )
@@ -66,7 +71,7 @@ static int32_t ethtr_receive( void *ctx, uint8_t *buf, uint16_t size )
         return 0;
     }
     uint16_t len = eth_transport_receive( eth, buf, size );
-    if ( eth->bus_error )
+    if ( 0u != eth->bus_error )
     {
         return -1;
     }
@@ -75,7 +80,7 @@ static int32_t ethtr_receive( void *ctx, uint8_t *buf, uint16_t size )
 
 static bool ethtr_link_up( void *ctx )
 {
-    return 0 != eth_transport_get_link_status( ( eth_transport_t * )ctx );
+    return 0u != eth_transport_get_link_status( ( eth_transport_t * )ctx );
 }
 
 void net_driver_eth_transport( net_driver_t *drv, eth_transport_t *eth )
