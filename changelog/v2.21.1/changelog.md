@@ -17,6 +17,7 @@
 - [`v2.21.1`](#v2211)
   - [Changes](#changes)
     - [RENESAS](#renesas)
+    - [ETHERNET](#ethernet)
     - [Improvements](#improvements)
       - [mikroSDK](#mikrosdk)
       - [SBOM](#sbom)
@@ -39,6 +40,40 @@ USB support through the third-party [tinyUSB](https://github.com/hathach/tinyusb
   + RA8D1, RA8E1, RA8E2, RA8M1, RA8T1
   + RA8D2, RA8M2, RA8P1, RA8T2 (single core only)
 
+### ETHERNET
+
+**New network layer on lwIP!**
+
+Ethernet is now built on the third-party [lwIP](https://savannah.nongnu.org/projects/lwip/) 2.2.1 stack (BSD-3-Clause) behind a new mikroSDK network API, `MikroSDK.Net`. Applications include only mikroSDK headers (`net_api.h`), never lwIP headers. The same API works for on-chip Ethernet MACs and SPI Ethernet Clicks.
+
++ **Protocols**
+  + IPv4 with DHCP or a static address, DNS, TCP client and server sockets, UDP sockets
+  + HTTP/1.1 client (`net_http.h`) and server with routes, query/form parameters and streamed responses (`net_http_server.h`)
+  + SNTP client (`net_sntp.h`), MQTT 3.1.1 client with QoS 0 and 1 (`net_mqtt.h`), FTP client in passive binary mode (`net_ftp.h`), mDNS/DNS-SD responder (`net_mdns.h`)
++ **No RTOS or timer interrupt needed**
+  + Call `net_poll()` from the main loop; functions with a timeout keep polling while they wait.
+  + The default time source is the new `platform/systime` library (millisecond time from the core cycle counter on Cortex-M3 and newer, PIC32 and RISC-V).
++ **Drivers**
+  + STM32F107, F2x7, F4x7/F4x9, F74x-F77x - `MikroSDK.Net.Stm32`
+  + PIC32MX 6xx/7xx and PIC32MZ EF - `MikroSDK.Net.Pic32`
+  + NXP Kinetis MK60/61/63/64/65/66 and MKV58 - `MikroSDK.Net.Kinetis`
+  + TI TM4C129 with its integrated PHY - `MikroSDK.Net.Tm4c`
+  + SPI Ethernet Clicks (ENC28J60, LAN9250, LAN8651, W5500, W6100) through their existing `eth_transport` libraries - `MikroSDK.Net.EthTransport`
+  + The on-chip drivers set up the pins, the PHY and its reference clock as wired on MikroE boards and MCU cards.
++ **Memory**
+  + Buffer sizes are chosen from the MCU's RAM when mikroSDK is configured (`MIKROSDK_NET_PROFILE`): about 18 KB, 31 KB or 48 KB of RAM, plus 15-19 KB for an on-chip driver's DMA buffers, and about 57 KB of Flash with the HTTP server and mDNS.
+  + Built with GCC for ARM and XC32, on MCUs with at least 32 KB of RAM (48 KB for the on-chip drivers).
++ **Examples**
+  + `tests/net_web_server` - web server with a status API and the `mikrosdk.local` mDNS name
+  + `tests/net_client` - HTTP, FTP, SNTP and MQTT against public servers; replaces the CycloneTCP `test_http_client` and `test_ftp_client`
+
+> **Breaking change - CycloneTCP is no longer the default.**
+>
+> + lwIP is now the default (`MIKROSDK_NET_STACK=LWIP`). CycloneTCP and `hw_eth` can still be selected with `-DMIKROSDK_NET_STACK=CYCLONETCP` until **31 December 2026**, after which they are removed.
+> + CycloneTCP is GPL-2.0-or-later. A project that selects it must now define `GPL_LICENSE_TERMS_ACCEPTED` itself, or the build stops with an error.
+> + IPv6 and TLS (HTTPS, MQTTS, FTPS) are not available on lwIP yet; projects that need them can stay on CycloneTCP until the end of 2026.
+> + See `middleware/net/MIGRATION.md` for moving a CycloneTCP or SPI Click Ethernet project to the new API.
+
 ### Improvements
 
 #### mikroSDK
@@ -59,7 +94,7 @@ USB support through the third-party [tinyUSB](https://github.com/hathach/tinyusb
     + `mikrosdk-<version>.cdx.json` - CycloneDX 1.6, for vulnerability scanning tools
     + `mikrosdk-<version>.spdx.json` - SPDX 2.3, for license compliance
   + The SBOM is signed with a GitHub artifact attestation tied to `mikrosdk.7z`; verify it with `gh attestation verify mikrosdk.7z --repo MikroElektronika/mikrosdk_v2`.
-  + Covered components: LVGL (with its bundled libraries), TinyUSB, CycloneTCP (with the bundled CMSIS, STM32 HAL, NXP and TivaWare code) and FatFs.
+  + Covered components: LVGL (with its bundled libraries), TinyUSB, lwIP, CycloneTCP (with the bundled CMSIS, STM32 HAL, NXP and TivaWare code) and FatFs.
   + Key changes:
     + `sbom/components.yaml` - inventory of third-party components; versions are read directly from the sources
     + `scripts/sbom/generate_sbom.py` - generates and validates both SBOM formats

@@ -301,6 +301,31 @@ components:
     cpe: cpe:2.3:a:hathach:tinyusb:{version}:*:*:*:*:*:*:*
     vcs: https://github.com/hathach/tinyusb
 
+  - name: lwIP
+    supplier: {name: Swedish Institute of Computer Science and the lwIP contributors, url: https://savannah.nongnu.org/projects/lwip/}
+    path: thirdparty/ethernet/lwip
+    # MikroE port and import metadata; only the upstream sources and COPYING are hashed
+    exclude:
+      - thirdparty/ethernet/lwip/port/*
+      - thirdparty/ethernet/lwip/lwip_sources.cmake
+      - thirdparty/ethernet/lwip/README.md
+      - thirdparty/ethernet/lwip/UPSTREAM.json
+    version_from:
+      file: thirdparty/ethernet/lwip/src/include/lwip/init.h
+      patterns:
+        - '#define\s+LWIP_VERSION_MAJOR\s+(\d+)'
+        - '#define\s+LWIP_VERSION_MINOR\s+(\d+)'
+        - '#define\s+LWIP_VERSION_REVISION\s+(\d+)'
+    modified: >-
+      Subset of upstream (no sequential/socket API, PPP, 6LoWPAN, SLIP or apps other than mDNS);
+      identifier `code` renamed to `_code` by scripts/import_lwip.py (files listed in UPSTREAM.json)
+    license: BSD-3-Clause
+    copyright: Copyright (c) 2001, 2002 Swedish Institute of Computer Science
+    purl: pkg:generic/lwip@{version}
+    cpe: cpe:2.3:a:lwip_project:lwip:{version}:*:*:*:*:*:*:*
+    vcs: https://github.com/lwip-tcpip/lwip
+    website: https://savannah.nongnu.org/projects/lwip/
+
   - name: CycloneTCP
     supplier: {name: Oryx Embedded SARL, url: https://www.oryx-embedded.com}
     path: thirdparty/ethernet/cyclonetcp/lib
