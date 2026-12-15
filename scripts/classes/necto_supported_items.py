@@ -1,3 +1,5 @@
+import time
+
 from elasticsearch import Elasticsearch
 
 # Index item name -> package type whose entries it lists
@@ -7,6 +9,9 @@ SUPPORTED_ITEMS = {
 }
 
 def _fetch_all_documents(es : Elasticsearch, index_name):
+    # Give ES time to make everything indexed earlier in this run searchable
+    time.sleep(2)
+
     query_search = {
         "size": 5000,
         "query": {
