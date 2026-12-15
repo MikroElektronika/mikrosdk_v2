@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_LPCXPRESSO1769",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "LPC1769FBD100"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}
