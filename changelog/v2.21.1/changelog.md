@@ -108,6 +108,10 @@ Ethernet is now built on the third-party [lwIP](https://savannah.nongnu.org/proj
 + Fixed SPI Master chip select handling of `HAL_PIN_NC`
   + A not connected chip select pin is now ignored before any GPIO is touched; before, the pin was configured first, which on STM32 read past the end of the GPIO port table and wrote to an invalid address
   + The HAL now checks against `HAL_PIN_NC` instead of a hard-coded `0xFFFF`, which never matched on targets with 32-bit pin names (PIC32, AVR)
++ Fixed I2C Master bus lock-up after an address NACK on STM32F1, F2, F4 and L1
+  + A NACK from the slave now generates a STOP condition and clears the acknowledge failure flag, so the next transfer to a valid address succeeds and address probing works
+  + Failed transfers that time out after the START condition also release the bus with a STOP
+  + `i2c_master_close` now resets the I2C peripheral, so a stuck module recovers after reopening
 
 ### NEW HARDWARE
 
