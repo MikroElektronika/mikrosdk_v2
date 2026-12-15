@@ -7,9 +7,6 @@ SUPPORTED_ITEMS = {
 }
 
 def _fetch_all_documents(es : Elasticsearch, index_name):
-    # Make sure that everything indexed earlier in this run is searchable
-    es.indices.refresh(index=index_name)
-
     query_search = {
         "size": 5000,
         "query": {
