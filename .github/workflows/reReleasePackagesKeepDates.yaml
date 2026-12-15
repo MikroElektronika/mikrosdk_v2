@@ -76,6 +76,6 @@ jobs:
       #     MIKROE_NECTO_AWS: ${{ secrets.MIKROE_NECTO_AWS }}
       #   run: |
       #     echo "Indexing to Test first."
-      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_TEST }} "False" "--keep_previous_dates" "True"
+      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_TEST }} "False" "--keep_previous_dates" "True" "--index_type" "test"
       #     echo "Indexing to Live next."
-      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_LIVE }} "False" "--keep_previous_dates" "True"
+      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_LIVE }} "False" "--keep_previous_dates" "True" "--index_type" "live"
