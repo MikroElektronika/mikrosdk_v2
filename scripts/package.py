@@ -229,9 +229,10 @@ def check_database_for_shield(db, board):
             db_check = read_data_from_db(
                 db, f'SELECT sdk_config FROM Displays WHERE uid == "{db_check[1][0][0]}"'
             )
-            json_object = json.loads(db_check[1][0][0])
-            if '_MSDK_SHIELD_' in json_object:
-                return json_object['_MSDK_SHIELD_']
+            if db_check[1][0][0]:
+                json_object = json.loads(db_check[1][0][0])
+                if '_MSDK_SHIELD_' in json_object:
+                    return json_object['_MSDK_SHIELD_']
 
     return None
 
