@@ -562,8 +562,12 @@ void hal_ll_i2c_master_close( handle_t *handle ) {
         hal_ll_i2c_master_alternate_functions_set_state( hal_ll_i2c_hw_specifics_map_local, false );
         if ( hal_ll_i2c_hw_specifics_map_local->is_sau_module )
             hal_ll_sau_set_clock( hal_ll_i2c_hw_specifics_map_local->module_index, false );
-        else
+        else {
+            // Clear IICE to reset the IICA, so a module stuck after a failed transfer recovers on next open.
+            clear_reg_bit( &( hal_ll_i2c_get_base_struct( hal_ll_i2c_hw_specifics_map_local->base )->iicctl00 ),
+                           HAL_LL_I2C_IICCTL00_IICE );
             hal_ll_i2c_master_module_enable( hal_ll_i2c_hw_specifics_map_local, false );
+        }
 
         hal_ll_i2c_hw_specifics_map_local->pins.pin_scl.pin_name = HAL_LL_PIN_NC;
         hal_ll_i2c_hw_specifics_map_local->pins.pin_sda.pin_name = HAL_LL_PIN_NC;
@@ -613,8 +617,10 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         if ( mode != HAL_LL_I2C_MASTER_WRITE_THEN_READ) {
             set_reg_bit( &hal_ll_hw_reg->iicctl00, HAL_LL_I2C_IICCTL00_SPT );
             while( !check_reg_bit( &hal_ll_hw_reg->iics0, HAL_LL_I2C_IICS0_SPD ) ) {
-                if( !time_counter-- ) {
-                    return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
+                if( 0U != map->timeout ) {
+                    if( !time_counter-- ) {
+                        return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
+                    }
                 }
             }
         }
@@ -640,14 +646,18 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
             if( !check_reg_bit( &hal_ll_hw_reg->iicf0, HAL_LL_I2C_IICF0_STCEN ) ) {
                 set_reg_bit( &hal_ll_hw_reg->iicctl00, HAL_LL_I2C_IICCTL00_SPT );
                 while( !check_reg_bit( &hal_ll_hw_reg->iics0, HAL_LL_I2C_IICS0_SPD ) ) {
-                    if( !time_counter-- ) {
-                        return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                    if( 0U != map->timeout ) {
+                        if( !time_counter-- ) {
+                            return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                        }
                     }
                 }
             }
-        }
 
-        hal_ll_i2c_master_wait_for_idle( map );
+            // After the write phase of write_then_read this master still owns the bus,
+            // so the bus is only checked for idle before a new START.
+            ( void )hal_ll_i2c_master_wait_for_idle( map );
+        }
 
         set_reg_bit( &hal_ll_hw_reg->iicctl00, HAL_LL_I2C_IICCTL00_STT );
         write_reg( &hal_ll_hw_reg->iica0, ( map->address << 1U ) | 1U );
@@ -662,7 +672,8 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         for ( size_t i = 0; i < len_read_data; i++ ) {
 
             if ( i == len_read_data - 1 ) {
-                set_reg_bit( &hal_ll_hw_reg->iicctl00, HAL_LL_I2C_IICCTL00_ACKE );
+                // NACK the last byte so the slave releases SDA before the STOP condition.
+                clear_reg_bit( &hal_ll_hw_reg->iicctl00, HAL_LL_I2C_IICCTL00_ACKE );
             }
 
             set_reg_bit( &hal_ll_hw_reg->iicctl00, HAL_LL_I2C_IICCTL00_WREL );
@@ -675,8 +686,10 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
         time_counter = map->timeout;
         while( !check_reg_bit( &hal_ll_hw_reg->iics0, HAL_LL_I2C_IICS0_SPD ) ) {
-            if( !time_counter-- ) {
-                return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
+            if( 0U != map->timeout ) {
+                if( !time_counter-- ) {
+                    return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
+                }
             }
         }
 
