@@ -182,6 +182,7 @@ void uc1609c_rotate( uint8_t rotation )
     {
         current_gl_driver->display_width = display_width;
         current_gl_driver->display_height = display_height;
+        gl_set_driver( current_gl_driver );
     }
 }
 
@@ -387,8 +388,6 @@ void uc1609c_init( uc1609c_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
 
     // Mirror the rows (COM scan direction), so the first DDRAM row is at the top of the glass.
     uc1609c_write_command( UC1609C_CMD_SCAN_DIR | UC1609C_SCAN_DIR_MY );
-
-    if ( cfg->init_seq )
 
     if ( cfg->init_seq )
     {

@@ -5,8 +5,9 @@ The test fills the screen with red, green, blue, white and black,
 draws a square near each corner, rotates through all four orientations,
 and finally turns the display power off and on.
 
-Settings are for the IPS Display 3 Click (128x115 round display) in
-mikroBUS 1. To use another mikroBUS slot, change MIKROBUS_1 in main.c.
+Settings are for the IPS Display 3 Click (128x115 round display).
+Set the TEST_GC9107_PIN_* defines in main.c to match the board and the
+mikroBUS socket the click is connected to.
 The backlight (BCK) of this click is on the PWM pin of the mikroBUS socket.
 
 The glass is round, so the squares are drawn away from the corners,

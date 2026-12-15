@@ -21,7 +21,7 @@ target_link_libraries(test_st7735s_lvgl PUBLIC
     MikroC.Core
     MikroSDK.Board
     MikroSDK.GraphicLibrary
-    MikroSDK.St7735S
-    MikroSDK.St7735S.LVGL.Common
+    MikroSDK.St7735s
+    MikroSDK.St7735s.LVGL.Common
     MikroSDK.LVGL
 )

@@ -30,29 +30,31 @@ add_subdirectory(lcd)
 ## GLCD library.
 add_subdirectory(glcd)
 
-## ST7789 display library (SPI).
-add_subdirectory(st7789)
+if(${MSDK_BUILD_TFT_MODULES})
+    ## ST7789 display library (SPI).
+    add_subdirectory(st7789)
 
-## ST7525I display library (SPI).
-add_subdirectory(st7525i)
+    ## ST7525I display library (SPI).
+    add_subdirectory(st7525i)
 
-## SSD1312 display library (I2C).
-add_subdirectory(ssd1312)
+    ## SSD1312 display library (I2C).
+    add_subdirectory(ssd1312)
 
-## UC1609C display library (SPI).
-add_subdirectory(uc1609c)
+    ## UC1609C display library (SPI).
+    add_subdirectory(uc1609c)
 
-## SH1107 display library (SPI).
-add_subdirectory(sh1107)
+    ## SH1107 display library (SPI).
+    add_subdirectory(sh1107)
 
-## ST7796 display library (SPI).
-add_subdirectory(st7796)
+    ## ST7796 display library (SPI).
+    add_subdirectory(st7796)
 
-## ST7735S display library (SPI).
-add_subdirectory(st7735s)
+    ## ST7735S display library (SPI).
+    add_subdirectory(st7735s)
 
-## GC9107 display library (SPI).
-add_subdirectory(gc9107)
+    ## GC9107 display library (SPI).
+    add_subdirectory(gc9107)
+endif()
 
 # Ethernet library.
 add_subdirectory(ethernet)

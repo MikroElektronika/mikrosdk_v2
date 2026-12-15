@@ -41,11 +41,11 @@
 
 #include "st7789_cmd.h"
 #include "st7789.h"
+#include "gc9107_gl.h"
 #include "gc9107.h"
 #include "delays.h"
 
 static st7789_t display_ctx; /*!< Display Context Object. */
-static gc9107_t gc9107_ctx;                /*!< GC9107 Display Context Object. */
 static ips_controller_t active_controller; /*!< Controller of the display in use. */
 static void _reset_st7789_ips_display_1_click_135x240();
 static void _reset_st7789_ips_display_2_click_240x240();
@@ -283,7 +283,7 @@ void ips_init( ips_cfg_t *cfg, gl_driver_t *driver )
         gc9107_cfg.width = cfg->board->display_width;
         gc9107_cfg.height = cfg->board->display_height;
 
-        gc9107_init( &gc9107_ctx, &gc9107_cfg );
+        gc9107_gl_init( &gc9107_cfg, driver );
         cfg->board->reset_procedure();
 
         // Set backlight.

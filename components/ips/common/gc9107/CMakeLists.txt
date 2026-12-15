@@ -7,7 +7,7 @@ mikrosdk_add_interface_library(lib_lvgl_common MikroSDK.LVGL.Common
 target_link_libraries(lib_lvgl_common INTERFACE
     MikroC.Core
     MikroSDK.TouchController
-    MikroSDK.GC9107
+    MikroSDK.Gc9107
     MikroSDK.Board
 )
 

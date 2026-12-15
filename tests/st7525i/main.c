@@ -84,8 +84,6 @@ int main()
         uint16_t size = TEST_ST7525I_SQUARE_SIZE * ( rot + 1 );
 
         st7525i_rotate( rot );
-        // The Graphics Library keeps its own copy of the display size, so refresh it after a rotation.
-        gl_set_driver( &gl_driver );
         gl_clear( GL_WHITE );
 
         gl_set_brush_style( GL_BRUSH_STYLE_FILL );
@@ -102,7 +100,6 @@ int main()
     Delay_ms( 1500 );
 
     st7525i_rotate( 0 );
-    gl_set_driver( &gl_driver );
     gl_clear( GL_WHITE );
 
     return 0;

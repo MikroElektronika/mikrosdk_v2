@@ -37,7 +37,7 @@
 **
 ****************************************************************************/
 /*!
- * @file  st7789.h
+ * @file  st7789_gl.h
  * @brief ST7789 Display Controller Driver.
  */
 #ifndef ST7789_GL_H

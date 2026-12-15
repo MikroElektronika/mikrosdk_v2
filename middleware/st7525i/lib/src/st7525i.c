@@ -182,6 +182,7 @@ void st7525i_rotate( uint8_t rotation )
     {
         current_gl_driver->display_width = display_width;
         current_gl_driver->display_height = display_height;
+        gl_set_driver( current_gl_driver );
     }
 }
 

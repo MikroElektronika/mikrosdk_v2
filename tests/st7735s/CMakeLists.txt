@@ -16,5 +16,5 @@ target_link_libraries(test_st7735s PUBLIC
     MikroC.Core
     MikroSDK.Board
     MikroSDK.GraphicLibrary
-    MikroSDK.St7735S
+    MikroSDK.St7735s
 )

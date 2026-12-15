@@ -203,7 +203,7 @@ void st7789_write_param( uint8_t param )
 
 spi_master_t *st7789_get_spi( void )
 {
-    return &display_spi;
+    return display_spi;
 }
 
 void st7789_reset()

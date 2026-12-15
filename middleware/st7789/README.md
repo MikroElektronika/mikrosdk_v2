@@ -1,6 +1,6 @@
 # mikroSDK ST7789 Display Driver
 
-Display middleware library for ST7789 based TFT displays connected over SPI. It works with the mikroSDK Graphic Library and includes an adapter for LVGL. Tested with GMT020-02, GMT028-05 and GMT024-10 (240x320).
+Display middleware library for ST7789 based TFT displays connected over SPI. It works with the mikroSDK Graphic Library and includes an adapter for LVGL. Tested with GMT020-02, GMT024-10 and GMT028-05 (240x320) and GMT130 (240x240).
 
 ## Wiring
 
@@ -53,9 +53,8 @@ The adapter is in `middleware/st7789/lvgl` (library `MikroSDK.St7789.LVGL.Common
 | GMT020-02 | 240x320 | 1 |
 | GMT028-05 | 240x320 | 0 |
 | GMT024-10 | 240x320 | 0 |
+| GMT130 | 240x240 | 1 |
 
 ## Limitations
 
-- Tested only on Fusion for STM32 v8 with the ARM GCC toolchain.
-- Displays smaller than 240x320 (for example 170x320 or 240x240) are not supported yet.
 - The backlight pin is not handled and there is no touch support.

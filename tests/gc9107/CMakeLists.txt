@@ -15,5 +15,5 @@ target_link_libraries(test_gc9107 PUBLIC
     MikroC.Core
     MikroSDK.Board
     MikroSDK.GraphicLibrary
-    MikroSDK.GC9107
+    MikroSDK.Gc9107
 )
