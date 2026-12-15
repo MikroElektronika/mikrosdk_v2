@@ -448,10 +448,11 @@ static hal_ll_err_t hal_ll_i2c_master_stop( hal_ll_i2c_hw_specifics_map_t *map )
   * @param[in]  dataByte - One byte of data.
   * @return hal_ll_err_t Module specific values.
   *
-  * Returns the value of RXAK bit.
+  * Returns the value of RXAK bit, or HAL_LL_I2C_MASTER_TIMEOUT_WRITE
+  * after releasing the bus if the transfer timed out.
   * Take into consideration that this is hardware specific.
   */
-static uint8_t hal_ll_i2c_master_write_byte( hal_ll_i2c_hw_specifics_map_t *map, uint8_t dataByte );
+static hal_ll_err_t hal_ll_i2c_master_write_byte( hal_ll_i2c_hw_specifics_map_t *map, uint8_t dataByte );
 
 /**
   * @brief  Reads one byte from data register.
@@ -459,12 +460,13 @@ static uint8_t hal_ll_i2c_master_write_byte( hal_ll_i2c_hw_specifics_map_t *map,
   * Reads one byte from data register.
   *
   * @param[in]  map - Object specific context handler.
-  * @return uint8_t Module specific values.
+  * @return hal_ll_err_t Module specific values.
   *
-  * Returns the value of data register.
+  * Returns the value of data register, or HAL_LL_I2C_MASTER_TIMEOUT_READ
+  * after releasing the bus if the transfer timed out.
   * Take into consideration that this is hardware specific.
   */
-static uint8_t hal_ll_i2c_master_read_byte( hal_ll_i2c_hw_specifics_map_t *map );
+static hal_ll_err_t hal_ll_i2c_master_read_byte( hal_ll_i2c_hw_specifics_map_t *map );
 
 /**
   * @brief  Perform a read on the I2C bus.
@@ -630,7 +632,7 @@ void hal_ll_i2c_master_close( handle_t *handle ) {
     }
 }
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
-static uint8_t hal_ll_i2c_master_write_byte( hal_ll_i2c_hw_specifics_map_t *map, uint8_t dataByte ) {
+static hal_ll_err_t hal_ll_i2c_master_write_byte( hal_ll_i2c_hw_specifics_map_t *map, uint8_t dataByte ) {
     hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
 
@@ -640,8 +642,11 @@ static uint8_t hal_ll_i2c_master_write_byte( hal_ll_i2c_hw_specifics_map_t *map,
 
     while ( !check_reg_bit( &( hal_ll_hw_reg->s ), HAL_LL_I2C_S_IICIF_BIT ) ) {
         if ( map->timeout ) {
-            if( !time_counter-- )
+            if( !time_counter-- ) {
+                // Release the bus, result is not relevant as the transfer already failed.
+                ( void )hal_ll_i2c_master_stop( map );
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
         }
     }
 
@@ -650,7 +655,7 @@ static uint8_t hal_ll_i2c_master_write_byte( hal_ll_i2c_hw_specifics_map_t *map,
     return ( check_reg_bit( &( hal_ll_hw_reg->s ), HAL_LL_I2C_S_RXAK_BIT ));
 }
 
-static uint8_t hal_ll_i2c_master_read_byte( hal_ll_i2c_hw_specifics_map_t *map ) {
+static hal_ll_err_t hal_ll_i2c_master_read_byte( hal_ll_i2c_hw_specifics_map_t *map ) {
     hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
     uint8_t dataByte;
     uint16_t time_counter = map->timeout;
@@ -659,8 +664,11 @@ static uint8_t hal_ll_i2c_master_read_byte( hal_ll_i2c_hw_specifics_map_t *map )
 
     while ( !check_reg_bit( &( hal_ll_hw_reg->s ), HAL_LL_I2C_S_IICIF_BIT ) ) {
         if ( map->timeout ) {
-            if( !time_counter-- )
+            if( !time_counter-- ) {
+                // Release the bus, result is not relevant as the transfer already failed.
+                ( void )hal_ll_i2c_master_stop( map );
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
         }
     }
 
@@ -716,8 +724,10 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
     if ( HAL_LL_I2C_MASTER_TIMEOUT_WRITE != ( status = hal_ll_i2c_master_write_byte( map, ( map->address << 1 ) | 1 ))) {
         if ( status ) {
+            // Address not acknowledged, bus is released by STOP, nothing to read.
             if ( HAL_LL_I2C_MASTER_SUCCESS != hal_ll_i2c_master_stop( map ) )
                 return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
+            return HAL_LL_I2C_MASTER_TIMEOUT_READ;
         }
     } else {
         return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
@@ -773,10 +783,11 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
     if ( HAL_LL_I2C_MASTER_TIMEOUT_WRITE != ( status = hal_ll_i2c_master_write_byte( map, map->address << 1 ))) {
         if ( status ) {
+            // Address not acknowledged, bus is released by STOP.
             if( HAL_LL_I2C_MASTER_SUCCESS != hal_ll_i2c_master_stop( map ))
                 return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
             else
-                return HAL_LL_I2C_MASTER_SUCCESS;
+                return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
     } else {
         return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
@@ -785,8 +796,9 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     for( i = 0; i < len_write_data; i++ ) {
         if ( HAL_LL_I2C_MASTER_TIMEOUT_WRITE != ( status = hal_ll_i2c_master_write_byte( map, write_data_buf[i] ))) {
             if ( status ) {
+                // Data byte not acknowledged, bus is released by STOP.
                 if ( HAL_LL_I2C_MASTER_SUCCESS == hal_ll_i2c_master_stop( map ))
-                    return HAL_LL_I2C_MASTER_SUCCESS;
+                    return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
                 else
                     return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
             }

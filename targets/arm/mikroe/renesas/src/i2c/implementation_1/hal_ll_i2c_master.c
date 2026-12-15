@@ -396,6 +396,18 @@ static void hal_ll_i2c_master_map_pins( uint8_t module_index, hal_ll_i2c_pin_id 
 static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map_t *map ) ;
 
 /**
+  * @brief  Ends a transfer the slave did not acknowledge.
+  *
+  * Issues a STOP condition, waits for it and clears the NACK and STOP
+  * flags, so the bus is left idle and the next transfer starts clean.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @return HAL_LL_I2C_MASTER_ERROR, or HAL_LL_I2C_MASTER_TIMEOUT_STOP
+  *         if the STOP condition was not detected.
+  */
+static hal_ll_err_t hal_ll_i2c_master_nack_stop( hal_ll_i2c_hw_specifics_map_t *map );
+
+/**
   * @brief  Get adequate I2C bit-rate value.
   *
   * Returns one of pre-defined bit-rate values,
@@ -562,10 +574,15 @@ hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, s
     hal_ll_i2c_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
 
     if ( HAL_LL_I2C_MODULE_TYPE_I2C == hal_ll_i2c_hw_specifics_map_local->i2c_module_type ) {
-        return hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_map_local,
-                                                read_data_buf,
-                                                len_read_data,
-                                                HAL_LL_I2C_MASTER_END_MODE_STOP );
+        hal_ll_err_t status = hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_map_local,
+                                                                 read_data_buf,
+                                                                 len_read_data,
+                                                                 HAL_LL_I2C_MASTER_END_MODE_STOP );
+        // Reset the module after a failed transfer so the bus is released.
+        if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+            hal_ll_i2c_init( ( hal_ll_i2c_hw_specifics_map_t * )hal_ll_i2c_hw_specifics_map_local );
+        }
+        return status;
     } else if ( HAL_LL_I2C_MODULE_TYPE_SCI == hal_ll_i2c_hw_specifics_map_local->i2c_module_type ) {
         return hal_ll_sci_i2c_read_bare_metal( hal_ll_i2c_hw_specifics_map_local,
                                                 read_data_buf,
@@ -584,10 +601,15 @@ hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf,
     hal_ll_i2c_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
 
     if ( HAL_LL_I2C_MODULE_TYPE_I2C == hal_ll_i2c_hw_specifics_map_local->i2c_module_type ) {
-        return hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_local,
-                                                   write_data_buf,
-                                                   len_write_data,
-                                                   HAL_LL_I2C_MASTER_END_MODE_STOP );
+        hal_ll_err_t status = hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_local,
+                                                                  write_data_buf,
+                                                                  len_write_data,
+                                                                  HAL_LL_I2C_MASTER_END_MODE_STOP );
+        // Reset the module after a failed transfer so the bus is released.
+        if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+            hal_ll_i2c_init( ( hal_ll_i2c_hw_specifics_map_t * )hal_ll_i2c_hw_specifics_map_local );
+        }
+        return status;
     } else if ( HAL_LL_I2C_MODULE_TYPE_SCI == hal_ll_i2c_hw_specifics_map_local->i2c_module_type ) {
         return hal_ll_sci_i2c_write_bare_metal( hal_ll_i2c_hw_specifics_map_local,
                                                 write_data_buf,
@@ -614,6 +636,7 @@ hal_ll_err_t hal_ll_i2c_master_write_then_read( handle_t *handle,
                                                          write_data_buf,
                                                          len_write_data,
                                                          HAL_LL_I2C_MASTER_WRITE_THEN_READ ) ) {
+            hal_ll_i2c_init( ( hal_ll_i2c_hw_specifics_map_t * )hal_ll_i2c_hw_specifics_map_local );
             return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
     } else if ( HAL_LL_I2C_MODULE_TYPE_SCI == hal_ll_i2c_hw_specifics_map_local->i2c_module_type ) {
@@ -646,6 +669,7 @@ hal_ll_err_t hal_ll_i2c_master_write_then_read( handle_t *handle,
                                                         read_data_buf,
                                                         len_read_data,
                                                         HAL_LL_I2C_MASTER_WRITE_THEN_READ ) ) {
+            hal_ll_i2c_init( ( hal_ll_i2c_hw_specifics_map_t * )hal_ll_i2c_hw_specifics_map_local );
             return HAL_LL_I2C_MASTER_TIMEOUT_READ;
         }
     } else if ( HAL_LL_I2C_MODULE_TYPE_SCI == hal_ll_i2c_hw_specifics_map_local->i2c_module_type ) {
@@ -696,6 +720,30 @@ void hal_ll_i2c_master_close( handle_t *handle ) {
     }
 }
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
+static hal_ll_err_t hal_ll_i2c_master_nack_stop( hal_ll_i2c_hw_specifics_map_t *map ) {
+    hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
+    // Bounded even with timeout 0, the caller resets the module if the STOP is not seen.
+    uint16_t time_counter = map->timeout;
+
+    if ( 0U == time_counter ) {
+        time_counter = HAL_LL_I2C_DEFAULT_PASS_COUNT;
+    }
+
+    clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_STOP );
+    set_reg_bit( &hal_ll_hw_reg->iccr2, HAL_LL_I2C_ICCR2_SP );
+
+    while( !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_STOP )) {
+        if( !time_counter-- ) {
+            return HAL_LL_I2C_MASTER_TIMEOUT_STOP;
+        }
+    }
+
+    clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF );
+    clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_STOP );
+
+    return HAL_LL_I2C_MASTER_ERROR;
+}
+
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_t *map,
                                                         uint8_t *write_data_buf,
                                                         size_t len_write_data,
@@ -725,21 +773,29 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     // Wait for the end of transmission.
     time_counter = map->timeout;
     while( !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_TDRE )) {
+        // Stop waiting if the slave did not acknowledge the address.
+        if( 0U != check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF ) ) {
+            return hal_ll_i2c_master_nack_stop( map );
+        }
         if( map->timeout ) {
             if( !time_counter-- )
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
     }
 
-    // If no ACK was received - end reception by issuing STOP condition.
+    // If no ACK was received - end the transfer by issuing STOP condition.
     if( check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF ))
-        set_reg_bit( &hal_ll_hw_reg->iccr2, HAL_LL_I2C_ICCR2_SP );
+        return hal_ll_i2c_master_nack_stop( map );
 
     // Transmit data.
     time_counter = map->timeout;
     for( uint8_t i = 0; i < len_write_data; i++ ) {
         // Wait while the transmit buffer is empty.
         while( !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_TDRE )) {
+            // Address or previous data byte was not acknowledged.
+            if( 0U != check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF ) ) {
+                return hal_ll_i2c_master_nack_stop( map );
+            }
             if( map->timeout ) {
                 if( !time_counter-- )
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
@@ -750,13 +806,19 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         write_reg( &hal_ll_hw_reg->icdrt, write_data_buf[i] );
     }
 
-    // Wait for the transmission to end.
+    // Wait for the transmission to end, or for the slave to reject the last byte.
     time_counter = map->timeout;
-    while( !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_TEND )) {
+    while( !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_TEND ) &&
+           !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF )) {
         if( map->timeout ) {
             if( !time_counter-- )
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
+    }
+
+    // The slave did not acknowledge the address or the last byte.
+    if( 0U != check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF ) ) {
+        return hal_ll_i2c_master_nack_stop( map );
     }
 
     // If there is no need in RESTART condition - issue a STOP condition.
@@ -775,7 +837,7 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         }
 
         // Return IIC to the default state.
-        set_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF );
+        clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF );
         clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_STOP );
     } else {
         // Issue a RESTART condition.
@@ -792,6 +854,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
     uint8_t dummy_read;
+    bool slave_nack = false;
 
     if ( HAL_LL_I2C_MASTER_WRITE_THEN_READ != mode ) {
         // Read the BBSY flag in ICCR2 to check that the bus is free.
@@ -823,9 +886,10 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     // Send slave address with read setup.
     write_reg( &hal_ll_hw_reg->icdrt, ( map->address << 1 ) | 1 );
 
-    // Ensure transition to the Receive mode.
+    // Ensure transition to the Receive mode; stop waiting if the address is not acknowledged.
     time_counter = map->timeout;
-    while ( check_reg_bit( &hal_ll_hw_reg->iccr2, HAL_LL_I2C_ICCR2_TRS )) {
+    while ( check_reg_bit( &hal_ll_hw_reg->iccr2, HAL_LL_I2C_ICCR2_TRS ) &&
+            !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF )) {
         if( map->timeout ) {
             if( !time_counter-- )
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
@@ -834,7 +898,8 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
     // Wait for ACK/NACK bit from the slave.
     time_counter = map->timeout;
-    while( !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_RDRF )) {
+    while( !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_RDRF ) &&
+           !check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF )) {
         if( map->timeout ) {
             if( !time_counter-- )
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
@@ -857,7 +922,8 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
     // If no ACK was received - end reception by issuing STOP condition.
     if( check_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF )) {
-        // Error
+        // Error - reported once the STOP condition has been issued.
+        slave_nack = true;
         clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_STOP );
         set_reg_bit( &hal_ll_hw_reg->iccr2, HAL_LL_I2C_ICCR2_SP );
         // Empty receive buffer/
@@ -942,7 +1008,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_NACKF );
     clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_STOP );
 
-    return HAL_LL_I2C_MASTER_SUCCESS;
+    return slave_nack ? HAL_LL_I2C_MASTER_ERROR : HAL_LL_I2C_MASTER_SUCCESS;
 }
 
 static void hal_ll_i2c_master_alternate_functions_set_state( hal_ll_i2c_hw_specifics_map_t *map,
