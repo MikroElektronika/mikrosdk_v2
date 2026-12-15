@@ -622,8 +622,9 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         hal_ll_hw_reg->dr = ( map->address << 1 ) | 1;
 
         while ( !( check_reg_bit( &(hal_ll_hw_reg->sr1), HAL_LL_I2C_SR1_ADDR_BIT ) ) ) {
-            if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) )
+            if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
             if ( map->timeout ) {
                 if ( !time_counter-- ) {
                     hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
@@ -674,8 +675,9 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
         time_counter = map->timeout;
         while ( !hal_ll_i2c_master_check_event( map->base, HAL_LL_I2C_EVENT_MASTER_RECEIVER_MODE_SELECTED ) ) {
-            if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) )
+            if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
             if ( map->timeout ) {
                 if ( !time_counter-- ) {
                     hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
@@ -758,8 +760,9 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     hal_ll_hw_reg->dr = ( map->address << 1 );
 
     while ( !hal_ll_i2c_master_check_event( map->base, HAL_LL_I2C_EVENT_MASTER_TRANSMITTER_MODE_SELECTED ) ) {
-        if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) )
+        if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
             return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+        }
         if ( map->timeout ) {
             if ( !time_counter-- ) {
                 hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
@@ -773,8 +776,9 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
         time_counter = map->timeout;
         while ( !hal_ll_i2c_master_check_event( map->base, HAL_LL_I2C_EVENT_MASTER_BYTE_TRANSMITTING ) ) {
-            if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) )
+            if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
             if ( map->timeout ) {
                 if ( !time_counter-- ) {
                     hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
@@ -788,8 +792,9 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
     time_counter = map->timeout;
     while ( !hal_ll_i2c_master_check_event( map->base, HAL_LL_I2C_EVENT_MASTER_BYTE_TRANSMITTED ) ) {
-        if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) )
+        if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
             return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+        }
         if ( map->timeout ) {
             if ( !time_counter-- ) {
                 hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
@@ -882,7 +887,7 @@ static void hal_ll_i2c_master_release_bus( hal_ll_i2c_base_handle_t *hal_ll_hw_r
 }
 
 static bool hal_ll_i2c_master_check_nack( hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
-    if ( check_reg_bit( &( hal_ll_hw_reg->sr1 ), HAL_LL_I2C_SR1_AF_BIT ) ) {
+    if ( 0UL != check_reg_bit( &( hal_ll_hw_reg->sr1 ), HAL_LL_I2C_SR1_AF_BIT ) ) {
         hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
         return true;
     }
