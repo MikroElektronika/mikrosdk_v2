@@ -5,6 +5,7 @@ from alive_progress import alive_bar
 
 import support as support
 import classes.release_per_vendor as vendor_releases
+import classes.necto_supported_items as necto_supported_items
 
 def hash_file(filename):
     """Generate MD5 hash of a file."""
@@ -398,6 +399,7 @@ if __name__ == '__main__':
     parser.add_argument("select_index", help="Provided index name")
     parser.add_argument("promote_release_to_latest", help="Sets current release as latest", type=str2bool, default=False)
     parser.add_argument("--keep_previous_dates", help="Repacks and uploads all packages with new copyright year, but keeps previous release dates.", type=str2bool, default=False)
+    parser.add_argument("--index_type", help="Type of the provided index. Live lists only items with hidden=false in necto_supported_devices/boards, Test and Experimental list all indexed items.", type=str.lower, choices=['live', 'test', 'experimental'], default='live')
     args = parser.parse_args()
 
     # Elasticsearch instance used for indexing
@@ -423,6 +425,12 @@ if __name__ == '__main__':
         args.token,
         args.repo,
         args.keep_previous_dates,
+    )
+
+    # Overwrite the list of supported devices and boards with currently indexed items
+    necto_supported_items.update_necto_supported_items(
+        es, args.select_index,
+        include_hidden=('live' != args.index_type)
     )
 
     # And then promote to latest if requested
