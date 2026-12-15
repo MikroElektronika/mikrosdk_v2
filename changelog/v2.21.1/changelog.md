@@ -18,6 +18,7 @@
   - [Changes](#changes)
     - [RENESAS](#renesas)
     - [Improvements](#improvements)
+    - [Fixes](#fixes)
 
 ### RENESAS
 
@@ -72,6 +73,12 @@ The RX66T is a 32-bit MCU family built around the RXv3 core, aimed at motor cont
   + SCI interrupt group routing (vector, enable and status register) is now defined per MCU in `mcu_definitions.h`
   + GPIO port and pin names extended with ports `C`, `F`, `G`, `H` and `K`, all ports are now ordered alphabetically
   + PWM support extended to GPTW channels 8 and 9
+
+### Fixes
+
++ Fixed UART receive error (ERI) interrupt routing for RX26T MCUs
+  + SCI interrupt group routing (vector, enable and status register) added to `mcu_definitions.h` for all RX26T MCUs
+  + `SCI8` and `SCI9` receive error interrupts are now routed through ICU group `BL1` instead of `AL0`
 
 ---
 

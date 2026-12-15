@@ -74,14 +74,32 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] = {
     #ifdef SCI11_SCL_P903_AF45
     {GPIO_P903, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
     #endif
+    #ifdef SCI11_SCL_PA01_AF11
+    {GPIO_PA01, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
     #ifdef SCI11_SCL_PA01_AF45
     {GPIO_PA01, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
+    #endif
+    #ifdef SCI11_SCL_PA07_AF11
+    {GPIO_PA07, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
+    #ifdef SCI11_SCL_PB06_AF11
+    {GPIO_PB06, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
     #endif
     #ifdef SCI11_SCL_PB06_AF45
     {GPIO_PB06, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
     #endif
+    #ifdef SCI11_SCL_PC06_AF11
+    {GPIO_PC06, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
+    #ifdef SCI11_SCL_PD05_AF11
+    {GPIO_PD05, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
     #ifdef SCI11_SCL_PD05_AF45
     {GPIO_PD05, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
+    #endif
+    #ifdef SCI11_SCL_PF01_AF11
+    {GPIO_PF01, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
     #endif
     #ifdef SCI12_SCL_P000_AF12
     {GPIO_P000, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
@@ -92,14 +110,26 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] = {
     #ifdef SCI12_SCL_P800_AF12
     {GPIO_P800, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
     #endif
+    #ifdef SCI12_SCL_PA07_AF12
+    {GPIO_PA07, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
+    #endif
     #ifdef SCI12_SCL_PB04_AF12
     {GPIO_PB04, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
     #endif
     #ifdef SCI12_SCL_PB06_AF12
     {GPIO_PB06, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
     #endif
+    #ifdef SCI12_SCL_PC03_AF12
+    {GPIO_PC03, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
+    #endif
     #ifdef SCI12_SCL_PD06_AF12
     {GPIO_PD06, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
+    #endif
+    #ifdef SCI1_SCL_P304_AF11
+    {GPIO_P304, HAL_LL_SCI1_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_1 ), 11},
+    #endif
+    #ifdef SCI1_SCL_PC03_AF10
+    {GPIO_PC03, HAL_LL_SCI1_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_1 ), 10},
     #endif
     #ifdef SCI1_SCL_PD05_AF10
     {GPIO_PD05, HAL_LL_SCI1_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_1 ), 10},
@@ -116,6 +146,9 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] = {
     #ifdef SCI5_SCL_PE00_AF10
     {GPIO_PE00, HAL_LL_SCI5_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_5 ), 10},
     #endif
+    #ifdef SCI5_SCL_PK00_AF11
+    {GPIO_PK00, HAL_LL_SCI5_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_5 ), 11},
+    #endif
     #ifdef SCI6_SCL_P800_AF10
     {GPIO_P800, HAL_LL_SCI6_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_6 ), 10},
     #endif
@@ -131,23 +164,44 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] = {
     #ifdef SCI8_SCL_P200_AF45
     {GPIO_P200, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 45},
     #endif
+    #ifdef SCI8_SCL_P202_AF10
+    {GPIO_P202, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 10},
+    #endif
     #ifdef SCI8_SCL_P202_AF44
     {GPIO_P202, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 44},
     #endif
     #ifdef SCI8_SCL_P905_AF45
     {GPIO_P905, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 45},
     #endif
+    #ifdef SCI8_SCL_PA05_AF11
+    {GPIO_PA05, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 11},
+    #endif
     #ifdef SCI8_SCL_PA05_AF45
     {GPIO_PA05, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 45},
+    #endif
+    #ifdef SCI8_SCL_PC00_AF10
+    {GPIO_PC00, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 10},
+    #endif
+    #ifdef SCI8_SCL_PD01_AF11
+    {GPIO_PD01, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 11},
     #endif
     #ifdef SCI8_SCL_PD01_AF45
     {GPIO_PD01, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 45},
     #endif
+    #ifdef SCI9_SCL_P000_AF10
+    {GPIO_P000, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 10},
+    #endif
     #ifdef SCI9_SCL_P000_AF44
     {GPIO_P000, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 44},
     #endif
+    #ifdef SCI9_SCL_PA02_AF11
+    {GPIO_PA02, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 11},
+    #endif
     #ifdef SCI9_SCL_PA02_AF45
     {GPIO_PA02, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 45},
+    #endif
+    #ifdef SCI9_SCL_PG00_AF10
+    {GPIO_PG00, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 10},
     #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}
@@ -164,14 +218,32 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
     #ifdef SCI11_SDA_P902_AF45
     {GPIO_P902, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
     #endif
+    #ifdef SCI11_SDA_PA00_AF11
+    {GPIO_PA00, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
     #ifdef SCI11_SDA_PA00_AF45
     {GPIO_PA00, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
+    #endif
+    #ifdef SCI11_SDA_PA06_AF11
+    {GPIO_PA06, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
+    #ifdef SCI11_SDA_PB05_AF11
+    {GPIO_PB05, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
     #endif
     #ifdef SCI11_SDA_PB05_AF45
     {GPIO_PB05, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
     #endif
+    #ifdef SCI11_SDA_PC05_AF11
+    {GPIO_PC05, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
+    #ifdef SCI11_SDA_PD03_AF11
+    {GPIO_PD03, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
+    #endif
     #ifdef SCI11_SDA_PD03_AF45
     {GPIO_PD03, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 45},
+    #endif
+    #ifdef SCI11_SDA_PF00_AF11
+    {GPIO_PF00, HAL_LL_SCI11_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_11 ), 11},
     #endif
     #ifdef SCI12_SDA_P001_AF12
     {GPIO_P001, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
@@ -185,14 +257,26 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
     #ifdef SCI12_SDA_P801_AF12
     {GPIO_P801, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
     #endif
+    #ifdef SCI12_SDA_PA06_AF12
+    {GPIO_PA06, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
+    #endif
     #ifdef SCI12_SDA_PB03_AF12
     {GPIO_PB03, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
     #endif
     #ifdef SCI12_SDA_PB05_AF12
     {GPIO_PB05, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
     #endif
+    #ifdef SCI12_SDA_PC04_AF12
+    {GPIO_PC04, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
+    #endif
     #ifdef SCI12_SDA_PD04_AF12
     {GPIO_PD04, HAL_LL_SCI12_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_12 ), 12},
+    #endif
+    #ifdef SCI1_SDA_P305_AF11
+    {GPIO_P305, HAL_LL_SCI1_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_1 ), 11},
+    #endif
+    #ifdef SCI1_SDA_PC04_AF10
+    {GPIO_PC04, HAL_LL_SCI1_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_1 ), 10},
     #endif
     #ifdef SCI1_SDA_PD03_AF10
     {GPIO_PD03, HAL_LL_SCI1_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_1 ), 10},
@@ -209,6 +293,9 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
     #ifdef SCI5_SDA_PD07_AF10
     {GPIO_PD07, HAL_LL_SCI5_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_5 ), 10},
     #endif
+    #ifdef SCI5_SDA_PK01_AF11
+    {GPIO_PK01, HAL_LL_SCI5_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_5 ), 11},
+    #endif
     #ifdef SCI6_SDA_P801_AF10
     {GPIO_P801, HAL_LL_SCI6_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_6 ), 10},
     #endif
@@ -218,11 +305,20 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
     #ifdef SCI6_SDA_PB02_AF10
     {GPIO_PB02, HAL_LL_SCI6_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_6 ), 10},
     #endif
+    #ifdef SCI8_SDA_P201_AF10
+    {GPIO_P201, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 10},
+    #endif
     #ifdef SCI8_SDA_P201_AF44
     {GPIO_P201, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 44},
     #endif
+    #ifdef SCI8_SDA_P203_AF10
+    {GPIO_P203, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 10},
+    #endif
     #ifdef SCI8_SDA_P203_AF44
     {GPIO_P203, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 44},
+    #endif
+    #ifdef SCI8_SDA_PA04_AF11
+    {GPIO_PA04, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 11},
     #endif
     #ifdef SCI8_SDA_PA04_AF45
     {GPIO_PA04, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 45},
@@ -230,11 +326,20 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
     #ifdef SCI8_SDA_PB00_AF44
     {GPIO_PB00, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 44},
     #endif
+    #ifdef SCI8_SDA_PC01_AF10
+    {GPIO_PC01, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 10},
+    #endif
+    #ifdef SCI8_SDA_PD00_AF11
+    {GPIO_PD00, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 11},
+    #endif
     #ifdef SCI8_SDA_PD00_AF45
     {GPIO_PD00, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 45},
     #endif
     #ifdef SCI8_SDA_PD07_AF45
     {GPIO_PD07, HAL_LL_SCI8_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_8 ), 45},
+    #endif
+    #ifdef SCI9_SDA_P001_AF10
+    {GPIO_P001, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 10},
     #endif
     #ifdef SCI9_SDA_P001_AF44
     {GPIO_P001, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 44},
@@ -248,11 +353,20 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
     #ifdef SCI9_SDA_P904_AF44
     {GPIO_P904, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 44},
     #endif
+    #ifdef SCI9_SDA_PA01_AF10
+    {GPIO_PA01, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 10},
+    #endif
     #ifdef SCI9_SDA_PA01_AF44
     {GPIO_PA01, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 44},
     #endif
+    #ifdef SCI9_SDA_PA03_AF10
+    {GPIO_PA03, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 10},
+    #endif
     #ifdef SCI9_SDA_PA03_AF44
     {GPIO_PA03, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 44},
+    #endif
+    #ifdef SCI9_SDA_PG01_AF10
+    {GPIO_PG01, HAL_LL_SCI9_BASE_ADDR, hal_ll_i2c_module_num( SCI_MODULE_9 ), 10},
     #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}

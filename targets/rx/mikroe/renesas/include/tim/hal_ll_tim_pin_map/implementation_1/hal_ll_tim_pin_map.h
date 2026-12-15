@@ -72,6 +72,12 @@ typedef struct {
 
 /*!< TIM pins. */
 static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
+    #ifdef TIM0_P102_CHA_AF20
+    {GPIO_P102, HAL_LL_TIM0_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_0 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM0_P105_CHB_AF20
+    {GPIO_P105, HAL_LL_TIM0_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_0 ), HAL_LL_TIM_PIN_B},
+    #endif
     #ifdef TIM0_P701_CHA_AF20
     {GPIO_P701, HAL_LL_TIM0_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_0 ), HAL_LL_TIM_PIN_A},
     #endif
@@ -89,6 +95,18 @@ static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
     #endif
     #ifdef TIM0_PD07_CHA_AF20
     {GPIO_PD07, HAL_LL_TIM0_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_0 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM0_PG01_CHA_AF21
+    {GPIO_PG01, HAL_LL_TIM0_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_0 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM0_PG02_CHB_AF21
+    {GPIO_PG02, HAL_LL_TIM0_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_0 ), HAL_LL_TIM_PIN_B},
+    #endif
+    #ifdef TIM1_P103_CHA_AF20
+    {GPIO_P103, HAL_LL_TIM1_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_1 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM1_P106_CHB_AF20
+    {GPIO_P106, HAL_LL_TIM1_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_1 ), HAL_LL_TIM_PIN_B},
     #endif
     #ifdef TIM1_P702_CHA_AF20
     {GPIO_P702, HAL_LL_TIM1_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_1 ), HAL_LL_TIM_PIN_A},
@@ -108,6 +126,18 @@ static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
     #ifdef TIM1_PD05_CHA_AF20
     {GPIO_PD05, HAL_LL_TIM1_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_1 ), HAL_LL_TIM_PIN_A},
     #endif
+    #ifdef TIM1_PG00_CHB_AF21
+    {GPIO_PG00, HAL_LL_TIM1_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_1 ), HAL_LL_TIM_PIN_B},
+    #endif
+    #ifdef TIM1_PK02_CHA_AF21
+    {GPIO_PK02, HAL_LL_TIM1_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_1 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM2_P104_CHA_AF20
+    {GPIO_P104, HAL_LL_TIM2_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_2 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM2_P107_CHB_AF20
+    {GPIO_P107, HAL_LL_TIM2_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_2 ), HAL_LL_TIM_PIN_B},
+    #endif
     #ifdef TIM2_P703_CHA_AF20
     {GPIO_P703, HAL_LL_TIM2_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_2 ), HAL_LL_TIM_PIN_A},
     #endif
@@ -125,6 +155,12 @@ static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
     #endif
     #ifdef TIM2_PD03_CHA_AF20
     {GPIO_PD03, HAL_LL_TIM2_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_2 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM2_PK00_CHA_AF21
+    {GPIO_PK00, HAL_LL_TIM2_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_2 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM2_PK01_CHB_AF21
+    {GPIO_PK01, HAL_LL_TIM2_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_2 ), HAL_LL_TIM_PIN_B},
     #endif
     #ifdef TIM3_P100_CHA_AF20
     {GPIO_P100, HAL_LL_TIM3_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_3 ), HAL_LL_TIM_PIN_A},
@@ -195,6 +231,12 @@ static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
     #ifdef TIM6_P903_CHA_AF20
     {GPIO_P903, HAL_LL_TIM6_BASE_ADDR, 20, hal_ll_tim_module_num( TIM_MODULE_6 ), HAL_LL_TIM_PIN_A},
     #endif
+    #ifdef TIM7_P102_CHA_AF21
+    {GPIO_P102, HAL_LL_TIM7_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_7 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM7_P105_CHB_AF21
+    {GPIO_P105, HAL_LL_TIM7_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_7 ), HAL_LL_TIM_PIN_B},
+    #endif
     #ifdef TIM7_P302_CHA_AF21
     {GPIO_P302, HAL_LL_TIM7_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_7 ), HAL_LL_TIM_PIN_A},
     #endif
@@ -218,6 +260,27 @@ static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
     #endif
     #ifdef TIM7_PD05_CHA_AF23
     {GPIO_PD05, HAL_LL_TIM7_BASE_ADDR, 23, hal_ll_tim_module_num( TIM_MODULE_7 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM8_P103_CHA_AF21
+    {GPIO_P103, HAL_LL_TIM8_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_8 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM8_P106_CHB_AF21
+    {GPIO_P106, HAL_LL_TIM8_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_8 ), HAL_LL_TIM_PIN_B},
+    #endif
+    #ifdef TIM8_P901_CHB_AF21
+    {GPIO_P901, HAL_LL_TIM8_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_8 ), HAL_LL_TIM_PIN_B},
+    #endif
+    #ifdef TIM8_P904_CHA_AF21
+    {GPIO_P904, HAL_LL_TIM8_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_8 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM9_P104_CHA_AF21
+    {GPIO_P104, HAL_LL_TIM9_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_9 ), HAL_LL_TIM_PIN_A},
+    #endif
+    #ifdef TIM9_P107_CHB_AF21
+    {GPIO_P107, HAL_LL_TIM9_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_9 ), HAL_LL_TIM_PIN_B},
+    #endif
+    #ifdef TIM9_P900_CHB_AF21
+    {GPIO_P900, HAL_LL_TIM9_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_9 ), HAL_LL_TIM_PIN_B},
     #endif
     #ifdef TIM9_P903_CHA_AF21
     {GPIO_P903, HAL_LL_TIM9_BASE_ADDR, 21, hal_ll_tim_module_num( TIM_MODULE_9 ), HAL_LL_TIM_PIN_A},
