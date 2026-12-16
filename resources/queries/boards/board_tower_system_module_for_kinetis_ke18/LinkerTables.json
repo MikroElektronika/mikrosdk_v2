@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_TOWER_SYSTEM_MODULE_FOR_KINETIS_KE18",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MKE18F512VLL16"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}
