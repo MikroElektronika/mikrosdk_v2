@@ -139,6 +139,9 @@ static const i2c_spec_t i2c_nxp_specifications[] = {
 
 #define HAL_LL_I3C_PS_PER_SECOND (1000000000000ULL)
 
+/*!< @brief Pass count used to bound the STOP wait after a NACK when no timeout is set */
+#define HAL_LL_I3C_DEFAULT_PASS_COUNT (10000U)
+
 /*!< @brief I2C hw specific error values */
 typedef enum {
     HAL_LL_I3C_SUCCESS = 0,
@@ -193,19 +196,81 @@ static void hal_ll_i3c_i2c_alternate_functions_set_state( hal_ll_i3c_i2c_hw_spec
   */
 static void hal_ll_i3c_i2c_calculate_speed( hal_ll_i3c_i2c_hw_specifics_map_t *map );
 
+/**
+  * @brief  Checks whether the slave did not acknowledge the last byte.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @return true if the NACK detection flag is set, false otherwise.
+  */
+static bool hal_ll_i3c_i2c_check_nack( hal_ll_i3c_i2c_hw_specifics_map_t *map );
+
+/**
+  * @brief  Advances a timeout counter.
+  *
+  * Does nothing if the timeout is 0 (wait forever).
+  *
+  * @param[in]      *map          - Object specific context handler.
+  * @param[in,out]  *time_counter - Remaining pass count.
+  * @return true if the timeout expired, false otherwise.
+  */
+static bool hal_ll_i3c_i2c_timeout_expired( hal_ll_i3c_i2c_hw_specifics_map_t *map, uint16_t *time_counter );
+
+/**
+  * @brief  Ends a transfer the slave did not acknowledge.
+  *
+  * Issues a STOP condition, empties the receive buffer, waits for the STOP
+  * and clears the NACK and STOP flags, so the bus is left idle and the next
+  * transfer starts clean.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @return HAL_LL_I3C_ERROR, or HAL_LL_I3C_I2C_TIMEOUT_STOP
+  *         if the STOP condition was not detected.
+  */
+static hal_ll_err_t hal_ll_i3c_i2c_nack_stop( hal_ll_i3c_i2c_hw_specifics_map_t *map );
+
+/**
+  * @brief  Performs an I2C write transfer.
+  *
+  * Called by hal_ll_i3c_i2c_write_bare_metal, which resets the module when this fails.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @param[in]  *write_data_buf - Pointer to data buffer.
+  * @param[in]  len_write_data - Number of data to be written.
+  * @param[in]  mode - End mode of the transfer.
+  * @return hal_ll_err_t Module specific values.
+  */
+static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                                   uint8_t *write_data_buf,
+                                                   size_t len_write_data,
+                                                   hal_ll_i3c_i2c_end_mode_t mode );
+
+/**
+  * @brief  Performs an I2C read transfer.
+  *
+  * Called by hal_ll_i3c_i2c_read_bare_metal, which resets the module when this fails.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @param[in]  *read_data_buf - Pointer to data buffer.
+  * @param[in]  len_read_data - Number of data to be read.
+  * @param[in]  mode - End mode of the transfer.
+  * @return hal_ll_err_t Module specific values.
+  */
+static hal_ll_err_t hal_ll_i3c_i2c_read_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                                  uint8_t *read_data_buf,
+                                                  size_t len_read_data,
+                                                  hal_ll_i3c_i2c_end_mode_t mode );
+
 // ----------------------------------------------- PUBLIC FUNCTION DEFINITIONS
-hal_ll_err_t hal_ll_i3c_i2c_write_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t *map,
-                                              uint8_t *write_data_buf,
-                                              size_t len_write_data,
-                                              hal_ll_i3c_i2c_end_mode_t mode ) {
+static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                                   uint8_t *write_data_buf,
+                                                   size_t len_write_data,
+                                                   hal_ll_i3c_i2c_end_mode_t mode ) {
     uint16_t time_counter = map->timeout;
 
     // Bus free detection flag
-    while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BCST_REG_OFFSET ), HAL_LL_I3C_BCST_BFREF )) {
-        if( map->timeout ) {
-            if( !time_counter-- ) {
-                return HAL_LL_I3C_I2C_TIMEOUT_WRITE;
-            }
+    while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BCST_REG_OFFSET ), HAL_LL_I3C_BCST_BFREF ) ) {
+        if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+            return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_WRITE;
         }
     }
 
@@ -213,54 +278,73 @@ hal_ll_err_t hal_ll_i3c_i2c_write_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t 
     set_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_CNDCTL_REG_OFFSET ), HAL_LL_I3C_CNDCTL_STCND );
 
     time_counter = map->timeout;
-    while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_TDBEF0 )) {
-        if( map->timeout ) {
-            if( !time_counter-- ) {
-                return HAL_LL_I3C_I2C_TIMEOUT_WRITE;
-            }
+    while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_TDBEF0 ) ) {
+        if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+            return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_WRITE;
         }
     }
 
     // Set slave address and write bit
-    I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET ) = map->address << 1;
+    I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET ) = ( uint32_t )map->address << 1;
 
-    for (uint32_t i = 0; i < len_write_data; i++) {
-        while( check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_NACKDF )) {
-            if( map->timeout ) {
-                if( !time_counter-- ) {
-                    // Stop condition
-                    clear_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), ( 1U << HAL_LL_I3C_BST_SPCNDDF ) | ( 1U << HAL_LL_I3C_BST_NACKDF ) );
-                    return HAL_LL_I3C_I2C_TIMEOUT_WRITE;
-                }
+    for ( size_t i = 0U; i < len_write_data; i++ ) {
+        // Wait for room in the transmit buffer; stop if the address or the previous byte was not acknowledged.
+        time_counter = map->timeout;
+        while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_TDBEF0 ) ) {
+            if ( hal_ll_i3c_i2c_check_nack( map ) ) {
+                return hal_ll_i3c_i2c_nack_stop( map );
+            }
+            if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+                return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_WRITE;
             }
         }
-        while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_TDBEF0 ));
+
+        if ( hal_ll_i3c_i2c_check_nack( map ) ) {
+            return hal_ll_i3c_i2c_nack_stop( map );
+        }
 
         I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET ) = write_data_buf[i];
     }
 
+    // Wait for the transmission to end, or for the slave to reject the address or the last byte.
     time_counter = map->timeout;
-    while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_TENDF )) {
-        if( map->timeout ) {
-            if( !time_counter-- ) {
-                // Stop condition
-                clear_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), ( 1U << HAL_LL_I3C_BST_SPCNDDF ) | ( 1U << HAL_LL_I3C_BST_NACKDF ) );
-                return HAL_LL_I3C_I2C_TIMEOUT_WRITE;
-            }
+    while ( ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_TENDF ) ) &&
+            ( !hal_ll_i3c_i2c_check_nack( map ) ) ) {
+        if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+            return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_WRITE;
         }
     }
 
-    if ( mode == HAL_LL_I3C_I2C_WRITE_THEN_READ ) {
+    if ( hal_ll_i3c_i2c_check_nack( map ) ) {
+        return hal_ll_i3c_i2c_nack_stop( map );
+    }
+
+    if ( HAL_LL_I3C_I2C_WRITE_THEN_READ == mode ) {
         // Wait for STCNDDF then clear it before issuing repeated START
-        while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_STCNDDF ));
+        time_counter = map->timeout;
+        while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_STCNDDF ) ) {
+            if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+                return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_WRITE;
+            }
+        }
         clear_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_STCNDDF );
         // Issue Repeated START condition
         set_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_CNDCTL_REG_OFFSET ), HAL_LL_I3C_CNDCTL_SRCND );
         // Wait for SRCND to clear — Sr has been issued
-        while ( check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_CNDCTL_REG_OFFSET ), HAL_LL_I3C_CNDCTL_SRCND ));
+        time_counter = map->timeout;
+        while ( 0UL != check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_CNDCTL_REG_OFFSET ), HAL_LL_I3C_CNDCTL_SRCND ) ) {
+            if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+                return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_WRITE;
+            }
+        }
         // Wait for STCNDDF — hardware is ready for address byte
-        while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_STCNDDF ));
-        return HAL_LL_I3C_SUCCESS;
+        time_counter = map->timeout;
+        while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_STCNDDF ) ) {
+            if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+                return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_WRITE;
+            }
+        }
+        return ( hal_ll_err_t )HAL_LL_I3C_SUCCESS;
     }
 
     // Clear Stop condition flag
@@ -270,35 +354,29 @@ hal_ll_err_t hal_ll_i3c_i2c_write_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t 
 
     // Wait for Stop condition to be sent
     time_counter = map->timeout;
-    while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_SPCNDDF )) {
-        if( map->timeout ) {
-            if( !time_counter-- ) {
-                return HAL_LL_I3C_I2C_TIMEOUT_STOP;
-            }
+    while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_SPCNDDF ) ) {
+        if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+            return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_STOP;
         }
     }
 
     // Clear Stop condition and NACK detection flags
-    clear_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), ( 1U << HAL_LL_I3C_BST_SPCNDDF ) | ( 1U << HAL_LL_I3C_BST_NACKDF ) );
+    clear_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), ( 1UL << HAL_LL_I3C_BST_SPCNDDF ) | ( 1UL << HAL_LL_I3C_BST_NACKDF ) );
 
-    return HAL_LL_I3C_SUCCESS;
+    return ( hal_ll_err_t )HAL_LL_I3C_SUCCESS;
 }
 
-hal_ll_err_t hal_ll_i3c_i2c_read_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t *map,
-                                             uint8_t *read_data_buf,
-                                             size_t len_read_data,
-                                             hal_ll_i3c_i2c_end_mode_t mode ) {
+static hal_ll_err_t hal_ll_i3c_i2c_read_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                                  uint8_t *read_data_buf,
+                                                  size_t len_read_data,
+                                                  hal_ll_i3c_i2c_end_mode_t mode ) {
     uint16_t time_counter = map->timeout;
-    uint8_t dummy_byte = 0xFF;
-    uint8_t dummy_read = 0;
 
-    if ( mode != HAL_LL_I3C_I2C_WRITE_THEN_READ ) {
+    if ( HAL_LL_I3C_I2C_WRITE_THEN_READ != mode ) {
         // Bus free detection flag — skipped when coming from a Repeated START
-        while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BCST_REG_OFFSET ), HAL_LL_I3C_BCST_BFREF )) {
-            if( map->timeout ) {
-                if( !time_counter-- ) {
-                    return HAL_LL_I3C_I2C_TIMEOUT_READ;
-                }
+        while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BCST_REG_OFFSET ), HAL_LL_I3C_BCST_BFREF ) ) {
+            if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+                return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_READ;
             }
         }
         // Issue Start condition — skipped when coming from a Repeated START (already issued at end of write)
@@ -306,77 +384,95 @@ hal_ll_err_t hal_ll_i3c_i2c_read_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t *
     }
 
     // Set slave address and read bit
-    I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET ) = ( map->address << 1 ) | 1;
+    I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET ) = ( ( uint32_t )map->address << 1 ) | 1U;
 
+    // Wait for the address to be acknowledged (receive buffer full) or rejected by the slave.
     time_counter = map->timeout;
-    while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_RDBEF0 )) {
-        if( map->timeout ) {
-            if( !time_counter-- ) {
-                return HAL_LL_I3C_I2C_TIMEOUT_READ;
-            }
+    while ( ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_RDBEF0 ) ) &&
+            ( !hal_ll_i3c_i2c_check_nack( map ) ) ) {
+        if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+            return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_READ;
         }
     }
-    time_counter = map->timeout;
-    if (I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ) & ( 1U << HAL_LL_I3C_BST_NACKDF )) {
-        // Slave did not ACK — issue Stop and abort
-        set_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_CNDCTL_REG_OFFSET ), HAL_LL_I3C_CNDCTL_SPCND );
-        while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_SPCNDDF )) {
-            if( map->timeout ) {
-                if( !time_counter-- ) {
-                    I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ) &= ~((1U << HAL_LL_I3C_BST_SPCNDDF) | (1U << HAL_LL_I3C_BST_NACKDF));
-                    return HAL_LL_I3C_I2C_TIMEOUT_READ;
-                }
-            }
-        }
 
-        return -1;
+    if ( hal_ll_i3c_i2c_check_nack( map ) ) {
+        // Slave did not ACK — issue Stop, release the bus and abort
+        return hal_ll_i3c_i2c_nack_stop( map );
     }
 
     // Dummy read to kick off first SCL output
-    (void)I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET );
+    ( void )I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET );
 
-    for (uint32_t i = 0; i < len_read_data; i++)
-    {
+    for ( size_t i = 0U; i < len_read_data; i++ ) {
         // Hold SCL before second-to-last byte to ensure NACK can be set in time
-        if (i == len_read_data - 2)
+        if ( ( len_read_data - 2U ) == i ) {
             set_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_SCSTRCTL_REG_OFFSET ), HAL_LL_I3C_SCSTRLCTL_RWE );
+        }
 
         // Send NACK for last byte to signal end of transfer to slave
-        if (i == len_read_data - 1)
-            set_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_ACKCTL_REG_OFFSET ), (1U << HAL_LL_I3C_ACKCTL_ACKTWP) | (1U << HAL_LL_I3C_ACKCTL_ACKT) );
+        if ( ( len_read_data - 1U ) == i ) {
+            set_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_ACKCTL_REG_OFFSET ), ( 1UL << HAL_LL_I3C_ACKCTL_ACKTWP ) | ( 1UL << HAL_LL_I3C_ACKCTL_ACKT ) );
+        }
 
         time_counter = map->timeout;
-        while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_RDBEF0 )) {
-            if( map->timeout ) {
-                if( !time_counter-- ) {
-                    return HAL_LL_I3C_I2C_TIMEOUT_READ;
-                }
+        while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_RDBEF0 ) ) {
+            if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+                return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_READ;
             }
         }
 
         // Issue Stop before reading last byte — releases SCL hold and triggers Stop after 9th cycle
-        if (i == len_read_data - 1)
+        if ( ( len_read_data - 1U ) == i ) {
             set_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_CNDCTL_REG_OFFSET ), HAL_LL_I3C_CNDCTL_SPCND );
+        }
 
-        read_data_buf[i] = I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET );
+        read_data_buf[i] = ( uint8_t )I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET );
     }
 
     // Wait for Stop condition to be detected
     time_counter = map->timeout;
-    while ( !check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_SPCNDDF )) {
-        if( map->timeout ) {
-            if( !time_counter-- ) {
-                return HAL_LL_I3C_I2C_TIMEOUT_READ;
-            }
+    while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_SPCNDDF ) ) {
+        if ( hal_ll_i3c_i2c_timeout_expired( map, &time_counter ) ) {
+            return ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_READ;
         }
     }
     // Clear Stop condition and NACK detection flags
-    clear_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), (1U << HAL_LL_I3C_BST_NACKDF) | (1U << HAL_LL_I3C_BST_SPCNDDF) );
+    clear_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), ( 1UL << HAL_LL_I3C_BST_NACKDF ) | ( 1UL << HAL_LL_I3C_BST_SPCNDDF ) );
 
-    // Reset ACK control for next transfer
-    set_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_ACKCTL_REG_OFFSET ), HAL_LL_I3C_ACKCTL_ACKTWP );
+    // Reset ACK control for next transfer: ACKT = 0 (ACK), written together with its write-protect bit
+    write_reg( &I3C_REG( map->base, HAL_LL_I3C_ACKCTL_REG_OFFSET ), 1UL << HAL_LL_I3C_ACKCTL_ACKTWP );
+    // Release the SCL hold set up for the second-to-last byte
+    clear_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_SCSTRCTL_REG_OFFSET ), HAL_LL_I3C_SCSTRLCTL_RWE );
 
-    return HAL_LL_I3C_SUCCESS;
+    return ( hal_ll_err_t )HAL_LL_I3C_SUCCESS;
+}
+
+hal_ll_err_t hal_ll_i3c_i2c_write_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                              uint8_t *write_data_buf,
+                                              size_t len_write_data,
+                                              hal_ll_i3c_i2c_end_mode_t mode ) {
+    hal_ll_err_t status = hal_ll_i3c_i2c_write_transfer( map, write_data_buf, len_write_data, mode );
+
+    // Reset the module after a failed transfer so the bus is released.
+    if ( ( hal_ll_err_t )HAL_LL_I3C_SUCCESS != status ) {
+        hal_ll_i3c_i2c_hw_init( map );
+    }
+
+    return status;
+}
+
+hal_ll_err_t hal_ll_i3c_i2c_read_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                             uint8_t *read_data_buf,
+                                             size_t len_read_data,
+                                             hal_ll_i3c_i2c_end_mode_t mode ) {
+    hal_ll_err_t status = hal_ll_i3c_i2c_read_transfer( map, read_data_buf, len_read_data, mode );
+
+    // Reset the module after a failed transfer so the bus is released.
+    if ( ( hal_ll_err_t )HAL_LL_I3C_SUCCESS != status ) {
+        hal_ll_i3c_i2c_hw_init( map );
+    }
+
+    return status;
 }
 
 void hal_ll_i3c_module_enable( hal_ll_i3c_i2c_hw_specifics_map_t *map, bool hal_ll_state ) {
@@ -422,6 +518,58 @@ void hal_ll_i3c_i2c_init( hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
 }
 
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
+
+static bool hal_ll_i3c_i2c_check_nack( hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
+    return ( 0UL != check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_NACKDF ) );
+}
+
+static bool hal_ll_i3c_i2c_timeout_expired( hal_ll_i3c_i2c_hw_specifics_map_t *map, uint16_t *time_counter ) {
+    bool expired = false;
+
+    // Timeout value of 0 means wait forever.
+    if ( 0U != map->timeout ) {
+        if ( 0U == *time_counter ) {
+            expired = true;
+        } else {
+            ( *time_counter )--;
+        }
+    }
+
+    return expired;
+}
+
+static hal_ll_err_t hal_ll_i3c_i2c_nack_stop( hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
+    hal_ll_err_t status = ( hal_ll_err_t )HAL_LL_I3C_ERROR;
+    // Bounded even with timeout 0, the caller resets the module if the STOP is not seen.
+    uint16_t time_counter = map->timeout;
+
+    if ( 0U == time_counter ) {
+        time_counter = HAL_LL_I3C_DEFAULT_PASS_COUNT;
+    }
+
+    // Issue the STOP condition.
+    clear_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_SPCNDDF );
+    set_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_CNDCTL_REG_OFFSET ), HAL_LL_I3C_CNDCTL_SPCND );
+
+    // Empty the receive buffer, so the module is not left waiting for it to be read.
+    if ( 0UL != check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_NTST_REG_OFFSET ), HAL_LL_I3C_NTST_RDBEF0 ) ) {
+        ( void )I3C_REG( map->base, HAL_LL_I3C_NTDTBP0_REG_OFFSET );
+    }
+
+    // Wait for the STOP condition to be issued.
+    while ( 0UL == check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_SPCNDDF ) ) {
+        if ( 0U == time_counter ) {
+            status = ( hal_ll_err_t )HAL_LL_I3C_I2C_TIMEOUT_STOP;
+            break;
+        }
+        time_counter--;
+    }
+
+    // Clear Stop condition and NACK detection flags, so the next transfer starts clean.
+    clear_reg_bits( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), ( 1UL << HAL_LL_I3C_BST_SPCNDDF ) | ( 1UL << HAL_LL_I3C_BST_NACKDF ) );
+
+    return status;
+}
 
 static void hal_ll_i3c_i2c_alternate_functions_set_state( hal_ll_i3c_i2c_hw_specifics_map_t *map,
                                                           bool hal_ll_state ) {
