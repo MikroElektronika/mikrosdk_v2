@@ -660,7 +660,6 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
     hal_ll_sci_base_handle_t *hal_ll_hw_reg = hal_ll_sci_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
     uint8_t dummy_byte = 0xFF;
-    uint8_t dummy_read = 0;
     bool slave_nack = false;
 
     // Configure I2C Master to be in Receiver mode.
@@ -704,7 +703,7 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
         clear_reg_bit( &hal_ll_hw_reg->simr2, HAL_LL_SCI_SIMR2_IICACKT );
 
         // Read all the dummy data from Receive Buffer.
-        dummy_read = read_reg( &hal_ll_hw_reg->rdr );
+        ( void )read_reg( &hal_ll_hw_reg->rdr );
 
         for( uint8_t i = 0; i < len_read_data - 1; i++ ) {
             // Wait for Receive Buffer to be empty.
@@ -763,7 +762,7 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
         slave_nack = true;
 
         // Empty the Receive Buffer and clear a possible overrun, so the next reception starts clean.
-        dummy_read = read_reg( &hal_ll_hw_reg->rdr );
+        ( void )read_reg( &hal_ll_hw_reg->rdr );
         clear_reg_bit( &hal_ll_hw_reg->ssr, HAL_LL_SCI_SSR_ORER );
     }
 

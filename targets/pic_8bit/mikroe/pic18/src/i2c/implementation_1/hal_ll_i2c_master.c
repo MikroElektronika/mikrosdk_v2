@@ -464,11 +464,12 @@ static hal_ll_err_t hal_ll_i2c_master_check_write( hal_ll_i2c_hw_specifics_map_t
   * Generates STOP condition and waits for it to complete. If STOP
   * can not be generated, I2C module is reset (disabled and re-enabled).
   *
-  * @param[in]  map - Object specific context handler.
+  * @param[in]  hal_ll_hw_reg - I2C HW register structure.
+  * @param[in]  sspif_bit - Bit position of the module's SSPxIF flag.
   *
   * @return None
   */
-static void hal_ll_i2c_master_release_bus( hal_ll_i2c_hw_specifics_map_t *map );
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg, uint8_t sspif_bit );
 
 /**
   * @brief  Perform a read on the I2C bus.
@@ -679,7 +680,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
     status = hal_ll_i2c_master_check_write( map );
     if( status != HAL_LL_I2C_MASTER_SUCCESS ) {
-        hal_ll_i2c_master_release_bus( map );
+        hal_ll_i2c_master_release_bus( hal_ll_hw_reg, hal_ll_i2c_sspif[ map->module_index ] );
         return status;
     }
 
@@ -692,7 +693,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         while ( !check_reg_bit( hal_ll_hw_reg->pir_reg_addr, hal_ll_i2c_sspif[ map->module_index ] ) ) {
             if ( map->timeout ) {
                 if ( !time_counter-- ) {
-                    hal_ll_i2c_master_release_bus( map );
+                    hal_ll_i2c_master_release_bus( hal_ll_hw_reg, hal_ll_i2c_sspif[ map->module_index ] );
                     return HAL_LL_I2C_MASTER_TIMEOUT_READ;
                 }
             }
@@ -713,7 +714,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         while ( !check_reg_bit( hal_ll_hw_reg->pir_reg_addr, hal_ll_i2c_sspif[ map->module_index ] ) ) {
             if ( map->timeout ) {
                 if ( !time_counter-- ) {
-                    hal_ll_i2c_master_release_bus( map );
+                    hal_ll_i2c_master_release_bus( hal_ll_hw_reg, hal_ll_i2c_sspif[ map->module_index ] );
                     return HAL_LL_I2C_MASTER_TIMEOUT_READ;
                 }
             }
@@ -740,7 +741,7 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
     status = hal_ll_i2c_master_check_write( map );
     if( status != HAL_LL_I2C_MASTER_SUCCESS ) {
-        hal_ll_i2c_master_release_bus( map );
+        hal_ll_i2c_master_release_bus( hal_ll_hw_reg, hal_ll_i2c_sspif[ map->module_index ] );
         return status;
     }
 
@@ -751,7 +752,7 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
         status = hal_ll_i2c_master_check_write( map );
         if( status != HAL_LL_I2C_MASTER_SUCCESS ) {
-            hal_ll_i2c_master_release_bus( map );
+            hal_ll_i2c_master_release_bus( hal_ll_hw_reg, hal_ll_i2c_sspif[ map->module_index ] );
             return status;
         }
     }
@@ -768,7 +769,7 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         #endif
         status = hal_ll_i2c_master_restart( map );
         if( status != HAL_LL_I2C_MASTER_SUCCESS ) {
-            hal_ll_i2c_master_release_bus( map );
+            hal_ll_i2c_master_release_bus( hal_ll_hw_reg, hal_ll_i2c_sspif[ map->module_index ] );
             return status;
         }
     } else if ( mode == HAL_LL_I2C_MASTER_END_MODE_STOP ) {
@@ -801,7 +802,7 @@ static hal_ll_err_t hal_ll_i2c_master_start( hal_ll_i2c_hw_specifics_map_t *map 
     {
         if ( map->timeout ) {
             if ( !time_counter-- ) {
-                hal_ll_i2c_master_release_bus( map );
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg, hal_ll_i2c_sspif[ map->module_index ] );
                 return HAL_LL_I2C_MASTER_TIMEOUT_START;
             }
         }
@@ -864,15 +865,14 @@ static hal_ll_err_t hal_ll_i2c_master_check_write( hal_ll_i2c_hw_specifics_map_t
     return HAL_LL_I2C_MASTER_SUCCESS;
 }
 
-static void hal_ll_i2c_master_release_bus( hal_ll_i2c_hw_specifics_map_t *map ) {
-    const hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct(map->base);
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg, uint8_t sspif_bit ) {
     uint16_t time_counter = HAL_LL_I2C_RELEASE_BUS_PASS_COUNT;
 
     clear_reg_bit( hal_ll_hw_reg->sspcon1_reg_addr, HAL_LL_SSPCON1_WCOL_BIT );
     clear_reg_bit( hal_ll_hw_reg->sspcon1_reg_addr, HAL_LL_SSPCON1_SSPOV_BIT );
 
     set_reg_bit( hal_ll_hw_reg->sspcon2_reg_addr , HAL_LL_SSPCON2_PEN_BIT );
-    while ( check_reg_bit( hal_ll_hw_reg->sspcon2_reg_addr , HAL_LL_SSPCON2_PEN_BIT ) && time_counter ) {
+    while ( ( 0U != check_reg_bit( hal_ll_hw_reg->sspcon2_reg_addr, HAL_LL_SSPCON2_PEN_BIT ) ) && ( 0U != time_counter ) ) {
         time_counter--;
     }
 
@@ -882,7 +882,7 @@ static void hal_ll_i2c_master_release_bus( hal_ll_i2c_hw_specifics_map_t *map ) 
         set_reg_bit( hal_ll_hw_reg->sspcon1_reg_addr, HAL_LL_SSPCON1_SSPEN_BIT );
     }
 
-    clear_reg_bit( hal_ll_hw_reg->pir_reg_addr, hal_ll_i2c_sspif[ map->module_index ] );
+    clear_reg_bit( hal_ll_hw_reg->pir_reg_addr, sspif_bit );
 }
 
 static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl, hal_ll_pin_name_t sda, hal_ll_i2c_pin_id *index_list, hal_ll_i2c_master_handle_register_t *handle_map ) {
