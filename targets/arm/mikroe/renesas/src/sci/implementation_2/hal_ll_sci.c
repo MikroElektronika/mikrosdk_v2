@@ -400,7 +400,7 @@ static void hal_ll_sci_i2c_hw_init( hal_ll_sci_i2c_hw_specifics_map_t *map );
   * @return hal_ll_err_t Module specific values.
   */
 static hal_ll_err_t hal_ll_sci_i2c_write_transfer( hal_ll_sci_i2c_hw_specifics_map_t *map,
-                                                   uint8_t *write_data_buf,
+                                                   const uint8_t *write_data_buf,
                                                    size_t len_write_data,
                                                    hal_ll_sci_i2c_end_mode_t mode );
 
@@ -607,7 +607,7 @@ void hal_ll_sci_uart_clear_regs( hal_ll_sci_uart_hw_specifics_map_t *map ) {
 }
 
 static hal_ll_err_t hal_ll_sci_i2c_write_transfer( hal_ll_sci_i2c_hw_specifics_map_t *map,
-                                                   uint8_t *write_data_buf,
+                                                   const uint8_t *write_data_buf,
                                                    size_t len_write_data,
                                                    hal_ll_sci_i2c_end_mode_t mode ) {
     hal_ll_sci_base_handle_t *hal_ll_hw_reg = hal_ll_sci_get_base_struct( map->base );
@@ -901,7 +901,7 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
 }
 
 hal_ll_err_t hal_ll_sci_i2c_write_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *map,
-                                              uint8_t *write_data_buf,
+                                              const uint8_t *write_data_buf,
                                               size_t len_write_data,
                                               hal_ll_sci_i2c_end_mode_t mode ) {
     hal_ll_err_t status = hal_ll_sci_i2c_write_transfer( map, write_data_buf, len_write_data, mode );

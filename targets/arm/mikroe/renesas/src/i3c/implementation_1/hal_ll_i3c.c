@@ -202,7 +202,7 @@ static void hal_ll_i3c_i2c_calculate_speed( hal_ll_i3c_i2c_hw_specifics_map_t *m
   * @param[in]  *map - Object specific context handler.
   * @return true if the NACK detection flag is set, false otherwise.
   */
-static bool hal_ll_i3c_i2c_check_nack( hal_ll_i3c_i2c_hw_specifics_map_t *map );
+static bool hal_ll_i3c_i2c_check_nack( const hal_ll_i3c_i2c_hw_specifics_map_t *map );
 
 /**
   * @brief  Advances a timeout counter.
@@ -213,7 +213,7 @@ static bool hal_ll_i3c_i2c_check_nack( hal_ll_i3c_i2c_hw_specifics_map_t *map );
   * @param[in,out]  *time_counter - Remaining pass count.
   * @return true if the timeout expired, false otherwise.
   */
-static bool hal_ll_i3c_i2c_timeout_expired( hal_ll_i3c_i2c_hw_specifics_map_t *map, uint16_t *time_counter );
+static bool hal_ll_i3c_i2c_timeout_expired( const hal_ll_i3c_i2c_hw_specifics_map_t *map, uint16_t *time_counter );
 
 /**
   * @brief  Ends a transfer the slave did not acknowledge.
@@ -226,7 +226,7 @@ static bool hal_ll_i3c_i2c_timeout_expired( hal_ll_i3c_i2c_hw_specifics_map_t *m
   * @return HAL_LL_I3C_ERROR, or HAL_LL_I3C_I2C_TIMEOUT_STOP
   *         if the STOP condition was not detected.
   */
-static hal_ll_err_t hal_ll_i3c_i2c_nack_stop( hal_ll_i3c_i2c_hw_specifics_map_t *map );
+static hal_ll_err_t hal_ll_i3c_i2c_nack_stop( const hal_ll_i3c_i2c_hw_specifics_map_t *map );
 
 /**
   * @brief  Performs an I2C write transfer.
@@ -239,8 +239,8 @@ static hal_ll_err_t hal_ll_i3c_i2c_nack_stop( hal_ll_i3c_i2c_hw_specifics_map_t 
   * @param[in]  mode - End mode of the transfer.
   * @return hal_ll_err_t Module specific values.
   */
-static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
-                                                   uint8_t *write_data_buf,
+static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( const hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                                   const uint8_t *write_data_buf,
                                                    size_t len_write_data,
                                                    hal_ll_i3c_i2c_end_mode_t mode );
 
@@ -255,14 +255,14 @@ static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( hal_ll_i3c_i2c_hw_specifics_m
   * @param[in]  mode - End mode of the transfer.
   * @return hal_ll_err_t Module specific values.
   */
-static hal_ll_err_t hal_ll_i3c_i2c_read_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+static hal_ll_err_t hal_ll_i3c_i2c_read_transfer( const hal_ll_i3c_i2c_hw_specifics_map_t *map,
                                                   uint8_t *read_data_buf,
                                                   size_t len_read_data,
                                                   hal_ll_i3c_i2c_end_mode_t mode );
 
 // ----------------------------------------------- PUBLIC FUNCTION DEFINITIONS
-static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
-                                                   uint8_t *write_data_buf,
+static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( const hal_ll_i3c_i2c_hw_specifics_map_t *map,
+                                                   const uint8_t *write_data_buf,
                                                    size_t len_write_data,
                                                    hal_ll_i3c_i2c_end_mode_t mode ) {
     uint16_t time_counter = map->timeout;
@@ -366,7 +366,7 @@ static hal_ll_err_t hal_ll_i3c_i2c_write_transfer( hal_ll_i3c_i2c_hw_specifics_m
     return ( hal_ll_err_t )HAL_LL_I3C_SUCCESS;
 }
 
-static hal_ll_err_t hal_ll_i3c_i2c_read_transfer( hal_ll_i3c_i2c_hw_specifics_map_t *map,
+static hal_ll_err_t hal_ll_i3c_i2c_read_transfer( const hal_ll_i3c_i2c_hw_specifics_map_t *map,
                                                   uint8_t *read_data_buf,
                                                   size_t len_read_data,
                                                   hal_ll_i3c_i2c_end_mode_t mode ) {
@@ -448,7 +448,7 @@ static hal_ll_err_t hal_ll_i3c_i2c_read_transfer( hal_ll_i3c_i2c_hw_specifics_ma
 }
 
 hal_ll_err_t hal_ll_i3c_i2c_write_bare_metal( hal_ll_i3c_i2c_hw_specifics_map_t *map,
-                                              uint8_t *write_data_buf,
+                                              const uint8_t *write_data_buf,
                                               size_t len_write_data,
                                               hal_ll_i3c_i2c_end_mode_t mode ) {
     hal_ll_err_t status = hal_ll_i3c_i2c_write_transfer( map, write_data_buf, len_write_data, mode );
@@ -519,11 +519,11 @@ void hal_ll_i3c_i2c_init( hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
 
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
 
-static bool hal_ll_i3c_i2c_check_nack( hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
+static bool hal_ll_i3c_i2c_check_nack( const hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
     return ( 0UL != check_reg_bit( &I3C_REG( map->base, HAL_LL_I3C_BST_REG_OFFSET ), HAL_LL_I3C_BST_NACKDF ) );
 }
 
-static bool hal_ll_i3c_i2c_timeout_expired( hal_ll_i3c_i2c_hw_specifics_map_t *map, uint16_t *time_counter ) {
+static bool hal_ll_i3c_i2c_timeout_expired( const hal_ll_i3c_i2c_hw_specifics_map_t *map, uint16_t *time_counter ) {
     bool expired = false;
 
     // Timeout value of 0 means wait forever.
@@ -538,7 +538,7 @@ static bool hal_ll_i3c_i2c_timeout_expired( hal_ll_i3c_i2c_hw_specifics_map_t *m
     return expired;
 }
 
-static hal_ll_err_t hal_ll_i3c_i2c_nack_stop( hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
+static hal_ll_err_t hal_ll_i3c_i2c_nack_stop( const hal_ll_i3c_i2c_hw_specifics_map_t *map ) {
     hal_ll_err_t status = ( hal_ll_err_t )HAL_LL_I3C_ERROR;
     // Bounded even with timeout 0, the caller resets the module if the STOP is not seen.
     uint16_t time_counter = map->timeout;
