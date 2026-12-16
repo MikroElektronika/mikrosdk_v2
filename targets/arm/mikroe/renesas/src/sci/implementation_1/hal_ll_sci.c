@@ -703,7 +703,8 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
         clear_reg_bit( &hal_ll_hw_reg->simr2, HAL_LL_SCI_SIMR2_IICACKT );
 
         // Read all the dummy data from Receive Buffer.
-        ( void )read_reg( &hal_ll_hw_reg->rdr );
+        // The volatile access keeps the compiler from dropping this dummy read.
+        ( void )read_reg( ( volatile uint8_t * )&hal_ll_hw_reg->rdr );
 
         for( uint8_t i = 0; i < len_read_data - 1; i++ ) {
             // Wait for Receive Buffer to be empty.
@@ -762,7 +763,8 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
         slave_nack = true;
 
         // Empty the Receive Buffer and clear a possible overrun, so the next reception starts clean.
-        ( void )read_reg( &hal_ll_hw_reg->rdr );
+        // The volatile access keeps the compiler from dropping this dummy read.
+        ( void )read_reg( ( volatile uint8_t * )&hal_ll_hw_reg->rdr );
         clear_reg_bit( &hal_ll_hw_reg->ssr, HAL_LL_SCI_SSR_ORER );
     }
 
@@ -1109,7 +1111,8 @@ static void hal_ll_sci_i2c_hw_init( hal_ll_sci_i2c_hw_specifics_map_t *map ) {
     clear_reg( &hal_ll_hw_reg->scr );
 
     // Empty the Receive Buffer and clear error flags a failed transfer may have left behind.
-    ( void )read_reg( &hal_ll_hw_reg->rdr );
+    // The volatile access keeps the compiler from dropping this dummy read.
+    ( void )read_reg( ( volatile uint8_t * )&hal_ll_hw_reg->rdr );
     clear_reg_bits( &hal_ll_hw_reg->ssr, ( 1UL << HAL_LL_SCI_SSR_ORER ) | ( 1UL << HAL_LL_SCI_SSR_FER ) |
                                          ( 1UL << HAL_LL_SCI_SSR_PER ) );
 

@@ -791,7 +791,8 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
     // Check if address has been acknowledged.
     if ( !check_reg_bit( &hal_ll_hw_reg->isr, HAL_LL_SCI_ISR_IICACKR ) ) {
         // Read all the dummy data from Receive Buffer.
-        ( void )read_reg( &hal_ll_hw_reg->rdr );
+        // The volatile access keeps the compiler from dropping this dummy read.
+        ( void )read_reg( ( volatile uint32_t * )&hal_ll_hw_reg->rdr );
 
         for( uint8_t i = 0; i < len_read_data - 1; i++ ) {
             // Wait for Receive Buffer to be empty.
@@ -847,7 +848,8 @@ static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_ma
         slave_nack = true;
 
         // Empty the Receive Buffer and clear a possible overrun, so the next reception starts clean.
-        ( void )read_reg( &hal_ll_hw_reg->rdr );
+        // The volatile access keeps the compiler from dropping this dummy read.
+        ( void )read_reg( ( volatile uint32_t * )&hal_ll_hw_reg->rdr );
         set_reg_bit( &hal_ll_hw_reg->cfclr, HAL_LL_SCI_CFCLR_ORERC );
     }
 

@@ -602,10 +602,10 @@ void hal_ll_i2c_master_set_slave_address( handle_t *handle, uint8_t addr ) {
 }
 
 hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, size_t len_read_data ) {
+    low_level_handle = hal_ll_i2c_get_handle;
     hal_ll_i2c_hw_specifics_map_t *map = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
     hal_ll_err_t status = ( hal_ll_err_t )HAL_LL_I2C_MASTER_ERROR;
 
-    low_level_handle = hal_ll_i2c_get_handle;
     hal_ll_i2c_hw_specifics_map_local = map;
 
     if ( HAL_LL_I2C_MODULE_TYPE_I2C == map->i2c_module_type ) {
@@ -635,10 +635,10 @@ hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, s
 }
 
 hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf, size_t len_write_data ) {
+    low_level_handle = hal_ll_i2c_get_handle;
     hal_ll_i2c_hw_specifics_map_t *map = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
     hal_ll_err_t status = ( hal_ll_err_t )HAL_LL_I2C_MASTER_ERROR;
 
-    low_level_handle = hal_ll_i2c_get_handle;
     hal_ll_i2c_hw_specifics_map_local = map;
 
     if ( HAL_LL_I2C_MODULE_TYPE_I2C == map->i2c_module_type ) {
@@ -672,9 +672,9 @@ hal_ll_err_t hal_ll_i2c_master_write_then_read( handle_t *handle,
                                                 size_t len_write_data,
                                                 uint8_t *read_data_buf,
                                                 size_t len_read_data ) {
+    low_level_handle = hal_ll_i2c_get_handle;
     hal_ll_i2c_hw_specifics_map_t *map = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
 
-    low_level_handle = hal_ll_i2c_get_handle;
     hal_ll_i2c_hw_specifics_map_local = map;
 
     if ( HAL_LL_I2C_MODULE_TYPE_I2C == map->i2c_module_type ) {
@@ -996,11 +996,13 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         clear_reg_bit( &hal_ll_hw_reg->icsr2, HAL_LL_I2C_ICSR2_STOP );
         set_reg_bit( &hal_ll_hw_reg->iccr2, HAL_LL_I2C_ICCR2_SP );
         // Empty receive buffer.
-        ( void )read_reg( &hal_ll_hw_reg->icdrr );
+        // The volatile access keeps the compiler from dropping this dummy read.
+        ( void )read_reg( ( volatile uint8_t * )&hal_ll_hw_reg->icdrr );
     } else {
         // Dummy read ICDRR after confirming that the RDRF flag in ICSR2 is 1.
         // This makes the IIC start output of the SCL clock and start data reception.
-        ( void )read_reg( &hal_ll_hw_reg->icdrr );
+        // The volatile access keeps the compiler from dropping this dummy read.
+        ( void )read_reg( ( volatile uint8_t * )&hal_ll_hw_reg->icdrr );
 
         // In case we are expecting to receive more than 1 byte.
         if ( 1U != len_read_data ) {
