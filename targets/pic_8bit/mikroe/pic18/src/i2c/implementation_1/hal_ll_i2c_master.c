@@ -468,7 +468,7 @@ static hal_ll_err_t hal_ll_i2c_master_check_write( hal_ll_i2c_hw_specifics_map_t
   *
   * @return None
   */
-static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_hw_specifics_map_t *map );
+static void hal_ll_i2c_master_release_bus( hal_ll_i2c_hw_specifics_map_t *map );
 
 /**
   * @brief  Perform a read on the I2C bus.
@@ -864,7 +864,7 @@ static hal_ll_err_t hal_ll_i2c_master_check_write( hal_ll_i2c_hw_specifics_map_t
     return HAL_LL_I2C_MASTER_SUCCESS;
 }
 
-static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_hw_specifics_map_t *map ) {
+static void hal_ll_i2c_master_release_bus( hal_ll_i2c_hw_specifics_map_t *map ) {
     const hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct(map->base);
     uint16_t time_counter = HAL_LL_I2C_RELEASE_BUS_PASS_COUNT;
 
