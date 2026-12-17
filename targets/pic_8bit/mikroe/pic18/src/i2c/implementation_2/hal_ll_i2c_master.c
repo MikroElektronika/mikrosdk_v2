@@ -89,6 +89,9 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
                                                     (1U << HAL_LL_I2C_MASTER_SCIE_BIT))
 #define HAL_LL_I2C_MASTER_START_RESTART_BITS_MASK   ((1U << HAL_LL_I2C_MASTER_RSCIE_BIT) | \
                                                     (1U << HAL_LL_I2C_MASTER_SCIE_BIT))
+#define HAL_LL_I2C_MASTER_ERROR_FLAGS_MASK          ((1U << HAL_LL_I2C_MASTER_BUS_TIMEOUT_BIT) | \
+                                                    (1U << HAL_LL_I2C_MASTER_BUS_COLLISION_BIT) | \
+                                                    (1U << HAL_LL_I2C_MASTER_NACK_DETECT_BIT))
 
 /*!< @brief Macros defining register bit location */
 #define HAL_LL_I2C1_MODULE_BIT (0)
@@ -108,6 +111,9 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #define HAL_LL_I2C_MASTER_RXBF_BIT (0)
 #define HAL_LL_I2C_MASTER_STOP_FLAG_BIT (2)
 #define HAL_LL_I2C_MASTER_NACK_DETECT_BIT (4)
+#define HAL_LL_I2C_MASTER_BUS_COLLISION_BIT (5)
+#define HAL_LL_I2C_MASTER_BUS_TIMEOUT_BIT (6)
+#define HAL_LL_I2C_MASTER_CLRBF_BIT (2)
 #define HAL_LL_I2C_MASTER_NACK_ENABLE_DETECT_BIT (0)
 #define HAL_LL_I2C_MASTER_BFRE_BIT (7)
 
@@ -137,6 +143,9 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 
 /*!< @brief Default pass count value upon reset */
 #define HAL_LL_I2C_DEFAULT_PASS_COUNT 10000
+
+/*!< @brief Pass count used while waiting for the bus to be released after an error */
+#define HAL_LL_I2C_RELEASE_BUS_PASS_COUNT 10000U
 
 // -------------------------------------------------------------- PRIVATE TYPES
 /*!< @brief I2C register structure */
@@ -493,6 +502,32 @@ static void hal_ll_i2c_master_restart( const hal_ll_i2c_base_handle_t *hal_ll_hw
 static void hal_ll_i2c_master_stop( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
 
 /**
+  * @brief  Clears I2C error and condition flags.
+  *
+  * Clears NACK, bus collision and bus timeout flags, as well as
+  * start, restart and stop condition flags, so that a previous
+  * transfer does not affect the following one.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C HW register structure.
+  *
+  * @return None
+  */
+static void hal_ll_i2c_master_clear_flags( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
+/**
+  * @brief  Releases the I2C bus after an error.
+  *
+  * Requests STOP instead of a pending restart and waits for the bus
+  * to become free. If the bus is not released, I2C module is reset
+  * (disabled and re-enabled). Buffers and flags are cleared.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C HW register structure.
+  *
+  * @return None
+  */
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
+/**
   * @brief  Perform a read on the I2C bus.
   *
   * Initializes I2C module on hardware level, if not initialized beforehand
@@ -718,10 +753,13 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         }
     }
 
+    hal_ll_i2c_master_clear_flags( map->base );
+
     write_reg( hal_ll_hw_reg->i2c_cnt_reg_addr, len_read_data );
     write_reg( hal_ll_hw_reg->i2c_adb1_reg_addr, ( map->address << 1 ) + 1 );
     status = hal_ll_i2c_master_start( map );
     if ( status != HAL_LL_I2C_MASTER_SUCCESS ) {
+        hal_ll_i2c_master_release_bus( map->base );
         return status;
     }
 
@@ -752,9 +790,18 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     for( transfer_counter = 0; transfer_counter < len_read_data; transfer_counter++) {
         time_counter = map->timeout;
         while ( !check_reg_bit( hal_ll_hw_reg->i2c_stat1_reg_addr, HAL_LL_I2C_MASTER_RXBF_BIT ) ) {
+            // Slave did not acknowledge the address, or the bus failed. Byte received
+            // in the meantime is not an error, as master NACKs the last byte itself.
+            if ( read_reg_bits( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_ERROR_FLAGS_MASK ) &&
+                 !check_reg_bit( hal_ll_hw_reg->i2c_stat1_reg_addr, HAL_LL_I2C_MASTER_RXBF_BIT ) ) {
+                hal_ll_i2c_master_release_bus( map->base );
+                return HAL_LL_I2C_MASTER_ERROR;
+            }
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( map->base );
                     return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                }
             }
         }
         read_data_buf[ transfer_counter ] = read_reg(hal_ll_hw_reg->i2c_rxb_reg_addr);
@@ -765,10 +812,14 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     time_counter = map->timeout;
     clear_reg_bit( hal_ll_hw_reg->i2c_pir_reg_addr, HAL_LL_I2C_MASTER_STOP_FLAG_BIT );
 
-    while ( !( check_reg_bit( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_NACK_DETECT_BIT ) ) ) {
+    // Master NACKs the last received byte, after which STOP is generated.
+    while ( !( check_reg_bit( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_NACK_DETECT_BIT ) ) &&
+            !( check_reg_bit( hal_ll_hw_reg->i2c_pir_reg_addr, HAL_LL_I2C_MASTER_STOP_FLAG_BIT ) ) ) {
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_release_bus( map->base );
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
         }
     }
 
@@ -792,10 +843,13 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         }
     }
 
+    hal_ll_i2c_master_clear_flags( map->base );
+
     write_reg( hal_ll_hw_reg->i2c_cnt_reg_addr, len_write_data );
     write_reg( hal_ll_hw_reg->i2c_adb1_reg_addr, ( map->address << 1 ) );
     status = hal_ll_i2c_master_start( map );
     if ( status != HAL_LL_I2C_MASTER_SUCCESS ) {
+        hal_ll_i2c_master_release_bus( map->base );
         return status;
     }
 
@@ -812,29 +866,52 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
         time_counter = map->timeout;
         while ( !check_reg_bit( hal_ll_hw_reg->i2c_stat1_reg_addr, HAL_LL_I2C_MASTER_TXBE_BIT ) ) {
+            // Slave did not acknowledge the address or a data byte, or the bus failed.
+            if ( 0U != read_reg_bits( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_ERROR_FLAGS_MASK ) ) {
+                hal_ll_i2c_master_release_bus( map->base );
+                return HAL_LL_I2C_MASTER_ERROR;
+            }
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( map->base );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
                 }
+            }
         }
     }
 
     time_counter = map->timeout;
     if ( mode != HAL_LL_I2C_MASTER_WRITE_THEN_READ ) {
         while ( !( check_reg_bit( hal_ll_hw_reg->i2c_pir_reg_addr, HAL_LL_I2C_MASTER_STOP_FLAG_BIT ) ) ) {
+            if ( 0U != read_reg_bits( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_ERROR_FLAGS_MASK ) ) {
+                break;
+            }
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( map->base );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
                 }
+            }
         }
         clear_reg_bit( hal_ll_hw_reg->i2c_pir_reg_addr, HAL_LL_I2C_MASTER_STOP_FLAG_BIT );
     } else {
         while ( !check_reg_bit( hal_ll_hw_reg->i2c_con0_reg_addr, HAL_LL_I2C_MASTER_MDR_BIT ) ) {
+            if ( 0U != read_reg_bits( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_ERROR_FLAGS_MASK ) ) {
+                break;
+            }
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( map->base );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+                }
             }
         }
+    }
+
+    // Slave did not acknowledge the last data byte (or the address when nothing is written).
+    if ( 0U != read_reg_bits( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_ERROR_FLAGS_MASK ) ) {
+        hal_ll_i2c_master_release_bus( map->base );
+        return HAL_LL_I2C_MASTER_ERROR;
     }
 
     return HAL_LL_I2C_MASTER_SUCCESS;
@@ -866,6 +943,33 @@ static void hal_ll_i2c_master_stop( const hal_ll_i2c_base_handle_t *hal_ll_hw_re
 
 static bool hal_ll_i2c_master_is_idle( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
     return check_reg_bit( hal_ll_hw_reg->i2c_stat0_reg_addr, HAL_LL_I2C_MASTER_BFRE_BIT );
+}
+
+static void hal_ll_i2c_master_clear_flags( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    clear_reg_bits( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_ERROR_FLAGS_MASK );
+    clear_reg_bits( hal_ll_hw_reg->i2c_pir_reg_addr, HAL_LL_I2C_MASTER_CLEAR_CONDITION_BITS_MASK );
+}
+
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    uint16_t time_counter = HAL_LL_I2C_RELEASE_BUS_PASS_COUNT;
+
+    // Generate STOP instead of a pending restart.
+    hal_ll_i2c_master_stop( hal_ll_hw_reg );
+
+    while ( !hal_ll_i2c_master_is_idle( hal_ll_hw_reg ) && time_counter ) {
+        time_counter--;
+    }
+
+    // Master still holds the bus (e.g. waiting for restart after NACK), so reset the module.
+    if ( !hal_ll_i2c_master_is_idle( hal_ll_hw_reg ) ) {
+        clear_reg_bit( hal_ll_hw_reg->i2c_con0_reg_addr, HAL_LL_I2C_MASTER_MODULE_ENABLE_BIT );
+        set_reg_bit( hal_ll_hw_reg->i2c_con0_reg_addr, HAL_LL_I2C_MASTER_MODULE_ENABLE_BIT );
+    }
+
+    // Drop any data byte left in the transmit/receive buffers.
+    set_reg_bit( hal_ll_hw_reg->i2c_stat1_reg_addr, HAL_LL_I2C_MASTER_CLRBF_BIT );
+
+    hal_ll_i2c_master_clear_flags( hal_ll_hw_reg );
 }
 
 static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl, hal_ll_pin_name_t sda,
@@ -1184,6 +1288,9 @@ static void hal_ll_i2c_set_baud_rate( hal_ll_i2c_hw_specifics_map_t *map ) {
 static hal_ll_err_t hal_ll_i2c_hw_init( hal_ll_i2c_hw_specifics_map_t *map ) {
     const hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct(map->base);
     uint16_t time_counter = map->timeout;
+
+    // Disable the module first, so that re-initialization resets a stuck module.
+    clear_reg_bit( hal_ll_hw_reg->i2c_con0_reg_addr, HAL_LL_I2C_MASTER_MODULE_ENABLE_BIT );
 
     // Enable NACK detect interrupts.
     set_reg_bit( hal_ll_hw_reg->i2c_err_reg_addr, HAL_LL_I2C_MASTER_NACK_ENABLE_DETECT_BIT );

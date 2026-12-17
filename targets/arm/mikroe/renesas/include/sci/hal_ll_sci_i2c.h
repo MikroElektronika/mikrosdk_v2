@@ -140,7 +140,7 @@ hal_ll_err_t hal_ll_sci_i2c_read_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *
   * Take into consideration that this is hardware specific.
   */
 hal_ll_err_t hal_ll_sci_i2c_write_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *map,
-                                              uint8_t *write_data_buf,
+                                              const uint8_t *write_data_buf,
                                               size_t len_write_data,
                                               hal_ll_sci_i2c_end_mode_t mode );
 

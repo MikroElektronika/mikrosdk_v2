@@ -114,6 +114,16 @@ def license_refs_in(expression):
 def fmt(template, version):
     return template.replace('{version}', version) if template else None
 
+def cpe_for(comp, version):
+    """CPE with "{version}" substituted; `cpe_version` maps the version to NVD's spelling."""
+    rule = comp.get('cpe_version')
+    if rule:
+        match = re.search(rule['pattern'], version)
+        if not match:
+            raise SbomError(f'{comp["name"]}: cpe_version pattern {rule["pattern"]!r} does not match version {version!r}')
+        version = match.group(1).lower() if rule.get('lower') else match.group(1)
+    return fmt(comp.get('cpe'), version)
+
 ## ---------------------------------------------------------------------------
 ## Model
 ## ---------------------------------------------------------------------------
@@ -133,7 +143,7 @@ def build_model(config, sdk_version, archives):
             'license': comp['license'],
             'copyright': comp.get('copyright'),
             'purl': fmt(comp.get('purl'), version),
-            'cpe': fmt(comp.get('cpe'), version),
+            'cpe': cpe_for(comp, version),
             'website': comp.get('website'),
             'vcs': comp.get('vcs'),
             'path': comp.get('path'),
@@ -353,6 +363,10 @@ def check_inventory(config):
             problems.append(str(version))
         else:
             print(f'  {comp["name"]}: {version}')
+            try:
+                cpe_for(comp, version)
+            except SbomError as e:
+                problems.append(str(e))
         for path in ([comp['path']] if comp.get('path') else []) + comp.get('extra_paths', []):
             if not os.path.exists(os.path.join(REPO_ROOT, path)):
                 problems.append(f'{comp["name"]}: path does not exist: {path}')
