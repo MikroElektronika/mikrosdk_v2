@@ -553,6 +553,11 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     hal_ll_err_t status = NULL;
     uint8_t dummy_data;
 
+    // Nothing to read, do not touch the bus.
+    if ( 0U == len_read_data ) {
+        return HAL_LL_I2C_MASTER_ERROR;
+    }
+
     #ifdef __TFT_RESISTIVE_TSC2003__
     Delay_1ms();
     #endif

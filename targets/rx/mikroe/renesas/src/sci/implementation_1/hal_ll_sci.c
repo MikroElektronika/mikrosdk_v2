@@ -535,6 +535,49 @@ static hal_ll_err_t hal_ll_rsci_i2c_read_bare_metal( hal_ll_sci_i2c_hw_specifics
                                                      size_t len_read_data,
                                                      hal_ll_sci_i2c_end_mode_t mode );
 
+/**
+  * @brief  Performs an I2C write transfer on SCI or RSCI.
+  *
+  * Called by hal_ll_sci_i2c_write_bare_metal, which resets the module when this fails.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @param[in]  *write_data_buf - Pointer to data buffer.
+  * @param[in]  len_write_data - Number of data to be written.
+  * @param[in]  mode - End mode of the transfer.
+  * @return hal_ll_err_t Module specific values.
+  */
+static hal_ll_err_t hal_ll_sci_i2c_write_transfer( hal_ll_sci_i2c_hw_specifics_map_t *map,
+                                                   uint8_t *write_data_buf,
+                                                   size_t len_write_data,
+                                                   hal_ll_sci_i2c_end_mode_t mode );
+
+/**
+  * @brief  Performs an I2C read transfer on SCI or RSCI.
+  *
+  * Called by hal_ll_sci_i2c_read_bare_metal, which resets the module when this fails.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @param[in]  *read_data_buf - Pointer to data buffer.
+  * @param[in]  len_read_data - Number of data to be read.
+  * @param[in]  mode - End mode of the transfer.
+  * @return hal_ll_err_t Module specific values.
+  */
+static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_map_t *map,
+                                                  uint8_t *read_data_buf,
+                                                  size_t len_read_data,
+                                                  hal_ll_sci_i2c_end_mode_t mode );
+
+/**
+  * @brief  Resets the SCI or RSCI module after a failed I2C transfer.
+  *
+  * Re-initializes the module, which releases SSCL and SSDA,
+  * so the bus is left idle and the next transfer starts clean.
+  *
+  * @param[in]  *map - Object specific context handler.
+  * @return None
+  */
+static void hal_ll_sci_i2c_recover( hal_ll_sci_i2c_hw_specifics_map_t *map );
+
 // ----------------------------------------------- PUBLIC FUNCTION DEFINITIONS
 
 void hal_ll_sci_uart_irq_enable( hal_ll_sci_uart_hw_specifics_map_t *map, hal_ll_sci_uart_irq_t irq ) {
@@ -728,10 +771,10 @@ void hal_ll_sci_uart_clear_errors( uint32_t base ) {
     write_reg( &hal_ll_hw_reg->ssr, ( uint8_t )( 0xC0 | ( HAL_LL_SCI_SSR_ERROR_MASK & ~ssr ) ) );
 }
 
-hal_ll_err_t hal_ll_sci_i2c_write_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *map,
-                                              uint8_t *write_data_buf,
-                                              size_t len_write_data,
-                                              hal_ll_sci_i2c_end_mode_t mode ) {
+static hal_ll_err_t hal_ll_sci_i2c_write_transfer( hal_ll_sci_i2c_hw_specifics_map_t *map,
+                                                   uint8_t *write_data_buf,
+                                                   size_t len_write_data,
+                                                   hal_ll_sci_i2c_end_mode_t mode ) {
     volatile hal_ll_sci_base_handle_t *hal_ll_hw_reg = hal_ll_sci_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
     uint8_t dummy_read;
@@ -825,10 +868,10 @@ hal_ll_err_t hal_ll_sci_i2c_write_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t 
     return slave_nack ? HAL_LL_SCI_I2C_ERROR : 0;
 }
 
-hal_ll_err_t hal_ll_sci_i2c_read_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *map,
-                                             uint8_t *read_data_buf,
-                                             size_t len_read_data,
-                                             hal_ll_sci_i2c_end_mode_t mode ) {
+static hal_ll_err_t hal_ll_sci_i2c_read_transfer( hal_ll_sci_i2c_hw_specifics_map_t *map,
+                                                  uint8_t *read_data_buf,
+                                                  size_t len_read_data,
+                                                  hal_ll_sci_i2c_end_mode_t mode ) {
     volatile hal_ll_sci_base_handle_t *hal_ll_hw_reg = hal_ll_sci_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
     uint8_t dummy_byte = HAL_LL_SCI_DUMMY_BYTE;
@@ -969,6 +1012,34 @@ hal_ll_err_t hal_ll_sci_i2c_read_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *
     set_reg_bit( &hal_ll_hw_reg->simr2, HAL_LL_SCI_SIMR2_IICACKT );
 
     return slave_nack ? HAL_LL_SCI_I2C_ERROR : 0;
+}
+
+hal_ll_err_t hal_ll_sci_i2c_write_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *map,
+                                              uint8_t *write_data_buf,
+                                              size_t len_write_data,
+                                              hal_ll_sci_i2c_end_mode_t mode ) {
+    hal_ll_err_t status = hal_ll_sci_i2c_write_transfer( map, write_data_buf, len_write_data, mode );
+
+    // Reset the module after a failed transfer so the bus is released.
+    if ( 0 != status ) {
+        hal_ll_sci_i2c_recover( map );
+    }
+
+    return status;
+}
+
+hal_ll_err_t hal_ll_sci_i2c_read_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *map,
+                                             uint8_t *read_data_buf,
+                                             size_t len_read_data,
+                                             hal_ll_sci_i2c_end_mode_t mode ) {
+    hal_ll_err_t status = hal_ll_sci_i2c_read_transfer( map, read_data_buf, len_read_data, mode );
+
+    // Reset the module after a failed transfer so the bus is released.
+    if ( 0 != status ) {
+        hal_ll_sci_i2c_recover( map );
+    }
+
+    return status;
 }
 
 void hal_ll_sci_spi_write_bare_metal( hal_ll_sci_spi_hw_specifics_map_t *map,
@@ -1298,11 +1369,23 @@ static void hal_ll_sci_calculate_speed( uint32_t base, uint32_t speed, hal_ll_sc
     write_reg( &hal_ll_hw_reg->simr1, ( uint8_t )( iicdl << HAL_LL_SCI_SIMR1_IICDL ));
 }
 
+static void hal_ll_sci_i2c_recover( hal_ll_sci_i2c_hw_specifics_map_t *map ) {
+    if ( hal_ll_sci_is_rsci( map->base ) ) {
+        hal_ll_rsci_i2c_hw_init( map );
+    } else {
+        hal_ll_sci_i2c_hw_init( map );
+    }
+}
+
 static void hal_ll_sci_i2c_hw_init( hal_ll_sci_i2c_hw_specifics_map_t *map ) {
     volatile hal_ll_sci_base_handle_t *hal_ll_hw_reg = hal_ll_sci_get_base_struct( map->base );
 
     // Clear Serial Control Register before configuring SCI in I2C master mode.
     clear_reg( &hal_ll_hw_reg->scr );
+
+    // Empty the Receive Buffer and clear error flags a failed transfer may have left behind.
+    ( void )read_reg( &hal_ll_hw_reg->rdr );
+    hal_ll_sci_uart_clear_errors( map->base );
 
     // Set the SIMR3.IICSDAS and SIMR3.IICSCLS bits set to 11b to drive the SSCLn and SSDAn pins to high-impedance state.
     write_reg( &hal_ll_hw_reg->simr3, HAL_LL_SCI_SIMR3_RELEASE_MASK );

@@ -54,7 +54,7 @@ extern "C"{
 #define HAL_LL_CLEAR 0x00U
 
 /*!< @brief Macro */
-#define selected_reg(__reg) (*(uint8_t *)__reg)
+#define selected_reg(__reg) (*(volatile uint8_t *)(__reg))
 
 /*!< @brief Low nibble macros */
 #define HAL_LL_NIBBLE_LOW_8BIT (0xF)
