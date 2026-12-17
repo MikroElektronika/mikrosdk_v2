@@ -207,31 +207,27 @@ add_subdirectory(sprint)
 
 add_subdirectory(conversions)
 
-add_subdirectory(st7789)
+## Display tests need the Graphic Library
+if(${MSDK_BUILD_TFT_MODULES})
+    add_subdirectory(st7789)
+    add_subdirectory(gc9107)
+    add_subdirectory(st7525i)
+    add_subdirectory(ssd1312)
+    add_subdirectory(uc1609c)
+    add_subdirectory(sh1107)
+    add_subdirectory(st7796)
+    add_subdirectory(st7735s)
 
-add_subdirectory(gc9107)
-
-add_subdirectory(st7525i)
-
-add_subdirectory(ssd1312)
-
-add_subdirectory(uc1609c)
-
-add_subdirectory(sh1107)
-
-add_subdirectory(st7796)
-
-add_subdirectory(st7735s)
-
-## LVGL
-if(${TOOLCHAIN_LANGUAGE} STREQUAL "GNU")
-    add_subdirectory(st7789_lvgl)
-    add_subdirectory(st7525i_lvgl)
-    add_subdirectory(ssd1312_lvgl)
-    add_subdirectory(uc1609c_lvgl)
-    add_subdirectory(sh1107_lvgl)
-    add_subdirectory(st7796_lvgl)
-    add_subdirectory(st7735s_lvgl)
+    ## LVGL (XC16 has no LVGL)
+    if((${TOOLCHAIN_LANGUAGE} STREQUAL "GNU") AND NOT(${TOOLCHAIN_ID} STREQUAL "mchp_xc16"))
+        add_subdirectory(st7789_lvgl)
+        add_subdirectory(st7525i_lvgl)
+        add_subdirectory(ssd1312_lvgl)
+        add_subdirectory(uc1609c_lvgl)
+        add_subdirectory(sh1107_lvgl)
+        add_subdirectory(st7796_lvgl)
+        add_subdirectory(st7735s_lvgl)
+    endif()
 endif()
 
 ## 16K Flash and 4K RAM minimum for this test.

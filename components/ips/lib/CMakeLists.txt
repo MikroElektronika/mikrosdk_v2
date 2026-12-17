@@ -22,7 +22,7 @@ target_link_libraries(lib_ips
         MikroSDK.Driver.GPIO.Out
         MikroSDK.Driver.GPIO.Out
         MikroSDK.Driver.SPI.Master
-        MikroSDK.St7789
+        MikroSDK.ST7789
         MikroSDK.Gc9107
         MikroSDK.GraphicLibrary
 )
