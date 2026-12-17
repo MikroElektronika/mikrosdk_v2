@@ -69,7 +69,7 @@ Ethernet is now built on the third-party [lwIP](https://savannah.nongnu.org/proj
 
 > **Breaking change - CycloneTCP is no longer the default.**
 >
-> + lwIP is now the default (`MIKROSDK_NET_STACK=LWIP`). CycloneTCP and `hw_eth` can still be selected with `-DMIKROSDK_NET_STACK=CYCLONETCP` until **31 December 2026**, after which they are removed.
+> + lwIP is now the default (`MIKROSDK_NET_STACK=LWIP`). CycloneTCP and `hw_eth` can still be selected with `-DMIKROSDK_NET_STACK=CYCLONETCP` until **31 March 2027**, after which they are removed.
 > + CycloneTCP is GPL-2.0-or-later. A project that selects it must now define `GPL_LICENSE_TERMS_ACCEPTED` itself, or the build stops with an error.
 > + IPv6 and TLS (HTTPS, MQTTS, FTPS) are not available on lwIP yet; projects that need them can stay on CycloneTCP until the end of 2026.
 > + See `middleware/net/MIGRATION.md` for moving a CycloneTCP or SPI Click Ethernet project to the new API.
