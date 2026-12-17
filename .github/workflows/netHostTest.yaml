@@ -1,0 +1,52 @@
+name: Network layer host test
+
+## Builds the network layer (middleware/net, lwIP) for Linux and runs its tests in a
+## private network namespace (scripts/net_host_test/README.md).
+## The SBOM inventory is checked by sbomCheck.yaml.
+## Nothing here reaches a real network: the tests run under `unshare -rn`.
+
+on:
+  push:
+    paths:
+      - 'middleware/net/**'
+      - 'platform/systime/**'
+      - 'thirdparty/**'
+      - 'scripts/net_host_test/**'
+      - 'scripts/import_lwip.py'
+      - 'THIRD_PARTY_NOTICES.md'
+      - '.github/workflows/netHostTest.yaml'
+  pull_request:
+    paths:
+      - 'middleware/net/**'
+      - 'platform/systime/**'
+      - 'thirdparty/**'
+      - 'scripts/net_host_test/**'
+      - 'scripts/import_lwip.py'
+      - 'THIRD_PARTY_NOTICES.md'
+      - '.github/workflows/netHostTest.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  host-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Install tools
+        ## dnsmasq-base: the dnsmasq binary without the system service.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends cmake gcc dnsmasq-base iproute2 iputils-ping
+
+      - name: Allow unprivileged user namespaces
+        ## Ubuntu 24.04 restricts them through AppArmor; run.sh needs one (unshare -rn).
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Run host tests
+        run: scripts/net_host_test/run.sh
+

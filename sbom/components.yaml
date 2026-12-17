@@ -21,6 +21,8 @@
 #   modified      - note on how the code differs from upstream ("{parent_version}" is
 #                   substituted); CycloneDX pedigree notes / SPDX package comment
 #   purl / cpe / website / vcs - identifiers; "{version}" is substituted
+#   cpe_version   - {pattern, lower}: maps the version to NVD's spelling for the CPE
+#                   (group 1 of `pattern`, lowercased with `lower: true`)
 #   components    - nested sub-components bundled inside this one
 
 sdk:
@@ -140,6 +142,7 @@ components:
                 - '#define\s+RAPIDJSON_MINOR_VERSION\s+(\d+)'
                 - '#define\s+RAPIDJSON_PATCH_VERSION\s+(\d+)'
             purl: pkg:github/Tencent/rapidjson@v{version}
+            cpe: cpe:2.3:a:tencent:rapidjson:{version}:*:*:*:*:*:*:*
             license: MIT
             copyright: Copyright (C) 2015 THL A29 Limited, a Tencent company, and Milo Yip
             vcs: https://github.com/Tencent/rapidjson
@@ -298,6 +301,31 @@ components:
     cpe: cpe:2.3:a:hathach:tinyusb:{version}:*:*:*:*:*:*:*
     vcs: https://github.com/hathach/tinyusb
 
+  - name: lwIP
+    supplier: {name: Swedish Institute of Computer Science and the lwIP contributors, url: https://savannah.nongnu.org/projects/lwip/}
+    path: thirdparty/ethernet/lwip
+    # MikroE port and import metadata; only the upstream sources and COPYING are hashed
+    exclude:
+      - thirdparty/ethernet/lwip/port/*
+      - thirdparty/ethernet/lwip/lwip_sources.cmake
+      - thirdparty/ethernet/lwip/README.md
+      - thirdparty/ethernet/lwip/UPSTREAM.json
+    version_from:
+      file: thirdparty/ethernet/lwip/src/include/lwip/init.h
+      patterns:
+        - '#define\s+LWIP_VERSION_MAJOR\s+(\d+)'
+        - '#define\s+LWIP_VERSION_MINOR\s+(\d+)'
+        - '#define\s+LWIP_VERSION_REVISION\s+(\d+)'
+    modified: >-
+      Subset of upstream (no sequential/socket API, PPP, 6LoWPAN, SLIP or apps other than mDNS);
+      identifier `code` renamed to `_code` by scripts/import_lwip.py (files listed in UPSTREAM.json)
+    license: BSD-3-Clause
+    copyright: Copyright (c) 2001, 2002 Swedish Institute of Computer Science
+    purl: pkg:generic/lwip@{version}
+    cpe: cpe:2.3:a:lwip_project:lwip:{version}:*:*:*:*:*:*:*
+    vcs: https://github.com/lwip-tcpip/lwip
+    website: https://savannah.nongnu.org/projects/lwip/
+
   - name: CycloneTCP
     supplier: {name: Oryx Embedded SARL, url: https://www.oryx-embedded.com}
     path: thirdparty/ethernet/cyclonetcp/lib
@@ -424,4 +452,7 @@ components:
       patterns: ['FatFs - Generic FAT Filesystem Module\s+(R[\w.]+(?: w/patch\d+)?)']
     license: LicenseRef-FatFs
     copyright: Copyright (C) 2022, ChaN, all right reserved.
+    # NVD spells FatFs versions as "r0.16"
+    cpe: cpe:2.3:a:elm-chan:fatfs:{version}:*:*:*:*:*:*:*
+    cpe_version: {pattern: '^(R[\d.]+)', lower: true}
     website: http://elm-chan.org/fsw/ff/
