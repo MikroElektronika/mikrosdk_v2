@@ -1,6 +1,6 @@
 This example tests the network clients of the mikroSDK network layer (middleware/net, lwIP): HTTP and FTP (they replace the CycloneTCP tests tests/ethernet/test_http_client and test_ftp_client), SNTP and MQTT. Build mikroSDK with MIKROSDK_NET_STACK=LWIP (the default; GCC for ARM or XC32).
 
-Choose the Ethernet interface with NET_INTERFACE in main.c, as for the net_web_server test (an SPI Ethernet Click, or the on-chip Ethernet of PIC32, STM32, Kinetis or TM4C129; see net_web_server/ReadMe.txt for the boards).
+Choose the Ethernet interface with NET_INTERFACE in main.c, as for the net_web_server test (an SPI Ethernet Click, or the on-chip Ethernet of PIC32, STM32, Kinetis, TM4C129 or Renesas RA; see net_web_server/ReadMe.txt for the boards).
 
 The board gets an address by DHCP and checks, against public servers:
 - DNS: httpbin.org resolves,

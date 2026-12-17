@@ -49,6 +49,7 @@
  *                  cards and boards with an Ethernet connector)
  *   NET_IF_KINETIS the on-chip ENET of NXP Kinetis MK6x / MKV58 with its PHY
  *   NET_IF_TM4C    the on-chip Ethernet of TI TM4C129 with its integrated PHY
+ *   NET_IF_RENESAS the on-chip Ethernet of Renesas RA6M2/M3/M4/M5, RA6E1, RA8M1/D1/E1/T1 with its PHY
  * Gets an address by DHCP (or uses a static one), then serves
  *   /             an HTML page (interface, address, uptime, requests)
  *   /api/status   the same as JSON
@@ -61,7 +62,7 @@
 
 // ----------------------------------------------------------------- Settings
 
-// NET_IF_SPI (Click), NET_IF_PIC32, NET_IF_STM32, NET_IF_KINETIS or NET_IF_TM4C (on-chip)
+// NET_IF_SPI (Click), NET_IF_PIC32, NET_IF_STM32, NET_IF_KINETIS, NET_IF_TM4C or NET_IF_RENESAS (on-chip)
 #define NET_INTERFACE   NET_IF_SPI              // Define your interface
 
 #define SPI_ETH_CHIP    SPI_ETH_CHIP_LAN9250    // NET_IF_SPI: your chip (SPI_ETH_CHIP_* in transport_select.h)
