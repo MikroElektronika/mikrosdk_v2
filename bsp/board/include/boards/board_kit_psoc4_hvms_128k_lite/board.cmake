@@ -1,6 +1,6 @@
 if(${_MSDK_BOARD_NAME_} STREQUAL "BOARD_KIT_PSOC4_HVMS_128K_LITE")
     set(BOARD_PATH "include/boards/board_kit_psoc4_hvms_128k_lite")
     set(MCU_CARD FALSE)
-    set(SHIELD TRUE)
+    set(SHIELD FALSE)
     set(DIP_SOCKET FALSE)
 endif()

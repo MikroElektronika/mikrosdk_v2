@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_M5531",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M5531H2LJAE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.20.4+"
+            }
+        }
+    ]
+}

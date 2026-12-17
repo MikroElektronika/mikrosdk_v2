@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_SKYSTAR_HC32F4A0",
+    "name": "SkyStar HC32F4A0",
+    "icon": "images/boards/board-skystar-hc32f4a0.png",
+    "default_device": "",
+    "soldered_device": "HC32F4A0PITB",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_SKYSTAR_HC32F4A0\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "100/LQFP"
+}

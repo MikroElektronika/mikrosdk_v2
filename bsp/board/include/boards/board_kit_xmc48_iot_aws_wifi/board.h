@@ -55,7 +55,6 @@ extern "C"
 #define BOARD_NAME "XMC4800 IoT Amazon FreeRTOS Connectivity Kit"
 
 #include "mikrobus.h"
-#include "shield.h"
 
 // Mapping
 #define MIKROBUS_1      1

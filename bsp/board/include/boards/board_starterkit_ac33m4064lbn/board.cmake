@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "BOARD_STARTERKIT_AC33M4064LBN")
+    set(BOARD_PATH "include/boards/board_starterkit_ac33m4064lbn")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()

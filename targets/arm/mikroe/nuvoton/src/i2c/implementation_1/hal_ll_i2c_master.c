@@ -64,6 +64,9 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 
 #define HAL_LL_I2C_STATUS0_REPEATED_START_VALUE     (0x10UL)
 #define HAL_LL_I2C_STATUS0_IDLE_VALUE               (0xF8UL)
+#define HAL_LL_I2C_STATUS0_SLA_W_NACK_VALUE         (0x20UL)
+#define HAL_LL_I2C_STATUS0_DATA_W_NACK_VALUE        (0x30UL)
+#define HAL_LL_I2C_STATUS0_SLA_R_NACK_VALUE         (0x48UL)
 
 /*!< @brief Helper macro for getting hal_ll_module_state address */
 #define hal_ll_i2c_get_module_state_address ((hal_ll_i2c_master_handle_register_t *)*handle)
@@ -302,6 +305,31 @@ static void hal_ll_i2c_master_map_pins( uint8_t module_index, hal_ll_i2c_pin_id 
 static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map_t *map ) ;
 
 /**
+  * @brief  Releases the bus after a failed transfer.
+  *
+  * Clears the START request and the interrupt flag and
+  * generates a STOP condition, so the module returns to
+  * the idle state and the next transfer can start.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C module base address.
+  * @return None
+  */
+static void hal_ll_i2c_master_release_bus( hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
+/**
+  * @brief  Checks for a NACK from the slave.
+  *
+  * Must be called after the interrupt flag has been set.
+  * If the status shows that the address or a transmitted
+  * data byte was not acknowledged, releases the bus
+  * by calling @ref hal_ll_i2c_master_release_bus.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C module base address.
+  * @return bool True if the slave did not acknowledge, false otherwise.
+  */
+static bool hal_ll_i2c_master_check_nack( hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
+/**
   * @brief  Get adequate I2C bit-rate value.
   *
   * Returns one of pre-defined bit-rate values,
@@ -532,8 +560,10 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
     while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
         }
     }
 
@@ -543,9 +573,15 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     time_counter = map->timeout;
     while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
         }
+    }
+
+    if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
+        return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
     }
 
     for ( transfer_counter = 0; transfer_counter < len_write_data; transfer_counter++ ) {
@@ -556,9 +592,15 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         time_counter = map->timeout;
         while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+                }
             }
+        }
+
+        if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
+            return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
     }
 
@@ -571,10 +613,13 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         #endif
         set_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_STA_OFFSET );
 
+        time_counter = map->timeout;
         while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+                }
             }
         }
     }
@@ -600,8 +645,10 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
     while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
         }
     }
 
@@ -611,9 +658,15 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     time_counter = map->timeout;
     while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
         }
+    }
+
+    if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
+        return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
     }
 
     for ( transfer_counter = 0; transfer_counter < len_read_data; transfer_counter++ ) {
@@ -629,8 +682,10 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         time_counter = map->timeout;
         while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+                }
             }
         }
 
@@ -643,10 +698,13 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         } else {
             set_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_STA_OFFSET );
 
+            time_counter = map->timeout;
             while ( !( check_reg_bit( &( hal_ll_hw_reg->ctl0 ), HAL_LL_I2C_CTL0_SI_OFFSET ) ) ) {
                 if ( map->timeout ) {
-                    if ( !time_counter-- )
+                    if ( !time_counter-- ) {
+                        hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                         return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+                    }
                 }
             }
         }
@@ -797,6 +855,26 @@ static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map
                 return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
         }
     }
+}
+
+static void hal_ll_i2c_master_release_bus( hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    // Clear STA, clear SI (write 1) and request STOP in a single write.
+    hal_ll_hw_reg->ctl0 = ( hal_ll_hw_reg->ctl0 & ~( 1UL << HAL_LL_I2C_CTL0_STA_OFFSET ) ) |
+                          ( 1UL << HAL_LL_I2C_CTL0_STO_OFFSET ) |
+                          ( 1UL << HAL_LL_I2C_CTL0_SI_OFFSET );
+}
+
+static bool hal_ll_i2c_master_check_nack( hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    uint8_t status = read_reg( &( hal_ll_hw_reg->status0 ) );
+
+    if ( ( HAL_LL_I2C_STATUS0_SLA_W_NACK_VALUE == status ) ||
+         ( HAL_LL_I2C_STATUS0_DATA_W_NACK_VALUE == status ) ||
+         ( HAL_LL_I2C_STATUS0_SLA_R_NACK_VALUE == status ) ) {
+        hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
+        return true;
+    }
+
+    return false;
 }
 
 static void hal_ll_i2c_hw_init( hal_ll_i2c_hw_specifics_map_t *map ) {

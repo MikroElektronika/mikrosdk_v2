@@ -38,7 +38,7 @@
 ****************************************************************************/
 /*!
  * @file  board.h
- * @brief Main board pin mapping.
+ * @brief Main board pin mapping.{markdown_path}
  */
 
 #ifndef _BOARD_H_
@@ -201,8 +201,8 @@ extern "C"{
 #define HEADER_CONNECTOR_D15            GPIO_PB10
 #define HEADER_CONNECTOR_D16            GPIO_PB9
 #define HEADER_CONNECTOR_D17            GPIO_PB8
-#define HEADER_CONNECTOR_D18            GPIO_PG2
-#define HEADER_CONNECTOR_D19            GPIO_PG3
+#define HEADER_CONNECTOR_D18            GPIO_PG3
+#define HEADER_CONNECTOR_D19            GPIO_PG2
 
 #define HEADER_CONNECTOR_ANALOG_IN_A0   GPIO_PB11
 #define HEADER_CONNECTOR_ANALOG_IN_A1   GPIO_PB10
@@ -211,18 +211,20 @@ extern "C"{
 #define HEADER_CONNECTOR_ANALOG_IN_A4   GPIO_PB7
 #define HEADER_CONNECTOR_ANALOG_IN_A5   GPIO_PB6
 
-#define HEADER_CONNECTOR_DIGITAL_SCL    GPIO_PG3
-#define HEADER_CONNECTOR_DIGITAL_SDA    GPIO_PG2
+#define HEADER_CONNECTOR_DIGITAL_SCL    GPIO_PG2
+#define HEADER_CONNECTOR_DIGITAL_SDA    GPIO_PG3
 #define HEADER_CONNECTOR_DIGITAL_SCK    GPIO_PH8
 #define HEADER_CONNECTOR_DIGITAL_CIPO   GPIO_PE1
 #define HEADER_CONNECTOR_DIGITAL_COPI   GPIO_PE0
 #define HEADER_CONNECTOR_DIGITAL_SS     GPIO_PH9
 
-#define LED1 GPIO_PD12
-#define LED2 GPIO_PC13
+#define BUTTON2    GPIO_PF11
 
-#define USB_UART_TX SHIELD_SW1_TX
-#define USB_UART_RX SHIELD_SW1_RX
+#define LED_G      GPIO_PD2
+#define LED_Y      GPIO_PD3
+
+#define USB_UART_TX GPIO_PA7
+#define USB_UART_RX GPIO_PA6
 
 #ifdef __cplusplus
 }

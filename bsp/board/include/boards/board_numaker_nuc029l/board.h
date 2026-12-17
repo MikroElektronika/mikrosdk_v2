@@ -52,9 +52,36 @@ extern "C"
 #define BOARD_NAME "NuMaker NUC029L"
 
 #include "hal_target.h"
+#include "shield.h"
 
 // Mapping
-// Only Bare Metal support is available for this board at the moment
+#define ARDUINO_CONNECTOR_A0        GPIO_P10
+#define ARDUINO_CONNECTOR_A1        GPIO_P11
+#define ARDUINO_CONNECTOR_A2        GPIO_P12
+#define ARDUINO_CONNECTOR_A3        GPIO_P13
+#define ARDUINO_CONNECTOR_A4        GPIO_P45
+#define ARDUINO_CONNECTOR_A5        GPIO_P44
+#define ARDUINO_CONNECTOR_D0        GPIO_P01
+#define ARDUINO_CONNECTOR_D1        GPIO_P00
+#define ARDUINO_CONNECTOR_D2        GPIO_P42
+#define ARDUINO_CONNECTOR_D3        GPIO_P43
+#define ARDUINO_CONNECTOR_D4        GPIO_P24
+#define ARDUINO_CONNECTOR_D5        GPIO_P25
+#define ARDUINO_CONNECTOR_D6        GPIO_P26
+#define ARDUINO_CONNECTOR_D7        GPIO_P27
+#define ARDUINO_CONNECTOR_D8        GPIO_P40
+#define ARDUINO_CONNECTOR_D9        GPIO_P41
+#define ARDUINO_CONNECTOR_D10       GPIO_P04
+#define ARDUINO_CONNECTOR_D11       GPIO_P05
+#define ARDUINO_CONNECTOR_D12       GPIO_P06
+#define ARDUINO_CONNECTOR_D13       GPIO_P07
+#define ARDUINO_CONNECTOR_SCL       GPIO_P35
+#define ARDUINO_CONNECTOR_SDA       GPIO_P34
+
+#define LED1       GPIO_P36
+
+#define USB_UART_TX GPIO_P31
+#define USB_UART_RX GPIO_P30
 
 #ifdef __cplusplus
 }

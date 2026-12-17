@@ -1,6 +1,7 @@
 import argparse, requests
 
 import support as support
+import classes.release_per_vendor as vendor_releases
 
 def get_headers(api, token):
     if api:
@@ -16,6 +17,17 @@ def get_headers(api, token):
 def fetch_existing_asset_names(release):
     return [asset['name'] for asset in release['assets']]
 
+def fetch_package_names(release, token):
+    '''
+    Asset names of the release plus the board/card packages listed in its metadata.json:
+    those are uploaded to per-vendor releases, not to the mikroSDK release itself.
+    '''
+    names = {asset.replace('.7z', '') for asset in fetch_existing_asset_names(release)}
+    metadata = vendor_releases.fetch_release_metadata(release, token)
+    if metadata:
+        names.update(package['package_name'] for package in metadata.get('packages', {}).values())
+    return sorted(names)
+
 def main(token, repo, current_tag, previous_tag):
     found_dif = False
 
@@ -25,14 +37,14 @@ def main(token, repo, current_tag, previous_tag):
     else:
         current_release = support.get_latest_release(repo, get_headers(True, token))
 
-    print('\033[96mFetching the current tag release info...\033[0m')
+    print('\033[96mFetching the previous tag release info...\033[0m')
     if previous_tag != "latest":
-        previous_release = support.get_specified_release(repo, get_headers(True, token), current_tag)
+        previous_release = support.get_specified_release(repo, get_headers(True, token), previous_tag)
     else:
         previous_release = support.get_latest_release(repo, get_headers(True, token))
 
-    current_assets = [package.replace('.7z', '') for package in fetch_existing_asset_names(current_release)]
-    previous_assets = [package.replace('.7z', '') for package in fetch_existing_asset_names(previous_release)]
+    current_assets = fetch_package_names(current_release, token)
+    previous_assets = fetch_package_names(previous_release, token)
 
     for current_asset in current_assets:
         if current_asset not in previous_assets:

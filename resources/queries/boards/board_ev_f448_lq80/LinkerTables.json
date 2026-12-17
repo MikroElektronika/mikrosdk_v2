@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_EV_F448_LQ80",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "HC32F448MCTI"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

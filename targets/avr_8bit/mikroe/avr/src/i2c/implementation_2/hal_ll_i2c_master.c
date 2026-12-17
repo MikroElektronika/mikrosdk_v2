@@ -77,6 +77,9 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 /*!< @brief Macros defining status flags and bus states */
 #define HAL_LL_I2C_MASTER_STATUS_RIF      (7)
 #define HAL_LL_I2C_MASTER_STATUS_WIF      (6)
+#define HAL_LL_I2C_MASTER_STATUS_RXACK    (4)
+#define HAL_LL_I2C_MASTER_STATUS_ARBLOST  (3)
+#define HAL_LL_I2C_MASTER_STATUS_BUSERR   (2)
 #define HAL_LL_I2C_MASTER_STATUS_IDLE     (1)
 #define HAL_LL_I2C_MASTER_STATUS_BUS_MASK (0x3)
 
@@ -318,6 +321,30 @@ static void hal_ll_i2c_master_map_pins(uint8_t module_index, hal_ll_i2c_pins_t *
 static void hal_ll_i2c_init(hal_ll_i2c_hw_specifics_map_t *map);
 
 /**
+  * @brief  Releases the bus after a failed transfer.
+  *
+  * Generates a STOP condition, which also clears WIF/RIF and
+  * releases SCL. If arbitration was lost or a bus error occurred,
+  * the master does not own the bus, so only the flags are cleared.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C module base address.
+  * @return None
+  */
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
+/**
+  * @brief  Checks for a NACK or bus error after WIF is set.
+  *
+  * If the slave did not acknowledge, arbitration was lost or a
+  * bus error occurred, releases the bus by calling
+  * @ref hal_ll_i2c_master_release_bus.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C module base address.
+  * @return bool True if the transfer failed, false otherwise.
+  */
+static bool hal_ll_i2c_master_check_nack( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
+/**
   * @brief  Perform a read on the I2C bus.
   *
   * Initializes I2C module on hardware level, if not initialized beforehand
@@ -488,10 +515,17 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     write_reg( hal_ll_hw_reg->master.addr, ( map->address ) << 1 | 1 );
 
     // RIF is set when a byte is successfully received in master read mode.
+    // WIF is set instead on address NACK, arbitration lost or bus error.
     while( !( check_reg_bit( hal_ll_hw_reg->master.status, HAL_LL_I2C_MASTER_STATUS_RIF ))) { // RIF
+        if ( 0U != check_reg_bit( hal_ll_hw_reg->master.status, HAL_LL_I2C_MASTER_STATUS_WIF ) ) {
+            hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
+            return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+        }
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
         }
     }
 
@@ -500,10 +534,17 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         if( i != len_read_data - 1 ) {
             write_reg( hal_ll_hw_reg->master.ctrlc, HAL_LL_I2C_CTRLC_CMD_BYTEREC ); // Send ACK
             // RIF is set when a byte is successfully received in master read mode.
+            time_counter = map->timeout;
             while( !( check_reg_bit( hal_ll_hw_reg->master.status, HAL_LL_I2C_MASTER_STATUS_RIF ))) { // RIF
+                if ( 0U != check_reg_bit( hal_ll_hw_reg->master.status, HAL_LL_I2C_MASTER_STATUS_WIF ) ) {
+                    hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
+                    return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                }
                 if ( map->timeout ) {
-                    if ( !time_counter-- )
+                    if ( !time_counter-- ) {
+                        hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                         return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                    }
                 }
             }
         } else {
@@ -527,21 +568,33 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
 
     write_reg( hal_ll_hw_reg->master.addr, ( map->address ) << 1 );
     // WIF is cleared automatically when writing to ADDR and DATA register.
+    time_counter = map->timeout;
     while( !( check_reg_bit( hal_ll_hw_reg->master.status, HAL_LL_I2C_MASTER_STATUS_WIF ))) {
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
         }
+    }
+    if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg )) { // Address NACK ends with STOP
+        return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
     }
 
     for( int i = 0; i < len_write_data; i++ ) {
         write_reg( hal_ll_hw_reg->master.dat, write_data_buf[i] );
         // WIF is cleared automatically when writing to ADDR and DATA register.
+        time_counter = map->timeout;
         while( !( check_reg_bit( hal_ll_hw_reg->master.status, HAL_LL_I2C_MASTER_STATUS_WIF ))) {
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+                }
             }
+        }
+        if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg )) { // Data NACK ends with STOP
+            return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
     }
     if( HAL_LL_I2C_MASTER_END_MODE_STOP == mode )
@@ -550,6 +603,28 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         write_reg( hal_ll_hw_reg->master.ctrlc, HAL_LL_I2C_CTRLC_CMD_RESTART );
 
     return HAL_LL_I2C_MASTER_SUCCESS;
+}
+
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    uint8_t status = read_reg( hal_ll_hw_reg->master.status );
+
+    if ( 0U != ( status & (( 1U << HAL_LL_I2C_MASTER_STATUS_ARBLOST ) | ( 1U << HAL_LL_I2C_MASTER_STATUS_BUSERR )) ) ) {
+        // Bus is not owned by the master, only clear the flags (write one to clear).
+        write_reg( hal_ll_hw_reg->master.status, status );
+    } else {
+        write_reg( hal_ll_hw_reg->master.ctrlc, HAL_LL_I2C_CTRLC_CMD_STOP );
+    }
+}
+
+static bool hal_ll_i2c_master_check_nack( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    if ( 0U != ( read_reg( hal_ll_hw_reg->master.status ) & (( 1U << HAL_LL_I2C_MASTER_STATUS_RXACK ) |
+                                                     ( 1U << HAL_LL_I2C_MASTER_STATUS_ARBLOST ) |
+                                                     ( 1U << HAL_LL_I2C_MASTER_STATUS_BUSERR )) ) ) {
+        hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
+        return true;
+    }
+
+    return false;
 }
 
 static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl, hal_ll_pin_name_t sda, hal_ll_i2c_pins_t *index_list, hal_ll_i2c_master_handle_register_t *handle_map ) {
@@ -648,6 +723,8 @@ static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map ) {
     const hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct(map->base);
 
     // The BAUD register should only be written while master is disabled.
+    // Disabling the master also resets a module stuck after a failed transfer.
+    clear_reg_bit( hal_ll_hw_reg->master.ctrla, HAL_LL_I2C_CTRLA_MASTER_ENABLE );
     hal_ll_i2c_master_set_bit_rate( map );
 
     // Enable TWI Master

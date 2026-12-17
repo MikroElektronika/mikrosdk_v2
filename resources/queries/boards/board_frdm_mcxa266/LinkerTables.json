@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_FRDM_MCXA266",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MCXA266VLQ"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}
