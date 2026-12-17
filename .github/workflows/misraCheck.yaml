@@ -90,7 +90,7 @@ jobs:
 
       - name: Restore cppcheck build
         id: cppcheck-cache
-        uses: actions/cache/restore@v5
+        uses: actions/cache/restore@v6
         with:
           path: ~/.cache/misra_check
           key: ${{ runner.os }}-cppcheck-${{ env.MISRA_CPPCHECK_VERSION }}
@@ -100,7 +100,7 @@ jobs:
 
       - name: Save cppcheck build
         if: steps.cppcheck-cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
+        uses: actions/cache/save@v6
         with:
           path: ~/.cache/misra_check
           key: ${{ runner.os }}-cppcheck-${{ env.MISRA_CPPCHECK_VERSION }}
