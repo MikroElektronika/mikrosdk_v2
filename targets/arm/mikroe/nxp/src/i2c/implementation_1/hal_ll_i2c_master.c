@@ -717,6 +717,14 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     size_t i = 0;
     hal_ll_err_t status = HAL_LL_I2C_MASTER_SUCCESS;
 
+    // Nothing to read. After write_then_read's repeated START the bus is still ours, so release it.
+    if ( 0U == len_read_data ) {
+        if ( HAL_LL_I2C_MASTER_WRITE_THEN_READ == mode ) {
+            ( void )hal_ll_i2c_master_stop( map );
+        }
+        return HAL_LL_I2C_MASTER_ERROR;
+    }
+
     if ( HAL_LL_I2C_MASTER_WRITE_THEN_READ != mode ) {
         if ( HAL_LL_I2C_MASTER_SUCCESS != hal_ll_i2c_master_start( map ) )
             return HAL_LL_I2C_MASTER_TIMEOUT_START;
