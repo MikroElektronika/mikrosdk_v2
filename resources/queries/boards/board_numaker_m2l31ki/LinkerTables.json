@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_M2L31KI",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M2L31KIDAE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.17.13+"
+            }
+        }
+    ]
+}

@@ -1,0 +1,10 @@
+# Extra NAME=VALUE defines for every analysed file, one per line.
+# They stand in for values NECTO Studio / CMake give a real build (same as the baseline scans).
+FLATTEN_ME_LEVEL_NONE=0
+FLATTEN_ME_LEVEL_LOW=1
+FLATTEN_ME_LEVEL_MID=2
+FLATTEN_ME_LEVEL_HIGH=3
+FLATTEN_ME_LEVEL=0
+DRV_TO_HAL=1
+API_EXISTS=0
+FOSC_KHZ_VALUE=8000

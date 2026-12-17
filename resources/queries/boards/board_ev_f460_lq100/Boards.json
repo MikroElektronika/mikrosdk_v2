@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_EV_F460_LQ100",
+    "name": "EV-F460-LQ100",
+    "icon": "images/boards/board-ev-f460-lq100.png",
+    "default_device": "",
+    "soldered_device": "HC32F460PETB",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_EV_F460_LQ100\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "100/LQFP"
+}

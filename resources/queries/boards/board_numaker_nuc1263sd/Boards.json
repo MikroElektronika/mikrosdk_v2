@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_NUMAKER_NUC1263SD",
+    "name": "NuMaker NUC1263SD",
+    "icon": "images/boards/board-numaker-nuc1263sd.png",
+    "default_device": "",
+    "soldered_device": "NUC1263SD4CE",
+    "category": "Starter Boards",
+    "mikrobus_count": 0,
+    "sort_order": 7,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_NUMAKER_NUC1263SD\",\"_MSDK_SHIELD_\":\"shield_for_arduino_uno\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "64/QFP"
+}

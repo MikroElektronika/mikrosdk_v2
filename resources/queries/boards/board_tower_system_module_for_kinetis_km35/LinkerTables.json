@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_TOWER_SYSTEM_MODULE_FOR_KINETIS_KM35",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MKM35Z512VLQ7"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

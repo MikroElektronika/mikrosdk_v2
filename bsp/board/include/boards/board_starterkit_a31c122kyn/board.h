@@ -54,7 +54,18 @@ extern "C"
 #include "hal_target.h"
 
 // Mapping
-// Only Bare Metal support is available for this board at the moment
+#define BUTTON1    GPIO_PD0
+#define BUTTON2    GPIO_PD1
+
+#define LED1       GPIO_PE0
+#define LED2       GPIO_PE1
+#define LED3       GPIO_PE2
+#define LED4       GPIO_PE3
+#define LED5       GPIO_PE6
+#define LED6       GPIO_PE7
+
+#define USB_UART_TX GPIO_PB0
+#define USB_UART_RX GPIO_PB1
 
 #ifdef __cplusplus
 }
