@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_TOWER_SYSTEM_MODULE_FOR_KINETIS_KV46",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MKV46F256VLL16"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

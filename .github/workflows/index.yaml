@@ -182,7 +182,7 @@ jobs:
           MIKROE_NECTO_AWS: ${{ secrets.MIKROE_NECTO_AWS }}
         run: |
           echo "Indexing to Live."
-          python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "mikroSDK-2.17.4" ${{ secrets.ES_INDEX_LIVE }} "True"
+          python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "mikroSDK-2.17.4" ${{ secrets.ES_INDEX_LIVE }} "True" "--index_type" "live"
 
       - name: Run Index Script - Manual Run
         if: ${{ github.event_name == 'workflow_dispatch' }}
@@ -195,14 +195,17 @@ jobs:
           if [[ '${{ github.event.inputs.select_index }}' == 'Live' ]]; then
             echo 'Indexing to Live.'
             target_index='${{ secrets.ES_INDEX_LIVE }}'
+            index_type='live'
             promote='${{ github.event.inputs.set_as_latest }}'
           elif [[ '${{ github.event.inputs.select_index }}' == 'Test' ]]; then
             echo 'Indexing to Test.'
             target_index='${{ secrets.ES_INDEX_TEST }}'
+            index_type='test'
             promote='False'
           else
             echo 'Indexing to Experimental.'
             target_index='${{ secrets.ES_INDEX_EXPERIMENTAL }}'
+            index_type='experimental'
             promote='False'
           fi
 
@@ -213,7 +216,9 @@ jobs:
             "$target_index" \
             "$promote" \
             '--keep_previous_dates' \
-            '${{ github.event.inputs.keep_dates }}'
+            '${{ github.event.inputs.keep_dates }}' \
+            '--index_type' \
+            "$index_type"
 
   filter_sdk_boards:
     name: Filter SDK Boards
