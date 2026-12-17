@@ -108,6 +108,13 @@ Ethernet is now built on the third-party [lwIP](https://savannah.nongnu.org/proj
 + Fixed SPI Master chip select handling of `HAL_PIN_NC`
   + A not connected chip select pin is now ignored before any GPIO is touched; before, the pin was configured first, which on STM32 read past the end of the GPIO port table and wrote to an invalid address
   + The HAL now checks against `HAL_PIN_NC` instead of a hard-coded `0xFFFF`, which never matched on targets with 32-bit pin names (PIC32, AVR)
++ Fixed I2C Master handling of a slave NACK, so address probing works on all targets
+  + A NACK on the address or a data byte now ends the transfer with a STOP and returns an error right away, also when the timeout is set to 0
+    + Before, the bus could stay blocked after a NACK on STM32 (F1, F2, F4, L1), GD32V, dsPIC33/PIC24, PIC18, megaAVR, XMEGA, Nuvoton and Renesas RA, and `write_then_read` to an absent device blocked it on Tiva
+    + Transfers to an absent device that wrongly returned success (Kinetis and SAM writes, PIC and PIC32 reads, Renesas RA reads, ATmega bit-bang) or only failed after the full timeout (STM32 F0/F3/F7/G/H/L4, SAM reads) now return an error
+  + Failed transfers that time out after the START condition also release the bus
+  + Closing and reopening the module now resets the I2C peripheral where it did not before, so a stuck module recovers
+  + GD32V transfers now honour the configured timeout, and reads no longer send a second START before the address
 
 ### NEW HARDWARE
 
