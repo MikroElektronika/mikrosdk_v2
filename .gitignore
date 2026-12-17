@@ -20,3 +20,8 @@ eth_driver.h
 .venv
 service-account.json
 .mikrobus
+
+# MISRA check output and cppcheck leftovers
+misra_report/
+*.dump
+*.ctu-info

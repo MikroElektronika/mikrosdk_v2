@@ -1,0 +1,427 @@
+# mikroSDK Software Bill of Materials - component inventory.
+#
+# Single source of truth for scripts/sbom/generate_sbom.py.
+# See sbom/README.md for how to add or update a component.
+#
+# Component fields:
+#   name          - component name (required)
+#   supplier      - {name, url} of the upstream author/organization (required)
+#   version       - literal version string ("{parent_version}" is substituted), OR
+#   version_from  - {file, patterns: [regex, ...], int: bool, join: str}
+#                   each pattern must capture exactly one group; captured groups are
+#                   joined with `join` (default "."). With `int: true` each group is
+#                   parsed as a C integer literal (hex/decimal, U/UL suffix allowed).
+#   path          - directory (or file) relative to repo root that holds the component
+#   archive       - release asset that ships this component (hashed via --archive)
+#   extra_paths   - other repo files/dirs derived from the component (covered by the
+#                   drift check, not hashed)
+#   exclude       - glob patterns (relative to repo root) left out of the hash
+#   license       - SPDX license expression
+#   copyright     - copyright text
+#   modified      - note on how the code differs from upstream ("{parent_version}" is
+#                   substituted); CycloneDX pedigree notes / SPDX package comment
+#   purl / cpe / website / vcs - identifiers; "{version}" is substituted
+#   components    - nested sub-components bundled inside this one
+
+sdk:
+  name: mikroSDK
+  supplier:
+    name: MikroElektronika d.o.o.
+    url: https://www.mikroe.com
+  license: LGPL-3.0-only OR LicenseRef-MikroE-Commercial
+  copyright: Copyright (C) MikroElektronika d.o.o.
+  website: https://www.mikroe.com/mikrosdk
+  vcs: https://github.com/MikroElektronika/mikrosdk_v2
+  purl: pkg:github/MikroElektronika/mikrosdk_v2@mikroSDK-{version}
+  version_check:
+    file: platform/mikrosdk_version/include/mikrosdk_version.h
+    patterns:
+      - '#define\s+mikroSDK_MAJOR_VERSION\s+(\d+)'
+      - '#define\s+mikroSDK_MINOR_VERSION\s+(\d+)'
+      - '#define\s+mikroSDK_PATCH_VERSION\s+(\d+)'
+
+# Custom (non SPDX-listed) licenses referenced above/below.
+license_refs:
+  LicenseRef-MikroE-Commercial:
+    name: MikroElektronika Commercial License
+    text: >-
+      Licensees holding valid commercial NECTO compilers AI licenses may use this
+      software in accordance with the commercial license agreement provided with the
+      Software or, alternatively, in accordance with the terms contained in a written
+      agreement between you and The MikroElektronika Company. For licensing terms and
+      conditions see https://www.mikroe.com/legal/software-license-agreement.
+    url: https://www.mikroe.com/legal/software-license-agreement
+  LicenseRef-FatFs:
+    name: FatFs License
+    text: >-
+      FatFs module is an open source software. Redistribution and use of FatFs in
+      source and binary forms, with or without modification, are permitted provided
+      that the following condition is met: 1. Redistributions of source code must
+      retain the above copyright notice, this condition and the following disclaimer.
+      This software is provided by the copyright holder and contributors "AS IS" and
+      any warranties related to this software are DISCLAIMED. The copyright owner or
+      contributors be NOT LIABLE for any damages caused by use of this software.
+    url: http://elm-chan.org/fsw/ff/doc/appnote.html#license
+  LicenseRef-TJpgDec:
+    name: TJpgDec License
+    text: >-
+      The TJpgDec module is a free software and there is NO WARRANTY. No restriction
+      on use. You can use, modify and redistribute it for personal, non-profit or
+      commercial products UNDER YOUR RESPONSIBILITY. Redistributions of source code
+      must retain the above copyright notice.
+    url: http://elm-chan.org/fsw/tjpgd/
+
+# Path roots that hold third-party code. Every direct subdirectory must be
+# covered by a component (or listed in `first_party`), otherwise --check fails.
+thirdparty_roots:
+  - thirdparty
+  - thirdparty/ethernet
+  - thirdparty/usb
+  - thirdparty/lvgl/src/libs
+
+# Directories under thirdparty_roots that are MikroE glue code, LVGL's own code
+# or wrappers around libraries that are NOT shipped.
+first_party:
+  - thirdparty/ethernet/cyclonetcp/config   # MikroE port configuration (vendor code below is listed separately)
+  - thirdparty/usb/tinyusb/config
+  - thirdparty/usb/tinyusb/isr
+  - thirdparty/usb/tinyusb/callbacks
+  - thirdparty/lvgl/lv_conf
+  - thirdparty/lvgl/src/libs/bin_decoder
+  - thirdparty/lvgl/src/libs/bmp
+  - thirdparty/lvgl/src/libs/fsdrv
+  - thirdparty/lvgl/src/libs/rle
+  - thirdparty/lvgl/src/libs/svg
+  # Wrappers only - the upstream library is not part of mikroSDK:
+  - thirdparty/lvgl/src/libs/ffmpeg
+  - thirdparty/lvgl/src/libs/freetype
+  - thirdparty/lvgl/src/libs/gstreamer
+  - thirdparty/lvgl/src/libs/libjpeg_turbo
+  - thirdparty/lvgl/src/libs/libpng
+  - thirdparty/lvgl/src/libs/rlottie
+
+components:
+  - name: LVGL
+    supplier: {name: LVGL Kft, url: https://lvgl.io}
+    path: thirdparty/lvgl
+    archive: lvgl.7z
+    exclude: [thirdparty/lvgl/lv_conf/**]
+    version_from:
+      file: thirdparty/lvgl/lvgl.h
+      patterns:
+        - '#define\s+LVGL_VERSION_MAJOR\s+(\d+)'
+        - '#define\s+LVGL_VERSION_MINOR\s+(\d+)'
+        - '#define\s+LVGL_VERSION_PATCH\s+(\d+)'
+    license: MIT
+    copyright: Copyright (c) 2025 LVGL Kft
+    purl: pkg:github/lvgl/lvgl@v{version}
+    cpe: cpe:2.3:a:lvgl:lvgl:{version}:*:*:*:*:*:*:*
+    vcs: https://github.com/lvgl/lvgl
+    website: https://lvgl.io
+    components:
+      - name: ThorVG
+        supplier: {name: ThorVG Project, url: https://www.thorvg.org}
+        path: thirdparty/lvgl/src/libs/thorvg
+        version_from:
+          file: thirdparty/lvgl/src/libs/thorvg/config.h
+          patterns: ['#define\s+THORVG_VERSION_STRING\s+"([^"]+)"']
+        license: MIT
+        copyright: Copyright (c) 2020 - 2024 the ThorVG project
+        purl: pkg:github/thorvg/thorvg@v{version}
+        vcs: https://github.com/thorvg/thorvg
+        components:
+          - name: RapidJSON
+            supplier: {name: THL A29 Limited (Tencent), url: https://rapidjson.org}
+            path: thirdparty/lvgl/src/libs/thorvg/rapidjson
+            version_from:
+              file: thirdparty/lvgl/src/libs/thorvg/rapidjson/rapidjson.h
+              patterns:
+                - '#define\s+RAPIDJSON_MAJOR_VERSION\s+(\d+)'
+                - '#define\s+RAPIDJSON_MINOR_VERSION\s+(\d+)'
+                - '#define\s+RAPIDJSON_PATCH_VERSION\s+(\d+)'
+            purl: pkg:github/Tencent/rapidjson@v{version}
+            license: MIT
+            copyright: Copyright (C) 2015 THL A29 Limited, a Tencent company, and Milo Yip
+            vcs: https://github.com/Tencent/rapidjson
+      - name: libexpat
+        supplier: {name: The Expat Maintainers, url: https://libexpat.github.io}
+        path: thirdparty/lvgl/src/libs/expat
+        version_from:
+          file: thirdparty/lvgl/src/libs/expat/expat.h
+          patterns:
+            - '#define\s+XML_MAJOR_VERSION\s+(\d+)'
+            - '#define\s+XML_MINOR_VERSION\s+(\d+)'
+            - '#define\s+XML_MICRO_VERSION\s+(\d+)'
+        license: MIT
+        copyright: Copyright (c) 1998-2000 Thai Open Source Software Center Ltd and Clark Cooper; Copyright (c) 2001-2024 Expat maintainers
+        purl: pkg:github/libexpat/libexpat@R_{version}
+        cpe: cpe:2.3:a:libexpat_project:libexpat:{version}:*:*:*:*:*:*:*
+        vcs: https://github.com/libexpat/libexpat
+      - name: LZ4
+        supplier: {name: Yann Collet, url: https://lz4.org}
+        path: thirdparty/lvgl/src/libs/lz4
+        version_from:
+          file: thirdparty/lvgl/src/libs/lz4/lz4.h
+          patterns:
+            - '#define\s+LZ4_VERSION_MAJOR\s+(\d+)'
+            - '#define\s+LZ4_VERSION_MINOR\s+(\d+)'
+            - '#define\s+LZ4_VERSION_RELEASE\s+(\d+)'
+        license: BSD-2-Clause
+        copyright: Copyright (c) 2011-2020, Yann Collet
+        purl: pkg:github/lz4/lz4@v{version}
+        cpe: cpe:2.3:a:lz4_project:lz4:{version}:*:*:*:*:*:*:*
+        vcs: https://github.com/lz4/lz4
+      - name: LodePNG
+        supplier: {name: Lode Vandevenne, url: https://lodev.org/lodepng/}
+        path: thirdparty/lvgl/src/libs/lodepng
+        version_from:
+          file: thirdparty/lvgl/src/libs/lodepng/lodepng.c
+          patterns: ['LODEPNG_VERSION_STRING\s*=\s*"([^"]+)"']
+        license: Zlib
+        copyright: Copyright (c) 2005-2020 Lode Vandevenne
+        vcs: https://github.com/lvandeve/lodepng
+      - name: TJpgDec
+        supplier: {name: ChaN, url: http://elm-chan.org}
+        path: thirdparty/lvgl/src/libs/tjpgd
+        version: R0.03
+        license: LicenseRef-TJpgDec
+        copyright: Copyright (C) 2021, ChaN, all right reserved.
+        website: http://elm-chan.org/fsw/tjpgd/
+      - name: QR Code generator library
+        supplier: {name: Project Nayuki, url: https://www.nayuki.io}
+        path: thirdparty/lvgl/src/libs/qrcode
+        version: lvgl-v{parent_version}
+        modified: Maintained in-tree by LVGL; code as shipped in LVGL v{parent_version}
+        license: MIT
+        copyright: Copyright (c) Project Nayuki
+        vcs: https://github.com/nayuki/QR-Code-generator
+      - name: code128
+        supplier: {name: "LKC Technologies, Inc."}
+        path: thirdparty/lvgl/src/libs/barcode
+        version: lvgl-v{parent_version}
+        modified: Maintained in-tree by LVGL; code as shipped in LVGL v{parent_version}
+        license: BSD-2-Clause
+        copyright: Copyright (c) 2013-2015, LKC Technologies, Inc.
+        vcs: https://github.com/fhunleth/code128
+      - name: AnimatedGIF
+        supplier: {name: "BitBank Software, Inc.", url: https://github.com/bitbank2}
+        path: thirdparty/lvgl/src/libs/gif/AnimatedGIF
+        version: lvgl-v{parent_version}
+        modified: Maintained in-tree by LVGL; code as shipped in LVGL v{parent_version}
+        license: Apache-2.0
+        copyright: Copyright (c) 2020 BitBank Software, Inc.
+        vcs: https://github.com/bitbank2/AnimatedGIF
+      - name: stb_truetype
+        supplier: {name: Sean Barrett, url: https://github.com/nothings/stb}
+        path: thirdparty/lvgl/src/libs/tiny_ttf
+        version_from:
+          file: thirdparty/lvgl/src/libs/tiny_ttf/stb_truetype_htcw.h
+          patterns: ['stb_truetype\.h - v([\d.]+)']
+        modified: honey the codewitch (htcw) fork of stb_truetype, adapted by LVGL
+        license: MIT OR Unlicense
+        copyright: Copyright (c) 2017 Sean Barrett
+        vcs: https://github.com/nothings/stb
+      - name: stb_image
+        supplier: {name: Sean Barrett, url: https://github.com/nothings/stb}
+        path: thirdparty/lvgl/src/libs/gltf/stb_image
+        version_from:
+          file: thirdparty/lvgl/src/libs/gltf/stb_image/stb_image.h
+          patterns: ['stb_image - v([\d.]+)']
+        license: MIT OR Unlicense
+        copyright: Copyright (c) 2017 Sean Barrett
+        vcs: https://github.com/nothings/stb
+      - name: frogfs
+        supplier: {name: frogfs contributors, url: https://github.com/jkent/frogfs}
+        path: thirdparty/lvgl/src/libs/frogfs
+        version: lvgl-v{parent_version}
+        modified: Maintained in-tree by LVGL; code as shipped in LVGL v{parent_version}
+        license: MPL-2.0
+        copyright: Copyright (c) frogfs contributors
+        vcs: https://github.com/jkent/frogfs
+      - name: EmbeddedVideoEngine (FT800-FT813)
+        supplier: {name: Rudolph Riedel, url: https://github.com/RudolphRiedel/FT800-FT813}
+        path: thirdparty/lvgl/src/libs/FT800-FT813
+        version_from:
+          file: thirdparty/lvgl/src/libs/FT800-FT813/EVE.h
+          patterns: ['@version\s+([\d.]+)']
+        license: MIT
+        copyright: Copyright (c) Rudolph Riedel
+        vcs: https://github.com/RudolphRiedel/FT800-FT813
+      - name: VGLite driver
+        supplier: {name: Vivante Corporation}
+        path: thirdparty/lvgl/src/libs/vg_lite_driver
+        version: lvgl-v{parent_version}
+        modified: Maintained in-tree by LVGL; code as shipped in LVGL v{parent_version}
+        license: MIT
+        copyright: Copyright 2012 - 2023 Vivante Corporation, Santa Clara, California.
+      - name: printf
+        supplier: {name: Marco Paland, url: https://github.com/mpaland/printf}
+        path: thirdparty/lvgl/src/stdlib/builtin/lv_sprintf_builtin.c
+        version: lvgl-v{parent_version}
+        modified: Maintained in-tree by LVGL; code as shipped in LVGL v{parent_version}
+        license: MIT
+        copyright: Copyright (c) 2014-2019 Marco Paland
+        vcs: https://github.com/mpaland/printf
+      - name: TLSF
+        supplier: {name: Matthew Conte, url: https://github.com/mattconte/tlsf}
+        path: thirdparty/lvgl/src/stdlib/builtin/lv_tlsf.c
+        version: lvgl-v{parent_version}
+        modified: Maintained in-tree by LVGL; code as shipped in LVGL v{parent_version}
+        license: BSD-3-Clause
+        copyright: Copyright (c) 2006-2016, Matthew Conte
+        vcs: https://github.com/mattconte/tlsf
+      - name: glad (generated OpenGL ES/EGL loader)
+        supplier: {name: David Herberth, url: https://github.com/Dav1dde/glad}
+        path: thirdparty/lvgl/src/drivers/opengles/glad
+        version_from:
+          file: thirdparty/lvgl/src/drivers/opengles/glad/include/glad/egl.h
+          patterns: ['generated by glad ([\d.]+)']
+        license: (WTFPL OR CC0-1.0) AND Apache-2.0
+        copyright: Copyright (c) 2013-2022 David Herberth; Copyright (c) The Khronos Group Inc.
+        vcs: https://github.com/Dav1dde/glad
+
+  - name: TinyUSB
+    supplier: {name: Ha Thach (tinyusb.org), url: https://www.tinyusb.org}
+    path: thirdparty/usb/tinyusb/lib
+    extra_paths:
+      - cmake/InstallHeadersUsbConfig.cmake.in
+      - tests/usb
+    version_from:
+      file: thirdparty/usb/tinyusb/lib/tusb_option.h
+      patterns:
+        - '#define\s+TUSB_VERSION_MAJOR\s+(\d+)'
+        - '#define\s+TUSB_VERSION_MINOR\s+(\d+)'
+        - '#define\s+TUSB_VERSION_REVISION\s+(\d+)'
+    license: MIT
+    copyright: Copyright (c) 2019 Ha Thach (tinyusb.org)
+    purl: pkg:github/hathach/tinyusb@{version}
+    cpe: cpe:2.3:a:hathach:tinyusb:{version}:*:*:*:*:*:*:*
+    vcs: https://github.com/hathach/tinyusb
+
+  - name: CycloneTCP
+    supplier: {name: Oryx Embedded SARL, url: https://www.oryx-embedded.com}
+    path: thirdparty/ethernet/cyclonetcp/lib
+    version_from:
+      file: thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/core/net.h
+      patterns: ['#define\s+CYCLONE_TCP_VERSION_STRING\s+"([^"]+)"']
+    # NOTE: open-source licence of the upstream code. If MikroE holds a commercial
+    # Oryx licence, change this to a LicenseRef and add it to license_refs.
+    license: GPL-2.0-or-later
+    copyright: Copyright (C) 2010-2023 Oryx Embedded SARL
+    purl: pkg:generic/oryx-embedded/cyclonetcp@{version}
+    cpe: cpe:2.3:a:oryx-embedded:cyclonetcp:{version}:*:*:*:*:*:*:*
+    website: https://www.oryx-embedded.com/products/CycloneTCP
+    components:
+      - name: CMSIS-Core(M)
+        supplier: {name: Arm Limited, url: https://www.arm.com}
+        path: thirdparty/ethernet/cyclonetcp/config/arm/core
+        version_from:
+          file: thirdparty/ethernet/cyclonetcp/config/arm/st/cmsis_version.h
+          patterns:
+            - '#define\s+__CM_CMSIS_VERSION_MAIN\s+\(\s*(\w+)\)'
+            - '#define\s+__CM_CMSIS_VERSION_SUB\s+\(\s*(\w+)\)'
+          int: true
+        license: Apache-2.0
+        copyright: Copyright (c) 2009-2019 Arm Limited
+        purl: pkg:github/ARM-software/CMSIS_5@{version}
+        vcs: https://github.com/ARM-software/CMSIS_5
+      - name: STM32 device headers and HAL
+        supplier: {name: STMicroelectronics, url: https://www.st.com}
+        path: thirdparty/ethernet/cyclonetcp/config/arm/st
+        version: F1 1.1.8, F2 1.2.7, F4 1.8.1, F7 1.2.9, H7 1.10.0
+        license: BSD-3-Clause
+        copyright: Copyright (c) 2016-2021 STMicroelectronics
+        website: https://www.st.com/en/embedded-software/stm32cube-mcu-mpu-packages.html
+        components:
+          - name: STM32CubeF1 HAL
+            supplier: {name: STMicroelectronics, url: https://www.st.com}
+            path: thirdparty/ethernet/cyclonetcp/config/arm/st/f1xx
+            version_from:
+              file: thirdparty/ethernet/cyclonetcp/config/arm/st/f1xx/stm32f1xx_hal.c
+              patterns:
+                - '#define\s+__STM32F1xx_HAL_VERSION_MAIN\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F1xx_HAL_VERSION_SUB1\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F1xx_HAL_VERSION_SUB2\s+\(?(\w+)\)?'
+              int: true
+            license: BSD-3-Clause
+            copyright: Copyright (c) 2016 STMicroelectronics
+            purl: pkg:github/STMicroelectronics/stm32f1xx_hal_driver@v{version}
+          - name: STM32CubeF2 HAL
+            supplier: {name: STMicroelectronics, url: https://www.st.com}
+            path: thirdparty/ethernet/cyclonetcp/config/arm/st/f2xx
+            version_from:
+              file: thirdparty/ethernet/cyclonetcp/config/arm/st/f2xx/stm32f2xx_hal.c
+              patterns:
+                - '#define\s+__STM32F2xx_HAL_VERSION_MAIN\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F2xx_HAL_VERSION_SUB1\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F2xx_HAL_VERSION_SUB2\s+\(?(\w+)\)?'
+              int: true
+            license: BSD-3-Clause
+            copyright: Copyright (c) 2016 STMicroelectronics
+            purl: pkg:github/STMicroelectronics/stm32f2xx_hal_driver@v{version}
+          - name: STM32CubeF4 HAL
+            supplier: {name: STMicroelectronics, url: https://www.st.com}
+            path: thirdparty/ethernet/cyclonetcp/config/arm/st/f4xx
+            version_from:
+              file: thirdparty/ethernet/cyclonetcp/config/arm/st/f4xx/stm32f4xx_hal.c
+              patterns:
+                - '#define\s+__STM32F4xx_HAL_VERSION_MAIN\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F4xx_HAL_VERSION_SUB1\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F4xx_HAL_VERSION_SUB2\s+\(?(\w+)\)?'
+              int: true
+            license: BSD-3-Clause
+            copyright: Copyright (c) 2017 STMicroelectronics
+            purl: pkg:github/STMicroelectronics/stm32f4xx_hal_driver@v{version}
+          - name: STM32CubeF7 HAL
+            supplier: {name: STMicroelectronics, url: https://www.st.com}
+            path: thirdparty/ethernet/cyclonetcp/config/arm/st/f7xx
+            version_from:
+              file: thirdparty/ethernet/cyclonetcp/config/arm/st/f7xx/stm32f7xx_hal.c
+              patterns:
+                - '#define\s+__STM32F7xx_HAL_VERSION_MAIN\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F7xx_HAL_VERSION_SUB1\s+\(?(\w+)\)?'
+                - '#define\s+__STM32F7xx_HAL_VERSION_SUB2\s+\(?(\w+)\)?'
+              int: true
+            license: BSD-3-Clause
+            copyright: Copyright (c) 2017 STMicroelectronics
+            purl: pkg:github/STMicroelectronics/stm32f7xx_hal_driver@v{version}
+          - name: STM32CubeH7 HAL
+            supplier: {name: STMicroelectronics, url: https://www.st.com}
+            path: thirdparty/ethernet/cyclonetcp/config/arm/st/h7xx
+            version_from:
+              file: thirdparty/ethernet/cyclonetcp/config/arm/st/h7xx/stm32h7xx_hal.c
+              patterns:
+                - '#define\s+__STM32H7xx_HAL_VERSION_MAIN\s+\(?(\w+)\)?'
+                - '#define\s+__STM32H7xx_HAL_VERSION_SUB1\s+\(?(\w+)\)?'
+                - '#define\s+__STM32H7xx_HAL_VERSION_SUB2\s+\(?(\w+)\)?'
+              int: true
+            license: BSD-3-Clause
+            copyright: Copyright (c) 2017 STMicroelectronics
+            purl: pkg:github/STMicroelectronics/stm32h7xx_hal_driver@v{version}
+      - name: NXP Kinetis device headers
+        supplier: {name: NXP Semiconductors, url: https://www.nxp.com}
+        path: thirdparty/ethernet/cyclonetcp/config/arm/nxp
+        version: MK60D10 rev. 1.9, MK60N512MD100 rev. 1.6, MK64F12 rev. 2.9, MK65F18 rev. 3.0, MK66F18 rev. 3.0, MKV58F24 rev. 0.3
+        license: BSD-3-Clause
+        copyright: Copyright (c) 2014-2016 Freescale Semiconductor, Inc.; Copyright 2016-2018 NXP
+      - name: TivaWare Peripheral Driver Library
+        supplier: {name: Texas Instruments Incorporated, url: https://www.ti.com}
+        path: thirdparty/ethernet/cyclonetcp/config/arm/ti
+        version_from:
+          file: thirdparty/ethernet/cyclonetcp/config/arm/ti/driverlib/cpu.c
+          patterns: ['This is part of revision ([\d.]+) of the Tiva Peripheral Driver Library']
+        license: BSD-3-Clause
+        copyright: Copyright (c) 2012-2020 Texas Instruments Incorporated
+        website: https://www.ti.com/tool/SW-TM4C
+
+  - name: FatFs
+    supplier: {name: ChaN, url: http://elm-chan.org}
+    path: middleware/filesystem/fat/FatFs
+    extra_paths:
+      - middleware/filesystem/include/ff_types.h
+    version_from:
+      file: middleware/filesystem/fat/FatFs/ff.c
+      patterns: ['FatFs - Generic FAT Filesystem Module\s+(R[\w.]+(?: w/patch\d+)?)']
+    license: LicenseRef-FatFs
+    copyright: Copyright (C) 2022, ChaN, all right reserved.
+    website: http://elm-chan.org/fsw/ff/

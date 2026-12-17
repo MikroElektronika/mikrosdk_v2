@@ -1,0 +1,3 @@
+# When a header exists for several MCU families (one per vendor), the analysis picks the copy closest to the
+# source file; ties go to paths containing these words, in this order.
+stm32 arm

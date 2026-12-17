@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_LPC845_BRK",
+    "name": "LPC845 Breakout Board",
+    "icon": "images/boards/board-lpc845-brk.png",
+    "default_device": "",
+    "soldered_device": "LPC845M301JBD48",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_LPC845_BRK\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "48/LQFP"
+}

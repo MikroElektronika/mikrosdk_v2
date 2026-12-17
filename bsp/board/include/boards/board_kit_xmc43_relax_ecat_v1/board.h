@@ -55,7 +55,6 @@ extern "C"
 #define BOARD_NAME "XMC4300 Relax EtherCAT Kit"
 
 #include "mikrobus.h"
-#include "shield.h"
 
 // Mapping
 #define MIKROBUS_1      1

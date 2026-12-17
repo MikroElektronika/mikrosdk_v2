@@ -1,0 +1,5 @@
+# cppcheck suppressions for APPROVED deviations only. Passed to cppcheck as --suppressions-list.
+# Format: <id>[:<file glob>[:<line>]]   e.g.
+#   misra-c2012-2.5                          whole repository
+#   misra-c2012-11.4:*/targets/arm/mikroe/*  register access
+# Every line must name its deviation record in a trailing comment. None are approved yet.

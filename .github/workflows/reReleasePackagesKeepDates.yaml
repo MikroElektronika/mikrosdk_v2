@@ -13,14 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Authorize Mikroe Actions App
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@v3
         id: app-token
         with:
           app-id: ${{ vars.MIKROE_ACTIONS }}
           private-key: ${{ secrets.MIKROE_ACTIONS_KEY_AUTHORIZE }}
 
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           token: ${{ steps.app-token.outputs.token }}
 
@@ -62,7 +62,7 @@ jobs:
         run: python -u scripts/compare_assets.py ${{ steps.app-token.outputs.token }} ${{ github.repository }} "--current_tag" "${{ github.event.inputs.tag_name }}" "--previous_tag" "latest"
 
       - name: Upload result_compare.txt as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: result-compare
           path: result_compare.txt
@@ -76,6 +76,6 @@ jobs:
       #     MIKROE_NECTO_AWS: ${{ secrets.MIKROE_NECTO_AWS }}
       #   run: |
       #     echo "Indexing to Test first."
-      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_TEST }} "False" "--keep_previous_dates" "True"
+      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_TEST }} "False" "--keep_previous_dates" "True" "--index_type" "test"
       #     echo "Indexing to Live next."
-      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_LIVE }} "False" "--keep_previous_dates" "True"
+      #     python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "latest" ${{ secrets.ES_INDEX_LIVE }} "False" "--keep_previous_dates" "True" "--index_type" "live"
