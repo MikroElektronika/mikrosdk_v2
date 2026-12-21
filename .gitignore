@@ -28,3 +28,6 @@ sbom_out/
 misra_report/
 *.dump
 *.ctu-info
+
+# MikroBUS C setup: target sources copied from the package store
+/mikroe/

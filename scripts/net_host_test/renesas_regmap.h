@@ -24,7 +24,22 @@
 #define FSP_PWPR_B0WI       R_PMISC_PWPR_B0WI_Msk
 #endif
 
+#if defined( NET_RENESAS_RA6M5 )
+#define REGMAP_PSCU( X ) \
+    X( PSCU_BASE,           NET_RENESAS_PSCU_BASE,                           R_PSCU_BASE ) \
+    X( off_SSAMONA,         OFF( PSCU_SSAMONA, NET_RENESAS_PSCU_BASE ),      offsetof( R_PSCU_Type, SSAMONA ) ) \
+    X( SSAMONA_SS2_MASK,    SSAMONA_SS2_MASK,                                R_PSCU_SSAMONA_SS2_Msk )
+#else
+#define REGMAP_PSCU( X )
+#endif
+
 #define REGMAP( X ) \
+    REGMAP_PSCU( X ) \
+    X( SYSTEM_BASE,         NET_RENESAS_SYSTEM_BASE,                        R_SYSTEM_BASE ) \
+    X( off_PRCR,            OFF( SYSTEM_PRCR, NET_RENESAS_SYSTEM_BASE ),     offsetof( R_SYSTEM_Type, PRCR ) ) \
+    X( off_VBTICTLR,        OFF( SYSTEM_VBTICTLR, NET_RENESAS_SYSTEM_BASE ),  offsetof( R_SYSTEM_Type, VBTICTLR ) ) \
+    X( PRCR_PRC1,           PRCR_PRC1,                                       R_SYSTEM_PRCR_PRC1_Msk ) \
+    X( VBTICTLR_VCH0INEN,   VBTICTLR_VCH0INEN,                               R_SYSTEM_VBTICTLR_VCH0INEN_Msk ) \
     X( EDMAC_BASE,          NET_RENESAS_EDMAC_BASE,                         R_ETHERC_EDMAC_BASE ) \
     X( ETHERC_BASE,         NET_RENESAS_ETHERC_BASE,                        R_ETHERC0_BASE ) \
     X( off_EDMR,            OFF( EDMAC_EDMR, NET_RENESAS_EDMAC_BASE ),      offsetof( R_ETHERC_EDMAC_Type, EDMR ) ) \

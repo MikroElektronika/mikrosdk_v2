@@ -54,6 +54,16 @@
  *     P701 REF50CK, P702 RXD0, P703 RXD1, P704 RX_ER, P705 CRS_DV;
  *   AIK-RA8D1: the same, but MDC on P214, MDIO on P211 and TXD1 on P404.
  *   The 50 MHz RMII reference clock comes from the PHY.
+ *   EK-RA8M1: remove jumper J61 (fitted for I3C) to connect these pins to the
+ *   ICS1894 PHY; with J61 fitted MDIO is not driven and init fails (-1).
+ *   The driver disables the battery-domain RTC input on shared Ethernet pins
+ *   (P402 for EK MDIO, P404 for AIK TXD1), preserving other battery inputs.
+ *
+ * TrustZone devices (RA6E1/M4/M5 and RA8): CMake links net_renesas_dma.ld to
+ * reserve the last 32 KiB of SRAM for descriptors and buffers. Program the
+ * matching non-secure SRAM partition using the device partition tool; placing
+ * data in a linker section alone does not change the IDAU. See middleware/net/
+ * README.md. RA6E1/M4/M5 initialization returns -4 if the buffers are secure.
  *
  * @code
  * static net_driver_t drv;
@@ -97,7 +107,8 @@ typedef struct
 {
     net_renesas_pins_t pins;
     void ( *pins_init )( void );    /*!< NET_RENESAS_PINS_APPLICATION: puts the RMII and MDIO pins
-                                         on their ETHERC function (PSEL 0x17). */
+                                         on their ETHERC function (PSEL 0x17), and disables any
+                                         shared battery-domain inputs on P402-P404. */
     pin_name_t phy_reset;           /*!< PHY reset pin (active low), HAL_PIN_NC if none (default). */
     uint8_t phy_addr;               /*!< PHY address 0..31, or NET_PHY_ADDR_AUTO (default) to scan. */
     uint8_t mdio_wait;              /*!< PIR accesses per quarter MDC period (default 8, as FSP);
@@ -110,7 +121,8 @@ void net_renesas_cfg_setup( net_renesas_cfg_t *cfg );
 /*!
  * @brief Fill @p drv for the on-chip Ethernet. The hardware is started by
  * net_init() (driver init callback); init fails when the pins are not
- * available in the package (-3) or the PHY does not answer (-1). Only one
+ * available in the package (-3), the PHY does not answer (-1), or the SRAM
+ * IDAU partition blocks DMA on RA6E1/M4/M5 (-4). Only one
  * instance exists.
  * @param[in] cfg Copied, may be discarded afterwards.
  */

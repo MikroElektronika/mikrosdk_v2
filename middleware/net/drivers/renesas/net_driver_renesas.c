@@ -79,6 +79,8 @@
 #define DEFAULT_PFS_BASE        0x40040800UL
 #define DEFAULT_PMISC_BASE      0x40040D00UL
 #define PWPR_OFFSET             0x03U           /* PWPR, as the mikroSDK GPIO layer */
+#define PRCR_OFFSET             0x3FEU
+#define VBTICTLR_OFFSET         0x4BBU
 #elif defined( NET_RENESAS_RA6M5 )
 #define DEFAULT_EDMAC_BASE      0x40114000UL
 #define DEFAULT_ETHERC_BASE     0x40114100UL
@@ -86,6 +88,8 @@
 #define DEFAULT_PFS_BASE        0x40080800UL
 #define DEFAULT_PMISC_BASE      0x40080D00UL
 #define PWPR_OFFSET             0x03U
+#define PRCR_OFFSET             0x3FEU
+#define VBTICTLR_OFFSET         0x4BBU
 #else
 #define DEFAULT_EDMAC_BASE      0x40354000UL
 #define DEFAULT_ETHERC_BASE     0x40354100UL
@@ -93,6 +97,8 @@
 #define DEFAULT_PFS_BASE        0x40400800UL
 #define DEFAULT_PMISC_BASE      0x40400D00UL
 #define PWPR_OFFSET             0x14U           /* PWPRS, as the mikroSDK GPIO layer */
+#define PRCR_OFFSET             0x3FAU
+#define VBTICTLR_OFFSET         0xC4CU
 #endif
 
 #ifndef NET_RENESAS_EDMAC_BASE
@@ -113,9 +119,27 @@
 #ifndef NET_RENESAS_SCB_BASE
 #define NET_RENESAS_SCB_BASE    0xE000E000UL
 #endif
+#ifndef NET_RENESAS_SYSTEM_BASE
+#define NET_RENESAS_SYSTEM_BASE 0x4001E000UL
+#endif
 
 #define REG( base, offset )     ( *( volatile uint32_t * )( ( uintptr_t )( base ) + ( uintptr_t )( offset ) ) )
 #define REG8( base, offset )    ( *( volatile uint8_t * )( ( uintptr_t )( base ) + ( uintptr_t )( offset ) ) )
+#define REG16( base, offset )   ( *( volatile uint16_t * )( ( uintptr_t )( base ) + ( uintptr_t )( offset ) ) )
+
+#define SYSTEM_PRCR             REG16( NET_RENESAS_SYSTEM_BASE, PRCR_OFFSET )
+#define SYSTEM_VBTICTLR         REG8( NET_RENESAS_SYSTEM_BASE, VBTICTLR_OFFSET )
+#define PRCR_KEY                0xA500U
+#define PRCR_PRC1               0x0002U
+#define VBTICTLR_VCH0INEN        0x01U
+
+#if defined( NET_RENESAS_RA6M5 )
+#ifndef NET_RENESAS_PSCU_BASE
+#define NET_RENESAS_PSCU_BASE    0x400E0000UL
+#endif
+#define PSCU_SSAMONA            REG( NET_RENESAS_PSCU_BASE, 0x24U )
+#define SSAMONA_SS2_MASK         0x001FE000UL
+#endif
 
 /* EDMAC */
 #define EDMAC_EDMR              REG( NET_RENESAS_EDMAC_BASE, 0x00 )
@@ -207,10 +231,18 @@ typedef struct
     uint32_t pad[ 5 ];
 } dcpt_t;
 
-static dcpt_t rx_dcpt[ NET_RENESAS_RX_BUFFERS ] __attribute__(( aligned( 32 ) ));
-static dcpt_t tx_dcpt[ NET_RENESAS_TX_BUFFERS ] __attribute__(( aligned( 32 ) ));
-static uint8_t rx_buf[ NET_RENESAS_RX_BUFFERS ][ BUF_SIZE ] __attribute__(( aligned( 32 ) ));
-static uint8_t tx_buf[ NET_RENESAS_TX_BUFFERS ][ BUF_SIZE ] __attribute__(( aligned( 32 ) ));
+/* EDMAC is a non-secure bus master on TrustZone devices. The linker fragment
+ * reserves the last 32 KiB of SRAM for it; the device's IDAU partition must
+ * also mark that region non-secure (see README.md). */
+#if defined( NET_RENESAS_RA6M5 ) || defined( NET_RENESAS_RA8 )
+#define DMA_STORAGE __attribute__(( aligned( 32 ), section( ".net_renesas_dma" ) ))
+#else
+#define DMA_STORAGE __attribute__(( aligned( 32 ) ))
+#endif
+static dcpt_t rx_dcpt[ NET_RENESAS_RX_BUFFERS ] DMA_STORAGE;
+static dcpt_t tx_dcpt[ NET_RENESAS_TX_BUFFERS ] DMA_STORAGE;
+static uint8_t rx_buf[ NET_RENESAS_RX_BUFFERS ][ BUF_SIZE ] DMA_STORAGE;
+static uint8_t tx_buf[ NET_RENESAS_TX_BUFFERS ][ BUF_SIZE ] DMA_STORAGE;
 
 #define ADDR( p )               ( ( uint32_t )( uintptr_t )( p ) )
 
@@ -390,6 +422,16 @@ static int32_t mdio_write( void *ctx, uint8_t addr, uint8_t reg, uint16_t value 
 
 /* ------------------------------------------------------------- Driver --- */
 
+#if defined( NET_RENESAS_RA6M5 )
+/* SSAMONA reports the nonvolatile SRAM S/NS boundary. Unlike the CPU,
+ * EDMAC cannot read secure or non-secure-callable SRAM. */
+static bool dma_is_nonsecure( uintptr_t addr )
+{
+    uintptr_t ns_start = 0x20000000UL + ( PSCU_SSAMONA & SSAMONA_SS2_MASK );
+    return addr >= ns_start;
+}
+#endif
+
 /* PmnPFS of a mikroSDK pin name. */
 static volatile uint32_t *pfs_reg( uint8_t name )
 {
@@ -430,6 +472,23 @@ static int32_t pins_init( void )
 
     if ( NULL != pins )
     {
+        /* P402-P404 are also RTCIC0-RTCIC2 in the battery domain. PFS alone
+         * cannot select Ethernet while the corresponding input is enabled:
+         * P402 is EK MDIO; P404 is AIK TXD1. Touch only the pins we use. */
+        uint8_t battery_inputs = 0U;
+        for ( uint32_t i = 0U; i < count; i++ )
+        {
+            if ( ( pins[ i ] >= 0x42U ) && ( pins[ i ] <= 0x44U ) )
+            {
+                battery_inputs |= ( uint8_t )( VBTICTLR_VCH0INEN << ( pins[ i ] - 0x42U ) );
+            }
+        }
+        uint16_t protection = SYSTEM_PRCR & 0x00FFU;
+        SYSTEM_PRCR = PRCR_KEY | protection | PRCR_PRC1;
+        SYSTEM_VBTICTLR &= ( uint8_t )~battery_inputs;
+        NET_RENESAS_POLL_HOOK();
+        SYSTEM_PRCR = PRCR_KEY | protection;
+
         PMISC_PWPR = 0U;                /* B0WI = 0, then PFSWE = 1: PmnPFS writable */
         PMISC_PWPR = PWPR_PFSWE;
         for ( uint32_t i = 0U; i < count; i++ )
@@ -498,6 +557,14 @@ static int32_t renesas_init( void *ctx, const uint8_t *mac )
 {
     ( void )ctx;
 
+#if defined( NET_RENESAS_RA6M5 )
+    if ( !dma_is_nonsecure( ( uintptr_t )rx_dcpt ) || !dma_is_nonsecure( ( uintptr_t )tx_dcpt ) ||
+         !dma_is_nonsecure( ( uintptr_t )rx_buf ) || !dma_is_nonsecure( ( uintptr_t )tx_buf ) )
+    {
+        return -4;      /* program the SRAM IDAU boundary; clocks cannot fix this */
+    }
+#endif
+
     /* 1. Pins, RMII mode, PHY reset, then the module clock and a software reset
      *    of ETHERC and EDMAC (done after 64 bus cycles: 1 ms is plenty). */
     int32_t err = pins_init();
@@ -519,6 +586,8 @@ static int32_t renesas_init( void *ctx, const uint8_t *mac )
     }
     MSTPCRB &= ~MSTPB_ETHER0;
     ( void )MSTPCRB;
+    /* Allow the peripheral clock to settle before accessing EDMAC. */
+    Delay_ms( 1 );
     EDMAC_EDMR = EDMR_SWR;
     Delay_ms( 1 );
 

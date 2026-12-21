@@ -17,6 +17,10 @@ static uint32_t fake_mstpcrb;
 static uint32_t fake_pfs[ 0x400 / 4 ];
 static uint32_t fake_pmisc[ 0x20 / 4 ];
 static uint32_t fake_scb[ 0x1000 / 4 ];
+static uint32_t fake_system[ 0xD00 / 4 ];
+static uint32_t fake_pscu[ 0x30 / 4 ];
+#define NET_RENESAS_PSCU_BASE       ( ( uintptr_t )fake_pscu )
+#define NET_RENESAS_SYSTEM_BASE     ( ( uintptr_t )fake_system )
 #define NET_RENESAS_EDMAC_BASE      ( ( uintptr_t )fake_ether )
 #define NET_RENESAS_ETHERC_BASE     ( ( uintptr_t )fake_ether + 0x100U )
 #define NET_RENESAS_MSTPCRB_ADDR    ( ( uintptr_t )&fake_mstpcrb )
@@ -35,6 +39,8 @@ static int failures;
 /* ------------------------------------------------------- Core library --- */
 
 static uint32_t delays, edmr_at_first_delay;
+static uint32_t battery_unprotected_writes;
+static uint8_t previous_vbtictlr;
 static bool delayed;
 void Delay_ms( uint32_t ms )
 {
@@ -76,6 +82,12 @@ static void mdio_reset_frame( void )
 
 static void mdio_model( void )
 {
+    /* RTCIC0 overrides MDIO on P402 even with the correct PFS setting. */
+    if ( NET_RENESAS_PINS_EK == eth.cfg.pins && ( SYSTEM_VBTICTLR & VBTICTLR_VCH0INEN ) )
+    {
+        ETHERC_PIR |= PIR_MDI;
+        return;
+    }
     uint32_t pir = ETHERC_PIR;
     bool edge = ( pir & PIR_MDC ) != ( prev_pir & PIR_MDC );
     bool rise = edge && ( pir & PIR_MDC );
@@ -198,6 +210,15 @@ static void mdio_model( void )
 
 static void hardware_model( void )
 {
+    if ( previous_vbtictlr != SYSTEM_VBTICTLR )
+    {
+        if ( !( SYSTEM_PRCR & PRCR_PRC1 ) )
+        {
+            battery_unprotected_writes++;
+            SYSTEM_VBTICTLR = previous_vbtictlr;
+        }
+        previous_vbtictlr = SYSTEM_VBTICTLR;
+    }
     mdio_model();
 }
 
@@ -267,6 +288,12 @@ static void clear_hardware( void )
     memset( fake_pfs, 0, sizeof( fake_pfs ) );
     memset( fake_pmisc, 0, sizeof( fake_pmisc ) );
     memset( fake_scb, 0, sizeof( fake_scb ) );
+    memset( fake_system, 0, sizeof( fake_system ) );
+    memset( fake_pscu, 0, sizeof( fake_pscu ) );
+    SYSTEM_PRCR = PRCR_KEY;
+    SYSTEM_VBTICTLR = 7;                       /* battery-domain inputs enabled */
+    previous_vbtictlr = SYSTEM_VBTICTLR;
+    battery_unprotected_writes = 0;
     memset( rx_dcpt, 0xA5, sizeof( rx_dcpt ) );
     memset( tx_dcpt, 0xA5, sizeof( tx_dcpt ) );
     fake_mstpcrb = 0xFFFFFFFFu;                 /* every module stopped */
@@ -322,6 +349,14 @@ int main( void )
     net_driver_t drv;
     net_renesas_cfg_t cfg;
 
+#if defined( NET_RENESAS_RA6M5 )
+    PSCU_SSAMONA = 0x38000U;                    /* 224 KiB secure, 32 KiB non-secure */
+    CHECK( "dma-rejects-secure-sram", !dma_is_nonsecure( 0x2000CE00UL ) &&
+           !dma_is_nonsecure( 0x20037FFFUL ) && dma_is_nonsecure( 0x20038000UL ) );
+    PSCU_SSAMONA = SSAMONA_SS2_MASK;           /* factory partition: all SRAM secure */
+    CHECK( "dma-rejects-unpartitioned-sram", !dma_is_nonsecure( 0x20038000UL ) );
+#endif
+
     clear_hardware();
     net_renesas_cfg_setup( &cfg );
     CHECK( "cfg-defaults", NET_RENESAS_PINS_EK == cfg.pins && NULL == cfg.pins_init && HAL_PIN_NC == cfg.phy_reset &&
@@ -333,7 +368,9 @@ int main( void )
     CHECK( "phy-reset-and-autoneg", 0x1000 == ( phy_reg[ 0 ] & 0x1000 ) && 0x01E1 == phy_reg[ 4 ] );
     CHECK( "mdc-half-period", 2u * cfg.mdio_wait == min_half_period );
     CHECK( "module-started", ( 0xFFFFFFFFu & ~MSTPB_ETHER0 ) == fake_mstpcrb );
-    CHECK( "software-reset-first", EDMR_SWR == edmr_at_first_delay );
+    CHECK( "clock-settles-before-software-reset", 0 == edmr_at_first_delay && delays >= 2 );
+    CHECK( "mdio-battery-input-disabled-protection-restored", 6 == SYSTEM_VBTICTLR &&
+           PRCR_KEY == SYSTEM_PRCR && 0 == battery_unprotected_writes );
     CHECK( "pins-ek-rmii-high-drive", pins_set( ek, sizeof( ek ) ) && ( sizeof( ek ) + 1 ) == pfs_used() &&
            0x12345678u == fake_pfs[ 4 * 16 ] );
     CHECK( "rmii-mode-pfs-locked", 0 == ( PMISC_PFENET & PFENET_PHYMODE0 ) && PWPR_B0WI == PMISC_PWPR );
@@ -462,6 +499,8 @@ int main( void )
     CHECK( "aik-ra8d1-pins-phy-reset-at-5", 0 == drv.init( drv.ctx, mac ) && pins_set( aik, sizeof( aik ) ) &&
            ( sizeof( aik ) + 1 ) == pfs_used() && 5 == net_driver_renesas_phy()->addr && 0x47 == reset_pin &&
            1 == reset_pulses && 0 == mdio_errors );
+    CHECK( "aik-txd1-battery-input-disabled", 3 == SYSTEM_VBTICTLR && PRCR_KEY == SYSTEM_PRCR &&
+           0 == battery_unprotected_writes );
 
     clear_hardware();
     net_renesas_cfg_setup( &cfg );
@@ -472,6 +511,14 @@ int main( void )
     net_driver_renesas( &drv, &cfg );
     CHECK( "application-pins-fixed-phy-fast-mdio", 0 == drv.init( drv.ctx, mac ) && 1 == app_pins_calls &&
            1 == pfs_used() && 0 == ( PMISC_PFENET & PFENET_PHYMODE0 ) && 2 == min_half_period && 0 == mdio_errors );
+    CHECK( "application-preserves-battery-inputs", 7 == SYSTEM_VBTICTLR );
+
+    clear_hardware();
+    SYSTEM_PRCR = PRCR_KEY | 1;                 /* caller already unlocked clocks */
+    net_renesas_cfg_setup( &cfg );
+    net_driver_renesas( &drv, &cfg );
+    CHECK( "preserves-existing-register-unlock", 0 == drv.init( drv.ctx, mac ) &&
+           ( PRCR_KEY | 1 ) == SYSTEM_PRCR && 0 == battery_unprotected_writes );
 
     clear_hardware();
     phy_addr = 40;                                  /* nothing answers */

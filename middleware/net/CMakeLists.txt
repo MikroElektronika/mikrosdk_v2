@@ -284,6 +284,14 @@ if(MCU_RAM AND NOT (${MCU_RAM} LESS 49152) AND ${MCU_NAME} MATCHES "^R7FA(6M[2-5
     )
 
     target_compile_definitions(lib_net_renesas PRIVATE NET_RENESAS_${renesas_group})
+    if(NOT renesas_group STREQUAL "RA6M3")
+        target_link_options(lib_net_renesas INTERFACE
+            "$<BUILD_INTERFACE:LINKER:-T,${CMAKE_CURRENT_SOURCE_DIR}/drivers/renesas/net_renesas_dma.ld>"
+            "$<INSTALL_INTERFACE:LINKER:-T,$<INSTALL_PREFIX>/${CMAKE_INSTALL_INCLUDEDIR}/middleware/net/net_renesas_dma.ld>"
+        )
+        install(FILES drivers/renesas/net_renesas_dma.ld
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/middleware/net)
+    endif()
     if("${_MSDK_BOARD_NAME_}" STREQUAL "BOARD_AIK_RA8D1")
         target_compile_definitions(lib_net_renesas PRIVATE NET_RENESAS_BOARD_AIK_RA8D1)
     endif()
