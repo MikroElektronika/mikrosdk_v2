@@ -89,6 +89,28 @@ extern "C"{
  */
 void touch_controller_init(gl_driver_t* display_driver, uint8_t backlight);
 
+#ifdef IPS_MAP_PINOUTS
+/**
+ * @brief Initializes the IPS display on the given pins.
+ * @details IPS displays map their pins where touch_controller_init is called,
+ * so pins the project defines above its includes (e.g. IPS_CS_PIN) are used.
+ *
+ * @param display_driver Pointer to @ref gl_driver_t structure.
+ * @param tft_cfg Display pins.
+ * @param backlight Value for display backround lighting.
+ */
+void touch_controller_init_pins(gl_driver_t* display_driver, tft_cfg_t* tft_cfg, uint8_t backlight);
+
+#define touch_controller_init( display_driver, backlight )                     \
+    do                                                                         \
+    {                                                                          \
+        tft_cfg_t touch_controller_tft_cfg;                                    \
+        TFT_MAP_PINOUTS( touch_controller_tft_cfg );                           \
+        touch_controller_init_pins( display_driver, &touch_controller_tft_cfg, \
+                                    backlight );                               \
+    } while ( 0 )
+#endif
+
 /**
  * @brief Initializes touch panel.
  *
