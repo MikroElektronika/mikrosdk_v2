@@ -7,7 +7,10 @@ function(check_eth_components has_eth eth_list)
 
     if(${MCU_NAME} MATCHES "^STM32.+$")
         if(${MCU_NAME} MATCHES "^STM32F(107|[247][0-367][79]|7[4-6][56]).+$")
-            set(has_eth "true" PARENT_SCOPE)
+            ## F469/F479 A/V and F769/F779 A packages have no Ethernet MAC.
+            if(NOT ${MCU_NAME} MATCHES "^STM32F(4[67]9[AV]|7[67]9A)")
+                set(has_eth "true" PARENT_SCOPE)
+            endif()
         endif()
     elseif(${MCU_NAME} MATCHES "^TM4C.+")
         if(${MCU_NAME} MATCHES "^TM4C129.+")
