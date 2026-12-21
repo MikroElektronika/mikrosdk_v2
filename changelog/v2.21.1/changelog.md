@@ -117,8 +117,6 @@ Ethernet is now built on the third-party [lwIP](https://savannah.nongnu.org/proj
   + GD32V transfers now honour the configured timeout, and reads no longer send a second START before the address
 + Fixed the UART build for MAX32690 in the TQFN68 package
   + `UART_MODULE_3` had the same value as `UART_MODULE_2`, so `hal_ll_uart.c` failed with `duplicate case value` errors
-+ Fixed the build for STM32F469/F479 in A and V packages and STM32F769/F779 in A packages
-  + These packages have no Ethernet MAC, but were detected as having one, so the Ethernet driver was built for them and failed
 
 ### NEW HARDWARE
 
