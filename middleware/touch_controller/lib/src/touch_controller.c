@@ -43,6 +43,9 @@
 
 #include "touch_controller.h"
 
+// The IPS macro of the same name is for callers; the function below stays a function.
+#undef touch_controller_init
+
 static touch_ic_context_def touch_controller;
 
 void touch_controller_tp_init(tp_t* tp, tp_drv_t *tp_interface)
@@ -84,4 +87,13 @@ void touch_controller_init( gl_driver_t* display_driver, uint8_t backlight)
     tft_init(&tft_cfg, display_driver);
     tft_set_backlight(backlight);
 }
+
+#ifdef IPS_MAP_PINOUTS
+void touch_controller_init_pins( gl_driver_t* display_driver, tft_cfg_t* tft_cfg, uint8_t backlight)
+{
+    tft_cfg->board = &_TFT_BOARD_;
+    tft_init(tft_cfg, display_driver);
+    tft_set_backlight(backlight);
+}
+#endif
 // ------------------------------------------------------------------------- END
