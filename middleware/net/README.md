@@ -10,8 +10,8 @@ mDNS responder. Behind it runs [lwIP](../../thirdparty/ethernet/lwip/README.md)
 > CycloneTCP supports through CMake (PIC32MX/MZ, STM32F107/F2/F4/F7, Kinetis MK6x/MKV58, TM4C129) and for Renesas RA
 > (RA6M2/M3/M4/M5, RA6E1, RA8M1/D1/E1/T1); they are unit-tested against simulated hardware and their register maps
 > checked against the vendors' headers. On hardware so far: the STM32 F1/F4/F7, Kinetis and TM4C129 drivers, and the
-> SPI Click driver with a W5500 (ETH WIZ Click) on STM32F767, and Renesas EK-RA6M4 (DHCP, DNS, HTTP client/server,
-> SNTP and ping);
+> SPI Click driver with a W5500 (ETH WIZ Click) on STM32F767, and Renesas EK-RA6M3, EK-RA6M4 and EK-RA8M1
+> (DHCP, DNS, HTTP client/server, SNTP and ping);
 > PIC32MX/MZ, STM32 F2, other Renesas RA boards and the other SPI
 > controllers have **not yet run on hardware**. It is the default
 > stack (`MIKROSDK_NET_STACK=LWIP`).
@@ -54,47 +54,6 @@ It is built for `gcc_arm_none_eabi` and `mchp_xc32`, on MCUs with at least 32 KB
 
 lwIP and mikroSDK both define a type called `err_t`, so no file includes both: `net_lwip.c` includes only lwIP,
 the adapters only mikroSDK headers, and the public headers neither.
-
-## Renesas TrustZone SRAM setup
-
-On RA6E1/M4/M5 the EDMAC is a non-secure bus master. With the factory all-secure SRAM partition,
-MDIO and link negotiation work but DMA stops with `EESR.ADE`; the bus error registers report a slave
-TrustZone filter error while fetching descriptors. Changing MCU clocks cannot resolve that error.
-See [Renesas' explanation](https://www.renesas.com/en/blogs/configuration-issues-ra6-ethernet-controller).
-
-For RA6E1/M4/M5 and RA8 the driver uses `.net_renesas_dma`. The CMake target includes
-`drivers/renesas/net_renesas_dma.ld`, which reserves the last 32 KiB of the linker's `RAM` region and
-checks that the application and DMA buffers do not overlap. Custom build systems must include this
-fragment too, or provide an equivalent non-secure SRAM placement. On RA8 this must be system SRAM,
-not TCM. Descriptors are initialized by the driver; this section does not require startup zeroing.
-
-The device partition must also mark that memory non-secure. For EK-RA6M4 (256 KiB SRAM), set SRAM
-Secure to **224 KiB**, SRAM NSC to **0 KiB**: DMA then occupies `0x20038000..0x2003FFFF`.
-Use Renesas Device Partition Manager or Renesas Flash Programmer with the board's serial boot connection.
-This is a persistent device setting, separate from programming the application ELF/HEX. Preserve the
-existing code flash, data flash and device lifecycle settings. Other MCUs need the boundary calculated
-from their own SRAM size and memory map.
-
-Hardware verification used `rfp-cli` with J-Link serial number `831917219`. Reading `-rfo` first reported
-`Boundary: 16383,0,63,2047,0`; only the SRAM boundary was changed:
-
-```sh
-rfp-cli -d RA -t jlink:831917219 -if uart -rfo
-rfp-cli -d RA -t jlink:831917219 -if uart -fo boundary 16383,0,63,224,0 -p
-```
-
-After reset, `R_PSCU.SSAMONA` and `SSAMONB` read `0x00038000`. RA6E1/M4/M5 driver initialization
-returns `-4` when its descriptors or buffers lie below the non-secure boundary, instead of starting
-DMA that cannot access them. The generic `net_init()` maps driver failures to `NET_ERROR`.
-
-The web-server test also needs more than the original 1 KiB main stack: lwIP's mDNS responder alone has
-frames of up to 1.5 KiB (`mdns_handle_probe_tiebreaking`). On EK-RA8M1 the stack overflowed below SRAM
-into a HardFault about a second after the link came up, when mDNS starts probing. The startup files of
-every Ethernet-capable RA group in `core_packages` (RA6M2/M3/M4/M5, RA6E1, RA8M1/D1/E1/T1) now default
-to 4 KiB and permit overriding `BSP_CFG_STACK_MAIN_BYTES` (RA6M3 already used 4 KiB).
-The core's stack monitor uses the actual `g_main_stack` base instead of assuming 1 KiB. Rebuild the
-core, including its startup object, when adopting those changes. Hardware validation used
-rebuilt startup and `init_clock.c` objects in the project's local core archive.
 
 ## Using it
 

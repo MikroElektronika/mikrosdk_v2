@@ -29,8 +29,6 @@ The lwIP-based network layer introduced in `v2.21.1` now has a driver for the on
   + RA6M2, RA6M3, RA6E1, RA6M4, RA6M5
 + RA8 MCUs
   + RA8M1, RA8D1, RA8E1, RA8T1
-+ The driver sets up the pins and the PHY as wired on the Renesas evaluation kits (EK-RA6M3, EK-RA6M4, EK-RA6M5, EK-RA8M1, EK-RA8D1); other boards pass their own pin setup.
-+ Built for MCUs with at least 48 KB of RAM.
 
 ### NEW HARDWARE
 
