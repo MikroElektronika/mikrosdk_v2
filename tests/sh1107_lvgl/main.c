@@ -49,7 +49,7 @@ int main( void )
     lv_label_set_text( counter_label, "Seconds: 0" );
     lv_obj_center( counter_label );
 
-    lv_timer_create( update_cb, 1000, NULL );
+    ( void )lv_timer_create( update_cb, 1000, NULL );
     lv_obj_t *logo = lv_image_create( screen );
     lv_image_set_src( logo, &mikrosdk_logo_small );
     lv_image_set_scale( logo, 192 );
@@ -57,7 +57,7 @@ int main( void )
 
     while ( 1 )
     {
-        lv_timer_handler();
+        ( void )lv_timer_handler();
         Delay_ms( 5 );
         lv_tick_inc( 5 );
     }

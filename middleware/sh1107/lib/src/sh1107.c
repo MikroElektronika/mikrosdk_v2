@@ -89,12 +89,12 @@ static void spi_send( uint8_t *buffer, uint32_t length )
     ( void )spi_master_write( &spi_master, buffer, length );
 }
 
-uint16_t sh1107_get_display_width()
+uint16_t sh1107_get_display_width( void )
 {
     return display_width;
 }
 
-uint16_t sh1107_get_display_height()
+uint16_t sh1107_get_display_height( void )
 {
     return display_height;
 }

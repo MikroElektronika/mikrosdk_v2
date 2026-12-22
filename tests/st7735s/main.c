@@ -57,7 +57,7 @@
 static gl_driver_t gl_driver;   // Graphic library driver.
 static st7735s_cfg_t st7735s_cfg; // ST7735S configuration.
 
-int main()
+int main( void )
 {
     // Configure the display.
     st7735s_cfg.rst        = TEST_ST7735S_PIN_RST;
@@ -112,7 +112,7 @@ int main()
     Delay_ms( TEST_ST7735S_COLOR_DELAY_MS );
 
     // Test display rotation.
-    for ( uint8_t rot = 0; rot < 4; rot++ )
+    for ( uint8_t rot = 0; rot < 4U; rot++ )
     {
         st7735s_rotate( rot );
         gl_clear( GL_BLACK );

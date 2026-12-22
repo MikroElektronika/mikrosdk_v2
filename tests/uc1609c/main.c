@@ -37,7 +37,7 @@
 static gl_driver_t gl_driver;     // Graphic library driver.
 static uc1609c_cfg_t uc1609c_cfg; // UC1609C configuration.
 
-int main()
+int main( void )
 {
     // Configure the display.
     uc1609c_cfg.rst      = TEST_UC1609C_PIN_RST;
@@ -79,9 +79,9 @@ int main()
     Delay_ms( TEST_UC1609C_DELAY_MS );
 
     // Test display rotation. The square grows with every rotation, so the order is easy to follow.
-    for ( uint8_t rot = 0; rot < 4; rot++ )
+    for ( uint8_t rot = 0; rot < 4U; rot++ )
     {
-        uint16_t size = TEST_UC1609C_SQUARE_SIZE * ( rot + 1 );
+        uint16_t size = ( uint16_t )TEST_UC1609C_SQUARE_SIZE * ( ( uint16_t )rot + 1U );
 
         uc1609c_rotate( rot );
         gl_clear( GL_WHITE );

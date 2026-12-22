@@ -1,5 +1,5 @@
-#ifndef _DISPLAY_LVGL_H_
-#define _DISPLAY_LVGL_H_
+#ifndef DISPLAY_LVGL_H_
+#define DISPLAY_LVGL_H_
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -13,4 +13,4 @@ void lv_port_disp_power(bool on);
 /** Initializes the display and registers it in LVGL. */
 void lv_port_disp_init(void);
 
-#endif // _DISPLAY_LVGL_H_
+#endif // DISPLAY_LVGL_H_

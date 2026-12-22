@@ -85,44 +85,44 @@ static uint16_t frame_y;
 
 static void spi_send( uint8_t *buffer, uint32_t length )
 {
-    spi_master_write( &spi_master, buffer, length );
+    ( void )spi_master_write( &spi_master, buffer, length );
 }
 
-uint16_t uc1609c_get_display_width()
+uint16_t uc1609c_get_display_width( void )
 {
     return display_width;
 }
 
-uint16_t uc1609c_get_display_height()
+uint16_t uc1609c_get_display_height( void )
 {
     return display_height;
 }
 
 void uc1609c_write_command( uint8_t command )
 {
-    COMMAND_SELECT();
-    CS_ACTIVE();
+    ( void )COMMAND_SELECT();
+    ( void )CS_ACTIVE();
     spi_send( &command, 1 );
-    CS_DEACTIVE();
+    ( void )CS_DEACTIVE();
 }
 
 void uc1609c_write_param( uint8_t param )
 {
-    COMMAND_SELECT();
-    CS_ACTIVE();
+    ( void )COMMAND_SELECT();
+    ( void )CS_ACTIVE();
     spi_send( &param, 1 );
-    CS_DEACTIVE();
+    ( void )CS_DEACTIVE();
 }
 
 static void send_init_sequence( const uint8_t *seq )
 {
     uint8_t count;
 
-    while ( *seq )
+    while ( 0U != *seq )
     {
         uc1609c_write_command( *seq++ );
         count = *seq++;
-        while ( count-- )
+        while ( 0U != count-- )
         {
             uc1609c_write_param( *seq++ );
         }
@@ -145,16 +145,16 @@ static void map_xy( uint16_t x, uint16_t y, uint16_t *nx, uint16_t *ny )
     switch ( rotation_mode )
     {
         case 1:
-            *nx = native_width - 1 - y;
+            *nx = native_width - 1U - y;
             *ny = x;
             break;
         case 2:
-            *nx = native_width - 1 - x;
-            *ny = native_height - 1 - y;
+            *nx = native_width - 1U - x;
+            *ny = native_height - 1U - y;
             break;
         case 3:
             *nx = y;
-            *ny = native_height - 1 - x;
+            *ny = native_height - 1U - x;
             break;
         default:
             *nx = x;
@@ -165,9 +165,9 @@ static void map_xy( uint16_t x, uint16_t y, uint16_t *nx, uint16_t *ny )
 
 void uc1609c_rotate( uint8_t rotation )
 {
-    rotation_mode = rotation & 3;
+    rotation_mode = rotation & 3U;
 
-    if ( rotation_mode & 1 )
+    if ( 0U != ( rotation_mode & 1U ) )
     {
         display_width = native_height;
         display_height = native_width;
@@ -178,7 +178,7 @@ void uc1609c_rotate( uint8_t rotation )
         display_height = native_height;
     }
 
-    if ( current_gl_driver )
+    if ( NULL != current_gl_driver )
     {
         current_gl_driver->display_width = display_width;
         current_gl_driver->display_height = display_height;
@@ -199,10 +199,10 @@ void uc1609c_draw_pixel( uint16_t x, uint16_t y, uint8_t on )
     }
 
     map_xy( x, y, &nx, &ny );
-    index = ( ny / 8 ) * UC1609C_MAX_WIDTH + nx;
-    mask = 1 << ( ny % 8 );
+    index = ( ny / 8U ) * ( uint16_t )UC1609C_MAX_WIDTH + nx;
+    mask = ( uint8_t )( 1U << ( ny % 8U ) );
 
-    if ( on )
+    if ( 0U != on )
     {
         frame_buffer[ index ] |= mask;
     }
@@ -232,11 +232,11 @@ void uc1609c_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
 
     if ( x2 >= display_width )
     {
-        x2 = display_width - 1;
+        x2 = display_width - 1U;
     }
     if ( y2 >= display_height )
     {
-        y2 = display_height - 1;
+        y2 = display_height - 1U;
     }
 
     map_xy( x1, y1, &ax, &ay );
@@ -244,44 +244,44 @@ void uc1609c_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
 
     col_start = ( ax < bx ) ? ax : bx;
     col_end = ( ax < bx ) ? bx : ax;
-    page_start = ( ( ay < by ) ? ay : by ) / 8;
-    page_end = ( ( ay < by ) ? by : ay ) / 8;
+    page_start = ( ( ay < by ) ? ay : by ) / 8U;
+    page_end = ( ( ay < by ) ? by : ay ) / 8U;
 
     for ( page = page_start; page <= page_end; page++ )
     {
         col = col_start;
-        uc1609c_write_command( UC1609C_CMD_PAGE_ADDR | page );
-        uc1609c_write_command( UC1609C_CMD_COL_LOW | ( col & 0x0F ) );
-        uc1609c_write_command( UC1609C_CMD_COL_HIGH | ( col >> 4 ) );
+        uc1609c_write_command( ( uint16_t )UC1609C_CMD_PAGE_ADDR | page );
+        uc1609c_write_command( ( uint16_t )UC1609C_CMD_COL_LOW | ( col & 0x0FU ) );
+        uc1609c_write_command( ( uint16_t )UC1609C_CMD_COL_HIGH | ( col >> 4 ) );
 
-        DATA_SELECT();
-        CS_ACTIVE();
-        spi_send( &frame_buffer[ page * UC1609C_MAX_WIDTH + col_start ], col_end - col_start + 1 );
-        CS_DEACTIVE();
+        ( void )DATA_SELECT();
+        ( void )CS_ACTIVE();
+        spi_send( &frame_buffer[ page * ( uint16_t )UC1609C_MAX_WIDTH + col_start ], col_end - col_start + 1U );
+        ( void )CS_DEACTIVE();
     }
 }
 
 static uint8_t color_to_mono( gl_color_t color )
 {
-    uint16_t red = ( color >> 11 ) & 0x1F;
-    uint16_t green = ( color >> 5 ) & 0x3F;
-    uint16_t blue = color & 0x1F;
+    uint16_t red = ( color >> 11 ) & 0x1FU;
+    uint16_t green = ( color >> 5 ) & 0x3FU;
+    uint16_t blue = color & 0x1FU;
 
-    return ( ( red * 2 + green + blue * 2 ) > 93 ) ? 1 : 0;
+    return ( ( red * 2U + green + blue * 2U ) > 93U ) ? 1U : 0U;
 }
 
-void _uc1609c_begin_frame( gl_rectangle_t *rect )
+static void _uc1609c_begin_frame( gl_rectangle_t *rect )
 {
     frame_x1 = rect->top_left.x;
     frame_y1 = rect->top_left.y;
-    frame_x2 = frame_x1 + rect->width - 1;
-    frame_y2 = frame_y1 + rect->height - 1;
+    frame_x2 = frame_x1 + rect->width - 1U;
+    frame_y2 = frame_y1 + rect->height - 1U;
 
     frame_x = frame_x1;
     frame_y = frame_y1;
 }
 
-void _uc1609c_frame_data( gl_color_t color )
+static void _uc1609c_frame_data( gl_color_t color )
 {
     uc1609c_draw_pixel( frame_x, frame_y, color_to_mono( color ) );
 
@@ -296,15 +296,15 @@ void _uc1609c_frame_data( gl_color_t color )
     }
 }
 
-void _uc1609c_end_frame()
+static void _uc1609c_end_frame( void )
 {
     uc1609c_update( frame_x1, frame_y1, frame_x2, frame_y2 );
 }
 
-void _uc1609c_fill( gl_rectangle_t *rect, gl_color_t color )
+static void _uc1609c_fill( gl_rectangle_t *rect, gl_color_t color )
 {
-    uint16_t x_end = rect->top_left.x + rect->width - 1;
-    uint16_t y_end = rect->top_left.y + rect->height - 1;
+    uint16_t x_end = ( uint16_t )rect->top_left.x + rect->width - 1U;
+    uint16_t y_end = ( uint16_t )rect->top_left.y + rect->height - 1U;
     uint8_t on = color_to_mono( color );
     uint16_t x;
     uint16_t y;
@@ -330,14 +330,14 @@ void uc1609c_init( uc1609c_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
     spi_master_config_t spi_cfg;
     uint16_t i;
 
-    digital_out_init( &pin_cs, cfg->cs );
-    digital_out_high( &pin_cs );
+    ( void )digital_out_init( &pin_cs, cfg->cs );
+    ( void )digital_out_high( &pin_cs );
 
-    digital_out_init( &pin_dc, cfg->d_c );
-    digital_out_init( &pin_rst, cfg->rst );
+    ( void )digital_out_init( &pin_dc, cfg->d_c );
+    ( void )digital_out_init( &pin_rst, cfg->rst );
 
-    digital_out_high( &pin_dc );
-    digital_out_low( &pin_rst );
+    ( void )digital_out_high( &pin_dc );
+    ( void )digital_out_low( &pin_rst );
 
     spi_master_configure_default( &spi_cfg );
     spi_cfg.sck = cfg->sck;
@@ -345,12 +345,12 @@ void uc1609c_init( uc1609c_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
     spi_cfg.mosi = cfg->mosi;
     spi_cfg.speed = cfg->speed;
 
-    if ( SPI_MASTER_ERROR == spi_master_open( &spi_master, &spi_cfg ) )
+    if ( ( err_t )SPI_MASTER_ERROR == spi_master_open( &spi_master, &spi_cfg ) )
     {
         return;
     }
 
-    spi_master_set_speed( &spi_master, cfg->speed );
+    ( void )spi_master_set_speed( &spi_master, cfg->speed );
 
     driver->fill_f = _uc1609c_fill;
     driver->begin_frame_f = _uc1609c_begin_frame;
@@ -359,8 +359,8 @@ void uc1609c_init( uc1609c_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
 
     current_gl_driver = driver;
 
-    native_width = ( cfg->width > UC1609C_MAX_WIDTH ) ? UC1609C_MAX_WIDTH : cfg->width;
-    native_height = ( cfg->height > UC1609C_MAX_HEIGHT ) ? UC1609C_MAX_HEIGHT : cfg->height;
+    native_width = ( cfg->width > ( uint16_t )UC1609C_MAX_WIDTH ) ? ( uint16_t )UC1609C_MAX_WIDTH : cfg->width;
+    native_height = ( cfg->height > ( uint16_t )UC1609C_MAX_HEIGHT ) ? ( uint16_t )UC1609C_MAX_HEIGHT : cfg->height;
     display_width = native_width;
     driver->display_width = display_width;
     display_height = native_height;
@@ -374,7 +374,7 @@ void uc1609c_init( uc1609c_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
     }
 
     Delay_ms( UC1609C_DELAY_RESET_MS );
-    digital_out_high( &pin_rst );
+    ( void )digital_out_high( &pin_rst );
     Delay_ms( UC1609C_DELAY_RESET_MS );
 
     // Software reset: restores only the RAM address registers (datasheet page 36).
@@ -389,12 +389,12 @@ void uc1609c_init( uc1609c_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
     // Mirror the rows (COM scan direction), so the first DDRAM row is at the top of the glass.
     uc1609c_write_command( UC1609C_CMD_SCAN_DIR | UC1609C_SCAN_DIR_MY );
 
-    if ( cfg->init_seq )
+    if ( NULL != cfg->init_seq )
     {
         send_init_sequence( cfg->init_seq );
     }
 
-    uc1609c_update( 0, 0, display_width - 1, display_height - 1 );
+    uc1609c_update( 0, 0, display_width - 1U, display_height - 1U );
 
     uc1609c_display_power( 1 );
 }

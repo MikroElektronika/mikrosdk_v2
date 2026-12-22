@@ -80,9 +80,9 @@ static uint16_t offset_y;
 
 #define DATA_SELECT() digital_out_high( &pin_dc )
 #define COMMAND_SELECT() digital_out_low( &pin_dc )
-#define CS_ACTIVE() do { if ( cs_used ) { digital_out_low( &pin_cs ); } } while ( 0 )
-#define CS_DEACTIVE() do { if ( cs_used ) { digital_out_high( &pin_cs ); } } while ( 0 )
-#define ST7789_FILL_CHUNK 64   // Number of pixels sent with one SPI write.
+#define CS_ACTIVE() do { if ( 0U != cs_used ) { ( void )digital_out_low( &pin_cs ); } } while ( 0 )
+#define CS_DEACTIVE() do { if ( 0U != cs_used ) { ( void )digital_out_high( &pin_cs ); } } while ( 0 )
+#define ST7789_FILL_CHUNK 64U   // Number of pixels sent with one SPI write.
 #define ST7789_RAM_WIDTH 240 //Size of the controller memory, in pixels
 #define ST7789_RAM_HEIGHT 320
 
@@ -90,49 +90,49 @@ static void spi_send( uint8_t *bytes, uint32_t length )
 {
     if ( !soft_spi )
     {
-        spi_master_write( &spi_master, bytes, length );
+        ( void )spi_master_write( &spi_master, bytes, length );
         return;
     }
 
-    while ( length-- )
+    while ( 0U != length-- )
     {
         uint8_t value = *bytes++;
         uint8_t bit_index;
 
-        for ( bit_index = 0; bit_index < 8; bit_index++ )
+        for ( bit_index = 0; bit_index < 8U; bit_index++ )
         {
-            if ( value & 0x80 )
+            if ( 0U != ( value & 0x80U ) )
             {
-                digital_out_high( &pin_mosi_soft );
+                ( void )digital_out_high( &pin_mosi_soft );
             }
             else
             {
-                digital_out_low( &pin_mosi_soft );
+                ( void )digital_out_low( &pin_mosi_soft );
             }
 
-            digital_out_low( &pin_sck_soft );
-            digital_out_high( &pin_sck_soft );
+            ( void )digital_out_low( &pin_sck_soft );
+            ( void )digital_out_high( &pin_sck_soft );
             value <<= 1;
         }
     }
 }
 
-uint16_t st7789_gl_get_display_width()
+uint16_t st7789_gl_get_display_width( void )
 {
     return display_width;
 }
 
-uint16_t st7789_gl_get_display_height()
+uint16_t st7789_gl_get_display_height( void )
 {
     return display_height;
 }
 
-void _st7789_begin_frame( gl_rectangle_t *rect )
+static void _st7789_begin_frame( gl_rectangle_t *rect )
 {
-    uint16_t start_column = rect->top_left.x + offset_x;
-    uint16_t end_column = rect->top_left.x + rect->width - 1 + offset_x;
-    uint16_t start_page = rect->top_left.y + offset_y;
-    uint16_t end_page = rect->top_left.y + rect->height - 1 + offset_y;
+    uint16_t start_column = ( uint16_t )rect->top_left.x + offset_x;
+    uint16_t end_column = ( uint16_t )rect->top_left.x + rect->width - 1U + offset_x;
+    uint16_t start_page = ( uint16_t )rect->top_left.y + offset_y;
+    uint16_t end_page = ( uint16_t )rect->top_left.y + rect->height - 1U + offset_y;
 
     st7789_gl_write_command( ST7789_CMD_CASET );
     st7789_gl_write_param( Hi( start_column ) );
@@ -149,15 +149,15 @@ void _st7789_begin_frame( gl_rectangle_t *rect )
     st7789_gl_write_command( ST7789_CMD_RAMWR );
 
     CS_ACTIVE();
-    DATA_SELECT();
+    ( void )DATA_SELECT();
 }
 
-void _st7789_end_frame()
+static void _st7789_end_frame( void )
 {
     CS_DEACTIVE();
 }
 
-void _st7789_frame_data( gl_color_t color )
+static void _st7789_frame_data( gl_color_t color )
 {
     uint8_t pixel[ 2 ];
 
@@ -167,10 +167,10 @@ void _st7789_frame_data( gl_color_t color )
     spi_send( pixel, 2 );
 }
 
-void _st7789_fill( gl_rectangle_t *rect, gl_color_t color )
+static void _st7789_fill( gl_rectangle_t *rect, gl_color_t color )
 {
     uint32_t length = ( uint32_t )rect->width * ( uint32_t )rect->height;
-    uint8_t buffer[ ST7789_FILL_CHUNK * 2 ];
+    uint8_t buffer[ ST7789_FILL_CHUNK * 2U ];
     uint8_t high = Hi( color );
     uint8_t low = Lo( color );
     uint32_t chunk;
@@ -186,21 +186,21 @@ void _st7789_fill( gl_rectangle_t *rect, gl_color_t color )
 
     for ( i = 0; i < chunk; i++ )
     {
-        buffer[ i * 2 ] = high;
-        buffer[ i * 2 + 1 ] = low;
+        buffer[ i * 2U ] = high;
+        buffer[ ( i * 2U ) + 1U ] = low;
     }
 
     _st7789_begin_frame( rect );
 
     while ( length >= ST7789_FILL_CHUNK )
     {
-        spi_send( buffer, ST7789_FILL_CHUNK * 2 );
+        spi_send( buffer, ST7789_FILL_CHUNK * 2U );
         length -= ST7789_FILL_CHUNK;
     }
 
-    if ( length )
+    if ( 0U != length )
     {
-        spi_send( buffer, length * 2 );
+        spi_send( buffer, length * 2U );
     }
 
     _st7789_end_frame();
@@ -208,14 +208,14 @@ void _st7789_fill( gl_rectangle_t *rect, gl_color_t color )
 
 static void send_init_sequence( const uint8_t *sequence )
 {
-    while ( *sequence )
+    while ( 0U != *sequence )
     {
         uint8_t command = *sequence++;
         uint8_t count = *sequence++;
 
         st7789_gl_write_command( command );
 
-        while ( count-- )
+        while ( 0U != count-- )
         {
             st7789_gl_write_param( *sequence++ );
         }
@@ -226,27 +226,27 @@ void st7789_gl_init( st7789_gl_cfg_t *cfg, gl_driver_t *driver )
 {
     spi_master_config_t spi_cfg;
 
-    cs_used = ( HAL_PIN_NC != cfg->cs );
+    cs_used = ( HAL_PIN_NC != cfg->cs ) ? 1U : 0U;
 
-    if ( cs_used )
+    if ( 0U != cs_used )
     {
-        digital_out_init( &pin_cs, cfg->cs );
-        digital_out_high( &pin_cs );
+        ( void )digital_out_init( &pin_cs, cfg->cs );
+        ( void )digital_out_high( &pin_cs );
     }
-    digital_out_init( &pin_dc, cfg->d_c );
-    digital_out_init( &pin_rst, cfg->rst );
+    ( void )digital_out_init( &pin_dc, cfg->d_c );
+    ( void )digital_out_init( &pin_rst, cfg->rst );
 
     soft_spi = cfg->soft_spi;
 
-    if ( soft_spi )
+    if ( 0U != soft_spi )
     {
-        digital_out_init( &pin_sck_soft, cfg->sck );
-        digital_out_init( &pin_mosi_soft, cfg->mosi );
-        digital_out_high( &pin_sck_soft );
+        ( void )digital_out_init( &pin_sck_soft, cfg->sck );
+        ( void )digital_out_init( &pin_mosi_soft, cfg->mosi );
+        ( void )digital_out_high( &pin_sck_soft );
     }
 
-    digital_out_high( &pin_dc );
-    digital_out_low( &pin_rst );
+    ( void )digital_out_high( &pin_dc );
+    ( void )digital_out_low( &pin_rst );
 
     if ( !soft_spi )
     {
@@ -257,12 +257,12 @@ void st7789_gl_init( st7789_gl_cfg_t *cfg, gl_driver_t *driver )
         spi_cfg.speed = cfg->speed;
         spi_cfg.mode = ( spi_master_mode_t )cfg->spi_mode;
 
-        if ( SPI_MASTER_ERROR == spi_master_open( &spi_master, &spi_cfg ) )
+        if ( ( err_t )SPI_MASTER_ERROR == spi_master_open( &spi_master, &spi_cfg ) )
         {
             return;
         }
 
-        spi_master_set_speed( &spi_master, cfg->speed );
+        ( void )spi_master_set_speed( &spi_master, cfg->speed );
     }
 
     driver->fill_f = _st7789_fill;
@@ -281,14 +281,14 @@ void st7789_gl_init( st7789_gl_cfg_t *cfg, gl_driver_t *driver )
     native_height = cfg->height;
 
     Delay_100ms();
-    digital_out_high( &pin_rst );
+    ( void )digital_out_high( &pin_rst );
     Delay_100ms();
     Delay_100ms();
 
     st7789_gl_write_command( ST7789_CMD_SWRESET );
     Delay_ms( ST7789_DELAY_SWRESET_MS );
 
-    if ( cfg->init_seq )
+    if ( NULL != cfg->init_seq )
     {
         send_init_sequence( cfg->init_seq );
     }
@@ -299,7 +299,7 @@ void st7789_gl_init( st7789_gl_cfg_t *cfg, gl_driver_t *driver )
     st7789_gl_write_command( ST7789_CMD_COLMOD );
     st7789_gl_write_param( ST7789_COLMOD_16BIT );
 
-    if ( cfg->invert )
+    if ( 0U != cfg->invert )
     {
         st7789_gl_write_command( ST7789_CMD_INVON );
     }
@@ -310,7 +310,7 @@ void st7789_gl_init( st7789_gl_cfg_t *cfg, gl_driver_t *driver )
 void st7789_gl_write_command( uint8_t command )
 {
     CS_ACTIVE();
-    COMMAND_SELECT();
+    ( void )COMMAND_SELECT();
 
     spi_send( &command, 1 );
 
@@ -320,7 +320,7 @@ void st7789_gl_write_command( uint8_t command )
 void st7789_gl_write_param( uint8_t param )
 {
     CS_ACTIVE();
-    DATA_SELECT();
+    ( void )DATA_SELECT();
 
     spi_send( &param, 1 );
 
@@ -342,7 +342,7 @@ void st7789_gl_rotate( uint8_t rotation )
     switch ( rotation )
     {
         case 1:  madctl = ST7789_MADCTL_MX | ST7789_MADCTL_MV; landscape = 1; break;   // 90 degrees.
-        case 2:  madctl = ST7789_MADCTL_MY | ST7789_MADCTL_MX; landscape = 0; break;   // 180 degrees.
+        case 2:  madctl = ( uint8_t )ST7789_MADCTL_MY | ( uint8_t )ST7789_MADCTL_MX; landscape = 0; break;   // 180 degrees.
         case 3:  madctl = ( uint8_t )ST7789_MADCTL_MY | ( uint8_t )ST7789_MADCTL_MV; landscape = 1; break;   // 270 degrees.
         default: madctl = 0x00; landscape = 0; break;                                  // 0 degrees.
     }

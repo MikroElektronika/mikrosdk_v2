@@ -109,12 +109,12 @@ static void write_command_params( uint8_t command, uint8_t *params, uint8_t leng
     }
 }
 
-uint16_t gc9107_get_display_width()
+uint16_t gc9107_get_display_width( void )
 {
     return display_width;
 }
 
-uint16_t gc9107_get_display_height()
+uint16_t gc9107_get_display_height( void )
 {
     return display_height;
 }
@@ -172,7 +172,7 @@ spi_master_t *gc9107_get_spi( void )
     return &display_spi;
 }
 
-void gc9107_reset()
+void gc9107_reset( void )
 {
     ( void )RESET_DEACTIVE();
     Delay_10ms();
@@ -188,7 +188,7 @@ void gc9107_reset()
     Delay_10ms();
 }
 
-void gc9107_configure()
+void gc9107_configure( void )
 {
     uint8_t param;
 

@@ -93,12 +93,12 @@ static void spi_send( uint8_t *pixels, uint32_t length )
     ( void )spi_master_write( spi, pixels, length );
 }
 
-uint16_t gc9107_gl_get_display_width()
+uint16_t gc9107_gl_get_display_width( void )
 {
     return display_width;
 }
 
-uint16_t gc9107_gl_get_display_height()
+uint16_t gc9107_gl_get_display_height( void )
 {
     return display_height;
 }
@@ -146,7 +146,7 @@ static void frame_data( gl_color_t color )
 static void fill( gl_rectangle_t *rect, gl_color_t color )
 {
     uint32_t length = ( uint32_t )rect->width * ( uint32_t )rect->height;
-    uint8_t buffer[ GC9107_FILL_CHUNK * 2 ];
+    uint8_t buffer[ GC9107_FILL_CHUNK * 2U ];
     uint8_t high = Hi( color );
     uint8_t low = Lo( color );
     uint32_t chunk;
@@ -170,7 +170,7 @@ static void fill( gl_rectangle_t *rect, gl_color_t color )
 
     while ( length >= GC9107_FILL_CHUNK )
     {
-        spi_send( buffer, GC9107_FILL_CHUNK * 2 );
+        spi_send( buffer, GC9107_FILL_CHUNK * 2U );
         length -= GC9107_FILL_CHUNK;
     }
 
@@ -192,8 +192,8 @@ static void set_orientation( uint8_t rotation )
     switch ( rotation )
     {
         case 1:  madctl = GC9107_MADCTL_MX | GC9107_MADCTL_MV; landscape = 1; break;   // 90 degrees.
-        case 2:  madctl = ( uint8_t )( GC9107_MADCTL_MY | GC9107_MADCTL_MX ); landscape = 0; break;   // 180 degrees.
-        case 3:  madctl = ( uint8_t )( GC9107_MADCTL_MY | GC9107_MADCTL_MV ); landscape = 1; break;   // 270 degrees.
+        case 2:  madctl = ( uint8_t )GC9107_MADCTL_MY | ( uint8_t )GC9107_MADCTL_MX; landscape = 0; break;   // 180 degrees.
+        case 3:  madctl = ( uint8_t )GC9107_MADCTL_MY | ( uint8_t )GC9107_MADCTL_MV; landscape = 1; break;   // 270 degrees.
         default: madctl = GC9107_MADCTL_DEFAULT; landscape = 0; break;                 // 0 degrees.
     }
 

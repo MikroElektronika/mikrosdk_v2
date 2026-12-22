@@ -39,7 +39,7 @@
 static gl_driver_t gl_driver;   // Graphic library driver.
 static ssd1312_cfg_t ssd1312_cfg; // SSD1312 configuration.
 
-int main()
+int main( void )
 {
     // Configure the display.
     ssd1312_cfg.rst            = TEST_SSD1312_PIN_RST;
@@ -78,9 +78,9 @@ int main()
     Delay_ms( TEST_SSD1312_DELAY_MS );
 
     // Test display rotation. The square grows with every rotation, so the order is easy to follow.
-    for ( uint8_t rot = 0; rot < 4; rot++ )
+    for ( uint8_t rot = 0; rot < 4U; rot++ )
     {
-        uint16_t size = TEST_SSD1312_SQUARE_SIZE + 8 * rot;
+        uint16_t size = ( uint16_t )TEST_SSD1312_SQUARE_SIZE + 8U * ( uint16_t )rot;
 
         ssd1312_rotate( rot );
         gl_clear( GL_BLACK );

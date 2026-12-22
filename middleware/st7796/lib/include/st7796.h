@@ -150,7 +150,7 @@ void st7796_display_power(uint8_t state);
  * @param[in] length : number of bytes to send.
  * @return Nothing.
  */
-void st7796_write_pixels(const uint8_t *pixels, uint32_t length);
+void st7796_write_pixels(uint8_t *pixels, uint32_t length);
 
 /*! @} */ // st7796
 /*! @} */ // mwgroup

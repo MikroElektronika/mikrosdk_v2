@@ -83,12 +83,12 @@ static uint16_t frame_y2;
 static uint16_t frame_x;
 static uint16_t frame_y;
 
-uint16_t ssd1312_get_display_width()
+uint16_t ssd1312_get_display_width( void )
 {
     return display_width;
 }
 
-uint16_t ssd1312_get_display_height()
+uint16_t ssd1312_get_display_height( void )
 {
     return display_height;
 }
@@ -318,8 +318,8 @@ static void _ssd1312_end_frame( void )
 
 static void _ssd1312_fill( gl_rectangle_t *rect, gl_color_t color )
 {
-    uint16_t x_end = rect->top_left.x + rect->width - 1U;
-    uint16_t y_end = rect->top_left.y + rect->height - 1U;
+    uint16_t x_end = ( uint16_t )rect->top_left.x + rect->width - 1U;
+    uint16_t y_end = ( uint16_t )rect->top_left.y + rect->height - 1U;
     uint8_t on = color_to_mono( color );
     uint16_t x;
     uint16_t y;

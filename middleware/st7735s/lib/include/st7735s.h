@@ -158,7 +158,7 @@ void st7735s_display_power(uint8_t state);
  * @param[in] length : number of bytes to send.
  * @return Nothing.
  */
-void st7735s_write_pixels(const uint8_t *data, uint32_t length);
+void st7735s_write_pixels(uint8_t *data, uint32_t length);
 
 /*! @} */ // st7735s
 /*! @} */ // mwgroup

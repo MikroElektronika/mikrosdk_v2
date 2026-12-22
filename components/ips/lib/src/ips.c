@@ -259,7 +259,7 @@ static void _reset_st7789_ips_display_2_click_240x240()
     st7789_write_command( ST7789_CMD_DISPON );
 }
 
-static void _reset_gc9107_ips_display_3_click_128x115()
+static void _reset_gc9107_ips_display_3_click_128x115( void )
 {
     gc9107_configure();
 }
