@@ -54,15 +54,15 @@
 #include "drv_digital_out.h"
 #include "drv_spi_master.h"
 
-#define GC9107_FILL_CHUNK   64    // Number of pixels sent with one SPI write.
+#define GC9107_FILL_CHUNK   64U   // Number of pixels sent with one SPI write.
 
 // Size of the controller memory, in pixels.
-#define GC9107_RAM_WIDTH    128
-#define GC9107_RAM_HEIGHT   128
+#define GC9107_RAM_WIDTH    128U
+#define GC9107_RAM_HEIGHT   128U
 
 // Position of the visible area in the controller memory, in the default orientation.
-#define GC9107_PANEL_COLUMN 0
-#define GC9107_PANEL_ROW    13
+#define GC9107_PANEL_COLUMN 0U
+#define GC9107_PANEL_ROW    13U
 
 /**
  * @remark No context for display controller driver, because in most cases only
@@ -90,7 +90,7 @@ static gl_driver_t *current_gl_driver = NULL;
 
 static void spi_send( uint8_t *pixels, uint32_t length )
 {
-    spi_master_write( spi, pixels, length );
+    ( void )spi_master_write( spi, pixels, length );
 }
 
 uint16_t gc9107_gl_get_display_width()
@@ -105,10 +105,10 @@ uint16_t gc9107_gl_get_display_height()
 
 static void begin_frame( gl_rectangle_t *rect )
 {
-    uint16_t start_column = rect->top_left.x + offset_x;
-    uint16_t end_column = rect->top_left.x + rect->width - 1 + offset_x;
-    uint16_t start_page = rect->top_left.y + offset_y;
-    uint16_t end_page = rect->top_left.y + rect->height - 1 + offset_y;
+    uint16_t start_column = ( uint16_t )rect->top_left.x + offset_x;
+    uint16_t end_column = ( uint16_t )rect->top_left.x + rect->width - 1U + offset_x;
+    uint16_t start_page = ( uint16_t )rect->top_left.y + offset_y;
+    uint16_t end_page = ( uint16_t )rect->top_left.y + rect->height - 1U + offset_y;
 
     gc9107_write_command( GC9107_CMD_CASET );
     gc9107_write_param( Hi( start_column ) );
@@ -124,13 +124,13 @@ static void begin_frame( gl_rectangle_t *rect )
 
     gc9107_write_command( GC9107_CMD_RAMWR );
 
-    CS_ACTIVE();
-    DATA_SELECT();
+    ( void )CS_ACTIVE();
+    ( void )DATA_SELECT();
 }
 
-static void end_frame()
+static void end_frame( void )
 {
-    CS_DEACTIVE();
+    ( void )CS_DEACTIVE();
 }
 
 static void frame_data( gl_color_t color )
@@ -162,8 +162,8 @@ static void fill( gl_rectangle_t *rect, gl_color_t color )
 
     for ( i = 0; i < chunk; i++ )
     {
-        buffer[ i * 2 ] = high;
-        buffer[ i * 2 + 1 ] = low;
+        buffer[ i * 2U ] = high;
+        buffer[ ( i * 2U ) + 1U ] = low;
     }
 
     begin_frame( rect );
@@ -174,9 +174,9 @@ static void fill( gl_rectangle_t *rect, gl_color_t color )
         length -= GC9107_FILL_CHUNK;
     }
 
-    if ( length )
+    if ( 0U != length )
     {
-        spi_send( buffer, length * 2 );
+        spi_send( buffer, length * 2U );
     }
 
     end_frame();
@@ -192,8 +192,8 @@ static void set_orientation( uint8_t rotation )
     switch ( rotation )
     {
         case 1:  madctl = GC9107_MADCTL_MX | GC9107_MADCTL_MV; landscape = 1; break;   // 90 degrees.
-        case 2:  madctl = GC9107_MADCTL_MY | GC9107_MADCTL_MX; landscape = 0; break;   // 180 degrees.
-        case 3:  madctl = GC9107_MADCTL_MY | GC9107_MADCTL_MV; landscape = 1; break;   // 270 degrees.
+        case 2:  madctl = ( uint8_t )( GC9107_MADCTL_MY | GC9107_MADCTL_MX ); landscape = 0; break;   // 180 degrees.
+        case 3:  madctl = ( uint8_t )( GC9107_MADCTL_MY | GC9107_MADCTL_MV ); landscape = 1; break;   // 270 degrees.
         default: madctl = GC9107_MADCTL_DEFAULT; landscape = 0; break;                 // 0 degrees.
     }
 
@@ -203,12 +203,12 @@ static void set_orientation( uint8_t rotation )
     // The visible area is smaller than the controller memory and does not start
     // at its beginning. When the order of an axis is reversed, the area sits at
     // the other end of the memory, so the window has to be shifted.
-    column_offset = ( madctl & GC9107_MADCTL_MX ) ?
+    column_offset = ( 0U != ( madctl & ( uint8_t )GC9107_MADCTL_MX ) ) ?
                     ( GC9107_RAM_WIDTH - ( GC9107_PANEL_COLUMN + native_width ) ) : GC9107_PANEL_COLUMN;
-    row_offset = ( madctl & GC9107_MADCTL_MY ) ?
+    row_offset = ( 0U != ( madctl & ( uint8_t )GC9107_MADCTL_MY ) ) ?
                  ( GC9107_RAM_HEIGHT - ( GC9107_PANEL_ROW + native_height ) ) : GC9107_PANEL_ROW;
 
-    if ( madctl & GC9107_MADCTL_MV )
+    if ( 0U != ( madctl & ( uint8_t )GC9107_MADCTL_MV ) )
     {
         offset_x = row_offset;
         offset_y = column_offset;
@@ -222,7 +222,7 @@ static void set_orientation( uint8_t rotation )
     display_width = landscape ? native_height : native_width;
     display_height = landscape ? native_width : native_height;
 
-    if ( current_gl_driver )
+    if ( NULL != current_gl_driver )
     {
         current_gl_driver->display_width = display_width;
         current_gl_driver->display_height = display_height;
@@ -236,10 +236,10 @@ void gc9107_gl_init( gc9107_cfg_t *cfg, gl_driver_t *driver )
 
     spi = gc9107_get_spi();
 
-    digital_out_init( &pin_cs, cfg->cs );
-    digital_out_init( &pin_dc, cfg->rs );
-    CS_DEACTIVE();
-    DATA_SELECT();
+    ( void )digital_out_init( &pin_cs, cfg->cs );
+    ( void )digital_out_init( &pin_dc, cfg->rs );
+    ( void )CS_DEACTIVE();
+    ( void )DATA_SELECT();
 
     driver->fill_f = fill;
     driver->begin_frame_f = begin_frame;
@@ -265,7 +265,7 @@ void gc9107_gl_rotate( uint8_t rotation )
 {
     set_orientation( rotation );
 
-    if ( current_gl_driver )
+    if ( NULL != current_gl_driver )
     {
         // Graphic library keeps its own copy of the driver, so update it.
         gl_set_driver( current_gl_driver );
@@ -274,7 +274,7 @@ void gc9107_gl_rotate( uint8_t rotation )
 
 void gc9107_gl_display_power( uint8_t state )
 {
-    if ( state )
+    if ( 0U != state )
     {
         gc9107_write_command( GC9107_CMD_DISPON );
     }

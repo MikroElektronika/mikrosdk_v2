@@ -130,19 +130,19 @@ void gc9107_init( gc9107_t *ctx, gc9107_cfg_t *cfg )
     spi_cfg.miso = cfg->sdo;
     spi_cfg.mosi = cfg->sdi;
 
-    spi_master_open( &ctx->spi, &spi_cfg );
-    spi_master_set_default_write_data( &ctx->spi, SPI_DUMMY );
-    spi_master_set_mode( &ctx->spi, SPI_MASTER_MODE_0 );
-    spi_master_set_speed( &ctx->spi, 5000000 );
+    ( void )spi_master_open( &ctx->spi, &spi_cfg );
+    ( void )spi_master_set_default_write_data( &ctx->spi, SPI_DUMMY );
+    ( void )spi_master_set_mode( &ctx->spi, SPI_MASTER_MODE_0 );
+    ( void )spi_master_set_speed( &ctx->spi, 5000000 );
 
     display_spi = ctx->spi;
 
     // Initialize control pins.
-    digital_out_init( &pin_cs, cfg->cs );
-    digital_out_init( &pin_rst, cfg->rst );
-    digital_out_init( &pin_dc, cfg->rs );
-    digital_out_init( &pin_bck, cfg->bck );
-    CS_DEACTIVE();
+    ( void )digital_out_init( &pin_cs, cfg->cs );
+    ( void )digital_out_init( &pin_rst, cfg->rst );
+    ( void )digital_out_init( &pin_dc, cfg->rs );
+    ( void )digital_out_init( &pin_bck, cfg->bck );
+    ( void )CS_DEACTIVE();
 
     // Store display size.
     ctx->width = cfg->width;
@@ -153,18 +153,18 @@ void gc9107_init( gc9107_t *ctx, gc9107_cfg_t *cfg )
 
 void gc9107_write_command( uint8_t command )
 {
-    CS_ACTIVE();
-    COMMAND_SELECT();
-    spi_master_write( &display_spi, &command, 1 );
-    CS_DEACTIVE();
+    ( void )CS_ACTIVE();
+    ( void )COMMAND_SELECT();
+    ( void )spi_master_write( &display_spi, &command, 1 );
+    ( void )CS_DEACTIVE();
 }
 
 void gc9107_write_param( uint8_t param )
 {
-    CS_ACTIVE();
-    DATA_SELECT();
-    spi_master_write( &display_spi, &param, 1 );
-    CS_DEACTIVE();
+    ( void )CS_ACTIVE();
+    ( void )DATA_SELECT();
+    ( void )spi_master_write( &display_spi, &param, 1 );
+    ( void )CS_DEACTIVE();
 }
 
 spi_master_t *gc9107_get_spi( void )
@@ -174,15 +174,15 @@ spi_master_t *gc9107_get_spi( void )
 
 void gc9107_reset()
 {
-    RESET_DEACTIVE();
+    ( void )RESET_DEACTIVE();
     Delay_10ms();
-    RESET_ACTIVE();
-    Delay_10ms();
-    Delay_10ms();
+    ( void )RESET_ACTIVE();
     Delay_10ms();
     Delay_10ms();
     Delay_10ms();
-    RESET_DEACTIVE();
+    Delay_10ms();
+    Delay_10ms();
+    ( void )RESET_DEACTIVE();
     Delay_100ms();
     Delay_10ms();
     Delay_10ms();
@@ -198,9 +198,9 @@ void gc9107_configure()
     gc9107_write_command( GC9107_CMD_IREGEN1 );
     gc9107_write_command( GC9107_CMD_IREGEN2 );
 
-    param = 0xC0;
+    param = 0xC0U;
     write_command_params( GC9107_CMD_B0, &param, 1 );
-    param = 0x80;
+    param = 0x80U;
     write_command_params( GC9107_CMD_B1, &param, 1 );
     param = 0x2F;
     write_command_params( GC9107_CMD_B2, &param, 1 );
@@ -210,7 +210,7 @@ void gc9107_configure()
     write_command_params( GC9107_CMD_B7, &param, 1 );
     param = 0x19;
     write_command_params( GC9107_CMD_B6, &param, 1 );
-    param = 0xC8;
+    param = 0xC8U;
     write_command_params( GC9107_CMD_CPRRGB565, &param, 1 );
     param = 0x0F;
     write_command_params( GC9107_CMD_AB, &param, 1 );
@@ -231,7 +231,7 @@ void gc9107_configure()
     write_command_params( GC9107_CMD_VGHSET, &param, 1 );
     param = 0x47;
     write_command_params( GC9107_CMD_VGLSET, &param, 1 );
-    param = 0x99;
+    param = 0x99U;
     write_command_params( GC9107_CMD_VGHVGLCLK, &param, 1 );
     param = 0x30;
     write_command_params( GC9107_CMD_C6, &param, 1 );
@@ -259,7 +259,7 @@ void gc9107_configure()
 
 void gc9107_set_backlight( uint8_t intensity )
 {
-    digital_out_write( &pin_bck, intensity );
+    ( void )digital_out_write( &pin_bck, intensity );
 }
 
 /**
