@@ -149,14 +149,14 @@
 #endif
 
 #define IPS_MAP_PINOUTS( ips_cfg )      \
-    ips_cfg.ips_bck = IPS_MAP_BCK;  \
-    ips_cfg.ips_pwm = IPS_MAP_PWM;  \
-    ips_cfg.ips_rst = IPS_MAP_RST;  \
-    ips_cfg.ips_cs = IPS_MAP_CS;    \
-    ips_cfg.ips_sck = IPS_MAP_SCK;  \
-    ips_cfg.ips_sdi = IPS_MAP_MOSI; \
-    ips_cfg.ips_sdo = IPS_MAP_MISO; \
-    ips_cfg.ips_dc = IPS_MAP_DC
+    (ips_cfg).ips_bck = IPS_MAP_BCK;  \
+    (ips_cfg).ips_pwm = IPS_MAP_PWM;  \
+    (ips_cfg).ips_rst = IPS_MAP_RST;  \
+    (ips_cfg).ips_cs = IPS_MAP_CS;    \
+    (ips_cfg).ips_sck = IPS_MAP_SCK;  \
+    (ips_cfg).ips_sdi = IPS_MAP_MOSI; \
+    (ips_cfg).ips_sdo = IPS_MAP_MISO; \
+    (ips_cfg).ips_dc = IPS_MAP_DC
 
 /*!
  * \brief Display controller used by the IPS Click Board.
