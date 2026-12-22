@@ -142,6 +142,7 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #define HAL_LL_I2C_ISR_STOPF_BIT 5
 #define HAL_LL_I2C_ISR_NACKF_BIT 4
 #define HAL_LL_I2C_ISR_TC_BIT 6
+#define HAL_LL_I2C_ISR_TCR_BIT 7
 #define HAL_LL_I2C_ICR_NACKCF_BIT 4
 #define HAL_LL_I2C_ICR_STOPCF_BIT 5
 #define HAL_LL_I2C_ISR_BUSY_BIT 15
@@ -165,6 +166,9 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #define HAL_LL_I2C_NBYTES_MASK 0xFF0000UL
 #define HAL_LL_I2C_RELOAD_MASK 0x1000000UL
 #define HAL_LL_I2C_RD_WRN_MASK 0x400UL
+
+/*!< @brief Most bytes CR2.NBYTES can hold, longer transfers are split using RELOAD */
+#define HAL_LL_I2C_MAX_NBYTES 255U
 
 /*!< @brief Macros used for module pin checking */
 #define HAL_LL_I2C_SCL_PIN 0
@@ -516,6 +520,33 @@ static void hal_ll_i2c_master_release_bus( hal_ll_i2c_base_handle_t *hal_ll_hw_r
 static bool hal_ll_i2c_master_check_nack( hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
 
 /**
+  * @brief  Returns CR2 NBYTES and RELOAD bits for the next block.
+  *
+  * Up to 255 bytes fit in one block, RELOAD is set when
+  * more bytes follow it.
+  *
+  * @param[in]  remaining - Bytes left in the transfer.
+  * @param[out] block_size - Number of bytes in the next block.
+  * @return uint32_t CR2 NBYTES and RELOAD bits.
+  */
+static uint32_t hal_ll_i2c_master_nbytes_config( size_t remaining, size_t *block_size );
+
+/**
+  * @brief  Starts the next block of a transfer longer than 255 bytes.
+  *
+  * Waits for the end of the current block (TCR flag), then
+  * programs NBYTES and RELOAD for the next one. No new START
+  * is generated.
+  *
+  * @param[in]  map - Object specific context handler.
+  * @param[in]  remaining - Bytes left in the transfer.
+  * @param[out] block_size - Number of bytes in the next block.
+  * @param[in]  error - Value returned on NACK or timeout.
+  * @return hal_ll_err_t Module specific values.
+  */
+static hal_ll_err_t hal_ll_i2c_master_reload( hal_ll_i2c_hw_specifics_map_t *map, size_t remaining, size_t *block_size, hal_ll_err_t error );
+
+/**
   * @brief  Perform a read on the I2C bus.
   *
   * Initializes I2C module on hardware level, if not initialized beforehand
@@ -693,7 +724,13 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct(map->base);
     uint16_t time_counter = map->timeout;
     size_t transfer_counter = NULL;
+    size_t block_counter = 0U;
     hal_ll_err_t status = NULL;
+
+    // A read must receive at least one byte before it can end.
+    if ( 0U == len_read_data ) {
+        return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+    }
 
     /**
      * @note When R/W = 0, the input sample acquisition period starts
@@ -707,12 +744,18 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
     hal_ll_i2c_master_configure_transfer ( map->base,
                                          ( map->address << 1 & HAL_LL_I2C_CR2_SADD ) |
-                                         ( len_read_data << 16 & HAL_LL_I2C_CR2_NBYTES ) |
+                                         hal_ll_i2c_master_nbytes_config( len_read_data, &block_counter ) |
                                          HAL_LL_I2C_CR2_RD_WRN |
                                          HAL_LL_I2C_CR2_START
                                          );
 
     for ( transfer_counter; transfer_counter < len_read_data; transfer_counter++ ) {
+        if ( 0U == block_counter ) {
+            status = hal_ll_i2c_master_reload( map, len_read_data - transfer_counter, &block_counter, ( hal_ll_err_t )HAL_LL_I2C_MASTER_TIMEOUT_READ );
+            if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+                return status;
+            }
+        }
         while ( !( check_reg_bit( &( hal_ll_hw_reg->isr ), HAL_LL_I2C_RXNE_BIT ) ) ) {
             if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
@@ -725,6 +768,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
             }
         }
         read_data_buf[ transfer_counter ] = hal_ll_hw_reg->rxdr;
+        block_counter--;
     }
 
     if ( ( mode == HAL_LL_I2C_MASTER_END_MODE_STOP ) || ( mode == HAL_LL_I2C_MASTER_WRITE_THEN_READ ) ) {
@@ -746,17 +790,23 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct(map->base);
     uint16_t time_counter = map->timeout;
     size_t transfer_counter = NULL;
+    size_t block_counter = 0U;
     hal_ll_err_t status = NULL;
 
     hal_ll_i2c_master_configure_transfer ( map->base,
                                          ( map->address << 1 & HAL_LL_I2C_CR2_SADD ) |
-                                         ( len_write_data << 16 & HAL_LL_I2C_CR2_NBYTES ) |
-                                         !HAL_LL_I2C_CR2_RD_WRN |
+                                         hal_ll_i2c_master_nbytes_config( len_write_data, &block_counter ) |
                                          HAL_LL_I2C_CR2_START
                                          );
 
     for ( transfer_counter; transfer_counter < len_write_data; transfer_counter++ )
     {
+        if ( 0U == block_counter ) {
+            status = hal_ll_i2c_master_reload( map, len_write_data - transfer_counter, &block_counter, ( hal_ll_err_t )HAL_LL_I2C_MASTER_TIMEOUT_WRITE );
+            if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+                return status;
+            }
+        }
         while ( !( check_reg_bit( &( hal_ll_hw_reg->isr ), HAL_LL_I2C_TXIS_BIT ) ) ) {
             if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
@@ -769,6 +819,7 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
             }
         }
         hal_ll_hw_reg->txdr = write_data_buf[ transfer_counter ];
+        block_counter--;
     }
 
     time_counter = map->timeout;
@@ -925,6 +976,47 @@ static bool hal_ll_i2c_master_check_nack( hal_ll_i2c_base_handle_t *hal_ll_hw_re
     }
 
     return false;
+}
+
+static uint32_t hal_ll_i2c_master_nbytes_config( size_t remaining, size_t *block_size ) {
+    uint32_t config;
+
+    if ( HAL_LL_I2C_MAX_NBYTES < remaining ) {
+        *block_size = HAL_LL_I2C_MAX_NBYTES;
+        config = ( ( uint32_t )HAL_LL_I2C_MAX_NBYTES << 16 ) | ( uint32_t )HAL_LL_I2C_CR2_RELOAD;
+    } else {
+        *block_size = remaining;
+        config = ( ( uint32_t )remaining << 16 ) & ( uint32_t )HAL_LL_I2C_CR2_NBYTES;
+    }
+
+    return config;
+}
+
+static hal_ll_err_t hal_ll_i2c_master_reload( hal_ll_i2c_hw_specifics_map_t *map, size_t remaining, size_t *block_size, hal_ll_err_t error ) {
+    hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
+    uint16_t time_counter = map->timeout;
+    uint32_t reg;
+
+    // Bus is held (SCL low) until NBYTES is written again.
+    while ( 0UL == check_reg_bit( &( hal_ll_hw_reg->isr ), HAL_LL_I2C_ISR_TCR_BIT ) ) {
+        if ( hal_ll_i2c_master_check_nack( hal_ll_hw_reg ) ) {
+            return error;
+        }
+        if ( 0U != map->timeout ) {
+            if ( 0U == time_counter ) {
+                hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
+                return error;
+            }
+            time_counter--;
+        }
+    }
+
+    reg = hal_ll_hw_reg->cr2;
+    reg &= ~( uint32_t )( HAL_LL_I2C_CR2_NBYTES | HAL_LL_I2C_CR2_RELOAD );
+    reg |= hal_ll_i2c_master_nbytes_config( remaining, block_size );
+    hal_ll_hw_reg->cr2 = reg;
+
+    return HAL_LL_I2C_MASTER_SUCCESS;
 }
 
 static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl, hal_ll_pin_name_t sda, hal_ll_i2c_pin_id *index_list, hal_ll_i2c_master_handle_register_t *handle_map ) {
