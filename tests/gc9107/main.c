@@ -26,9 +26,9 @@
 #define TEST_GC9107_HEIGHT   115
 
 #define TEST_GC9107_COLOR_DELAY_MS 2000
-#define TEST_GC9107_SQUARE_SIZE    20
+#define TEST_GC9107_SQUARE_SIZE    20U
 // The glass is round and clips the corners, so the squares are inset.
-#define TEST_GC9107_MARGIN         24
+#define TEST_GC9107_MARGIN         24U
 
 // ---------------------------------------------------------------- APPLICATION
 
@@ -36,7 +36,7 @@ static gl_driver_t gl_driver;       // Graphic library driver.
 static gc9107_cfg_t gc9107_cfg;     // GC9107 configuration.
 
 // Draw a square near each corner of the current (rotated) display.
-static void draw_marks()
+static void draw_marks( void )
 {
     uint16_t width = gc9107_gl_get_display_width();
     uint16_t height = gc9107_gl_get_display_height();
@@ -58,7 +58,7 @@ static void draw_marks()
                   TEST_GC9107_SQUARE_SIZE, TEST_GC9107_SQUARE_SIZE );
 }
 
-int main()
+int main( void )
 {
     // Configure the display.
     gc9107_cfg.bck    = TEST_GC9107_PIN_BCK;
@@ -95,7 +95,7 @@ int main()
     Delay_ms( TEST_GC9107_COLOR_DELAY_MS );
 
     // Test display rotation.
-    for ( uint8_t rot = 0; rot < 4; rot++ )
+    for ( uint8_t rot = 0; rot < 4U; rot++ )
     {
         gc9107_gl_rotate( rot );
         gl_clear( GL_BLACK );

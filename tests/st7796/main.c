@@ -37,7 +37,7 @@
 static gl_driver_t gl_driver;   // Graphic library driver.
 static st7796_cfg_t st7796_cfg; // ST7796 configuration.
 
-int main()
+int main( void )
 {
     // Configure the display.
     st7796_cfg.rst      = TEST_ST7796_PIN_RST;
@@ -88,7 +88,7 @@ int main()
     Delay_ms( TEST_ST7796_COLOR_DELAY_MS );
 
     // Test display rotation.
-    for ( uint8_t rot = 0; rot < 4; rot++ )
+    for ( uint8_t rot = 0; rot < 4U; rot++ )
     {
         st7796_rotate( rot );
         gl_clear( GL_BLACK );

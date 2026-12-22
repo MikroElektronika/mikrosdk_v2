@@ -39,7 +39,7 @@
 static gl_driver_t gl_driver;   // Graphic library driver.
 static sh1107_cfg_t sh1107_cfg; // SH1107 configuration.
 
-int main()
+int main( void )
 {
     // Configure the display.
     sh1107_cfg.rst            = TEST_SH1107_PIN_RST;
@@ -80,9 +80,9 @@ int main()
     Delay_ms( TEST_SH1107_DELAY_MS );
 
     // Test display rotation. The square grows with every rotation, so the order is easy to follow.
-    for ( uint8_t rot = 0; rot < 4; rot++ )
+    for ( uint8_t rot = 0; rot < 4U; rot++ )
     {
-        uint16_t size = TEST_SH1107_SQUARE_SIZE * ( rot + 1 );
+        uint16_t size = ( uint16_t )TEST_SH1107_SQUARE_SIZE * ( ( uint16_t )rot + 1U );
 
         sh1107_rotate( rot );
         gl_clear( GL_BLACK );

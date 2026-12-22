@@ -121,14 +121,14 @@ void sh1107_write_param(uint8_t param);
  * @details This function returns the width of the SH1107 controller based display (depends on rotation).
  * @return Display width.
  */
-uint16_t sh1107_get_display_width();
+uint16_t sh1107_get_display_width( void );
 
 /**
  * @brief Get display height.
  * @details This function returns the height of the SH1107 controller based display (depends on rotation).
  * @return Display height.
  */
-uint16_t sh1107_get_display_height();
+uint16_t sh1107_get_display_height( void );
 
 /**
  * @brief Change display rotation.
