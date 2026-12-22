@@ -115,6 +115,8 @@ Ethernet is now built on the third-party [lwIP](https://savannah.nongnu.org/proj
   + Failed transfers that time out after the START condition also release the bus
   + Closing and reopening the module now resets the I2C peripheral where it did not before, so a stuck module recovers
   + GD32V transfers now honour the configured timeout, and reads no longer send a second START before the address
++ Fixed the UART build for MAX32690 in the TQFN68 package
+  + `UART_MODULE_3` had the same value as `UART_MODULE_2`, so `hal_ll_uart.c` failed with `duplicate case value` errors
 
 ### NEW HARDWARE
 
