@@ -117,14 +117,14 @@ void st7796_write_param(uint8_t param);
  * @details This function returns the width of the ST7796 controller based display.
  * @return Display width.
  */
-uint16_t st7796_get_display_width();
+uint16_t st7796_get_display_width( void );
 
 /**
  * @brief Get display height.
  * @details This function returns the height of the ST7796 controller based display.
  * @return Display height.
  */
-uint16_t st7796_get_display_height();
+uint16_t st7796_get_display_height( void );
 
 /**
  * @brief Change display rotation.
@@ -150,7 +150,7 @@ void st7796_display_power(uint8_t state);
  * @param[in] length : number of bytes to send.
  * @return Nothing.
  */
-void st7796_write_pixels(const uint8_t *pixels, uint32_t length);
+void st7796_write_pixels(uint8_t *pixels, uint32_t length);
 
 /*! @} */ // st7796
 /*! @} */ // mwgroup

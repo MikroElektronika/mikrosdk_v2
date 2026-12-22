@@ -119,14 +119,14 @@ void uc1609c_write_param(uint8_t param);
  * @details This function returns the width of the UC1609C controller based display (depends on rotation).
  * @return Display width.
  */
-uint16_t uc1609c_get_display_width();
+uint16_t uc1609c_get_display_width( void );
 
 /**
  * @brief Get display height.
  * @details This function returns the height of the UC1609C controller based display (depends on rotation).
  * @return Display height.
  */
-uint16_t uc1609c_get_display_height();
+uint16_t uc1609c_get_display_height( void );
 
 /**
  * @brief Change display rotation.

@@ -69,7 +69,7 @@ static const uint8_t gmt130_init[] =
     0
 };
 
-int main()
+int main( void )
 {
     // Configure the display.
     st7789_cfg.rst      = TEST_ST7789_PIN_RST;
@@ -121,7 +121,7 @@ int main()
     Delay_ms( TEST_ST7789_COLOR_DELAY_MS );
 
     // Test display rotation.
-    for ( uint8_t rot = 0; rot < 4; rot++ )
+    for ( uint8_t rot = 0; rot < 4U; rot++ )
     {
         st7789_gl_rotate( rot );
         gl_clear( GL_BLACK );

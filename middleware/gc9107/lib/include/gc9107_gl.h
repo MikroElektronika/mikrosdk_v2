@@ -76,14 +76,14 @@ void gc9107_gl_init( gc9107_cfg_t *cfg, gl_driver_t *driver );
  * @details Returns the current width, which depends on the rotation.
  * @return Display width.
  */
-uint16_t gc9107_gl_get_display_width();
+uint16_t gc9107_gl_get_display_width( void );
 
 /**
  * @brief Get display height.
  * @details Returns the current height, which depends on the rotation.
  * @return Display height.
  */
-uint16_t gc9107_gl_get_display_height();
+uint16_t gc9107_gl_get_display_height( void );
 
 /**
  * @brief Change display rotation.

@@ -118,14 +118,14 @@ void st7789_gl_write_param(uint8_t param);
  * @details This function returns the width of the ST7789 controller based display.
  * @return Display width.
  */
-uint16_t st7789_gl_get_display_width();
+uint16_t st7789_gl_get_display_width( void );
 
 /**
  * @brief Get display height.
  * @details This function returns the height of the ST7789 controller based display.
  * @return Display height.
  */
-uint16_t st7789_gl_get_display_height();
+uint16_t st7789_gl_get_display_height( void );
 
 /**
  * @brief Change display rotation.

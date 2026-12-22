@@ -83,12 +83,12 @@ static uint16_t frame_y2;
 static uint16_t frame_x;
 static uint16_t frame_y;
 
-uint16_t ssd1312_get_display_width()
+uint16_t ssd1312_get_display_width( void )
 {
     return display_width;
 }
 
-uint16_t ssd1312_get_display_height()
+uint16_t ssd1312_get_display_height( void )
 {
     return display_height;
 }
@@ -97,26 +97,27 @@ void ssd1312_write_command( uint8_t command )
 {
     uint8_t buffer[ 2 ] = { SSD1312_CONTROL_COMMAND, command };
 
-    i2c_master_write( &i2c_master, buffer, 2 );
+    ( void )i2c_master_write( &i2c_master, buffer, 2 );
 }
 
 void ssd1312_write_param( uint8_t param )
 {
     uint8_t buffer[ 2 ] = { SSD1312_CONTROL_COMMAND, param };
 
-    i2c_master_write( &i2c_master, buffer, 2 );
+    ( void )i2c_master_write( &i2c_master, buffer, 2 );
 }
 
 static void send_init_sequence( const uint8_t *seq )
 {
     uint8_t count;
 
-    while ( *seq )
+    while ( 0U != *seq )
     {
         ssd1312_write_command( *seq++ );
         count = *seq++;
-        while ( count-- )
+        while ( 0U != count )
         {
+            count--;
             ssd1312_write_param( *seq++ );
         }
     }
@@ -138,16 +139,16 @@ static void map_xy( uint16_t x, uint16_t y, uint16_t *nx, uint16_t *ny )
     switch ( rotation_mode )
     {
         case 1:
-            *nx = native_width - 1 - y;
+            *nx = native_width - 1U - y;
             *ny = x;
             break;
         case 2:
-            *nx = native_width - 1 - x;
-            *ny = native_height - 1 - y;
+            *nx = native_width - 1U - x;
+            *ny = native_height - 1U - y;
             break;
         case 3:
             *nx = y;
-            *ny = native_height - 1 - x;
+            *ny = native_height - 1U - x;
             break;
         default:
             *nx = x;
@@ -155,14 +156,14 @@ static void map_xy( uint16_t x, uint16_t y, uint16_t *nx, uint16_t *ny )
             break;
     }
     // The panel is mirrored horizontally, flip the column.
-    *nx = native_width - 1 - *nx;
+    *nx = native_width - 1U - *nx;
 }
 
 void ssd1312_rotate( uint8_t rotation )
 {
-    rotation_mode = rotation & 3;
+    rotation_mode = rotation & 3U;
 
-    if ( rotation_mode & 1 )
+    if ( 0U != ( rotation_mode & 1U ) )
     {
         display_width = native_height;
         display_height = native_width;
@@ -173,7 +174,7 @@ void ssd1312_rotate( uint8_t rotation )
         display_height = native_height;
     }
 
-    if ( current_gl_driver )
+    if ( NULL != current_gl_driver )
     {
         current_gl_driver->display_width = display_width;
         current_gl_driver->display_height = display_height;
@@ -194,10 +195,10 @@ void ssd1312_draw_pixel( uint16_t x, uint16_t y, uint8_t on )
     }
 
     map_xy( x, y, &nx, &ny );
-    index = ( ny / 8 ) * SSD1312_MAX_WIDTH + nx;
-    mask = 1 << ( ny % 8 );
+    index = ( ny / 8U ) * ( uint16_t )SSD1312_MAX_WIDTH + nx;
+    mask = ( uint8_t )( 1U << ( ny % 8U ) );
 
-    if ( on )
+    if ( 0U != on )
     {
         frame_buffer[ index ] |= mask;
     }
@@ -231,11 +232,11 @@ void ssd1312_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
 
     if ( x2 >= display_width )
     {
-        x2 = display_width - 1;
+        x2 = display_width - 1U;
     }
     if ( y2 >= display_height )
     {
-        y2 = display_height - 1;
+        y2 = display_height - 1U;
     }
 
     map_xy( x1, y1, &ax, &ay );
@@ -243,23 +244,23 @@ void ssd1312_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
 
     col_start = ( ax < bx ) ? ax : bx;
     col_end = ( ax < bx ) ? bx : ax;
-    page_start = ( ( ay < by ) ? ay : by ) / 8;
-    page_end = ( ( ay < by ) ? by : ay ) / 8;
+    page_start = ( ( ay < by ) ? ay : by ) / 8U;
+    page_end = ( ( ay < by ) ? by : ay ) / 8U;
 
     for ( page = page_start; page <= page_end; page++ )
     {
         col = col_start + column_offset;
-        ssd1312_write_command( SSD1312_CMD_PAGE_ADDR | page );
-        ssd1312_write_command( SSD1312_CMD_COL_LOW | ( col & 0x0F ) );
-        ssd1312_write_command( SSD1312_CMD_COL_HIGH | ( col >> 4 ) );
+        ssd1312_write_command( ( uint16_t )SSD1312_CMD_PAGE_ADDR | page );
+        ssd1312_write_command( ( uint16_t )SSD1312_CMD_COL_LOW | ( col & 0x0FU ) );
+        ssd1312_write_command( ( uint16_t )SSD1312_CMD_COL_HIGH | ( col >> 4 ) );
 
-        total = col_end - col_start + 1;
+        total = col_end - col_start + 1U;
         sent = 0;
 
         while ( sent < total )
         {
             length = total - sent;
-            if ( length > SSD1312_I2C_CHUNK )
+            if ( length > ( uint16_t )SSD1312_I2C_CHUNK )
             {
                 length = SSD1312_I2C_CHUNK;
             }
@@ -267,9 +268,9 @@ void ssd1312_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
             tx_buffer[ 0 ] = SSD1312_CONTROL_DATA;
             for ( i = 0; i < length; i++ )
             {
-                tx_buffer[ i + 1 ] = frame_buffer[ page * SSD1312_MAX_WIDTH + col_start + sent + i ];
+                tx_buffer[ i + 1U ] = frame_buffer[ page * ( uint16_t )SSD1312_MAX_WIDTH + col_start + sent + i ];
             }
-            i2c_master_write( &i2c_master,tx_buffer, length + 1 );
+            ( void )i2c_master_write( &i2c_master,tx_buffer, length + 1U );
             sent += length;
         }
     }
@@ -277,25 +278,25 @@ void ssd1312_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
 
 static uint8_t color_to_mono( gl_color_t color )
 {
-    uint16_t red = ( color >> 11 ) & 0x1F;
-    uint16_t green = ( color >> 5 ) & 0x3F;
-    uint16_t blue = color & 0x1F;
+    uint16_t red = ( color >> 11 ) & 0x1FU;
+    uint16_t green = ( color >> 5 ) & 0x3FU;
+    uint16_t blue = color & 0x1FU;
 
-    return ( ( red * 2 + green + blue * 2 ) > 93 ) ? 1 : 0;
+    return ( ( red * 2U + green + blue * 2U ) > 93U ) ? 1 : 0;
 }
 
-void _ssd1312_begin_frame( gl_rectangle_t *rect )
+static void _ssd1312_begin_frame( gl_rectangle_t *rect )
 {
     frame_x1 = rect->top_left.x;
     frame_y1 = rect->top_left.y;
-    frame_x2 = frame_x1 + rect->width - 1;
-    frame_y2 = frame_y1 + rect->height - 1;
+    frame_x2 = frame_x1 + rect->width - 1U;
+    frame_y2 = frame_y1 + rect->height - 1U;
 
     frame_x = frame_x1;
     frame_y = frame_y1;
 }
 
-void _ssd1312_frame_data( gl_color_t color )
+static void _ssd1312_frame_data( gl_color_t color )
 {
     ssd1312_draw_pixel( frame_x, frame_y, color_to_mono( color ) );
 
@@ -310,15 +311,15 @@ void _ssd1312_frame_data( gl_color_t color )
     }
 }
 
-void _ssd1312_end_frame()
+static void _ssd1312_end_frame( void )
 {
     ssd1312_update( frame_x1, frame_y1, frame_x2, frame_y2 );
 }
 
-void _ssd1312_fill( gl_rectangle_t *rect, gl_color_t color )
+static void _ssd1312_fill( gl_rectangle_t *rect, gl_color_t color )
 {
-    uint16_t x_end = rect->top_left.x + rect->width - 1;
-    uint16_t y_end = rect->top_left.y + rect->height - 1;
+    uint16_t x_end = ( uint16_t )rect->top_left.x + rect->width - 1U;
+    uint16_t y_end = ( uint16_t )rect->top_left.y + rect->height - 1U;
     uint8_t on = color_to_mono( color );
     uint16_t x;
     uint16_t y;
@@ -346,21 +347,21 @@ void ssd1312_init( ssd1312_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
 
     if ( cfg->rst != HAL_PIN_NC )
     {
-        digital_out_init( &pin_rst, cfg->rst );
-        digital_out_low( &pin_rst );
+        ( void )digital_out_init( &pin_rst, cfg->rst );
+        ( void )digital_out_low( &pin_rst );
     }
 
     i2c_master_configure_default( &i2c_cfg );
     i2c_cfg.scl = cfg->scl;
     i2c_cfg.sda = cfg->sda;
 
-    if ( I2C_MASTER_ERROR == i2c_master_open( &i2c_master, &i2c_cfg ) )
+    if ( ( err_t )I2C_MASTER_ERROR == i2c_master_open( &i2c_master, &i2c_cfg ) )
     {
         return;
     }
 
-    i2c_master_set_slave_address( &i2c_master, cfg->address );
-    i2c_master_set_speed( &i2c_master, cfg->speed );
+    ( void )i2c_master_set_slave_address( &i2c_master, cfg->address );
+    ( void )i2c_master_set_speed( &i2c_master, cfg->speed );
 
     driver->fill_f = _ssd1312_fill;
     driver->begin_frame_f = _ssd1312_begin_frame;
@@ -369,8 +370,8 @@ void ssd1312_init( ssd1312_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
 
     current_gl_driver = driver;
 
-    native_width = ( cfg->width > SSD1312_MAX_WIDTH ) ? SSD1312_MAX_WIDTH : cfg->width;
-    native_height = ( cfg->height > SSD1312_MAX_HEIGHT ) ? SSD1312_MAX_HEIGHT : cfg->height;
+    native_width = ( cfg->width > ( uint16_t )SSD1312_MAX_WIDTH ) ? ( uint16_t )SSD1312_MAX_WIDTH : cfg->width;
+    native_height = ( cfg->height > ( uint16_t )SSD1312_MAX_HEIGHT ) ? ( uint16_t )SSD1312_MAX_HEIGHT : cfg->height;
     display_width = native_width;
     driver->display_width = display_width;
     display_height = native_height;
@@ -387,7 +388,7 @@ void ssd1312_init( ssd1312_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
     Delay_ms( SSD1312_DELAY_RESET_MS );
     if ( cfg->rst != HAL_PIN_NC )
     {
-        digital_out_high( &pin_rst );
+        ( void )digital_out_high( &pin_rst );
         Delay_ms( SSD1312_DELAY_RESET_MS );
     }
 
@@ -426,12 +427,12 @@ void ssd1312_init( ssd1312_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
     ssd1312_write_command( SSD1312_CMD_ENTIRE_OFF );
     ssd1312_write_command( cfg->invert ? SSD1312_CMD_REVERSE : SSD1312_CMD_NORMAL );
 
-    if ( cfg->init_seq )
+    if ( NULL != cfg->init_seq )
     {
         send_init_sequence( cfg->init_seq );
     }
 
-    ssd1312_update( 0, 0, display_width - 1, display_height - 1 );
+    ssd1312_update( 0, 0, display_width - 1U, display_height - 1U );
 
     ssd1312_display_power( 1 );
     Delay_ms( SSD1312_DELAY_DISPLAY_ON_MS );
