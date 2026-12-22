@@ -343,7 +343,7 @@ void st7789_gl_rotate( uint8_t rotation )
     {
         case 1:  madctl = ST7789_MADCTL_MX | ST7789_MADCTL_MV; landscape = 1; break;   // 90 degrees.
         case 2:  madctl = ST7789_MADCTL_MY | ST7789_MADCTL_MX; landscape = 0; break;   // 180 degrees.
-        case 3:  madctl = ST7789_MADCTL_MY | ST7789_MADCTL_MV; landscape = 1; break;   // 270 degrees.
+        case 3:  madctl = ( uint8_t )ST7789_MADCTL_MY | ( uint8_t )ST7789_MADCTL_MV; landscape = 1; break;   // 270 degrees.
         default: madctl = 0x00; landscape = 0; break;                                  // 0 degrees.
     }
 
@@ -351,9 +351,9 @@ void st7789_gl_rotate( uint8_t rotation )
     st7789_gl_write_param( madctl );
     // A panel smaller than the controller memory sits at the end of the memory
     // when the order of that axis is reversed, so the window has to be shifted.
-    column_offset = ( madctl & ST7789_MADCTL_MX ) ? ( ST7789_RAM_WIDTH - native_width ) : 0;
-    row_offset = ( madctl & ST7789_MADCTL_MY ) ? ( ST7789_RAM_HEIGHT - native_height ) : 0;
-    if ( madctl & ST7789_MADCTL_MV )
+    column_offset = ( 0U != ( madctl & ( uint8_t )ST7789_MADCTL_MX ) ) ? ( ( uint16_t )ST7789_RAM_WIDTH - native_width ) : 0U;
+    row_offset = ( 0U != ( madctl & ( uint8_t )ST7789_MADCTL_MY ) ) ? ( ( uint16_t )ST7789_RAM_HEIGHT - native_height ) : 0U;
+    if ( 0U != ( madctl & ( uint8_t )ST7789_MADCTL_MV ) )
     {
         offset_x = row_offset;
         offset_y = column_offset;
@@ -367,7 +367,7 @@ void st7789_gl_rotate( uint8_t rotation )
     display_width  = landscape ? native_height : native_width;
     display_height = landscape ? native_width : native_height;
 
-    if ( current_gl_driver )
+    if ( NULL != current_gl_driver )
     {
         current_gl_driver->display_width  = display_width;
         current_gl_driver->display_height = display_height;
@@ -379,7 +379,7 @@ void st7789_gl_rotate( uint8_t rotation )
 
 void st7789_gl_display_power( uint8_t state )
 {
-    if ( state )
+    if ( 0U != state )
     {
         st7789_gl_write_command( ST7789_CMD_DISPON );
     }

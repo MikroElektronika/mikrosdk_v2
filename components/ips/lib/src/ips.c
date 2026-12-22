@@ -49,7 +49,7 @@ static st7789_t display_ctx; /*!< Display Context Object. */
 static ips_controller_t active_controller; /*!< Controller of the display in use. */
 static void _reset_st7789_ips_display_1_click_135x240();
 static void _reset_st7789_ips_display_2_click_240x240();
-static void _reset_gc9107_ips_display_3_click_128x115();
+static void _reset_gc9107_ips_display_3_click_128x115( void );
 
 /**
  * @brief IPS

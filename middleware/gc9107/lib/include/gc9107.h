@@ -133,21 +133,21 @@ spi_master_t *gc9107_get_spi( void );
  * @details This function returns the width of the GC9107 controller based display.
  * @return Display width.
  */
-uint16_t gc9107_get_display_width();
+uint16_t gc9107_get_display_width( void );
 
 /**
  * @brief Get display height.
  * @details This function returns the height of the GC9107 controller based display.
  * @return Display height.
  */
-uint16_t gc9107_get_display_height();
+uint16_t gc9107_get_display_height( void );
 
 /**
  * @brief Reset device.
  * @details This function resets the GC9107 driver.
  * @return Nothing.
  */
-void gc9107_reset();
+void gc9107_reset( void );
 
 /**
  * @brief Configure display.
@@ -155,7 +155,7 @@ void gc9107_reset();
  *          turns the display on.
  * @return Nothing.
  */
-void gc9107_configure();
+void gc9107_configure( void );
 
 /*!
  * @brief Sets display's backlight intensity.

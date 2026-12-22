@@ -125,14 +125,14 @@ void st7735s_write_param(uint8_t param);
  * @details This function returns the width of the ST7735S controller based display.
  * @return Display width.
  */
-uint16_t st7735s_get_display_width();
+uint16_t st7735s_get_display_width( void );
 
 /**
  * @brief Get display height.
  * @details This function returns the height of the ST7735S controller based display.
  * @return Display height.
  */
-uint16_t st7735s_get_display_height();
+uint16_t st7735s_get_display_height( void );
 
 /**
  * @brief Change display rotation.
