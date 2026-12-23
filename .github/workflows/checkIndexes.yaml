@@ -16,8 +16,20 @@ on:
         default: "images_sdk|templates|mikrosdk|easy|flip|mcucard|mcu_card|click|mikromedia|pim|queries|sibrain|kit|board"
       fix:
         type: boolean
-        description: Fix the broken links with new ones?
+        description: Apply the changes? (fixes broken links and, if selected, writes the synchronization changes)
         default: false
+      sync_releases:
+        type: boolean
+        description: Synchronize dates, hidden, links and hashes with the release spreadsheet? (only reports unless "fix" is set)
+        default: true
+      sync_regex:
+        type: string
+        description: Package names to synchronize
+        default: ".+"
+      release_version:
+        type: string
+        description: Release to take links and hashes from (auto - latest for Live, newest including pre-releases for Test)
+        default: "auto"
 
   # push:
     # branches:
@@ -53,6 +65,36 @@ jobs:
           pip install "chardet==6.0.0"
           pip install requests
           pip install elasticsearch==7.13.4
+
+      - name: Synchronize With Release Spreadsheet - Live
+        if: ${{ !cancelled() && inputs.sync_releases && (inputs.select_index == 'Live' || inputs.select_index == 'Both') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ES_HOST: ${{ secrets.ES_HOST }}
+          ES_USER: ${{ secrets.ES_USER }}
+          ES_PASSWORD: ${{ secrets.ES_PASSWORD }}
+          ES_INDEX: ${{ secrets.ES_INDEX_LIVE }}
+          RELEASES_SPREADSHEET: ${{ secrets.RELEASES_SPREADSHEET }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          SYNC_REGEX: ${{ inputs.sync_regex }}
+          APPLY: ${{ inputs.fix && '--apply' || '' }}
+        run: |
+          python -u scripts/sync_indexes.py "$GITHUB_REPOSITORY" --index_type live --release_version "$RELEASE_VERSION" --regex "$SYNC_REGEX" $APPLY
+
+      - name: Synchronize With Release Spreadsheet - Test
+        if: ${{ !cancelled() && inputs.sync_releases && (inputs.select_index == 'Test' || inputs.select_index == 'Both') }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ES_HOST: ${{ secrets.ES_HOST }}
+          ES_USER: ${{ secrets.ES_USER }}
+          ES_PASSWORD: ${{ secrets.ES_PASSWORD }}
+          ES_INDEX: ${{ secrets.ES_INDEX_TEST }}
+          RELEASES_SPREADSHEET: ${{ secrets.RELEASES_SPREADSHEET }}
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          SYNC_REGEX: ${{ inputs.sync_regex }}
+          APPLY: ${{ inputs.fix && '--apply' || '' }}
+        run: |
+          python -u scripts/sync_indexes.py "$GITHUB_REPOSITORY" --index_type test --release_version "$RELEASE_VERSION" --regex "$SYNC_REGEX" $APPLY
 
       - name: Check Indexed Links - Live
         if: ${{ github.event.inputs.select_index == 'Live' || github.event.inputs.select_index == 'Both' }}
