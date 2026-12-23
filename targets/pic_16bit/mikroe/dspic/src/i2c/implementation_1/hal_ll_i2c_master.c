@@ -79,7 +79,7 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #define HAL_LL_I2C_MASTER_SPEED_400K (400000UL)
 
 /*!< @brief Default pass count value upon reset */
-#define HAL_LL_I2C_DEFAULT_PASS_COUNT (10000U)
+#define HAL_LL_I2C_DEFAULT_PASS_COUNT (100000)
 
 /*!< @brief Pass count used while waiting for STOP when releasing the bus after an error */
 #define HAL_LL_I2C_RELEASE_BUS_PASS_COUNT (10000U)

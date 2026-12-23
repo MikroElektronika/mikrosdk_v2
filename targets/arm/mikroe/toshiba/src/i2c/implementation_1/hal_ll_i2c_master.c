@@ -557,13 +557,11 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     // Wait for transmit end
     time_counter = map->timeout;
     while ( read_reg_bits( &hal_ll_hw_reg->sr, HAL_LL_I2C_SR_PIN_MASK ) ) {
-        if ( 0U != map->timeout ) {
             if ( !time_counter-- ) {
                 hal_ll_hw_reg->cr2 = HAL_LL_I2C_STOP_CONDITION_MASK;
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
             }
         }
-    }
 
     // Check for NACK
     if ( read_reg_bits( &hal_ll_hw_reg->sr, HAL_LL_I2C_SR_LRB_MASK ) ) {
@@ -578,11 +576,9 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         // Wait for transmit end
         time_counter = map->timeout;
         while ( read_reg_bits( &hal_ll_hw_reg->sr, HAL_LL_I2C_SR_PIN_MASK ) ) {
-            if ( 0U != map->timeout ) {
-                if ( !time_counter-- ) {
-                    hal_ll_hw_reg->cr2 = HAL_LL_I2C_STOP_CONDITION_MASK;
-                    return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
-                }
+            if ( !time_counter-- ) {
+                hal_ll_hw_reg->cr2 = HAL_LL_I2C_STOP_CONDITION_MASK;
+                return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
             }
         }
 
@@ -621,10 +617,8 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     } else {
         // Normal read - start with slave address + read bit
         while( read_reg( &hal_ll_hw_reg->sr ) & HAL_LL_I2C_SR_BB_MASK ) {
-            if ( 0U != map->timeout ) {
-                if ( !time_counter-- ) {
-                    return HAL_LL_I2C_MASTER_TIMEOUT_READ;
-                }
+            if( !time_counter-- ) {
+                return HAL_LL_I2C_MASTER_TIMEOUT_READ;
             }
         }
         set_reg_bit( &hal_ll_hw_reg->cr1, HAL_LL_I2C_CR1_ACK_BIT );
@@ -635,11 +629,9 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     // Wait for transmit end
     time_counter = map->timeout;
     while ( read_reg_bits( &hal_ll_hw_reg->sr, HAL_LL_I2C_SR_PIN_MASK ) ) {
-        if ( 0U != map->timeout ) {
-            if ( !time_counter-- ) {
-                hal_ll_hw_reg->cr2 = HAL_LL_I2C_STOP_CONDITION_MASK;
-                return HAL_LL_I2C_MASTER_TIMEOUT_READ;
-            }
+        if ( !time_counter-- ) {
+            hal_ll_hw_reg->cr2 = HAL_LL_I2C_STOP_CONDITION_MASK;
+            return HAL_LL_I2C_MASTER_TIMEOUT_READ;
         }
     }
 
@@ -662,11 +654,9 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         // Wait for transmit end
         time_counter = map->timeout;
         while ( read_reg_bits( &hal_ll_hw_reg->sr, HAL_LL_I2C_SR_PIN_MASK ) ) {
-            if ( 0U != map->timeout ) {
-                if ( !time_counter-- ) {
-                    hal_ll_hw_reg->cr2 = HAL_LL_I2C_STOP_CONDITION_MASK;
-                    return HAL_LL_I2C_MASTER_TIMEOUT_READ;
-                }
+            if ( !time_counter-- ) {
+                hal_ll_hw_reg->cr2 = HAL_LL_I2C_STOP_CONDITION_MASK;
+                return HAL_LL_I2C_MASTER_TIMEOUT_READ;
             }
         }
 
@@ -809,10 +799,8 @@ static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map
     uint16_t time_counter = map->timeout;
 
     while ( read_reg_bits( &hal_ll_hw_reg->sr, HAL_LL_I2C_SR_BB_MASK ) ) {
-        if ( 0U != map->timeout ) {
-            if ( !time_counter-- ) {
-                return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
-            }
+        if ( !time_counter-- ) {
+            return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
         }
     }
 

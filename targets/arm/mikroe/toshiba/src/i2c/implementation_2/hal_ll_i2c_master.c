@@ -587,10 +587,8 @@ static uint32_t hal_ll_i2c_master_wait_status( hal_ll_i2c_hw_specifics_map_t *ma
     uint32_t status;
 
     while ( !( ( status = read_reg( &hal_ll_hw_reg->asr1 ) ) & ( mask | HAL_LL_I2C_ASR1_AL_MASK ) ) ) {
-        if ( 0U != map->timeout ) {
-            if ( !time_counter-- ) {
-                return 0;
-            }
+        if ( !time_counter-- ) {
+            return 0;
         }
     }
 
@@ -771,11 +769,9 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
         // <ACKSEL> may be written only while SCL is held low, RM 4.2.4
         time_counter = map->timeout;
         while ( read_reg_bits( &hal_ll_hw_reg->apm, HAL_LL_I2C_APM_SCL_MASK ) ) {
-            if ( 0U != map->timeout ) {
-                if ( !time_counter-- ) {
-                    ( void )hal_ll_i2c_master_stop( map );
-                    return HAL_LL_I2C_MASTER_TIMEOUT_READ;
-                }
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_stop( map );
+                return HAL_LL_I2C_MASTER_TIMEOUT_READ;
             }
         }
 
@@ -924,10 +920,8 @@ static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map
     uint16_t time_counter = map->timeout;
 
     while ( read_reg_bits( &hal_ll_hw_reg->asr0, HAL_LL_I2C_ASR0_BB_MASK ) ) {
-        if ( 0U != map->timeout ) {
-            if ( !time_counter-- ) {
-                return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
-            }
+        if ( !time_counter-- ) {
+            return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
         }
     }
 

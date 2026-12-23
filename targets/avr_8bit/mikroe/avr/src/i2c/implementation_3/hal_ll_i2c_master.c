@@ -655,7 +655,7 @@ static hal_ll_err_t hal_ll_i2c_master_stop( hal_ll_i2c_hw_specifics_map_t *map )
     // Wait until SCL pin is unblocked.
     while ( !( check_reg_bit( hal_ll_hw_reg->pin_reg_addr, map->pins_mask.pin_mask_scl ) ) ) {
         // User-defined timeout.
-        if ( 0U != map->timeout ) {
+        if ( time_counter ) {
             if ( !time_counter-- ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
             }
@@ -740,7 +740,7 @@ static hal_ll_err_t hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map ) {
     // Wait until SCL pin is unblocked.
     while ( !( check_reg_bit( hal_ll_hw_reg->pin_reg_addr, map->pins_mask.pin_mask_scl ) ) ) {
         // User-defined timeout.
-        if ( 0U != map->timeout ) {
+        if ( time_counter ) {
             if ( !time_counter-- ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
             }
@@ -786,10 +786,9 @@ static inline hal_ll_err_t ptr_function_software_i2c_signal_write_bytes( hal_ll_
                 clear_reg_bit( hal_ll_hw_reg->ddr_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl );
 
                 // Wait until SCL pin is unblocked.
-                time_counter = hal_ll_i2c_hw_specifics_map_local->timeout;
                 while ( !( check_reg_bit( hal_ll_hw_reg->pin_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl ) ) ) {
                     // User-defined timeout.
-                    if ( 0U != hal_ll_i2c_hw_specifics_map_local->timeout ) {
+                    if ( time_counter ) {
                         if ( !time_counter-- ) {
                             return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
                         }
@@ -819,10 +818,9 @@ static inline hal_ll_err_t ptr_function_software_i2c_signal_write_bytes( hal_ll_
         clear_reg_bit( hal_ll_hw_reg->ddr_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl );
 
         // Wait until SCL pin is unblocked.
-        time_counter = hal_ll_i2c_hw_specifics_map_local->timeout;
         while ( !( check_reg_bit( hal_ll_hw_reg->pin_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl ) ) ) {
             // User-defined timeout.
-            if ( 0U != hal_ll_i2c_hw_specifics_map_local->timeout ) {
+            if ( time_counter ) {
                 if ( !time_counter-- ) {
                     return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
                 }
@@ -869,10 +867,9 @@ static inline hal_ll_err_t ptr_function_software_i2c_signal_read_bytes( hal_ll_i
             clear_reg_bit( hal_ll_hw_reg->ddr_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl );
 
             // Wait until SCL pin is unblocked.
-            time_counter = hal_ll_i2c_hw_specifics_map_local->timeout;
             while ( !( check_reg_bit( hal_ll_hw_reg->pin_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl ) ) ) {
                 // User-defined timeout.
-                if ( 0U != hal_ll_i2c_hw_specifics_map_local->timeout ) {
+                if ( time_counter ) {
                     if ( !time_counter-- ) {
                         return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
                     }
@@ -918,10 +915,9 @@ static inline hal_ll_err_t ptr_function_software_i2c_signal_read_bytes( hal_ll_i
         clear_reg_bit( hal_ll_hw_reg->ddr_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl );
 
         // Wait until SCL pin is unblocked.
-        time_counter = hal_ll_i2c_hw_specifics_map_local->timeout;
         while ( !( check_reg_bit( hal_ll_hw_reg->pin_reg_addr, hal_ll_i2c_hw_specifics_map_local->pins_mask.pin_mask_scl ) ) ) {
             // User-defined timeout.
-            if ( 0U != hal_ll_i2c_hw_specifics_map_local->timeout ) {
+            if ( time_counter ) {
                 if ( !time_counter-- ) {
                     return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
                 }
