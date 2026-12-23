@@ -12,8 +12,8 @@
 
 #define TFT_SPI_SPEED 10000000    // In Hz.
 // Display size and color order of the 3.5" 320x480 module.
-#define _TFT_WIDTH_    320
-#define _TFT_HEIGHT_   480
+#define TFT_WIDTH      320
+#define TFT_HEIGHT     480
 #define TFT_BGR        1
 
 #include "lvgl_common.h"
@@ -21,7 +21,7 @@
 #define TEST_LVGL_BUFFER_LINES 20   // Number of display lines in the draw buffer.
 
 // Draw buffer: partial rendering, 2 bytes per pixel (RGB565).
-static uint8_t draw_buffer[ _TFT_WIDTH_ * TEST_LVGL_BUFFER_LINES * 2 ] __attribute__( ( aligned( 4 ) ) );
+static uint8_t draw_buffer[ TFT_WIDTH * TEST_LVGL_BUFFER_LINES * 2 ] __attribute__( ( aligned( 4 ) ) );
 static lv_display_t *display;
 
 static void display_flush( lv_display_t *disp, const lv_area_t *area, uint8_t *px_map )
@@ -34,18 +34,19 @@ static void display_flush( lv_display_t *disp, const lv_area_t *area, uint8_t *p
     int32_t act_x2 = area->x2 > width - 1 ? width- 1 : area->x2;
     int32_t act_y2 = area->y2 > height - 1 ? height - 1 : area->y2;
 
-    uint16_t full_w = area->x2 - area->x1 + 1;
-    uint16_t act_w  = act_x2 - act_x1 + 1;
-    uint16_t *color_p = ( uint16_t * )px_map;
+    int32_t full_w = area->x2 - area->x1 + 1;
+    int32_t act_w  = act_x2 - act_x1 + 1;
+    // px_map points into draw_buffer, which is aligned for 16 bit pixels.
+    uint16_t *color_p = ( uint16_t * )( void * )px_map;
 
     set_column();
     set_page();
     frame_start( start_column, end_column, start_page, end_page );
 
-    for ( int16_t i = act_y1; i <= act_y2; i++ )
+    for ( int32_t i = act_y1; i <= act_y2; i++ )
     {
-        write_array_data( color_p, act_w );
-        color_p += full_w;
+        write_array_data( color_p, ( uint16_t )act_w );
+        color_p = &color_p[ full_w ];
     }
 
     display_deselect();
@@ -57,7 +58,7 @@ void lv_port_disp_init( void )
 {
     display_configure();
 
-    display = lv_display_create( _TFT_WIDTH_, _TFT_HEIGHT_ );
+    display = lv_display_create( TFT_WIDTH, TFT_HEIGHT );
     lv_display_set_flush_cb( display, display_flush );
     lv_display_set_color_format( display, LV_COLOR_FORMAT_RGB565_SWAPPED );
     lv_display_set_buffers( display, draw_buffer, NULL, sizeof( draw_buffer ), LV_DISPLAY_RENDER_MODE_PARTIAL );

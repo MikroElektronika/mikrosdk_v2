@@ -45,8 +45,8 @@
 extern "C"{
 #endif
 
-#ifndef _LVGL_COMMON_H_
-#define _LVGL_COMMON_H_
+#ifndef LVGL_COMMON_H_
+#define LVGL_COMMON_H_
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -74,8 +74,15 @@ extern "C"{
 #endif
 
 // Display size. Everything in LVGL scales from these two values.
-#if !defined(_TFT_WIDTH_) || !defined(_TFT_HEIGHT_)
-#error "Define _TFT_WIDTH_ and _TFT_HEIGHT_ before including lvgl_common.h."
+// _TFT_WIDTH_ and _TFT_HEIGHT_ are accepted too.
+#if !defined(TFT_WIDTH) && defined(_TFT_WIDTH_)
+#define TFT_WIDTH _TFT_WIDTH_
+#endif
+#if !defined(TFT_HEIGHT) && defined(_TFT_HEIGHT_)
+#define TFT_HEIGHT _TFT_HEIGHT_
+#endif
+#if !defined(TFT_WIDTH) || !defined(TFT_HEIGHT)
+#error "Define TFT_WIDTH and TFT_HEIGHT before including lvgl_common.h."
 #endif
 
 // SPI clock speed in Hz (the controller supports up to 4 MHz at 3.3 V). Can be overridden by the project.
@@ -109,12 +116,12 @@ extern "C"{
 #endif
 
 /*!< Set display column to write data to. */
-#define set_column() uint16_t start_column = act_x1; \
-                     uint16_t end_column = act_x2;
+#define set_column() uint16_t start_column = (uint16_t)act_x1; \
+                     uint16_t end_column = (uint16_t)act_x2;
 
 /*!< Set display page to write data to. */
-#define set_page() uint16_t start_page = act_y1; \
-                   uint16_t end_page = act_y2;
+#define set_page() uint16_t start_page = (uint16_t)act_y1; \
+                   uint16_t end_page = (uint16_t)act_y2;
 
 /*!< Deselect display. In case of SH1107 send the changed area to the display (end of frame). */
 #define display_deselect() (display_driver.end_frame_f())
@@ -141,8 +148,8 @@ static inline void display_configure(void)
     display_cfg.miso           = TFT_MISO_PIN;
     display_cfg.mosi           = TFT_MOSI_PIN;
     display_cfg.speed          = TFT_SPI_SPEED;
-    display_cfg.width          = _TFT_WIDTH_;
-    display_cfg.height         = _TFT_HEIGHT_;
+    display_cfg.width          = TFT_WIDTH;
+    display_cfg.height         = TFT_HEIGHT;
     display_cfg.col_offset     = TFT_COL_OFFSET;
     display_cfg.display_offset = TFT_DISPLAY_OFFSET;
     display_cfg.contrast       = TFT_CONTRAST;
@@ -165,10 +172,10 @@ static inline void frame_start(uint32_t start_column, uint32_t end_column,
 {
     gl_rectangle_t area;
 
-    area.top_left.x = start_column;
-    area.top_left.y = start_page;
-    area.width      = end_column - start_column + 1;
-    area.height     = end_page - start_page + 1;
+    area.top_left.x = (int16_t)start_column;
+    area.top_left.y = (int16_t)start_page;
+    area.width      = (uint16_t)(end_column - start_column + 1U);
+    area.height     = (uint16_t)(end_page - start_page + 1U);
 
     display_driver.begin_frame_f(&area);
 }
@@ -209,4 +216,4 @@ static inline void get_touch_coordinates(int16_t *x, int16_t *y)
 }
 #endif
 
-#endif // _LVGL_COMMON_H_
+#endif // LVGL_COMMON_H_

@@ -44,7 +44,7 @@ Other functions: `st7789_gl_rotate(0..3)` rotates the display (0, 90, 180 and 27
 
 ## LVGL
 
-The adapter is in `middleware/st7789/lvgl` (library `MikroSDK.St7789.LVGL.Common`). The project must define `TFT_RST_PIN`, `TFT_CS_PIN`, `TFT_DC_PIN`, `TFT_SCK_PIN`, `TFT_MISO_PIN`, `TFT_MOSI_PIN`, `_TFT_WIDTH_` and `_TFT_HEIGHT_` before including `lvgl_common.h`. `TFT_SPI_SPEED` (default 20 MHz) and `TFT_INVERT_COLORS` (default 0) are optional. The display must use the byte swapped RGB565 format (`LV_COLOR_FORMAT_RGB565_SWAPPED`). See `tests/st7789_lvgl` for an example with LVGL 9.4.0.
+The adapter is in `middleware/st7789/lvgl` (library `MikroSDK.St7789.LVGL.Common`). The project must define `TFT_RST_PIN`, `TFT_CS_PIN`, `TFT_DC_PIN`, `TFT_SCK_PIN`, `TFT_MISO_PIN`, `TFT_MOSI_PIN`, `TFT_WIDTH` and `TFT_HEIGHT` before including `lvgl_common.h`. `TFT_SPI_SPEED` (default 20 MHz) and `TFT_INVERT_COLORS` (default 0) are optional. The display must use the byte swapped RGB565 format (`LV_COLOR_FORMAT_RGB565_SWAPPED`). See `tests/st7789_lvgl` for an example with LVGL 9.4.0.
 
 ## Tested modules
 
