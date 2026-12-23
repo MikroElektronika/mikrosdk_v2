@@ -69,7 +69,7 @@
  * #gl_driver_t and #gl_set_driver.
  * @return Nothing.
  */
-void gc9107_gl_init( gc9107_cfg_t *cfg, gl_driver_t *driver );
+void gc9107_gl_init( const gc9107_cfg_t * __generic_ptr cfg, gl_driver_t *driver );
 
 /**
  * @brief Get display width.

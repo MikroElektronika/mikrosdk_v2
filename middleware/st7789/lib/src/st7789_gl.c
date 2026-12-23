@@ -222,7 +222,7 @@ static void send_init_sequence( const uint8_t *sequence )
     }
 }
 
-void st7789_gl_init( st7789_gl_cfg_t *cfg, gl_driver_t *driver )
+void st7789_gl_init( const st7789_gl_cfg_t * __generic_ptr cfg, gl_driver_t *driver )
 {
     spi_master_config_t spi_cfg;
 

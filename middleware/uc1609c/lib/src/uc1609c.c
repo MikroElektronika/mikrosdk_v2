@@ -116,10 +116,10 @@ void uc1609c_write_param( uint8_t param )
 
 static void send_init_sequence( const uint8_t *seq )
 {
-    uint8_t count;
-
     while ( 0U != *seq )
     {
+        uint8_t count;
+
         uc1609c_write_command( *seq++ );
         count = *seq++;
         while ( 0U != count-- )
@@ -223,7 +223,6 @@ void uc1609c_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
     uint16_t page_start;
     uint16_t page_end;
     uint16_t page;
-    uint16_t col;
 
     if ( x1 >= display_width || y1 >= display_height )
     {
@@ -249,6 +248,8 @@ void uc1609c_update( uint16_t x1, uint16_t y1, uint16_t x2, uint16_t y2 )
 
     for ( page = page_start; page <= page_end; page++ )
     {
+        uint16_t col;
+
         col = col_start;
         uc1609c_write_command( ( uint16_t )UC1609C_CMD_PAGE_ADDR | page );
         uc1609c_write_command( ( uint16_t )UC1609C_CMD_COL_LOW | ( col & 0x0FU ) );

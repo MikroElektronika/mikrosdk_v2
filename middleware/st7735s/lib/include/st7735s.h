@@ -102,7 +102,7 @@ typedef struct
  * #gl_set_driver function for detailed explanation.
  * @return Nothing.
  */
-void st7735s_init(st7735s_cfg_t *cfg, gl_driver_t * __generic_ptr driver);
+void st7735s_init(const st7735s_cfg_t * __generic_ptr cfg, gl_driver_t * __generic_ptr driver);
 
 /**
  * @brief Send command to ST7735S Display Controller.

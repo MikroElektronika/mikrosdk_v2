@@ -95,7 +95,7 @@ typedef struct
  * #gl_set_driver function for detailed explanation.
  * @return Nothing.
  */
-void st7789_gl_init(st7789_gl_cfg_t *cfg, gl_driver_t *driver);
+void st7789_gl_init(const st7789_gl_cfg_t * __generic_ptr cfg, gl_driver_t *driver);
 
 /**
  * @brief Send command to ST7789 Display Controller.

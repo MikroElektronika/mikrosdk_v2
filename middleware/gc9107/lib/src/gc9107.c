@@ -99,7 +99,7 @@ static uint8_t gamma1[ 14 ] = { 0x2E, 0x41, 0x62, 0x56, 0xA5, 0x3A, 0x3F,
 /**
  * @brief Send a command followed by its parameters.
  */
-static void write_command_params( uint8_t command, uint8_t *params, uint8_t length )
+static void write_command_params( uint8_t command, const uint8_t * __generic_ptr params, uint8_t length )
 {
     gc9107_write_command( command );
 
@@ -119,7 +119,7 @@ uint16_t gc9107_get_display_height( void )
     return display_height;
 }
 
-void gc9107_init( gc9107_t *ctx, gc9107_cfg_t *cfg )
+void gc9107_init( gc9107_t *ctx, const gc9107_cfg_t * __generic_ptr cfg )
 {
     spi_master_config_t spi_cfg;
 
@@ -265,6 +265,7 @@ void gc9107_set_backlight( uint8_t intensity )
 /**
  * @note Not implemented, Hardware does not support tp.
  */
+/* cppcheck-suppress constParameterCallback ; signature fixed by tp_drv_t */
 static tp_err_t tp_gc9107_process( tp_gc9107_t *ctx )
 {
     return TP_OK;
@@ -273,6 +274,7 @@ static tp_err_t tp_gc9107_process( tp_gc9107_t *ctx )
 /**
  * @note Not implemented, Hardware does not support tp.
  */
+/* cppcheck-suppress constParameterCallback ; signature fixed by tp_drv_t */
 static tp_event_t tp_gc9107_press_detect( tp_gc9107_t *ctx )
 {
     return TP_EVENT_PRESS_NOT_DET;
@@ -304,10 +306,12 @@ tp_err_t tp_gc9107_init( tp_gc9107_t *ctx, tp_gc9107_cfg_t *cfg, tp_drv_t *drv )
     return TP_OK;
 }
 
+/* cppcheck-suppress constParameterPointer ; placeholder, cfg is an output of the common tp API */
 void tp_gc9107_cfg_setup( tp_gc9107_cfg_t *cfg )
 {
 }
 
+/* cppcheck-suppress constParameterPointer ; placeholder, signature fixed by the common tp API */
 void tp_gc9107_default_cfg( tp_gc9107_t *ctx )
 {
 }

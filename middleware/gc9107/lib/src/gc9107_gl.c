@@ -229,7 +229,7 @@ static void set_orientation( uint8_t rotation )
     }
 }
 
-void gc9107_gl_init( gc9107_cfg_t *cfg, gl_driver_t *driver )
+void gc9107_gl_init( const gc9107_cfg_t * __generic_ptr cfg, gl_driver_t *driver )
 {
     gc9107_init( &display, cfg );
     gc9107_configure();
