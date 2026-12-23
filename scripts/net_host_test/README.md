@@ -23,7 +23,9 @@ namespace, so the TAP device, dnsmasq and the servers exist only there.
 | `stm32_regmap_*.c`, `stm32_regmap.h` | The STM32 driver's register offsets and bits compared with ST's CMSIS device headers (F107, F207, F407, F746), where the repository has them; `stm32_regmap_main.c` is the comparison program for all register map checks |
 | `test_kinetis.c`, `kinetis_regmap_*.c` | Kinetis ENET driver per pin variant (K64, K66, KV58): fake registers, hardware model (reset, MDIO frames), the test playing the DMA; register map against NXP's headers (MK60, MK64, MK65, MK66, MKV58) |
 | `test_tm4c.c`, `tm4c_regmap_*.c` | TM4C129 driver: fake registers, hardware model (clock/power ready, resets, MDIO to the integrated PHY), the test playing the DMA; register map against TI's headers |
-| `fakes/cmsis/` | CMSIS core and system header stubs, so ST's and NXP's device headers can be read for the register map checks |
+| `test_renesas.c`, `renesas_regmap_*.c` | Renesas RA ETHERC/EDMAC driver per group (RA6M3, RA6M5, RA8): fake registers, a PHY that decodes the software MDIO frames on PIR edge by edge, the test playing the EDMAC along the descriptor rings; pins, protected battery-domain input selection (RTCIC0 blocks EK MDIO until disabled), clock settling, short-frame padding, RA8 cache maintenance. Register map against Renesas FSP's device headers (RA6M2, RA6M3, RA6E1, RA6M4, RA6M5, RA8M1, RA8D1, RA8E1, RA8T1) when they are given: `cmake -DRA_FSP_INCLUDE=<fsp>/ra/fsp/src/bsp/cmsis/Device/RENESAS/Include` (not in the repository) |
+| `fakes/cmsis/` | CMSIS core and system header stubs, so ST's, NXP's and Renesas' device headers can be read for the register map checks |
+| `fakes/renesas/` | The mikroSDK Renesas pin names the driver uses |
 | `test_pic32.c`, `fakes/pic32/` | Unit test of the PIC32 (MX/MZ) driver with fake registers and a simulated LAN8720; the test fills the receive descriptors like the DMA controller. Tests the driver logic and descriptor format, not the silicon |
 
 What is checked: init errors, DHCP and static addresses, ping, address parsing, DNS (found, not found, literal),

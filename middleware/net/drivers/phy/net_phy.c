@@ -63,9 +63,12 @@
 /* MDIO reads while waiting for the reset to finish (each takes ~30 us at 2.5 MHz). */
 #define RESET_POLLS         20000u
 
+/* No PHY answers 0xFFFF in either ID register. Besides a pulled-up bus (all
+ * ones), an undriven MDIO line without a pull-up keeps the last level the MAC
+ * drove, the register address' low bit: ID1 reads 0x0000 and ID2 0xFFFF. */
 static bool id_valid( uint16_t id1, uint16_t id2 )
 {
-    return !( ( 0xFFFFu == id1 && 0xFFFFu == id2 ) || ( 0x0000u == id1 && 0x0000u == id2 ) );
+    return ( 0xFFFFu != id1 ) && ( 0xFFFFu != id2 ) && !( ( 0x0000u == id1 ) && ( 0x0000u == id2 ) );
 }
 
 int32_t net_phy_init( net_phy_t *phy )
