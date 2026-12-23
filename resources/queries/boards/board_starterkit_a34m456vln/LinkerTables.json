@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_STARTERKIT_A34M456VLN",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "A34M456VL2N"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

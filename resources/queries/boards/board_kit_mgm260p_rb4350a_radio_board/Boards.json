@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_MGM260P_RB4350A_RADIO_BOARD",
+    "name": "MGM260P-RB4350A Radio Board",
+    "icon": "images/boards/board-kit-mgm260p-rb4350a-radio-board.png",
+    "default_device": "",
+    "soldered_device": "MGM260PD22VNA",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_MGM260P_RB4350A_RADIO_BOARD\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "68/QFN"
+}

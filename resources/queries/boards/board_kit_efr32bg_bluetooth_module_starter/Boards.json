@@ -12,5 +12,5 @@
     "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_EFR32BG_BLUETOOTH_MODULE_STARTER\"}",
     "necto_config": "",
     "display": "NO_DISPLAY",
-    "package_uid": "39/QFN"
+    "package_uid": "39/WLCSP"
 }

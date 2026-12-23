@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_THUNDERBOARD_SENSE_2",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "EFR32MG12P332F1024GL125"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

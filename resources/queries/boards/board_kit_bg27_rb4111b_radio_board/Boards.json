@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_BG27_RB4111B_RADIO_BOARD",
+    "name": "BG27-RB4111B Radio Board",
+    "icon": "images/boards/board-kit-bg27-rb4111b-radio-board.png",
+    "default_device": "",
+    "soldered_device": "EFR32BG27C320F768GJ39",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_BG27_RB4111B_RADIO_BOARD\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "39/WLCSP"
+}
