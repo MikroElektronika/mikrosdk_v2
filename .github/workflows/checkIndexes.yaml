@@ -1,4 +1,8 @@
-name: Check Indexed File Links
+name: Check Indexed Packages
+
+# Synchronizes board, card and MCU packages in the index:
+#   - release date and hidden flag from the release spreadsheet
+#   - download links and hashes from metadata.json of the latest mikrosdk_v2 and core_packages releases
 
 on:
   workflow_dispatch:
@@ -10,33 +14,21 @@ on:
           - Test
           - Live
           - Both
-      regex:
-        type: string
-        description: Regex to use when searching for indexed items
-        default: "images_sdk|templates|mikrosdk|easy|flip|mcucard|mcu_card|click|mikromedia|pim|queries|sibrain|kit|board"
       fix:
         type: boolean
-        description: Fix the broken links with new ones?
+        description: Write the changes to the index? (otherwise they are only listed in the run summary)
         default: false
 
-  # push:
-    # branches:
-      # - master  # This will trigger on every push (merge) to the 'master' branch
-
-  # schedule:
-    # - cron: "0 5 * * 1-5"      # At 07:00, Monday–Friday
-    # - cron: "0 10-16/2 * * 1-5"  # Every 2 hours from 11:00 to 17:00, Monday–Friday
-
-env:
-  GLOBAL_REGEX: "images_sdk|templates|mikrosdk|easy|flip|mcucard|mcu_card|click|mikromedia|pim|queries|sibrain|kit|board"
-  ES_HOST_LEGACY: ${{ secrets.ES_HOST_LEGACY }}
-  ES_USER_LEGACY: ${{ secrets.ES_USER_LEGACY }}
-  ES_PASSWORD_LEGACY: ${{ secrets.ES_PASSWORD_LEGACY }}
-
 jobs:
-  manual_run:
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+  check_indexes:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ES_HOST: ${{ secrets.ES_HOST }}
+      ES_USER: ${{ secrets.ES_USER }}
+      ES_PASSWORD: ${{ secrets.ES_PASSWORD }}
+      RELEASES_SPREADSHEET: ${{ secrets.RELEASES_SPREADSHEET }}
+      APPLY: ${{ inputs.fix && '--apply' || '' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -54,80 +46,14 @@ jobs:
           pip install requests
           pip install elasticsearch==7.13.4
 
-      - name: Check Indexed Links - Live
-        if: ${{ github.event.inputs.select_index == 'Live' || github.event.inputs.select_index == 'Both' }}
-        run: |
-          FIX_ACTION=${{ github.event.inputs.fix }}  # Capture the fix input
-          LOG_ONLY=$([[ "$FIX_ACTION" == "false" ]] && echo true || echo false)  # Negate the fix input
-          echo "LOG_ONLY is set to $LOG_ONLY"
-          python -u scripts/check_indexes.py ${{ github.repository }} ${{ secrets.GITHUB_TOKEN }} ${{ secrets.ES_HOST }} ${{ secrets.ES_USER }} ${{ secrets.ES_PASSWORD }} ${{ secrets.ES_INDEX_LIVE }} "--es_regex" "${{ github.event.inputs.regex }}" "--log_only" "$LOG_ONLY"
-        continue-on-error: true # Ensure the workflow continues
+      - name: Synchronize Packages - Live
+        if: ${{ inputs.select_index == 'Live' || inputs.select_index == 'Both' }}
+        env:
+          ES_INDEX: ${{ secrets.ES_INDEX_LIVE }}
+        run: python -u scripts/sync_indexes.py --index_type live $APPLY
 
-      - name: Check Indexed Links - Test
-        if: ${{ github.event.inputs.select_index == 'Test' || github.event.inputs.select_index == 'Both' }}
-        run: |
-          FIX_ACTION=${{ github.event.inputs.fix }}  # Capture the fix input
-          LOG_ONLY=$([[ "$FIX_ACTION" == "false" ]] && echo true || echo false)  # Negate the fix input
-          echo "LOG_ONLY is set to $LOG_ONLY"
-          python -u scripts/check_indexes.py ${{ github.repository }} ${{ secrets.GITHUB_TOKEN }} ${{ secrets.ES_HOST }} ${{ secrets.ES_USER }} ${{ secrets.ES_PASSWORD }} ${{ secrets.ES_INDEX_TEST }} "--es_regex" "${{ github.event.inputs.regex }}" "--log_only" "$LOG_ONLY"
-        continue-on-error: true # Ensure the workflow continues
-
-  push_to_main_run:
-    if: ${{ github.event_name == 'push' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
-
-      - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install py7zr
-          pip install "chardet==6.0.0"
-          pip install requests
-          pip install elasticsearch==7.13.4
-
-      - name: Check Indexed Links - Live
-        run: |
-          python -u scripts/check_indexes.py ${{ github.repository }} ${{ secrets.GITHUB_TOKEN }} ${{ secrets.ES_HOST }} ${{ secrets.ES_USER }} ${{ secrets.ES_PASSWORD }} ${{ secrets.ES_INDEX_LIVE }} "--es_regex" "$GLOBAL_REGEX"
-        continue-on-error: true # Ensure the workflow continues
-
-      - name: Check Indexed Links - Test
-        run: |
-          python -u scripts/check_indexes.py ${{ github.repository }} ${{ secrets.GITHUB_TOKEN }} ${{ secrets.ES_HOST }} ${{ secrets.ES_USER }} ${{ secrets.ES_PASSWORD }} ${{ secrets.ES_INDEX_TEST }} "--es_regex" "$GLOBAL_REGEX"
-        continue-on-error: true # Ensure the workflow continues
-
-  scheduled_run:
-    if: ${{ github.event_name == 'schedule' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: '3.x'
-
-      - name: Install Dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install py7zr
-          pip install "chardet==6.0.0"
-          pip install requests
-          pip install elasticsearch==7.13.4
-
-      - name: Check Indexed Links - Live
-        run: |
-          python -u scripts/check_indexes.py ${{ github.repository }} ${{ secrets.GITHUB_TOKEN }} ${{ secrets.ES_HOST }} ${{ secrets.ES_USER }} ${{ secrets.ES_PASSWORD }} ${{ secrets.ES_INDEX_LIVE }} "--es_regex" "$GLOBAL_REGEX"
-        continue-on-error: true # Ensure the workflow continues
-
-      - name: Check Indexed Links - Test
-        run: |
-          python -u scripts/check_indexes.py ${{ github.repository }} ${{ secrets.GITHUB_TOKEN }} ${{ secrets.ES_HOST }} ${{ secrets.ES_USER }} ${{ secrets.ES_PASSWORD }} ${{ secrets.ES_INDEX_TEST }} "--es_regex" "$GLOBAL_REGEX"
-        continue-on-error: true # Ensure the workflow continues
+      - name: Synchronize Packages - Test
+        if: ${{ !cancelled() && (inputs.select_index == 'Test' || inputs.select_index == 'Both') }}
+        env:
+          ES_INDEX: ${{ secrets.ES_INDEX_TEST }}
+        run: python -u scripts/sync_indexes.py --index_type test $APPLY
