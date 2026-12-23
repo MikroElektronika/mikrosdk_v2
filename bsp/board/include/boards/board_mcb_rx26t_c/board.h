@@ -54,8 +54,8 @@ extern "C"
 #include "hal_target.h"
 
 // Mapping
-#define LED1       GPIO_P65
-#define LED2       GPIO_PB5
+#define LED1       GPIO_P605
+#define LED2       GPIO_PB05
 
 #ifdef __cplusplus
 }
