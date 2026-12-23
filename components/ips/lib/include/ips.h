@@ -96,14 +96,76 @@
 
 #define IPS_MIKROBUS_PIN( pinout ) IPS_PIN_OR_NC( MIKROBUS( DISPLAY_SPI_MIKROBUS, pinout ) )
 
-#define IPS_MAP_PINOUTS( ips_cfg )                          \
-    ips_cfg.ips_bck = IPS_MIKROBUS_PIN( MIKROBUS_AN );   \
-    ips_cfg.ips_rst = IPS_MIKROBUS_PIN( MIKROBUS_RST );  \
-    ips_cfg.ips_cs = IPS_MIKROBUS_PIN( MIKROBUS_CS );    \
-    ips_cfg.ips_sck = IPS_MIKROBUS_PIN( MIKROBUS_SCK );  \
-    ips_cfg.ips_sdi = IPS_MIKROBUS_PIN( MIKROBUS_MOSI ); \
-    ips_cfg.ips_sdo = IPS_MIKROBUS_PIN( MIKROBUS_MISO ); \
-    ips_cfg.ips_dc = IPS_MIKROBUS_PIN( MIKROBUS_INT )
+/*!
+ * \brief Pins the IPS display is wired to.
+ * \details A pin given through CMake (IPS_<SIGNAL>_PIN, written into
+ * ips_lvgl_mikrobus.h) is used as is. Any pin not given that way comes from
+ * the DISPLAY_SPI_MIKROBUS socket. IPS_BCK_PIN is the backlight pin of every
+ * IPS Click, whichever mikroBUS pin the Click uses for it.
+ */
+#ifdef IPS_CS_PIN
+#define IPS_MAP_CS IPS_CS_PIN
+#else
+#define IPS_MAP_CS IPS_MIKROBUS_PIN( MIKROBUS_CS )
+#endif
+
+#ifdef IPS_RST_PIN
+#define IPS_MAP_RST IPS_RST_PIN
+#else
+#define IPS_MAP_RST IPS_MIKROBUS_PIN( MIKROBUS_RST )
+#endif
+
+#ifdef IPS_DC_PIN
+#define IPS_MAP_DC IPS_DC_PIN
+#else
+#define IPS_MAP_DC IPS_MIKROBUS_PIN( MIKROBUS_INT )
+#endif
+
+#ifdef IPS_SCK_PIN
+#define IPS_MAP_SCK IPS_SCK_PIN
+#else
+#define IPS_MAP_SCK IPS_MIKROBUS_PIN( MIKROBUS_SCK )
+#endif
+
+#ifdef IPS_MISO_PIN
+#define IPS_MAP_MISO IPS_MISO_PIN
+#else
+#define IPS_MAP_MISO IPS_MIKROBUS_PIN( MIKROBUS_MISO )
+#endif
+
+#ifdef IPS_MOSI_PIN
+#define IPS_MAP_MOSI IPS_MOSI_PIN
+#else
+#define IPS_MAP_MOSI IPS_MIKROBUS_PIN( MIKROBUS_MOSI )
+#endif
+
+// IPS Display 1 and 2 Click drive the backlight from AN, IPS Display 3 Click from PWM.
+#ifdef IPS_BCK_PIN
+#define IPS_MAP_BCK IPS_BCK_PIN
+#define IPS_MAP_PWM IPS_BCK_PIN
+#else
+#define IPS_MAP_BCK IPS_MIKROBUS_PIN( MIKROBUS_AN )
+#define IPS_MAP_PWM IPS_MIKROBUS_PIN( MIKROBUS_PWM )
+#endif
+
+#define IPS_MAP_PINOUTS( ips_cfg )      \
+    (ips_cfg).ips_bck = IPS_MAP_BCK;  \
+    (ips_cfg).ips_pwm = IPS_MAP_PWM;  \
+    (ips_cfg).ips_rst = IPS_MAP_RST;  \
+    (ips_cfg).ips_cs = IPS_MAP_CS;    \
+    (ips_cfg).ips_sck = IPS_MAP_SCK;  \
+    (ips_cfg).ips_sdi = IPS_MAP_MOSI; \
+    (ips_cfg).ips_sdo = IPS_MAP_MISO; \
+    (ips_cfg).ips_dc = IPS_MAP_DC
+
+/*!
+ * \brief Display controller used by the IPS Click Board.
+ */
+typedef enum
+{
+    IPS_CONTROLLER_ST7789 = 0, /*!< ST7789 controller (IPS Display Click and IPS Display 2 Click). */
+    IPS_CONTROLLER_GC9107      /*!< GC9107 controller (IPS Display 3 Click). */
+} ips_controller_t;
 
 /*!
  * \brief IPS SPI Display definition structure.
@@ -114,6 +176,8 @@ typedef struct ips_display_s
     uint16_t display_height; /*!< Display height resolution in pixels. */
 
     void ( *reset_procedure )( void );
+
+    ips_controller_t controller; /*!< Display controller. */
 } ips_display_t;
 
 /// Definition constant for IPS_DISPLAY_CLICK display Click Board.
@@ -121,6 +185,9 @@ extern const ips_display_t IPS_DISPLAY_1_CLICK;
 
 /// Definition constant for IPS_DISPLAY_2_CLICK display Click Board.
 extern const ips_display_t IPS_DISPLAY_2_CLICK;
+
+/// Definition constant for IPS_DISPLAY_3_CLICK display Click Board.
+extern const ips_display_t IPS_DISPLAY_3_CLICK;
 
 /*!
  * \brief IPS SPI Display library configuration structure.
@@ -130,6 +197,7 @@ typedef struct
     const ips_display_t *board; /*!< Board definition constant. */
 
     hal_pin_name_t ips_bck;     /*!< BCK pin name. */
+    hal_pin_name_t ips_pwm;     /*!< PWM pin name (BCK pin of IPS Display 3 Click). */
     hal_pin_name_t ips_rst;     /*!< RST pin name. */
     hal_pin_name_t ips_cs;      /*!< CS pin name. */
     hal_pin_name_t ips_sck;     /*!< SCK pin name. */
