@@ -173,6 +173,51 @@ if (EXISTS ${TI_HEADERS}/inc/hw_emac.h)
     list(APPEND UNIT_TESTS test_tm4c_regmap)
 endif()
 
+## Renesas RA Ethernet driver (ETHERC + EDMAC), one build per MCU group: a functional
+## test (fake registers, software MDIO PHY, EDMAC model) and, when Renesas FSP's device
+## headers are given (-DRA_FSP_INCLUDE=<fsp>/ra/fsp/src/bsp/cmsis/Device/RENESAS/Include,
+## e.g. from github.com/renesas/fsp or zephyrproject-rtos/hal_renesas), the register map.
+set(RA_FSP_INCLUDE "" CACHE PATH "Renesas FSP CMSIS device headers (optional, register map check)")
+set(RENESAS_GROUPS ra6m3:RA6M3:R7FA6M3AH.h ra6m5:RA6M5:R7FA6M5BH.h ra8:RA8:R7FA8M1AH.h
+                   ra6m2:RA6M3:R7FA6M2AF.h ra6e1:RA6M5:R7FA6E10F.h ra6m4:RA6M5:R7FA6M4AF.h
+                   ra8d1:RA8:R7FA8D1BH.h ra8e1:RA8:R7FA8E1AF.h ra8t1:RA8:R7FA8T1AH.h)
+set(renesas_functional ra6m3 ra6m5 ra8)
+foreach(entry ${RENESAS_GROUPS})
+    string(REPLACE ":" ";" entry ${entry})
+    list(GET entry 0 r)
+    list(GET entry 1 group)
+    list(GET entry 2 fsp_header)
+    set(renesas_includes
+        ${CMAKE_CURRENT_LIST_DIR}/fakes/renesas
+        ${CMAKE_CURRENT_LIST_DIR}/fakes/common
+        ${SDK_ROOT}/middleware/net/include
+        ${SDK_ROOT}/middleware/net/drivers/phy
+        ${SDK_ROOT}/middleware/net/drivers/renesas
+    )
+    if (r IN_LIST renesas_functional)
+        add_executable(test_renesas_${r} test_renesas.c ${SDK_ROOT}/middleware/net/drivers/phy/net_phy.c)
+        target_include_directories(test_renesas_${r} PRIVATE ${renesas_includes})
+        target_compile_definitions(test_renesas_${r} PRIVATE NET_RENESAS_${group})
+        target_compile_options(test_renesas_${r} PRIVATE -Wno-pointer-to-int-cast)
+        list(APPEND UNIT_TESTS test_renesas_${r})
+    endif()
+    if (RA_FSP_INCLUDE AND EXISTS ${RA_FSP_INCLUDE}/${fsp_header})
+        add_library(renesas_regmap_ours_${r} OBJECT renesas_regmap_ours.c)
+        target_include_directories(renesas_regmap_ours_${r} PRIVATE ${renesas_includes})
+        target_compile_definitions(renesas_regmap_ours_${r} PRIVATE NET_RENESAS_${group})
+        target_compile_options(renesas_regmap_ours_${r} PRIVATE -Wno-unused-function -Wno-unused-variable
+            -Wno-pointer-to-int-cast)
+        add_library(renesas_regmap_fsp_${r} OBJECT renesas_regmap_fsp.c)
+        target_include_directories(renesas_regmap_fsp_${r} PRIVATE
+            ${CMAKE_CURRENT_LIST_DIR}/fakes/cmsis ${RA_FSP_INCLUDE} ${CMAKE_CURRENT_LIST_DIR})
+        target_compile_definitions(renesas_regmap_fsp_${r} PRIVATE NET_RENESAS_${group}
+            "FSP_DEVICE_HEADER=\"${fsp_header}\"")
+        add_executable(test_renesas_regmap_${r} stm32_regmap_main.c
+            $<TARGET_OBJECTS:renesas_regmap_ours_${r}> $<TARGET_OBJECTS:renesas_regmap_fsp_${r}>)
+        list(APPEND UNIT_TESTS test_renesas_regmap_${r})
+    endif()
+endforeach()
+
 ## The list run.sh runs.
 file(GENERATE OUTPUT ${CMAKE_BINARY_DIR}/unit_tests.txt CONTENT "$<JOIN:${UNIT_TESTS},\n>\n")
 
