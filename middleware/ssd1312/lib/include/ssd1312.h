@@ -96,7 +96,7 @@ typedef struct
  * and #gl_set_driver function for detailed explanation.
  * @return Nothing.
  */
-void ssd1312_init(ssd1312_cfg_t *cfg, gl_driver_t * __generic_ptr driver);
+void ssd1312_init(ssd1312_cfg_t *cfg, gl_driver_t *driver);
 
 /**
  * @brief Send command to SSD1312 Display Controller.

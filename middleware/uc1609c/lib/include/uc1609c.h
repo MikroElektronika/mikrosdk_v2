@@ -96,7 +96,7 @@ typedef struct
  * and #gl_set_driver function for detailed explanation.
  * @return Nothing.
  */
-void uc1609c_init(uc1609c_cfg_t *cfg, gl_driver_t * __generic_ptr driver);
+void uc1609c_init(uc1609c_cfg_t *cfg, gl_driver_t *driver);
 
 /**
  * @brief Send command to UC1609C Display Controller.

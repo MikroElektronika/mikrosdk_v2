@@ -341,7 +341,7 @@ static void _ssd1312_fill( gl_rectangle_t *rect, gl_color_t color )
     ssd1312_update( rect->top_left.x, rect->top_left.y, x_end, y_end );
 }
 
-void ssd1312_init( ssd1312_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
+void ssd1312_init( ssd1312_cfg_t *cfg, gl_driver_t *driver )
 {
     i2c_master_config_t i2c_cfg;
     uint16_t i;

@@ -102,7 +102,7 @@ typedef struct
  * #gl_set_driver function for detailed explanation.
  * @return Nothing.
  */
-void st7735s_init(const st7735s_cfg_t * __generic_ptr cfg, gl_driver_t * __generic_ptr driver);
+void st7735s_init(const st7735s_cfg_t * __generic_ptr cfg, gl_driver_t *driver);
 
 /**
  * @brief Send command to ST7735S Display Controller.
@@ -154,11 +154,11 @@ void st7735s_display_power(uint8_t state);
  * @brief Send pixel data to ST7735S Display Controller.
  * @details Call it after the window is set (begin frame) and before end frame.
  * Data is sent as is, high byte of each RGB565 pixel first.
- * @param[in] data : pixel bytes.
+ * @param[in] buffer : pixel bytes.
  * @param[in] length : number of bytes to send.
  * @return Nothing.
  */
-void st7735s_write_pixels(uint8_t *data, uint32_t length);
+void st7735s_write_pixels(uint8_t *buffer, uint32_t length);
 
 /*! @} */ // st7735s
 /*! @} */ // mwgroup

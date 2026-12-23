@@ -98,7 +98,7 @@ typedef struct
  * and #gl_set_driver function for detailed explanation.
  * @return Nothing.
  */
-void sh1107_init(sh1107_cfg_t *cfg, gl_driver_t * __generic_ptr driver);
+void sh1107_init(sh1107_cfg_t *cfg, gl_driver_t *driver);
 
 /**
  * @brief Send command to SH1107 Display Controller.

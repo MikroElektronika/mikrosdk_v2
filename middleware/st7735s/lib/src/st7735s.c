@@ -86,9 +86,9 @@ static uint8_t bgr_order;
 #define CS_DEACTIVE() digital_out_high( &pin_cs )
 #define ST7735S_FILL_CHUNK 64U   // Number of pixels sent with one SPI write.
 
-static void spi_send( uint8_t *data, uint32_t length )
+static void spi_send( uint8_t *buffer, uint32_t length )
 {
-    ( void )spi_master_write( &spi_master, data, length );
+    ( void )spi_master_write( &spi_master, buffer, length );
 }
 
 uint16_t st7735s_get_display_width( void )
@@ -196,7 +196,7 @@ static void send_init_sequence( const uint8_t *sequence )
     }
 }
 
-void st7735s_init( const st7735s_cfg_t * __generic_ptr cfg, gl_driver_t * __generic_ptr driver )
+void st7735s_init( const st7735s_cfg_t * __generic_ptr cfg, gl_driver_t *driver )
 {
     spi_master_config_t spi_cfg;
     ( void )digital_out_init( &pin_cs, cfg->cs );
@@ -289,9 +289,9 @@ void st7735s_write_param( uint8_t param )
     ( void )CS_DEACTIVE();
 }
 
-void st7735s_write_pixels( uint8_t *data, uint32_t length )
+void st7735s_write_pixels( uint8_t *buffer, uint32_t length )
 {
-    spi_send( data, length );
+    spi_send( buffer, length );
 }
 
 void st7735s_rotate( uint8_t rotation )

@@ -96,7 +96,7 @@ typedef struct
  * and #gl_set_driver function for detailed explanation.
  * @return Nothing.
  */
-void st7525i_init(st7525i_cfg_t *cfg, gl_driver_t * __generic_ptr driver);
+void st7525i_init(st7525i_cfg_t *cfg, gl_driver_t *driver);
 
 /**
  * @brief Send command to ST7525I Display Controller.

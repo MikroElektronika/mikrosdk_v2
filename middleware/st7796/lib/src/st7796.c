@@ -189,7 +189,7 @@ static void send_init_sequence( const uint8_t *sequence )
     }
 }
 
-void st7796_init( const st7796_cfg_t * __generic_ptr cfg, gl_driver_t * __generic_ptr driver )
+void st7796_init( const st7796_cfg_t * __generic_ptr cfg, gl_driver_t *driver )
 {
     spi_master_config_t spi_cfg;
     ( void )digital_out_init( &pin_cs, cfg->cs );

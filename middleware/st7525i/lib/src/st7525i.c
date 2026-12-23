@@ -326,7 +326,7 @@ static void _st7525i_fill( gl_rectangle_t *rect, gl_color_t color )
     st7525i_update( rect->top_left.x, rect->top_left.y, x_end, y_end );
 }
 
-void st7525i_init( st7525i_cfg_t *cfg, gl_driver_t * __generic_ptr driver )
+void st7525i_init( st7525i_cfg_t *cfg, gl_driver_t *driver )
 {
     spi_master_config_t spi_cfg;
     uint16_t i;
