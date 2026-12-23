@@ -30,8 +30,6 @@ USB support through the third-party [tinyUSB](https://github.com/hathach/tinyusb
 + Microchip PIC24EP GU and dsPIC33EP MU MCUs
 + More Microchip PIC24FJ GB, PIC32MX and PIC32MZ MCUs, including the PIC32MZ EC family
 + ADI MAX32690
-    - [ETHERNET](#ethernet)
-    - [NEW HARDWARE](#new-hardware)
 
 ### ETHERNET
 
