@@ -31,6 +31,11 @@ NOTICE_PATTERN = r'SPDX-License-Identifier|copyright *(\(c\)|©|[0-9]{4})'
 ## Lines matching this are first-party notices
 FIRST_PARTY_PATTERN = re.compile(r'mikro|COPYRIGHT_YEAR', re.IGNORECASE)
 
+## Source files that end up as object files in a library
+SOURCE_SUFFIXES = ('.c', '.cc', '.cpp', '.s', '.S')
+## CMake calls that create a library target
+LIBRARY_PATTERN = re.compile(r'^\s*(?:mikrosdk_)?add_library\s*\(\s*([\w.]+)', re.MULTILINE)
+
 class SbomError(Exception):
     pass
 
@@ -82,8 +87,8 @@ def with_parent(text, parent_version):
 def is_excluded(rel_path, excludes):
     return any(fnmatch.fnmatch(rel_path, pattern) for pattern in excludes)
 
-def hash_path(rel_path, excludes=()):
-    """SHA-256 over the sorted (relative path, file SHA-256) list of a file or directory."""
+def list_files(rel_path, excludes=()):
+    """Sorted repo-relative files of a file or directory."""
     abs_path = os.path.join(REPO_ROOT, rel_path)
     if os.path.isfile(abs_path):
         files = [rel_path]
@@ -95,8 +100,13 @@ def hash_path(rel_path, excludes=()):
                 file_rel = os.path.relpath(os.path.join(root, name), REPO_ROOT).replace(os.sep, '/')
                 if not name.startswith('.git') and not is_excluded(file_rel, excludes):
                     files.append(file_rel)
+    return sorted(files)
+
+def hash_path(rel_path, excludes=()):
+    """SHA-256 over the sorted (relative path, file SHA-256) list of a file or directory."""
+    files = list_files(rel_path, excludes)
     digest = hashlib.sha256()
-    for file_rel in sorted(files):
+    for file_rel in files:
         with open(os.path.join(REPO_ROOT, file_rel), 'rb') as f:
             digest.update(f'{file_rel}\0{hashlib.sha256(f.read()).hexdigest()}\n'.encode())
     return digest.hexdigest(), len(files)
@@ -133,7 +143,7 @@ def build_model(config, sdk_version, archives):
     release_url = f'{config["sdk"]["vcs"]}/releases/download/mikroSDK-{sdk_version}'
     used_archives = set()
 
-    def node(comp, ref, version, parent_version=None):
+    def node(comp, ref, version, parent_version=None, parent_libraries=()):
         archive = comp.get('archive')
         entry = {
             'ref': ref,
@@ -148,6 +158,8 @@ def build_model(config, sdk_version, archives):
             'vcs': comp.get('vcs'),
             'path': comp.get('path'),
             'modified': with_parent(comp.get('modified'), parent_version),
+            'libraries': comp.get('libraries') or list(parent_libraries),
+            'source_files': [],
             'archive': None,
             'children': [],
         }
@@ -160,9 +172,13 @@ def build_model(config, sdk_version, archives):
             }
         if entry['path']:
             entry['content_sha256'], entry['file_count'] = hash_path(entry['path'], comp.get('exclude', []))
+            if entry['libraries'] and (parent_version or comp.get('shared_library')):
+                ## Object files are named after the source file, without its directory
+                entry['source_files'] = sorted({os.path.basename(f) for f in list_files(entry['path'], comp.get('exclude', []))
+                                                if f.endswith(SOURCE_SUFFIXES)})
         for child in comp.get('components') or []:
             entry['children'].append(node(child, f'{ref}/{slug(child["name"])}',
-                                          resolve_version(child, version), version))
+                                          resolve_version(child, version), version, entry['libraries']))
         return entry
 
     sdk = dict(config['sdk'])
@@ -218,6 +234,8 @@ def cdx_component(node, root=False):
             {'name': 'mikrosdk:content-sha256', 'value': node['content_sha256']},
             {'name': 'mikrosdk:file-count', 'value': str(node['file_count'])},
         ]
+        comp['properties'] += [{'name': 'mikrosdk:library', 'value': name} for name in node['libraries']]
+        comp['properties'] += [{'name': 'mikrosdk:source-file', 'value': name} for name in node['source_files']]
     if node['children'] and not root:
         comp['components'] = [cdx_component(child) for child in node['children']]
     return comp
@@ -347,6 +365,18 @@ def validate_outputs(cdx_path, spdx_path):
 ## Drift check
 ## ---------------------------------------------------------------------------
 
+def library_targets():
+    """Names of the CMake library targets defined in the repository."""
+    result = subprocess.run(['git', 'ls-files', '--cached', '--others', '--exclude-standard', '--', '*CMakeLists.txt'],
+                            cwd=REPO_ROOT, capture_output=True, text=True, check=True)
+    names = set()
+    for rel_path in result.stdout.splitlines():
+        abs_path = os.path.join(REPO_ROOT, rel_path)
+        if os.path.isfile(abs_path):
+            with open(abs_path, encoding='utf-8', errors='replace') as f:
+                names.update(LIBRARY_PATTERN.findall(f.read()))
+    return names
+
 def check_inventory(config):
     """Return a list of problems where the YAML no longer matches the repository."""
     problems = []
@@ -356,6 +386,7 @@ def check_inventory(config):
     except SbomError as e:
         sdk_version = e
     covered = []
+    targets = library_targets()
 
     ## Versions resolve and paths exist; LicenseRefs are declared
     for comp, version in [(sdk, sdk_version)] + list(walk_components(config['components'])):
@@ -371,6 +402,9 @@ def check_inventory(config):
             if not os.path.exists(os.path.join(REPO_ROOT, path)):
                 problems.append(f'{comp["name"]}: path does not exist: {path}')
             covered.append(path)
+        for library in comp.get('libraries', []):
+            if library not in targets:
+                problems.append(f'{comp["name"]}: no CMakeLists.txt defines the library "{library}"')
         for ref in license_refs_in(comp['license']):
             if ref not in config.get('license_refs', {}):
                 problems.append(f'{comp["name"]}: {ref} is not defined in license_refs')

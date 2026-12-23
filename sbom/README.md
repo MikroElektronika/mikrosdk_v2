@@ -42,6 +42,13 @@ grype sbom:mikrosdk-<version>.cdx.json
 Or import the CycloneDX file into [OWASP Dependency-Track](https://dependencytrack.org) to be
 notified about new vulnerabilities over time.
 
+## SBOM of a firmware
+
+The SBOM lists everything the SDK ships. A firmware usually contains only part of it. For each
+third-party component, the CycloneDX file names the libraries it is compiled into
+(`mikrosdk:library`) and, where a library also holds other code, its source files
+(`mikrosdk:source-file`). NECTO Studio uses them to list only the components a project links.
+
 ## Verifying authenticity
 
 The SBOM is signed together with the release package. After downloading `mikrosdk.7z` from a

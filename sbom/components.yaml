@@ -23,6 +23,12 @@
 #   purl / cpe / website / vcs - identifiers; "{version}" is substituted
 #   cpe_version   - {pattern, lower}: maps the version to NVD's spelling for the CPE
 #                   (group 1 of `pattern`, lowercased with `lower: true`)
+#   libraries     - CMake library targets (mikrosdk_add_library) the component is compiled
+#                   into. Tools that inspect a linked firmware (NECTO Studio) use them to
+#                   tell whether the component is part of it
+#   shared_library - true when those libraries also hold other code (MikroE's own): the
+#                   component's source files are then listed too, to tell its objects apart.
+#                   Nested components always list theirs
 #   components    - nested sub-components bundled inside this one
 
 sdk:
@@ -106,6 +112,7 @@ components:
   - name: LVGL
     supplier: {name: LVGL Kft, url: https://lvgl.io}
     path: thirdparty/lvgl
+    libraries: [lvgl]
     archive: lvgl.7z
     exclude: [thirdparty/lvgl/lv_conf/**]
     version_from:
@@ -286,6 +293,7 @@ components:
   - name: TinyUSB
     supplier: {name: Ha Thach (tinyusb.org), url: https://www.tinyusb.org}
     path: thirdparty/usb/tinyusb/lib
+    libraries: [lib_tinyusb]
     extra_paths:
       - cmake/InstallHeadersUsbConfig.cmake.in
       - tests/usb
@@ -304,6 +312,8 @@ components:
   - name: lwIP
     supplier: {name: Swedish Institute of Computer Science and the lwIP contributors, url: https://savannah.nongnu.org/projects/lwip/}
     path: thirdparty/ethernet/lwip
+    libraries: [lib_net]
+    shared_library: true
     # MikroE port and import metadata; only the upstream sources and COPYING are hashed
     exclude:
       - thirdparty/ethernet/lwip/port/*
@@ -329,6 +339,7 @@ components:
   - name: CycloneTCP
     supplier: {name: Oryx Embedded SARL, url: https://www.oryx-embedded.com}
     path: thirdparty/ethernet/cyclonetcp/lib
+    libraries: [lib_cyclone_tcp]
     version_from:
       file: thirdparty/ethernet/cyclonetcp/lib/cyclone_tcp/core/net.h
       patterns: ['#define\s+CYCLONE_TCP_VERSION_STRING\s+"([^"]+)"']
@@ -343,6 +354,7 @@ components:
       - name: CMSIS-Core(M)
         supplier: {name: Arm Limited, url: https://www.arm.com}
         path: thirdparty/ethernet/cyclonetcp/config/arm/core
+        libraries: [lib_cyclone_tcp_config]
         version_from:
           file: thirdparty/ethernet/cyclonetcp/config/arm/st/cmsis_version.h
           patterns:
@@ -356,6 +368,7 @@ components:
       - name: STM32 device headers and HAL
         supplier: {name: STMicroelectronics, url: https://www.st.com}
         path: thirdparty/ethernet/cyclonetcp/config/arm/st
+        libraries: [lib_cyclone_tcp_config]
         version: F1 1.1.8, F2 1.2.7, F4 1.8.1, F7 1.2.9, H7 1.10.0
         license: BSD-3-Clause
         copyright: Copyright (c) 2016-2021 STMicroelectronics
@@ -429,12 +442,14 @@ components:
       - name: NXP Kinetis device headers
         supplier: {name: NXP Semiconductors, url: https://www.nxp.com}
         path: thirdparty/ethernet/cyclonetcp/config/arm/nxp
+        libraries: [lib_cyclone_tcp_config]
         version: MK60D10 rev. 1.9, MK60N512MD100 rev. 1.6, MK64F12 rev. 2.9, MK65F18 rev. 3.0, MK66F18 rev. 3.0, MKV58F24 rev. 0.3
         license: BSD-3-Clause
         copyright: Copyright (c) 2014-2016 Freescale Semiconductor, Inc.; Copyright 2016-2018 NXP
       - name: TivaWare Peripheral Driver Library
         supplier: {name: Texas Instruments Incorporated, url: https://www.ti.com}
         path: thirdparty/ethernet/cyclonetcp/config/arm/ti
+        libraries: [lib_cyclone_tcp_config]
         version_from:
           file: thirdparty/ethernet/cyclonetcp/config/arm/ti/driverlib/cpu.c
           patterns: ['This is part of revision ([\d.]+) of the Tiva Peripheral Driver Library']
@@ -445,6 +460,8 @@ components:
   - name: FatFs
     supplier: {name: ChaN, url: http://elm-chan.org}
     path: middleware/filesystem/fat/FatFs
+    libraries: [file_system]
+    shared_library: true
     extra_paths:
       - middleware/filesystem/include/ff_types.h
     version_from:
