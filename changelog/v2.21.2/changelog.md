@@ -18,6 +18,7 @@
   - [Changes](#changes)
     - [USB](#usb)
     - [ETHERNET](#ethernet)
+    - [Fixes](#fixes)
     - [NEW HARDWARE](#new-hardware)
 
 ### USB
@@ -41,6 +42,14 @@ The lwIP-based network layer introduced in `v2.21.1` now has a driver for the on
   + RA6M2, RA6M3, RA6E1, RA6M4, RA6M5
 + RA8 MCUs
   + RA8M1, RA8D1, RA8E1, RA8T1
+
+### Fixes
+
++ Fixed I2C Master handling of a slave NACK on AI-generated STM32 targets (C0, G0, G4, L4+)
+  + A NACK now ends the transfer with a STOP and returns an error right away, also with the timeout set to 0
+    - [USB](#usb)
+    - [ETHERNET](#ethernet)
+    - [NEW HARDWARE](#new-hardware)
 
 ### NEW HARDWARE
 
