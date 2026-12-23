@@ -1,18 +1,20 @@
 '''
-Synchronizes indexed packages with the release spreadsheet and the release metadata:
+Synchronizes indexed board, card and MCU packages with the release spreadsheet and the release metadata:
     - published_at and hidden come from the release spreadsheet
-    - download links and hashes come from metadata.json and the release assets it points to
-    - board/card packages from metadata.json that are missing in the index are added
+    - download links and hashes come from metadata.json of the latest release and the assets it points to
+      (mikrosdk_v2 for boards and cards, core_packages for MCUs)
+    - packages from metadata.json that are missing in the index are added
 
 Only reports the differences unless --apply is set.
 Packages missing from the spreadsheet keep their published_at and hidden values.
 '''
 
-import os, re, sys, copy, argparse, requests
+import os, re, sys, copy, argparse
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import support
+import add_extra_index_info as extra_info
 import classes.class_es as es
 import classes.release_per_vendor as vendor_releases
 import classes.release_spreadsheet as spreadsheet
@@ -20,49 +22,54 @@ import classes.necto_supported_items as necto_supported_items
 
 ReleaseState = spreadsheet.ReleaseState
 
-def newest_release(repo, api_headers):
-    ''' Highest mikroSDK-X.Y.Z release, pre-releases included '''
-    response = requests.get(
-        f'https://api.github.com/repos/{repo}/git/matching-refs/tags/mikroSDK-', headers=api_headers, timeout=60
-    )
-    response.raise_for_status()
-    versions = []
-    for ref in response.json():
-        match = re.fullmatch(r'refs/tags/mikroSDK-(\d+)\.(\d+)\.(\d+)', ref['ref'])
-        if match:
-            versions.append(tuple(map(int, match.groups())))
-    for version in sorted(versions, reverse=True):
-        try:
-            return support.get_specified_release(repo, api_headers, 'mikroSDK-%d.%d.%d' % version)
-        except requests.HTTPError as e:
-            # Tag without a published release
-            if e.response.status_code != 404:
-                raise
-    raise ValueError('No mikroSDK release found!')
+PACKAGE_TYPES = ('board', 'card', 'mcu')
 
-def fetch_release(repo, api_headers, release_version, live):
-    if 'auto' != release_version:
-        return support.get_specified_release(repo, api_headers, release_version)
-    # Test/Experimental are indexed from pre-releases, before they are promoted to latest
-    return support.get_latest_release(repo, api_headers) if live else newest_release(repo, api_headers)
+def fetch_packages(repo, api_headers, token):
+    '''
+    Packages listed in metadata.json of the latest release and the assets they are stored in.
+    :return: (package name -> metadata.json entry, package name -> GitHub asset)
+    '''
+    release = support.get_latest_release(repo, api_headers)
+    metadata = vendor_releases.fetch_release_metadata(release, token)
+    if not metadata:
+        raise ValueError(f'metadata.json is missing in {repo} {release["tag_name"]}!')
+    print(f'Using links and hashes from {repo} {release["tag_name"]}.')
 
-def increment_version(version):
-    major, minor, patch = map(int, version.split('.'))
-    return f'{major}.{minor}.{patch + 1}'
+    # core_packages has a plain list where "name" is the package name
+    entries = [{**item, 'package_name': item['name']} for item in metadata] \
+        if isinstance(metadata, list) else metadata['packages'].values()
+    packages = {}
+    for entry in entries:
+        # Several boards can share one package (frame/bezel), index.py uses the first one
+        packages.setdefault(entry['package_name'], entry)
+
+    assets = {
+        os.path.splitext(asset['name'])[0]: asset
+        for asset in vendor_releases.collect_package_assets(repo, api_headers, release['assets'], {'packages': packages})
+        if asset['name'].endswith('.7z')
+    }
+    return packages, assets
+
+def version_key(version):
+    return tuple(map(int, version.lstrip('v').split('.')))
+
+def next_version(version, package):
+    ''' Increased patch version, or the version from metadata.json (MCU packages) if it is higher '''
+    major, minor, patch = version_key(version)
+    return max(f'{major}.{minor}.{patch + 1}', package.get('version') or '0.0.0', key=version_key)
 
 def published_at(release_date):
     return f'{release_date.isoformat()}T06:00:00Z'
 
 def new_document(package, asset, state, live):
     ''' Same fields as set by index.py '''
-    return {
+    document = {
         'name': package['package_name'],
         'display_name': package['display_name'],
         'author': 'MIKROE',
         'hidden': live and ReleaseState.UPCOMING == state.state,
-        'icon': re.sub(r'(general_files/)(.*?)(/resources)', r'\1master\3', package['icon']),
         'type': package['type'],
-        'version': '1.0.0',
+        'version': package.get('version') or '1.0.0',
         'created_at': asset['created_at'],
         'updated_at': asset['updated_at'],
         'published_at': published_at(state.date),
@@ -71,10 +78,21 @@ def new_document(package, asset, state, live):
         'download_link_api': asset['url'],
         'install_location': package['install_location'],
         'package_changed': True,
-        'show_package_info': True,
         'hash': package['hash'],
         'gh_package_name': asset['name']
     }
+    if 'mcu' == package['type']:
+        document.update({
+            'compilers': package['compilers'],
+            'dependencies': ['preinit', 'unit_test_lib', 'mikroe_utils_common'],
+            'mcus': package['mcus']
+        })
+    else:
+        document.update({
+            'icon': re.sub(r'(general_files/)(.*?)(/resources)', r'\1master\3', package['icon']),
+            'show_package_info': True
+        })
+    return document
 
 def update_document(document, package, asset, state, live):
     ''' Returns updated copy of the indexed document '''
@@ -87,8 +105,11 @@ def update_document(document, package, asset, state, live):
             # Version must follow the hash: index.py increases it only when hashes differ,
             # so updating the hash alone would hide the package update from NECTO.
             updated['hash'] = package['hash']
-            updated['version'] = increment_version(document['version'])
+            updated['version'] = next_version(document['version'], package)
             updated['updated_at'] = asset['updated_at']
+            for field in ('mcus', 'compilers'):
+                if package.get(field):
+                    updated[field] = package[field]
             updated['package_changed'] = True
 
     if state and ReleaseState.UNCONFIRMED != state.state:
@@ -105,7 +126,7 @@ def update_document(document, package, asset, state, live):
 
     return updated
 
-def plan(indexed_items, packages, assets, releases, today, live, pattern):
+def plan(indexed_items, packages, assets, releases, today, live):
     '''
     Compares the index with the spreadsheet and metadata without changing anything.
     :param indexed_items: items as fetched by class_es
@@ -125,11 +146,12 @@ def plan(indexed_items, packages, assets, releases, today, live, pattern):
 
     for item in indexed_items:
         document = item['source']
-        # mikroSDK is dated by its own release flow
-        if 'display_name' not in document or 'mikrosdk' == document['name'] or not pattern.search(document['name']):
+        if document.get('type') not in PACKAGE_TYPES:
             continue
         package, asset = packages.get(document['name']), assets.get(document['name'])
-        if package and not asset:
+        if not package:
+            warnings.append(f'{document["display_name"]}: not in the latest metadata.json, link and hash not checked')
+        elif not asset:
             warnings.append(f'{document["display_name"]}: no release asset found, link and hash not checked')
         state = release_state(document['display_name'])
         try:
@@ -142,7 +164,7 @@ def plan(indexed_items, packages, assets, releases, today, live, pattern):
 
     indexed_names = {item['source']['name'] for item in indexed_items}
     for name, package in sorted(packages.items()):
-        if name in indexed_names or not pattern.search(name):
+        if name in indexed_names:
             continue
         state = release_state(package['display_name'])
         if name not in assets:
@@ -169,13 +191,18 @@ def report(updates, creates, warnings, applied):
     lines = [f'## Index synchronization ({"applied" if applied else "report only, nothing changed"})', '']
     lines.append(f'{len(updates)} to update, {len(creates)} to add, {len(warnings)} warnings')
 
-    hidden = [new['display_name'] for _, old, new in updates if new.get('hidden') and not old.get('hidden')]
-    if hidden:
-        lines += ['', '### Visible packages that become hidden', ''] + [f'- {name}' for name in hidden]
+    for title, value in (('Visible packages that become hidden', True), ('Hidden packages that become visible', False)):
+        names = [f'- {new["display_name"]} ({new["published_at"][:10]})' for _, old, new in updates
+                 if bool(old.get('hidden')) != value and bool(new.get('hidden')) == value]
+        if names:
+            lines += ['', f'### {title} ({len(names)})', ''] + names
     if updates:
         lines += ['', '### Updates', '', '| Package | Field | Old | New |', '| --- | --- | --- | --- |']
         for _, old, new in updates:
             for field in ('published_at', 'hidden', 'version', 'hash', 'download_link', 'download_link_api'):
+                # API link is listed only if it is the only link that changed
+                if 'download_link_api' == field and old.get('download_link') != new.get('download_link'):
+                    continue
                 if old.get(field) != new.get(field):
                     lines.append(f'| {cell(new["display_name"])} | {field} | {cell(old.get(field))} | {cell(new.get(field))} |')
     if creates:
@@ -187,32 +214,21 @@ def report(updates, creates, warnings, applied):
 
 def main():
     parser = argparse.ArgumentParser(description='Synchronize the index with release spreadsheet and metadata.')
-    parser.add_argument('repo', help="Repository name, e.g., 'username/repo'")
     parser.add_argument('--index_type', type=str.lower, choices=['live', 'test'], required=True)
-    parser.add_argument('--release_version', default='auto',
-                        help='Release to take links and hashes from. "auto" is the latest release for Live and the newest one (pre-releases included) for Test.')
-    parser.add_argument('--regex', default='.+', help='Only synchronize packages whose name matches')
     parser.add_argument('--apply', action='store_true', help='Write the changes to the index')
     args = parser.parse_args()
 
     live = 'live' == args.index_type
-    pattern = re.compile(args.regex)
     token = os.environ['GH_TOKEN']
     api_headers = {'Authorization': f'token {token}'}
 
     releases = spreadsheet.fetch(os.environ['RELEASES_SPREADSHEET'])
 
-    release = fetch_release(args.repo, api_headers, args.release_version, live)
-    print(f'Using links and hashes from {release["tag_name"]}.')
-    metadata = vendor_releases.fetch_release_metadata(release, token)
-    if not metadata:
-        raise ValueError(f'metadata.json is missing in {release["tag_name"]}!')
-    packages = {package['package_name']: package for package in metadata['packages'].values()}
-    assets = {
-        os.path.splitext(asset['name'])[0]: asset
-        for asset in vendor_releases.collect_package_assets(args.repo, api_headers, release['assets'], metadata)
-        if asset['name'].endswith('.7z')
-    }
+    packages, assets = {}, {}
+    for repo in ('MikroElektronika/mikrosdk_v2', 'MikroElektronika/core_packages'):
+        repo_packages, repo_assets = fetch_packages(repo, api_headers, token)
+        packages.update(repo_packages)
+        assets.update({name: asset for name, asset in repo_assets.items() if name in repo_packages})
 
     es_instance = es.index(
         es_host=os.environ['ES_HOST'], es_user=os.environ['ES_USER'], es_password=os.environ['ES_PASSWORD'],
@@ -223,7 +239,7 @@ def main():
         raise ValueError('Index is empty!')
 
     today = datetime.now(ZoneInfo('Europe/Belgrade')).date()
-    updates, creates, warnings = plan(es_instance.indexed_items, packages, assets, releases, today, live, pattern)
+    updates, creates, warnings = plan(es_instance.indexed_items, packages, assets, releases, today, live)
 
     # Report first, so there is a trace of the old values even if writing fails
     text = report(updates, creates, warnings, args.apply)
@@ -235,6 +251,13 @@ def main():
 
     if not args.apply:
         return
+
+    for _, document in creates:
+        if document['type'] in ('board', 'card'):
+            try:
+                extra_info.add(document, token, es_instance.index)
+            except Exception as e:
+                print(f'{support.Colors.WARNING}No extra information for {document["display_name"]}: {e}{support.Colors.ENDC}')
 
     failed = []
     for write, doc_id, document in \

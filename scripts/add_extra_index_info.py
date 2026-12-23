@@ -2,6 +2,9 @@ import support, sqlite3, os, requests, json, io, py7zr
 
 db_path = os.path.join(os.path.dirname(__file__), 'necto_db.db')
 
+# Archive the current necto_db.db was extracted from
+downloaded_archive = None
+
 # Download a database archive from general_packages and extract necto_db.db.
 def download_database_archive(archive_url, download_path):
     response = requests.get(archive_url, timeout=60)
@@ -265,6 +268,7 @@ def form_extra_information(asset_type, package_name, asset_url, token):
     return doc_extra_info
 
 def add(indexed_item_source, gh_token, es_index):
+    global downloaded_archive
     # Download corresponding database from github
     if 'experimental' in es_index:
         archive = 'database_experimental.7z'
@@ -272,10 +276,13 @@ def add(indexed_item_source, gh_token, es_index):
         archive = 'database_dev.7z'
     else:
         archive = 'database_live.7z'
-    download_database_archive(
-        f'https://github.com/MikroElektronika/general_packages/releases/latest/download/{archive}',
-        db_path,
-    )
+    # Download it only once per run
+    if archive != downloaded_archive:
+        download_database_archive(
+            f'https://github.com/MikroElektronika/general_packages/releases/latest/download/{archive}',
+            db_path,
+        )
+        downloaded_archive = archive
 
     doc_extra_info = {}
     if 'category' in indexed_item_source:

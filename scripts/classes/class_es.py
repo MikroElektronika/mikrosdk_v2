@@ -111,7 +111,7 @@ class index():
                         {
                             'doc': {
                                 'index': eachHit['_index'],
-                                'type': eachHit['_type'],
+                                'type': eachHit.get('_type'),
                                 'id': eachHit['_id']
                             },
                             'source': eachHit['_source']

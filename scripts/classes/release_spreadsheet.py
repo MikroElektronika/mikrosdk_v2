@@ -1,6 +1,7 @@
 '''
 Reads release dates from the release spreadsheet (same table the release calendar uses).
-Columns: 0 - product name, 2 - status ("Released" or anything else), 3 - release date (dd.mm.yyyy).
+Columns: 0 - product name, 2 - status ("Released" or anything else), 3 - release date (dd.mm.yyyy),
+6 - product type. Status is "Released" for upcoming packages too, so the date is what counts.
 '''
 
 import csv, io, re, requests
@@ -9,7 +10,8 @@ from datetime import date, datetime
 from typing import Dict, List, Optional
 
 CLOCK_PREFIX = 'clock for '
-PACKAGE_PREFIXES = ('board package for ', 'card package for ')
+# Product types that are relevant for board, card and MCU packages
+PRODUCT_TYPES = ('board', 'card', 'mcu', 'clock')
 
 @dataclass(frozen=True)
 class Row:
@@ -27,14 +29,15 @@ class ReleaseState:
     date: date
 
 def normalize(name: str) -> str:
-    return re.sub(r'\s+', ' ', name).strip().casefold()
+    # Commas are not used consistently ("K66, K65 and K26" / "K66, K65, and K26")
+    return re.sub(r'[\s,]+', ' ', name).strip().casefold()
 
 def parse(text: str) -> Dict[str, List[Row]]:
     ''' normalized display name -> spreadsheet rows. Rows without a valid date are ignored. '''
     rows = {}
     # csv module is required - some display names contain commas
     for columns in csv.reader(io.StringIO(text)):
-        if len(columns) < 4 or not columns[0].strip():
+        if len(columns) < 7 or columns[6].strip().lower() not in PRODUCT_TYPES or not columns[0].strip():
             continue
         try:
             release_date = datetime.strptime(columns[3].strip(), '%d.%m.%Y').date()
@@ -43,9 +46,7 @@ def parse(text: str) -> Dict[str, List[Row]]:
 
         key = normalize(columns[0])
         clock_only = key.startswith(CLOCK_PREFIX)
-        for prefix in (CLOCK_PREFIX, *PACKAGE_PREFIXES):
-            key = key.removeprefix(prefix)
-        rows.setdefault(key, []).append(
+        rows.setdefault(key.removeprefix(CLOCK_PREFIX), []).append(
             Row(columns[0].strip(), release_date, 'Released' == columns[2].strip(), clock_only)
         )
     return rows
