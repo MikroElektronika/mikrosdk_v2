@@ -16,7 +16,19 @@
 
 - [`v2.21.2`](#v2212)
   - [Changes](#changes)
+    - [ETHERNET](#ethernet)
     - [NEW HARDWARE](#new-hardware)
+
+### ETHERNET
+
+**Renesas RA on-chip Ethernet added to `MikroSDK.Net`!**
+
+The lwIP-based network layer introduced in `v2.21.1` now has a driver for the on-chip Ethernet controller (ETHERC with EDMAC, RMII) of Renesas RA MCUs - `MikroSDK.Net.Renesas`.
+
++ RA6 MCUs
+  + RA6M2, RA6M3, RA6E1, RA6M4, RA6M5
++ RA8 MCUs
+  + RA8M1, RA8D1, RA8E1, RA8T1
 
 ### NEW HARDWARE
 
