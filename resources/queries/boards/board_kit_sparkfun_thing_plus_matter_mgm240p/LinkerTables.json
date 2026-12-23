@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_SPARKFUN_THING_PLUS_MATTER_MGM240P",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MGM240PB32VNA"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

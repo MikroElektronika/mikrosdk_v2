@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_SLWRB4170A_RADIO_BOARD",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "EFR32MG12P433F1024GM68"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_XG27_RB4194A_RADIO_BOARD",
+    "name": "xG27-RB4194A Radio Board",
+    "icon": "images/boards/board-kit-xg27-rb4194a-radio-board.png",
+    "default_device": "",
+    "soldered_device": "EFR32MG27C140F768IM40",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_XG27_RB4194A_RADIO_BOARD\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "40/QFN"
+}

@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_THUNDERBOARD_EFM32GG12",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "EFM32GG12B810F1024GM64"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

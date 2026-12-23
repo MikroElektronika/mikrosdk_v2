@@ -3,7 +3,7 @@
     "name": "GigaDevice GD32150G Start Board",
     "icon": "images/boards/board-start-gigadevice-gd32150g.png",
     "default_device": "",
-    "soldered_device": "GD32F150G8U6",
+    "soldered_device": "GD32F150G8U6TR",
     "category": "Starter Boards",
     "mikrobus_count": 0,
     "sort_order": 7,

@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "KIT_FGM230_RB4328A_RADIO_BOARD")
+    set(BOARD_PATH "include/boards/board_kit_fgm230_rb4328a_radio_board")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()
