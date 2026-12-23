@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_XG21_RB4195B_RADIO_BOARD",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "EFR32MG21B010F1024IM32"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

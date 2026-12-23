@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_XG28_RB4401C_RADIO_BOARD",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "EFR32ZG28B322F1024IM68"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

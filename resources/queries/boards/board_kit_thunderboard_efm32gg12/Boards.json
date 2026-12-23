@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_THUNDERBOARD_EFM32GG12",
+    "name": "Thunderboard EFM32GG12",
+    "icon": "images/boards/board-kit-thunderboard-efm32gg12.png",
+    "default_device": "",
+    "soldered_device": "EFM32GG12B810F1024GM64",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_THUNDERBOARD_EFM32GG12\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "64/QFN"
+}

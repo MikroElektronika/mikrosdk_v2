@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_SLWRB4310A_RADIO_BOARD",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "BGM220SC12WGA"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

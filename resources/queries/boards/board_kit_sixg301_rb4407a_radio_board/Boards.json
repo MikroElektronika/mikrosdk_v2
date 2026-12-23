@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_SIXG301_RB4407A_RADIO_BOARD",
+    "name": "SixG301-RB4407A Radio Board",
+    "icon": "images/boards/board-kit-sixg301-rb4407a-radio-board.png",
+    "default_device": "",
+    "soldered_device": "SIMG301M104LIL",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_SIXG301_RB4407A_RADIO_BOARD\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "40/QFN"
+}

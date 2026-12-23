@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_XG29_RB4413A_RADIO_BOARD",
+    "name": "xG29-RB4413A Radio Board",
+    "icon": "images/boards/board-kit-xg29-rb4413a-radio-board.png",
+    "default_device": "",
+    "soldered_device": "EFR32MG29B230F1024CM40",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_XG29_RB4413A_RADIO_BOARD\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "40/QFN"
+}

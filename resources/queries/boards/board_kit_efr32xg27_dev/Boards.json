@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_EFR32XG27_DEV",
+    "name": "EFR32xG27 Dev Kit",
+    "icon": "images/boards/board-kit-efr32xg27-dev.png",
+    "default_device": "",
+    "soldered_device": "EFR32BG27C140F768IM40",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_EFR32XG27_DEV\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "40/QFN"
+}

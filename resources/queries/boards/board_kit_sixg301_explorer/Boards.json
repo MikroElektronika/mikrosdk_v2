@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_SIXG301_EXPLORER",
+    "name": "SixG301 Explorer Kit",
+    "icon": "images/boards/board-kit-sixg301-explorer.png",
+    "default_device": "",
+    "soldered_device": "SIMG301M104LIL",
+    "category": "Development Systems",
+    "mikrobus_count": 1,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_SIXG301_EXPLORER\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "40/QFN"
+}
