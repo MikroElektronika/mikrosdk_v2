@@ -19,6 +19,7 @@
     - [USB](#usb)
     - [ETHERNET](#ethernet)
     - [Fixes](#fixes)
+    - [SBOM](#sbom)
     - [NEW HARDWARE](#new-hardware)
 
 ### USB
@@ -50,6 +51,18 @@ The lwIP-based network layer introduced in `v2.21.1` now has a driver for the on
     - [USB](#usb)
     - [ETHERNET](#ethernet)
     - [NEW HARDWARE](#new-hardware)
+
+### SBOM
+
++ **New file names**
+  + The SBOM files, in the `sbom/` folder of `mikrosdk.7z` and on the GitHub release, now have clearer names:
+    + `SBOM_mikroSDK_v<version>.cdx.json` - before `mikrosdk-<version>.cdx.json`
+    + `SBOM_mikroSDK_v<version>.spdx.json` - before `mikrosdk-<version>.spdx.json`
+  + Scripts that download or scan these files by name need to be updated.
++ **SBOM of a firmware**
+  + The CycloneDX file now lists the libraries each third-party component is compiled into and, where needed, its source files. NECTO Studio uses this to list only the components a project links.
++ **More components can be checked for known vulnerabilities**
+  + Added CPE identifiers for LodePNG, stb_truetype and stb_image, which are bundled with LVGL.
 
 ### NEW HARDWARE
 
