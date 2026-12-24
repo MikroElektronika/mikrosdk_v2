@@ -58,7 +58,7 @@ jobs:
               echo "No known vulnerabilities found."
             fi
             echo ""
-            echo "> Only components with a CPE known to NVD are matched. LodePNG, ThorVG and TinyUSB advisories must be checked upstream."
+            echo "> Only components with a CPE known to NVD are matched. ThorVG and TinyUSB advisories must be checked upstream."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload SBOM preview

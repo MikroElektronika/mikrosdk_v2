@@ -58,7 +58,7 @@ def main():
         if args.version:
             command += ['--version', args.version.removeprefix('mikroSDK-')]
         subprocess.run(command, check=True)
-        sbom_files = sorted(glob.glob(os.path.join(gen_dir, 'mikrosdk-*.json')))
+        sbom_files = sorted(glob.glob(os.path.join(gen_dir, 'SBOM_mikroSDK_*.json')))
         os.makedirs(out_dir, exist_ok=True)
         for sbom_file in sbom_files:
             shutil.copy2(sbom_file, out_dir)
@@ -66,9 +66,10 @@ def main():
         if args.repack:
             sbom_dir = os.path.join(src_dir, 'sbom')
             os.makedirs(sbom_dir, exist_ok=True)
-            ## Drop SBOM files of another version, if the package already had any
-            for old in glob.glob(os.path.join(sbom_dir, 'mikrosdk-*.json')):
-                os.remove(old)
+            ## Drop SBOM files of another version, if the package already had any (mikrosdk-*: up to 2.21.2)
+            for pattern in ('SBOM_mikroSDK_*.json', 'mikrosdk-*.json'):
+                for old in glob.glob(os.path.join(sbom_dir, pattern)):
+                    os.remove(old)
             for name in SBOM_DOCS:
                 shutil.copy2(os.path.join(REPO_ROOT, 'sbom', name), sbom_dir)
             for sbom_file in sbom_files:
