@@ -125,13 +125,15 @@ def fmt(template, version):
     return template.replace('{version}', version) if template else None
 
 def cpe_for(comp, version):
-    """CPE with "{version}" substituted; `cpe_version` maps the version to NVD's spelling."""
+    """CPE with "{version}" substituted; `cpe_version` maps the version to NVD's spelling:
+    the groups of its pattern, put together with `join`."""
     rule = comp.get('cpe_version')
     if rule:
         match = re.search(rule['pattern'], version)
         if not match:
             raise SbomError(f'{comp["name"]}: cpe_version pattern {rule["pattern"]!r} does not match version {version!r}')
-        version = match.group(1).lower() if rule.get('lower') else match.group(1)
+        version = rule.get('join', '').join(match.groups())
+        version = version.lower() if rule.get('lower') else version
     return fmt(comp.get('cpe'), version)
 
 ## ---------------------------------------------------------------------------
@@ -491,8 +493,8 @@ def main():
 
         root = build_model(config, version, archives)
         os.makedirs(args.out_dir, exist_ok=True)
-        cdx_path = os.path.join(args.out_dir, f'mikrosdk-{version}.cdx.json')
-        spdx_path = os.path.join(args.out_dir, f'mikrosdk-{version}.spdx.json')
+        cdx_path = os.path.join(args.out_dir, f'SBOM_mikroSDK_v{version}.cdx.json')
+        spdx_path = os.path.join(args.out_dir, f'SBOM_mikroSDK_v{version}.spdx.json')
         with open(cdx_path, 'w', encoding='utf-8') as f:
             json.dump(to_cyclonedx(root, timestamp), f, indent=2, ensure_ascii=False)
         with open(spdx_path, 'w', encoding='utf-8') as f:

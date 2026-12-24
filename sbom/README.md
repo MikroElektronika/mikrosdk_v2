@@ -10,8 +10,8 @@ third-party software included in the SDK, with versions, licenses, suppliers and
 
 | File | Format | Use it for |
 |---|---|---|
-| `mikrosdk-<version>.cdx.json` | CycloneDX 1.6 | Vulnerability scanning |
-| `mikrosdk-<version>.spdx.json` | SPDX 2.3 | License compliance |
+| `SBOM_mikroSDK_v<version>.cdx.json` | CycloneDX 1.6 | Vulnerability scanning |
+| `SBOM_mikroSDK_v<version>.spdx.json` | SPDX 2.3 | License compliance |
 
 Both files describe the same content; use whichever format your tools support.
 
@@ -36,7 +36,7 @@ Check the SDK for known vulnerabilities with any SBOM-aware scanner, for example
 [Grype](https://github.com/anchore/grype):
 
 ```sh
-grype sbom:mikrosdk-<version>.cdx.json
+grype sbom:SBOM_mikroSDK_v<version>.cdx.json
 ```
 
 Or import the CycloneDX file into [OWASP Dependency-Track](https://dependencytrack.org) to be

@@ -187,6 +187,9 @@ components:
         version_from:
           file: thirdparty/lvgl/src/libs/lodepng/lodepng.c
           patterns: ['LODEPNG_VERSION_STRING\s*=\s*"([^"]+)"']
+        # NVD writes the version as a date with dashes
+        cpe: cpe:2.3:a:lodev:lodepng:{version}:*:*:*:*:*:*:*
+        cpe_version: {pattern: '^(\d{4})(\d{2})(\d{2})$', join: '-'}
         license: Zlib
         copyright: Copyright (c) 2005-2020 Lode Vandevenne
         vcs: https://github.com/lvandeve/lodepng
@@ -227,6 +230,7 @@ components:
         version_from:
           file: thirdparty/lvgl/src/libs/tiny_ttf/stb_truetype_htcw.h
           patterns: ['stb_truetype\.h - v([\d.]+)']
+        cpe: cpe:2.3:a:nothings:stb_truetype.h:{version}:*:*:*:*:*:*:*
         modified: honey the codewitch (htcw) fork of stb_truetype, adapted by LVGL
         license: MIT OR Unlicense
         copyright: Copyright (c) 2017 Sean Barrett
@@ -237,6 +241,8 @@ components:
         version_from:
           file: thirdparty/lvgl/src/libs/gltf/stb_image/stb_image.h
           patterns: ['stb_image - v([\d.]+)']
+        # not "stb_image", which NVD has too, but without vulnerabilities
+        cpe: cpe:2.3:a:nothings:stb_image.h:{version}:*:*:*:*:*:*:*
         license: MIT OR Unlicense
         copyright: Copyright (c) 2017 Sean Barrett
         vcs: https://github.com/nothings/stb

@@ -58,8 +58,8 @@ jobs:
         run: |
           VERSION="${TAG_NAME#mikroSDK-}"
           python -u scripts/sbom/add_sbom_to_package.py --archive release_asset/mikrosdk.7z --version "$VERSION" --out-dir sbom_out $REPACK
-          echo "cdx=sbom_out/mikrosdk-$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
-          echo "spdx=sbom_out/mikrosdk-$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
+          echo "cdx=sbom_out/SBOM_mikroSDK_v$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
+          echo "spdx=sbom_out/SBOM_mikroSDK_v$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
 
       - name: Upload SBOM to release
         env:
