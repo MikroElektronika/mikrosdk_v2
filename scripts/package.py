@@ -605,7 +605,7 @@ if __name__ == '__main__':
             print('Asset "%s" uploaded successfully to release ID: %s' % ('mikrosdk', release_id))
 
             # Upload SBOM files as standalone release assets too
-            for sbom_file in (f'mikrosdk-{version}.cdx.json', f'mikrosdk-{version}.spdx.json'):
+            for sbom_file in (f'SBOM_mikroSDK_v{version}.cdx.json', f'SBOM_mikroSDK_v{version}.spdx.json'):
                 upload_result = upload_asset_to_release(args.repo, release_id, os.path.join(sbom_dir, sbom_file), args.token, assets,
                                                         content_type='application/json')
                 print('Asset "%s" uploaded successfully to release ID: %s' % (sbom_file, release_id))

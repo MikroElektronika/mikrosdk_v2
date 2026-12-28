@@ -85,12 +85,22 @@ enum
     ITF_NUM_TOTAL
 };
 
+#if CFG_TUSB_MCU == OPT_MCU_SAMX7X || CFG_TUSB_MCU == OPT_MCU_MAX32690
+// SAMx7x and MAX32690 don't support the same endpoint number in both directions.
+#define EPNUM_CDC_NOTIF   0x81
+#define EPNUM_CDC_OUT     0x02
+#define EPNUM_CDC_IN      0x83
+
+#define EPNUM_MSC_OUT     0x04
+#define EPNUM_MSC_IN      0x85
+#else
 #define EPNUM_CDC_NOTIF   0x81
 #define EPNUM_CDC_OUT     0x02
 #define EPNUM_CDC_IN      0x82
 
 #define EPNUM_MSC_OUT     0x03
 #define EPNUM_MSC_IN      0x83
+#endif
 
 #define CONFIG_TOTAL_LEN    (TUD_CONFIG_DESC_LEN + TUD_CDC_DESC_LEN + TUD_MSC_DESC_LEN)
 

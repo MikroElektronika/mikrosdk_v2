@@ -20,6 +20,7 @@
     - [ETHERNET](#ethernet)
     - [DISPLAYS](#displays)
     - [Fixes](#fixes)
+    - [SBOM](#sbom)
     - [NEW HARDWARE](#new-hardware)
 
 ### USB
@@ -73,6 +74,18 @@ Display drivers for more controllers are now available. All of them work with th
 
 + Fixed I2C Master handling of a slave NACK on AI-generated STM32 targets (C0, G0, G4, L4+)
   + A NACK now ends the transfer with a STOP and returns an error right away, also with the timeout set to 0
+
+### SBOM
+
++ **New file names**
+  + The SBOM files, in the `sbom/` folder of `mikrosdk.7z` and on the GitHub release, now have clearer names:
+    + `SBOM_mikroSDK_v<version>.cdx.json` - before `mikrosdk-<version>.cdx.json`
+    + `SBOM_mikroSDK_v<version>.spdx.json` - before `mikrosdk-<version>.spdx.json`
+  + Scripts that download or scan these files by name need to be updated.
++ **SBOM of a firmware**
+  + The CycloneDX file now lists the libraries each third-party component is compiled into and, where needed, its source files. NECTO Studio uses this to list only the components a project links.
++ **More components can be checked for known vulnerabilities**
+  + Added CPE identifiers for LodePNG, stb_truetype and stb_image, which are bundled with LVGL.
 
 ### NEW HARDWARE
 
