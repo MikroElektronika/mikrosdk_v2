@@ -262,6 +262,8 @@ void gc9107_set_backlight( uint8_t intensity )
     ( void )digital_out_write( &pin_bck, intensity );
 }
 
+/* Boards with MikroE TP use the reduced tp.h, which has no gestures and no touch items. */
+#ifndef __TP_MIKROE__
 /**
  * @note Not implemented, Hardware does not support tp.
  */
@@ -315,5 +317,7 @@ void tp_gc9107_cfg_setup( tp_gc9107_cfg_t *cfg )
 void tp_gc9107_default_cfg( tp_gc9107_t *ctx )
 {
 }
+
+#endif // __TP_MIKROE__
 
 // ------------------------------------------------------------------------- END
