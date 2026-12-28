@@ -85,8 +85,8 @@ enum
     ITF_NUM_TOTAL
 };
 
-#if defined(TUD_ENDPOINT_ONE_DIRECTION_ONLY)
-// MCUs that don't support the same endpoint number in both directions (e.g. SAME70/SAMV71).
+#if CFG_TUSB_MCU == OPT_MCU_SAMX7X || CFG_TUSB_MCU == OPT_MCU_MAX32690
+// SAMx7x and MAX32690 don't support the same endpoint number in both directions.
 #define EPNUM_CDC_NOTIF   0x81
 #define EPNUM_CDC_OUT     0x02
 #define EPNUM_CDC_IN      0x83

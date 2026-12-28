@@ -127,8 +127,8 @@ enum
 
 #define CONFIG_TOTAL_LEN  (TUD_CONFIG_DESC_LEN + TUD_HID_INOUT_DESC_LEN)
 
-#if defined(TUD_ENDPOINT_ONE_DIRECTION_ONLY)
-// MCUs that don't support the same endpoint number in both directions (e.g. SAME70/SAMV71).
+#if CFG_TUSB_MCU == OPT_MCU_SAMX7X || CFG_TUSB_MCU == OPT_MCU_MAX32690
+// SAMx7x and MAX32690 don't support the same endpoint number in both directions.
 #define EPNUM_HID_OUT 0x01
 #define EPNUM_HID_IN  0x82
 #else
