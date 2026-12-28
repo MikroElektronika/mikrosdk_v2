@@ -86,8 +86,14 @@ static inline void usb_hw_init(void) {
     IPC33SET = (0 << _IPC33_USBIS_POSITION);
 
     // Enable interrupts for USB.
+    #ifdef _USBCRCON_USBIE_MASK
     USBCRCONbits.USBIE = 0;
     IEC4SET = _IEC4_USBIE_MASK;
+    #else
+    // PIC32MZ EC doesn't have USBCRCON register, so TinyUSB
+    // enables the interrupt in IEC4 (dcd_int_enable).
+    IEC4CLR = _IEC4_USBIE_MASK;
+    #endif
     // Clear all pending interrut flags for USB.
     IFS4CLR = _IFS4_USBIF_MASK;
 

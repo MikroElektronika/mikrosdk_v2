@@ -136,14 +136,23 @@ void dcd_int_enable(uint8_t rhport)
 {
   (void) rhport;
 
+#ifdef _USBCRCON_USBIE_MASK
   USBCRCONbits.USBIE = 1;
+#else
+  // PIC32MZ EC doesn't have USBCRCON register.
+  IEC4SET = _IEC4_USBIE_MASK;
+#endif
 }
 
 void dcd_int_disable(uint8_t rhport)
 {
   (void) rhport;
 
+#ifdef _USBCRCON_USBIE_MASK
   USBCRCONbits.USBIE = 0;
+#else
+  IEC4CLR = _IEC4_USBIE_MASK;
+#endif
 }
 
 void dcd_set_address(uint8_t rhport, uint8_t dev_addr)
