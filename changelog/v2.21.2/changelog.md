@@ -74,6 +74,10 @@ Display drivers for more controllers are now available. All of them work with th
 
 + Fixed I2C Master handling of a slave NACK on AI-generated STM32 targets (C0, G0, G4, L4+)
   + A NACK now ends the transfer with a STOP and returns an error right away, also with the timeout set to 0
++ Fixed USB on Microchip PIC24EP GU and dsPIC33EP MU MCUs
+  + Fixed the buffer descriptor layout, which prevented the device from enumerating
+  + CDC and MIDI can now receive data
+  + Enabled the interrupt needed to detect resume after USB suspend
 
 ### SBOM
 

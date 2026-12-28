@@ -31,6 +31,10 @@
 #include "tusb.h"
 #include "common/tusb_private.h"
 
+#if defined(__XC16__)
+#include <libpic30.h>
+#endif
+
 #if CFG_TUD_ENABLED
 #include "device/usbd_pvt.h"
 #endif
@@ -48,6 +52,12 @@ tusb_role_t _tusb_rhport_role[TUP_USBIP_CONTROLLER_NUM] = { TUSB_ROLE_INVALID };
 TU_ATTR_WEAK void tusb_time_delay_ms_api(uint32_t ms) {
 #if CFG_TUSB_OS != OPT_OS_NONE
   osal_task_delay(ms);
+#elif defined(__XC16__)
+  // Note: Added for MikroE implementation.
+  // XC16 links this function even if unused, and mikroSDK has no tusb_time_millis_api().
+  while (ms--) {
+    __delay32(OSC_KHZ / FOSC_PER_CYC);
+  }
 #else
   // delay using millis() (if implemented) and/or frame number if possible
   const uint32_t time_ms = tusb_time_millis_api();
