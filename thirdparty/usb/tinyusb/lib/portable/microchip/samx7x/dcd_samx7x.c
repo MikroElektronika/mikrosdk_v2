@@ -105,6 +105,28 @@ TU_ATTR_ALWAYS_INLINE static inline void CleanInValidateCache(uint32_t *addr, in
     __ISB();
   }
 }
+// Note: Changed for MikroE implementation.
+// USB FIFO (0xA0100000) is Device memory in the default Cortex-M7 memory map, where any
+// unaligned access causes a UsageFault. memcpy() can do unaligned half-word/word accesses
+// (e.g. for the 7 byte CDC line coding), so FIFO is accessed byte by byte.
+static void fifo_ram_read(uint8_t * dst, uint8_t const * fifo_ram, uint16_t len)
+{
+  volatile uint8_t const * src = fifo_ram;
+  while (len--)
+  {
+    *dst++ = *src++;
+  }
+}
+
+static void fifo_ram_write(uint8_t * fifo_ram, uint8_t const * src, uint16_t len)
+{
+  volatile uint8_t * dst = fifo_ram;
+  while (len--)
+  {
+    *dst++ = *src++;
+  }
+}
+
 //------------------------------------------------------------------
 // Device API
 //------------------------------------------------------------------
@@ -258,7 +280,7 @@ static void dcd_ep_handler(uint8_t ep_ix)
         }
         if (xfer->buffer)
         {
-          memcpy(xfer->buffer + xfer->queued_len, ptr, count);
+          fifo_ram_read(xfer->buffer + xfer->queued_len, ptr, count);
         } else
         {
           tu_fifo_write_n(xfer->fifo, ptr, count);
@@ -313,7 +335,7 @@ static void dcd_ep_handler(uint8_t ep_ix)
         uint8_t *ptr = EP_GET_FIFO_PTR(ep_ix,8);
         if (xfer->buffer)
         {
-          memcpy(xfer->buffer + xfer->queued_len, ptr, count);
+          fifo_ram_read(xfer->buffer + xfer->queued_len, ptr, count);
         } else {
           tu_fifo_write_n(xfer->fifo, ptr, count);
         }
@@ -588,7 +610,7 @@ static void dcd_transmit_packet(xfer_ctl_t * xfer, uint8_t ep_ix)
     uint8_t *ptr = EP_GET_FIFO_PTR(ep_ix,8);
     if(xfer->buffer)
     {
-      memcpy(ptr, xfer->buffer + xfer->queued_len, len);
+      fifo_ram_write(ptr, xfer->buffer + xfer->queued_len, len);
     }
     else
     {

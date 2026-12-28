@@ -116,8 +116,9 @@ enum
     // 0 control, 1 In, 2 Bulk, 3 Iso, 4 In etc ...
     #define EPNUM_MIDI_OUT   0x02
     #define EPNUM_MIDI_IN   0x02
-#elif CFG_TUSB_MCU == OPT_MCU_FT90X || CFG_TUSB_MCU == OPT_MCU_FT93X
-    // On Bridgetek FT9xx endpoint numbers must be unique...
+#elif defined(TUD_ENDPOINT_ONE_DIRECTION_ONLY)
+    // MCUs that don't support the same endpoint number in both directions
+    // (e.g. SAME70/SAMV71, Bridgetek FT9xx).
     #define EPNUM_MIDI_OUT   0x02
     #define EPNUM_MIDI_IN   0x03
 #else
