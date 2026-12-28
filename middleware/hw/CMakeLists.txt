@@ -4,7 +4,7 @@
 ## In this case all ARM and RISC-V MCUs.
 ## Support for other architectures is coming
 ## in a future release.
-if(${TOOLCHAIN_LANGUAGE} STREQUAL "GNU")
+if(${TOOLCHAIN_LANGUAGE} MATCHES "^(GNU|XC16)$")
     ## USB
     check_usb_components(has_usb has_usb_interrupts usb_module_list)
     if((${has_usb} STREQUAL "true") AND (${has_usb_interrupts} STREQUAL "true"))

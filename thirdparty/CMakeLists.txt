@@ -1,5 +1,5 @@
 ## ./thirdparty/CMakeLists.txt
-if(${TOOLCHAIN_LANGUAGE} STREQUAL "GNU")
+if(${TOOLCHAIN_LANGUAGE} MATCHES "^(GNU|XC16)$")
     if(NOT AI_GENERATED_SDK)
         if(NOT BUILD_LVGL_FROM_NECTO)
             if(NOT(${TOOLCHAIN_ID} STREQUAL "mchp_xc16"))
