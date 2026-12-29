@@ -1,0 +1,18 @@
+{
+    "def_file": "CEC1302.json",
+    "family_uid": "CEC",
+    "flash": "98304",
+    "icon": "images/mcu_cards/mcu-card-for-cec1302.png",
+    "max_speed": "48.000",
+    "name": "MCU CARD FOR CEC CEC1302",
+    "ram": "32768",
+    "sdk_config": "{\"MCU_NAME\":\"CEC1302\",\"CORE_NAME\":\"M4EF\",\"_MSDK_HAL_LOW_LEVEL_TARGET_\":\"mikroe\",\"_MSDK_ETH_PHY_CHIP_\":\"NULL\",\"_MSDK_MCU_CARD_NAME_\":\"MCU_CARD_FOR_CEC\"}",
+    "necto_config": "",
+    "uid": "MCU_CARD_FOR_CEC_CEC1302",
+    "vendor": "Microchip",
+    "compiler_flags": "",
+    "linker_flags": "",
+    "tft_socket": "1",
+    "sdk_support": "1",
+    "installer_package": "{\"package\":\"mcu_card_for_cec_cec1302\"}"
+}

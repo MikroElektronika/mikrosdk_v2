@@ -6,6 +6,8 @@ elseif(${MCU_NAME} MATCHES "(^MK(.+)$)")
 elseif(${MCU_NAME} MATCHES "(^TM4C1(.+)$)")
     ## TIVA has only the 71 MCUs already implemented
     set(vendor_id "tiva")
+elseif(${MCU_NAME} MATCHES "^CEC1302$")
+    set(vendor_id "cec")
 elseif(${MCU_NAME} MATCHES "(^R7(.+)$)")
     set(vendor_id "renesas")
 elseif(${MCU_NAME} MATCHES "(^TMPM(.+)$)")
