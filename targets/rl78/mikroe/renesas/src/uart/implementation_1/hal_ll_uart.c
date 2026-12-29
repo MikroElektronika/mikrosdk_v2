@@ -51,17 +51,17 @@
 #include "hal_ll_pior_defines.h"
 
 /*!< @brief Local handle list */
-static volatile hal_ll_uart_handle_register_t hal_ll_module_state[ UART_MODULE_COUNT ] = { (handle_t *)NULL, (handle_t *)NULL, false };
+static volatile hal_ll_uart_handle_register_t hal_ll_module_state[ UART_MODULE_COUNT ];
 
 // ------------------------------------------------------------- PRIVATE MACROS
 /*!< @brief Helper macro for getting hal_ll_module_state address. */
 #define hal_ll_uart_get_module_state_address ((hal_ll_uart_handle_register_t *)*handle)
 /*!< @brief Helper macro for getting module specific control register structure base address. */
-#define hal_ll_uart_get_handle (hal_ll_uart_handle_register_t *)hal_ll_uart_get_module_state_address->hal_ll_uart_handle
+#define hal_ll_uart_get_handle (hal_ll_uart_handle_register_t *)(void *)hal_ll_uart_get_module_state_address->hal_ll_uart_handle
 /*!< @brief Helper macro for getting module specific control register structure. */
-#define hal_ll_uart_get_base_struct(_handle) ((volatile hal_ll_uart_base_handle_t *)_handle)
+#define hal_ll_uart_get_base_struct(_handle) ((volatile hal_ll_sau_base_handle_t *)(_handle))
 /*!< @brief Helper macro for getting module specific base address directly from HAL layer handle. */
-#define hal_ll_uart_get_base_from_hal_handle ((hal_ll_uart_hw_specifics_map_t *)((hal_ll_uart_handle_register_t *)\
+#define hal_ll_uart_get_base_from_hal_handle ((hal_ll_uart_hw_specifics_map_t *)(void *)((hal_ll_uart_handle_register_t *)(void *)\
                                              (((hal_ll_uart_handle_register_t *)(handle))->hal_ll_uart_handle))->hal_ll_uart_handle)->base
 
 /*!< @brief Volatile register accessors, the bit control macros don't add volatile themselves. */
@@ -70,7 +70,7 @@ static volatile hal_ll_uart_handle_register_t hal_ll_module_state[ UART_MODULE_C
 
 /*!< @brief CPU/peripheral clock (fCLK) feeding the SAU prescaler. */
 #ifndef HAL_LL_UART_FCLK_HZ
-#define HAL_LL_UART_FCLK_HZ             ( ( uint32_t )Get_Fosc_kHz() * 1000UL )
+#define HAL_LL_UART_FCLK_HZ             ( ( uint32_t )Get_Fosc_kHz() * 1000U )
 #endif
 
 /*!< @brief Register addresses outside of the SAU unit block. */
@@ -79,16 +79,16 @@ static volatile hal_ll_uart_handle_register_t hal_ll_module_state[ UART_MODULE_C
 #define HAL_LL_UART_NFEN0_ADDR          ( 0xF0070UL )
 
 /*!< @brief UARTq uses channels 2*(q%2) (TX) and 2*(q%2)+1 (RX) of SAU q/2. */
-#define hal_ll_uart_unit(_index)        ( ( _index ) >> 1 )
-#define hal_ll_uart_tx_channel(_index)  ( ( ( _index ) & 1 ) << 1 )
-#define hal_ll_uart_rx_channel(_index)  ( hal_ll_uart_tx_channel( _index ) + 1 )
+#define hal_ll_uart_unit(_index)        ( ( _index ) >> 1U )
+#define hal_ll_uart_tx_channel(_index)  ( ( ( _index ) & 1U ) << 1U )
+#define hal_ll_uart_rx_channel(_index)  ( hal_ll_uart_tx_channel( _index ) + 1U )
 /*!< @brief Each UART owns one SPSm prescaler (CKm0 for UART0/2, CKm1 for UART1/3). */
-#define hal_ll_uart_cks(_index)         ( ( _index ) & 1 )
+#define hal_ll_uart_cks(_index)         ( ( _index ) & 1U )
 /*!< @brief NFEN0 SNFENq0 bit for RxDq. */
-#define hal_ll_uart_nfen_bit(_index)    ( ( _index ) << 1 )
+#define hal_ll_uart_nfen_bit(_index)    ( ( _index ) << 1U )
 
 /*!< @brief SMRmn bits. */
-#define HAL_LL_UART_SMR_CKS             ( 15 )
+#define HAL_LL_UART_SMR_CKS             ( 15U )
 #define HAL_LL_UART_SMR_STS             ( 0x0100U )
 #define HAL_LL_UART_SMR_FIXED           ( 0x0020U ) // Bit 5 must be 1.
 #define HAL_LL_UART_SMR_MD_UART         ( 0x0002U )
@@ -98,49 +98,31 @@ static volatile hal_ll_uart_handle_register_t hal_ll_module_state[ UART_MODULE_C
 /*!< @brief SCRmn bits. */
 #define HAL_LL_UART_SCR_TXE             ( 0x8000U )
 #define HAL_LL_UART_SCR_RXE             ( 0x4000U )
-#define HAL_LL_UART_SCR_PTC_SHIFT       ( 8 )
+#define HAL_LL_UART_SCR_PTC_SHIFT       ( 8U )
 #define HAL_LL_UART_SCR_DIR_LSB         ( 0x0080U )
-#define HAL_LL_UART_SCR_SLC_SHIFT       ( 4 )
+#define HAL_LL_UART_SCR_SLC_SHIFT       ( 4U )
 #define HAL_LL_UART_SCR_FIXED           ( 0x0004U ) // Bit 2 must be 1.
 #define HAL_LL_UART_SCR_RESET           ( 0x0087U )
 
-#define HAL_LL_UART_PTC_NONE            ( 0 )
-#define HAL_LL_UART_PTC_EVEN            ( 2 )
-#define HAL_LL_UART_PTC_ODD             ( 3 )
-#define HAL_LL_UART_SLC_1_BIT           ( 1 )
-#define HAL_LL_UART_SLC_2_BITS          ( 2 )
-#define HAL_LL_UART_DLS_9_BITS          ( 1 )
-#define HAL_LL_UART_DLS_7_BITS          ( 2 )
-#define HAL_LL_UART_DLS_8_BITS          ( 3 )
+#define HAL_LL_UART_PTC_NONE            ( 0U )
+#define HAL_LL_UART_PTC_EVEN            ( 2U )
+#define HAL_LL_UART_PTC_ODD             ( 3U )
+#define HAL_LL_UART_SLC_1_BIT           ( 1U )
+#define HAL_LL_UART_SLC_2_BITS          ( 2U )
+#define HAL_LL_UART_DLS_9_BITS          ( 1U )
+#define HAL_LL_UART_DLS_7_BITS          ( 2U )
+#define HAL_LL_UART_DLS_8_BITS          ( 3U )
 
 /*!< @brief SSRmn bits. */
-#define HAL_LL_UART_SSR_TSF             ( 6 )
-#define HAL_LL_UART_SSR_BFF             ( 5 )
+#define HAL_LL_UART_SSR_TSF             ( 6U )
+#define HAL_LL_UART_SSR_BFF             ( 5U )
 #define HAL_LL_UART_SSR_ERR_MASK        ( 0x0007U ) // FEF, PEF, OVF; SIRmn uses the same positions.
 
 /*!< @brief SDRmn[15:9] transfer clock divider, UART allows 2..127. */
-#define HAL_LL_UART_SDR_DIV_SHIFT       ( 9 )
-#define HAL_LL_UART_SDR_DIV_MIN         ( 2 )
-#define HAL_LL_UART_SDR_DIV_MAX         ( 127 )
-#define HAL_LL_UART_PRS_MAX             ( 15 )
-
-/*!< @brief SAU unit register block, SSRm0 (F0100H / F0140H) up to SSCm. */
-typedef struct {
-    uint16_t ssr[4];      /*!< 0x00 SSRmn - status. */
-    uint16_t sir[4];      /*!< 0x08 SIRmn - error flag clear trigger. */
-    uint16_t smr[4];      /*!< 0x10 SMRmn - mode. */
-    uint16_t scr[4];      /*!< 0x18 SCRmn - communication format. */
-    uint16_t se;          /*!< 0x20 SEm   - channel enable status. */
-    uint16_t ss;          /*!< 0x22 SSm   - channel start trigger. */
-    uint16_t st;          /*!< 0x24 STm   - channel stop trigger. */
-    uint16_t sps;         /*!< 0x26 SPSm  - prescaler select. */
-    uint16_t so;          /*!< 0x28 SOm   - serial output level. */
-    uint16_t soe;         /*!< 0x2A SOEm  - serial output enable. */
-    uint16_t reserved[4]; /*!< 0x2C */
-    uint16_t sol;         /*!< 0x34 SOLm  - output level inversion. */
-    uint16_t reserved1;   /*!< 0x36 */
-    uint16_t ssc;         /*!< 0x38 SSCm  - SNOOZE control. */
-} hal_ll_uart_base_handle_t;
+#define HAL_LL_UART_SDR_DIV_SHIFT       ( 9U )
+#define HAL_LL_UART_SDR_DIV_MIN         ( 2U )
+#define HAL_LL_UART_SDR_DIV_MAX         ( 127U )
+#define HAL_LL_UART_PRS_MAX             ( 15U )
 
 /*!< @brief UART baud rate structure. */
 typedef struct {
@@ -281,7 +263,7 @@ static const uint8_t hal_ll_uart_irq_rx[] = {
   * Returns pre-defined module index from pin maps, if pins
   * are adequate.
   */
-static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_ll_pin_name_t rx_pin, hal_ll_uart_pin_id *index_list, hal_ll_uart_handle_register_t *handle_map );
+static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_ll_pin_name_t rx_pin, hal_ll_uart_pin_id *index_list, const hal_ll_uart_handle_register_t *handle_map );
 
 /**
  * @brief  Maps new-found module specific values.
@@ -350,7 +332,7 @@ static void hal_ll_uart_set_clock( hal_ll_uart_hw_specifics_map_t *map, bool hal
   * @return uint8_t Module number.
   * Returns values from 0 to 3.
   */
-static uint8_t hal_ll_uart_find_index( handle_t *handle );
+static uint8_t hal_ll_uart_find_index( const handle_t *handle );
 
 /**
   * @brief  Clears UART registers.
@@ -385,7 +367,7 @@ static uint16_t hal_ll_uart_set_baud_bare_metal( hal_ll_uart_hw_specifics_map_t 
  *
  * @return uint16_t SLCmn field value for the TX channel.
  */
-static uint16_t hal_ll_uart_set_stop_bits_bare_metal( hal_ll_uart_hw_specifics_map_t *map );
+static uint16_t hal_ll_uart_set_stop_bits_bare_metal( const hal_ll_uart_hw_specifics_map_t *map );
 
 /**
  * @brief  Gets data bit setting.
@@ -394,7 +376,7 @@ static uint16_t hal_ll_uart_set_stop_bits_bare_metal( hal_ll_uart_hw_specifics_m
  *
  * @return uint16_t DLSmn field value.
  */
-static uint16_t hal_ll_uart_set_data_bits_bare_metal( hal_ll_uart_hw_specifics_map_t *map );
+static uint16_t hal_ll_uart_set_data_bits_bare_metal( const hal_ll_uart_hw_specifics_map_t *map );
 
 /**
  * @brief  Gets parity setting.
@@ -403,7 +385,7 @@ static uint16_t hal_ll_uart_set_data_bits_bare_metal( hal_ll_uart_hw_specifics_m
  *
  * @return uint16_t PTCmn field value.
  */
-static uint16_t hal_ll_uart_set_parity_bare_metal( hal_ll_uart_hw_specifics_map_t *map );
+static uint16_t hal_ll_uart_set_parity_bare_metal( const hal_ll_uart_hw_specifics_map_t *map );
 
 /**
  * @brief  Starts or stops both UART channels.
@@ -450,7 +432,7 @@ static void hal_ll_uart_hw_init( hal_ll_uart_hw_specifics_map_t *map );
 
 // ------------------------------------------------ PUBLIC FUNCTION DEFINITIONS
 hal_ll_err_t hal_ll_uart_register_handle( hal_ll_pin_name_t tx_pin, hal_ll_pin_name_t rx_pin, hal_ll_uart_handle_register_t *handle_map, uint8_t *hal_module_id ) {
-    hal_ll_uart_pin_id index_list[UART_MODULE_COUNT] = {HAL_LL_PIN_NC,HAL_LL_PIN_NC};
+    hal_ll_uart_pin_id index_list[UART_MODULE_COUNT] = {0};
     uint16_t pin_check_result;
 
     // Check if pins are valid.
@@ -472,9 +454,9 @@ hal_ll_err_t hal_ll_uart_register_handle( hal_ll_pin_name_t tx_pin, hal_ll_pin_n
 
     *hal_module_id = pin_check_result;
 
-    hal_ll_module_state[pin_check_result].hal_ll_uart_handle = (handle_t *)&hal_ll_uart_hw_specifics_map[pin_check_result].base;
+    hal_ll_module_state[pin_check_result].hal_ll_uart_handle = (handle_t *)(void *)&hal_ll_uart_hw_specifics_map[pin_check_result].base;
 
-    handle_map[pin_check_result].hal_ll_uart_handle = (handle_t *)&hal_ll_module_state[pin_check_result].hal_ll_uart_handle;
+    handle_map[pin_check_result].hal_ll_uart_handle = (handle_t *)(void *)&hal_ll_module_state[pin_check_result].hal_ll_uart_handle;
 
     return HAL_LL_UART_SUCCESS;
 }
@@ -486,7 +468,7 @@ hal_ll_err_t hal_ll_module_configure_uart( handle_t *handle ) {
 
     hal_ll_uart_init( hal_ll_uart_hw_specifics_map_local );
 
-    hal_ll_module_state[pin_check_result].hal_ll_uart_handle = ( handle_t * )&hal_ll_uart_hw_specifics_map[pin_check_result].base;
+    hal_ll_module_state[pin_check_result].hal_ll_uart_handle = ( handle_t * )( void * )&hal_ll_uart_hw_specifics_map[pin_check_result].base;
     hal_ll_module_state[pin_check_result].init_ll_state = true;
     hal_handle->init_ll_state = true;
 
@@ -552,7 +534,7 @@ hal_ll_err_t hal_ll_uart_set_data_bits( handle_t *handle, hal_ll_uart_data_bits_
         return HAL_LL_UART_MODULE_ERROR;
     }
 
-    if ( ( HAL_LL_UART_DATA_BITS_9 == data_bit ) && ( hal_ll_uart_hw_specifics_map_local->module_index & 1 ) ) {
+    if ( ( HAL_LL_UART_DATA_BITS_9 == data_bit ) && ( 0U != ( hal_ll_uart_hw_specifics_map_local->module_index & 1U ) ) ) {
         return HAL_LL_UART_MODULE_ERROR;
     }
 
@@ -567,7 +549,7 @@ hal_ll_err_t hal_ll_uart_set_data_bits( handle_t *handle, hal_ll_uart_data_bits_
     return HAL_LL_UART_SUCCESS;
 }
 
-void hal_ll_uart_set_polling_write_timeout( handle_t *handle, uint32_t timeout ) {
+void hal_ll_uart_set_polling_write_timeout( const handle_t *handle, uint32_t timeout ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     if( hal_ll_uart_hw_specifics_map_local->base != HAL_LL_MODULE_ERROR ) {
@@ -606,16 +588,16 @@ void hal_ll_uart_close( handle_t *handle ) {
     }
 }
 
-void hal_ll_uart_register_irq_handler( handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj ){
+void hal_ll_uart_register_irq_handler( const handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj ){
     irq_handler = handler;
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
     objects[ hal_ll_uart_find_index( handle ) ] = obj;
 }
 
-void hal_ll_uart_irq_enable( handle_t *handle, hal_ll_uart_irq_t irq ) {
+void hal_ll_uart_irq_enable( const handle_t *handle, hal_ll_uart_irq_t irq ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
     uint8_t module_index = hal_ll_uart_hw_specifics_map_local->module_index;
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg;
+    const volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg;
 
     if ( hal_ll_uart_hw_specifics_map_local->base == HAL_LL_MODULE_ERROR ) {
         return;
@@ -644,7 +626,7 @@ void hal_ll_uart_irq_enable( handle_t *handle, hal_ll_uart_irq_t irq ) {
     }
 }
 
-void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq ) {
+void hal_ll_uart_irq_disable( const handle_t *handle, hal_ll_uart_irq_t irq ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
     uint8_t module_index = hal_ll_uart_hw_specifics_map_local->module_index;
 
@@ -666,21 +648,21 @@ void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq ) {
     }
 }
 
-void hal_ll_uart_write( handle_t *handle, uint8_t wr_data ) {
+void hal_ll_uart_write( const handle_t *handle, uint8_t wr_data ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     // While the channel runs, only SDRmn[8:0] is written.
     write_reg( hal_ll_uart_reg16( hal_ll_uart_hw_specifics_map_local->base ), wr_data );
 }
 
-void hal_ll_uart_write_polling( handle_t *handle, uint8_t wr_data ) {
+void hal_ll_uart_write_polling( const handle_t *handle, uint8_t wr_data ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( hal_ll_uart_hw_specifics_map_local->sau_base );
+    const volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( hal_ll_uart_hw_specifics_map_local->sau_base );
     uint8_t tx_channel = hal_ll_uart_tx_channel( hal_ll_uart_hw_specifics_map_local->module_index );
     uint32_t time_counter = hal_ll_uart_hw_specifics_map_local->timeout_polling_write;
 
     // Writing SDRmn while BFFmn = 1 overwrites the pending byte, wait for the buffer to drain.
-    while ( check_reg_bit( &hal_ll_hw_reg->ssr[ tx_channel ], HAL_LL_UART_SSR_BFF ) ) {
+    while ( 0U != check_reg_bit( &hal_ll_hw_reg->ssr[ tx_channel ], HAL_LL_UART_SSR_BFF ) ) {
         // Timeout check.
         if( !time_counter-- ) {
             return;
@@ -690,7 +672,7 @@ void hal_ll_uart_write_polling( handle_t *handle, uint8_t wr_data ) {
     write_reg( hal_ll_uart_reg16( hal_ll_uart_hw_specifics_map_local->base ), wr_data );
 }
 
-uint8_t hal_ll_uart_read( handle_t *handle ) {
+uint8_t hal_ll_uart_read( const handle_t *handle ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
     uint8_t rd_data;
 
@@ -699,21 +681,23 @@ uint8_t hal_ll_uart_read( handle_t *handle ) {
     return rd_data;
 }
 
-uint8_t hal_ll_uart_read_polling( handle_t *handle ) {
+uint8_t hal_ll_uart_read_polling( const handle_t *handle ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( hal_ll_uart_hw_specifics_map_local->sau_base );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( hal_ll_uart_hw_specifics_map_local->sau_base );
     uint8_t rx_channel = hal_ll_uart_rx_channel( hal_ll_uart_hw_specifics_map_local->module_index );
     uint8_t read_data;
     uint16_t errors;
 
     // BFFmn is set on reception and on a reception error.
-    while ( !check_reg_bit( &hal_ll_hw_reg->ssr[ rx_channel ], HAL_LL_UART_SSR_BFF ) );
+    while ( 0U == check_reg_bit( &hal_ll_hw_reg->ssr[ rx_channel ], HAL_LL_UART_SSR_BFF ) ) {
+        // Wait for a received byte.
+    }
 
     // Read SDRmn first so the next frame can't overrun while the error is handled.
     read_data = ( uint8_t )read_reg( hal_ll_uart_reg16( hal_ll_uart_hw_specifics_map_local->rx_data ) );
 
     errors = read_reg_bits( &hal_ll_hw_reg->ssr[ rx_channel ], HAL_LL_UART_SSR_ERR_MASK );
-    if ( errors ) {
+    if ( 0U != errors ) {
         write_reg( &hal_ll_hw_reg->sir[ rx_channel ], errors );
     }
 
@@ -755,7 +739,7 @@ static void hal_ll_uart_tx_isr( uint8_t module_index ) {
  * @return void None.
  */
 static void hal_ll_uart_rx_isr( uint8_t module_index, hal_ll_base_addr_t sau_base ) {
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( sau_base );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( sau_base );
     uint8_t rx_channel = hal_ll_uart_rx_channel( module_index );
     uint16_t errors;
 
@@ -764,7 +748,7 @@ static void hal_ll_uart_rx_isr( uint8_t module_index, hal_ll_base_addr_t sau_bas
     }
 
     errors = read_reg_bits( &hal_ll_hw_reg->ssr[ rx_channel ], HAL_LL_UART_SSR_ERR_MASK );
-    if ( errors ) {
+    if ( 0U != errors ) {
         write_reg( &hal_ll_hw_reg->sir[ rx_channel ], errors );
     }
 }
@@ -818,7 +802,7 @@ void INT_SR3( void ) {
 #endif
 
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
-static uint8_t hal_ll_uart_find_index( handle_t *handle ) {
+static uint8_t hal_ll_uart_find_index( const handle_t *handle ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     if( hal_ll_uart_hw_specifics_map_local->base != HAL_LL_MODULE_ERROR ) {
@@ -828,7 +812,7 @@ static uint8_t hal_ll_uart_find_index( handle_t *handle ) {
     }
 }
 
-static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_ll_pin_name_t rx_pin, hal_ll_uart_pin_id *index_list, hal_ll_uart_handle_register_t *handle_map ) {
+static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_ll_pin_name_t rx_pin, hal_ll_uart_pin_id *index_list, const hal_ll_uart_handle_register_t *handle_map ) {
     static const uint16_t tx_map_size = ( sizeof( hal_ll_uart_tx_map ) / sizeof( hal_ll_uart_pin_map_t ) );
     static const uint16_t rx_map_size = ( sizeof( hal_ll_uart_rx_map ) / sizeof( hal_ll_uart_pin_map_t ) );
     uint8_t hal_ll_module_id = 0;
@@ -851,7 +835,7 @@ static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_l
                         hal_ll_module_id = hal_ll_uart_tx_map[ tx_index ].module_index;
 
                         // Map module number to map index
-                        for ( uint8_t map_member = 0; map_member < UART_MODULE_COUNT + 1; map_member++  ) {
+                        for ( uint8_t map_member = 0; map_member <= ( uint8_t )UART_MODULE_COUNT; map_member++ ) {
                             if ( hal_ll_uart_hw_specifics_map[map_member].module_index ==  hal_ll_module_id ) {
                                 hal_ll_module_id = map_member;
                                 break;
@@ -867,6 +851,8 @@ static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_l
                             return hal_ll_module_id;
                         } else if ( UART_MODULE_COUNT == ++index_counter ) {
                             return --index_counter;
+                        } else {
+                            // Module is taken, keep looking for another one with these pins.
                         }
                     }
                 }
@@ -874,7 +860,7 @@ static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_l
         }
     }
 
-    if ( index_counter ) {
+    if ( 0U != index_counter ) {
         return hal_ll_module_id;
     } else {
         return HAL_LL_PIN_NC;
@@ -885,7 +871,7 @@ static hal_ll_uart_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
     uint8_t hal_ll_module_count = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_uart_handle_register_t ));
     static uint8_t hal_ll_module_error = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_uart_handle_register_t ));
 
-    while( hal_ll_module_count-- ) {
+    while( 0U != hal_ll_module_count-- ) {
         if ( hal_ll_uart_get_base_from_hal_handle == hal_ll_uart_hw_specifics_map[hal_ll_module_count].base ) {
             return &hal_ll_uart_hw_specifics_map[hal_ll_module_count];
         }
@@ -895,7 +881,7 @@ static hal_ll_uart_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
 }
 
 static void hal_ll_uart_set_clock( hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state ) {
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
+    const volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
     uint8_t per0_bit = PER0_SAU0EN_POS + hal_ll_uart_unit( map->module_index );
 
     if ( hal_ll_state ) {
@@ -905,6 +891,8 @@ static void hal_ll_uart_set_clock( hal_ll_uart_hw_specifics_map_t *map, bool hal
     } else if ( !read_reg( &hal_ll_hw_reg->se ) ) {
         // The other UART/CSI/IIC channels of this unit share the clock, keep it while any of them run.
         clear_reg_bit( hal_ll_uart_reg8( HAL_LL_UART_PER0_ADDR ), per0_bit );
+    } else {
+        // Another channel of the unit is still running.
     }
 }
 
@@ -958,25 +946,27 @@ static uint16_t hal_ll_uart_set_baud_bare_metal( hal_ll_uart_hw_specifics_map_t 
     }
 
     // Baud = fMCK / (SDRmn[15:9] + 1) / 2, the lowest prescaler that fits keeps the most resolution.
-    for ( *prs = 0; *prs <= HAL_LL_UART_PRS_MAX; ( *prs )++ ) {
+    *prs = 0;
+    while ( *prs <= HAL_LL_UART_PRS_MAX ) {
         fmck = HAL_LL_UART_FCLK_HZ >> *prs;
-        div = ( fmck + baud ) / ( 2 * baud ); // Rounded fMCK / (2 * baud).
+        div = ( fmck + baud ) / ( 2U * baud ); // Rounded fMCK / (2 * baud).
 
-        if ( ( div - 1 ) <= HAL_LL_UART_SDR_DIV_MAX ) {
+        if ( ( div - 1U ) <= HAL_LL_UART_SDR_DIV_MAX ) {
             break;
         }
+        ( *prs )++;
     }
 
-    if ( ( *prs > HAL_LL_UART_PRS_MAX ) || ( div < ( HAL_LL_UART_SDR_DIV_MIN + 1 ) ) ) {
+    if ( ( *prs > HAL_LL_UART_PRS_MAX ) || ( div < ( HAL_LL_UART_SDR_DIV_MIN + 1U ) ) ) {
         return 0;
     }
 
-    map->baud_rate.real_baud = fmck / ( 2 * div );
+    map->baud_rate.real_baud = fmck / ( 2U * div );
 
-    return ( uint16_t )( div - 1 );
+    return ( uint16_t )( div - 1U );
 }
 
-static uint16_t hal_ll_uart_set_stop_bits_bare_metal( hal_ll_uart_hw_specifics_map_t *map ) {
+static uint16_t hal_ll_uart_set_stop_bits_bare_metal( const hal_ll_uart_hw_specifics_map_t *map ) {
     if ( HAL_LL_UART_STOP_BITS_TWO == map->stop_bit ) {
         return HAL_LL_UART_SLC_2_BITS;
     }
@@ -984,7 +974,7 @@ static uint16_t hal_ll_uart_set_stop_bits_bare_metal( hal_ll_uart_hw_specifics_m
     return HAL_LL_UART_SLC_1_BIT;
 }
 
-static uint16_t hal_ll_uart_set_data_bits_bare_metal( hal_ll_uart_hw_specifics_map_t *map ) {
+static uint16_t hal_ll_uart_set_data_bits_bare_metal( const hal_ll_uart_hw_specifics_map_t *map ) {
     switch ( map->data_bit ) {
         case HAL_LL_UART_DATA_BITS_7:
             return HAL_LL_UART_DLS_7_BITS;
@@ -995,7 +985,7 @@ static uint16_t hal_ll_uart_set_data_bits_bare_metal( hal_ll_uart_hw_specifics_m
     }
 }
 
-static uint16_t hal_ll_uart_set_parity_bare_metal( hal_ll_uart_hw_specifics_map_t *map ) {
+static uint16_t hal_ll_uart_set_parity_bare_metal( const hal_ll_uart_hw_specifics_map_t *map ) {
     switch ( map->parity ) {
         case HAL_LL_UART_PARITY_EVEN:
             return HAL_LL_UART_PTC_EVEN;
@@ -1007,9 +997,9 @@ static uint16_t hal_ll_uart_set_parity_bare_metal( hal_ll_uart_hw_specifics_map_
 }
 
 static void hal_ll_uart_set_module( hal_ll_uart_hw_specifics_map_t *map, hal_ll_uart_state_t pin_state ) {
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
-    uint16_t channels = ( 1U << hal_ll_uart_tx_channel( map->module_index ) ) |
-                        ( 1U << hal_ll_uart_rx_channel( map->module_index ) );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
+    uint16_t channels = ( ( uint16_t )1U << hal_ll_uart_tx_channel( map->module_index ) ) |
+                        ( ( uint16_t )1U << hal_ll_uart_rx_channel( map->module_index ) );
 
     // SSm/STm are trigger registers, other channels are unaffected by zero bits.
     if ( HAL_LL_UART_ENABLE == pin_state ) {
@@ -1020,7 +1010,7 @@ static void hal_ll_uart_set_module( hal_ll_uart_hw_specifics_map_t *map, hal_ll_
 }
 
 static void hal_ll_uart_clear_regs( hal_ll_uart_hw_specifics_map_t *map ) {
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
     uint8_t tx_channel = hal_ll_uart_tx_channel( map->module_index );
     uint8_t rx_channel = hal_ll_uart_rx_channel( map->module_index );
 
@@ -1040,10 +1030,11 @@ static void hal_ll_uart_clear_regs( hal_ll_uart_hw_specifics_map_t *map ) {
 }
 
 static void hal_ll_uart_hw_init( hal_ll_uart_hw_specifics_map_t *map ) {
-    volatile hal_ll_uart_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
     uint8_t tx_channel = hal_ll_uart_tx_channel( map->module_index );
     uint8_t rx_channel = hal_ll_uart_rx_channel( map->module_index );
     uint8_t cks = hal_ll_uart_cks( map->module_index );
+    uint8_t cks_shift = cks << 2U;
     uint16_t format;
     uint16_t sdr;
     uint8_t prs;
@@ -1058,13 +1049,13 @@ static void hal_ll_uart_hw_init( hal_ll_uart_hw_specifics_map_t *map ) {
     }
 
     // Only this UART's own CKm0/CKm1 nibble.
-    clear_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( 0x0FU << ( cks << 2 ) ) );
-    set_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( prs << ( cks << 2 ) ) );
+    clear_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( ( uint16_t )0x0FU << cks_shift ) );
+    set_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( ( uint16_t )prs << cks_shift ) );
 
     // The RX channel's SMR must be set too, with the TX channel in UART transmission mode.
-    write_reg( &hal_ll_hw_reg->smr[ tx_channel ], ( cks << HAL_LL_UART_SMR_CKS ) | HAL_LL_UART_SMR_FIXED |
+    write_reg( &hal_ll_hw_reg->smr[ tx_channel ], ( ( uint16_t )cks << HAL_LL_UART_SMR_CKS ) | HAL_LL_UART_SMR_FIXED |
                                                   HAL_LL_UART_SMR_MD_UART | HAL_LL_UART_SMR_MD_BUF_EMPTY );
-    write_reg( &hal_ll_hw_reg->smr[ rx_channel ], ( cks << HAL_LL_UART_SMR_CKS ) | HAL_LL_UART_SMR_STS |
+    write_reg( &hal_ll_hw_reg->smr[ rx_channel ], ( ( uint16_t )cks << HAL_LL_UART_SMR_CKS ) | HAL_LL_UART_SMR_STS |
                                                   HAL_LL_UART_SMR_FIXED | HAL_LL_UART_SMR_MD_UART );
 
     // LSB first, EOCmn = 0: no INTSREq, reception errors are reported through INTSRq and SSRmn.
@@ -1091,7 +1082,9 @@ static void hal_ll_uart_hw_init( hal_ll_uart_hw_specifics_map_t *map ) {
     write_reg( &hal_ll_hw_reg->sir[ rx_channel ], HAL_LL_UART_SSR_ERR_MASK );
 
     // At least 4 fMCK cycles between RXEmn = 1 and SSmn = 1.
-    for ( volatile uint32_t wait = ( 4UL << prs ); wait; wait-- );
+    for ( volatile uint32_t wait = ( ( uint32_t )4U << prs ); wait > 0U; wait-- ) {
+        // Busy wait.
+    }
 
     hal_ll_uart_set_module( map, HAL_LL_UART_ENABLE );
 }

@@ -77,7 +77,7 @@ typedef struct
 typedef enum
 {
     HAL_LL_ADC_VREF_EXTERNAL = 0,
-    HAL_LL_ADC_VREF_INTERNAL,
+    HAL_LL_ADC_VREF_INTERNAL = 1,
     HAL_LL_ADC_VREF_DEFAULT = HAL_LL_ADC_VREF_INTERNAL
 } hal_ll_adc_voltage_reference_t;
 

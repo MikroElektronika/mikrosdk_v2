@@ -5,8 +5,8 @@
  *        the CMakeLists' pior_subimplementation variable).
  */
 
-#ifndef _HAL_LL_PIOR_PORT_H_
-#define _HAL_LL_PIOR_PORT_H_
+#ifndef HAL_LL_PIOR_PORT_H_
+#define HAL_LL_PIOR_PORT_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -35,4 +35,4 @@ hal_ll_pior_err_t hal_ll_pior_port_map( hal_ll_port_name_t port_name, hal_ll_pin
 }
 #endif
 
-#endif // _HAL_LL_PIOR_PORT_H_
+#endif // HAL_LL_PIOR_PORT_H_

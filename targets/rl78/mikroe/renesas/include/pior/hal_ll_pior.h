@@ -5,8 +5,8 @@
  *        to route one pin, mirroring hal_ll_pps_map()'s role for PIC32.
  */
 
-#ifndef _HAL_LL_PIOR_H_
-#define _HAL_LL_PIOR_H_
+#ifndef HAL_LL_PIOR_H_
+#define HAL_LL_PIOR_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -52,4 +52,4 @@ hal_ll_pior_err_t hal_ll_pior_map( hal_ll_port_name_t port_name, hal_ll_pin_name
 }
 #endif
 
-#endif // _HAL_LL_PIOR_H_
+#endif // HAL_LL_PIOR_H_

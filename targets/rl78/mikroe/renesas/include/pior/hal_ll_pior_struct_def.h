@@ -4,8 +4,8 @@
  *        only hal_ll_pior_connection_defs.h (one array of these) is per-MCU.
  */
 
-#ifndef _HAL_LL_PIOR_STRUCT_DEF_H_
-#define _HAL_LL_PIOR_STRUCT_DEF_H_
+#ifndef HAL_LL_PIOR_STRUCT_DEF_H_
+#define HAL_LL_PIOR_STRUCT_DEF_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -38,4 +38,4 @@ typedef struct
 }
 #endif
 
-#endif // _HAL_LL_PIOR_STRUCT_DEF_H_
+#endif // HAL_LL_PIOR_STRUCT_DEF_H_

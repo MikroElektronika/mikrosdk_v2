@@ -41,90 +41,156 @@
  * @brief MCU specific pin and module definitions.
  */
 
-#ifndef _MCU_DEFINITIONS_H_
-#define _MCU_DEFINITIONS_H_
+#ifndef MCU_DEFINITIONS_H_
+#define MCU_DEFINITIONS_H_
 
 #include "mcu_reg_addresses.h"
 
 //GPIO
-#define __P000_CN
-#define __P001_CN
-#define __P002_CN
-#define __P003_CN
-#define __P004_CN
-#define __P005_CN
-#define __P006_CN
-#define __P010_CN
-#define __P011_CN
-#define __P012_CN
-#define __P013_CN
-#define __P014_CN
-#define __P015_CN
-#define __P016_CN
-#define __P017_CN
-#define __P020_CN
-#define __P021_CN
-#define __P022_CN
-#define __P023_CN
-#define __P024_CN
-#define __P025_CN
-#define __P026_CN
-#define __P027_CN
-#define __P030_CN
-#define __P031_CN
-#define __P040_CN
-#define __P041_CN
-#define __P042_CN
-#define __P043_CN
-#define __P050_CN
-#define __P051_CN
-#define __P052_CN
-#define __P053_CN
-#define __P054_CN
-#define __P055_CN
-#define __P060_CN
-#define __P061_CN
-#define __P062_CN
-#define __P063_CN
-#define __P070_CN
-#define __P071_CN
-#define __P072_CN
-#define __P073_CN
-#define __P074_CN
-#define __P075_CN
-#define __P076_CN
-#define __P077_CN
-#define __P120_CN
-#define __P121_CN
-#define __P122_CN
-#define __P123_CN
-#define __P124_CN
-#define __P130_CN
-#define __P137_CN
-#define __P140_CN
-#define __P141_CN
-#define __P146_CN
-#define __P147_CN
+#define P00_CN
+#define P01_CN
+#define P02_CN
+#define P03_CN
+#define P04_CN
+#define P05_CN
+#define P06_CN
+#define P10_CN
+#define P11_CN
+#define P12_CN
+#define P13_CN
+#define P14_CN
+#define P15_CN
+#define P16_CN
+#define P17_CN
+#define P20_CN
+#define P21_CN
+#define P22_CN
+#define P23_CN
+#define P24_CN
+#define P25_CN
+#define P26_CN
+#define P27_CN
+#define P30_CN
+#define P31_CN
+#define P40_CN
+#define P41_CN
+#define P42_CN
+#define P43_CN
+#define P50_CN
+#define P51_CN
+#define P52_CN
+#define P53_CN
+#define P54_CN
+#define P55_CN
+#define P60_CN
+#define P61_CN
+#define P62_CN
+#define P63_CN
+#define P70_CN
+#define P71_CN
+#define P72_CN
+#define P73_CN
+#define P74_CN
+#define P75_CN
+#define P76_CN
+#define P77_CN
+#define P120_CN
+#define P121_CN
+#define P122_CN
+#define P123_CN
+#define P124_CN
+#define P130_CN
+#define P137_CN
+#define P140_CN
+#define P141_CN
+#define P146_CN
+#define P147_CN
 
-#define __PORT_0_CN
-#define __PORT_1_CN
-#define __PORT_2_CN
-#define __PORT_3_CN
-#define __PORT_4_CN
-#define __PORT_5_CN
-#define __PORT_6_CN
-#define __PORT_7_CN
-#define __PORT_12_CN
-#define __PORT_13_CN
-#define __PORT_14_CN
+#define PORT_0_CN
+#define PORT_1_CN
+#define PORT_2_CN
+#define PORT_3_CN
+#define PORT_4_CN
+#define PORT_5_CN
+#define PORT_6_CN
+#define PORT_7_CN
+#define PORT_12_CN
+#define PORT_13_CN
+#define PORT_14_CN
 
 #define PORT_SIZE (8)
 #define PORT_COUNT (11)
 //EOF GPIO
 
 //ADC
-#ifdef __P022_CN
-#define ADC0_P022_AN002
+#ifdef P20_CN
+#define ADC0_P20_AN000
+#endif
+#ifdef P21_CN
+#define ADC0_P21_AN001
+#endif
+#ifdef P22_CN
+#define ADC0_P22_AN002
+#endif
+#ifdef P23_CN
+#define ADC0_P23_AN003
+#endif
+#ifdef P24_CN
+#define ADC0_P24_AN004
+#endif
+#ifdef P25_CN
+#define ADC0_P25_AN005
+#endif
+#ifdef P26_CN
+#define ADC0_P26_AN006
+#endif
+#ifdef P27_CN
+#define ADC0_P27_AN007
+#endif
+#ifdef P03_CN
+#define ADC0_P03_AN016
+#endif
+#ifdef P02_CN
+#define ADC0_P02_AN017
+#endif
+#ifdef P147_CN
+#define ADC0_P147_AN018
+#endif
+#ifdef P120_CN
+#define ADC0_P120_AN019
+#endif
+#ifdef P10_CN
+#define ADC0_P10_AN020
+#endif
+#ifdef P11_CN
+#define ADC0_P11_AN021
+#endif
+#ifdef P12_CN
+#define ADC0_P12_AN022
+#endif
+#ifdef P13_CN
+#define ADC0_P13_AN023
+#endif
+#ifdef P14_CN
+#define ADC0_P14_AN024
+#endif
+#ifdef P15_CN
+#define ADC0_P15_AN025
+#endif
+#ifdef P16_CN
+#define ADC0_P16_AN026
+#endif
+#ifdef P17_CN
+#define ADC0_P17_AN027
+#endif
+#ifdef P146_CN
+#define ADC0_P146_AN028
+#endif
+#ifdef P00_CN
+#define ADC0_P00_AN029
+#endif
+#ifdef P01_CN
+#define ADC0_P01_AN030
 #endif
 
 #define ADC_MODULE_0 1
@@ -133,11 +199,17 @@
 //EOF ADC
 
 //I2C
-#ifdef __P060_CN
-#define I2C0_SCL_P060_AF0
+#ifdef P60_CN
+#define I2C0_SCL_P60_AF0
 #endif
-#ifdef __P061_CN
-#define I2C0_SDA_P061_AF0
+#ifdef P14_CN
+#define I2C0_SCL_P14_AF1
+#endif
+#ifdef P61_CN
+#define I2C0_SDA_P61_AF0
+#endif
+#ifdef P15_CN
+#define I2C0_SDA_P15_AF1
 #endif
 
 #define I2C_MODULE_0 1
@@ -146,17 +218,47 @@
 //EOF I2C
 
 //UART
-#ifdef __P002_CN
-#define UART1_TX_P002_AF0
+#ifdef P51_CN
+#define UART0_TX_P51_AF0
 #endif
-#ifdef __P003_CN
-#define UART1_RX_P003_AF0
+#ifdef P17_CN
+#define UART0_TX_P17_AF1
 #endif
-#ifdef __P077_CN
-#define UART2_TX_P077_AF1
+#ifdef P12_CN
+#define UART0_TX_P12_AF2
 #endif
-#ifdef __P076_CN
-#define UART2_RX_P076_AF1
+#ifdef P50_CN
+#define UART0_RX_P50_AF0
+#endif
+#ifdef P16_CN
+#define UART0_RX_P16_AF1
+#endif
+#ifdef P11_CN
+#define UART0_RX_P11_AF2
+#endif
+#ifdef P02_CN
+#define UART1_TX_P02_AF0
+#endif
+#ifdef P72_CN
+#define UART1_TX_P72_AF1
+#endif
+#ifdef P03_CN
+#define UART1_RX_P03_AF0
+#endif
+#ifdef P73_CN
+#define UART1_RX_P73_AF1
+#endif
+#ifdef P13_CN
+#define UART2_TX_P13_AF0
+#endif
+#ifdef P77_CN
+#define UART2_TX_P77_AF1
+#endif
+#ifdef P14_CN
+#define UART2_RX_P14_AF0
+#endif
+#ifdef P76_CN
+#define UART2_RX_P76_AF1
 #endif
 
 #define UART_MODULE_0 1
@@ -167,23 +269,68 @@
 //EOF UART
 
 //SPI
-#ifdef __P010_CN
-#define SPI3_SCK_P010_AF0
+#ifdef P30_CN
+#define SPI0_SCK_P30_AF0
 #endif
-#ifdef __P011_CN
-#define SPI3_MISO_P011_AF0
+#ifdef P55_CN
+#define SPI0_SCK_P55_AF1
 #endif
-#ifdef __P012_CN
-#define SPI3_MOSI_P012_AF0
+#ifdef P50_CN
+#define SPI0_MISO_P50_AF0
 #endif
-#ifdef __P070_CN
-#define SPI5_SCK_P070_AF0
+#ifdef P16_CN
+#define SPI0_MISO_P16_AF1
 #endif
-#ifdef __P071_CN
-#define SPI5_MISO_P071_AF0
+#ifdef P51_CN
+#define SPI0_MOSI_P51_AF0
 #endif
-#ifdef __P072_CN
-#define SPI5_MOSI_P072_AF0
+#ifdef P17_CN
+#define SPI0_MOSI_P17_AF1
+#endif
+#ifdef P75_CN
+#define SPI1_SCK_P75_AF0
+#endif
+#ifdef P74_CN
+#define SPI1_MISO_P74_AF0
+#endif
+#ifdef P73_CN
+#define SPI1_MOSI_P73_AF0
+#endif
+#ifdef P04_CN
+#define SPI2_SCK_P04_AF0
+#endif
+#ifdef P03_CN
+#define SPI2_MISO_P03_AF0
+#endif
+#ifdef P02_CN
+#define SPI2_MOSI_P02_AF0
+#endif
+#ifdef P10_CN
+#define SPI3_SCK_P10_AF0
+#endif
+#ifdef P11_CN
+#define SPI3_MISO_P11_AF0
+#endif
+#ifdef P12_CN
+#define SPI3_MOSI_P12_AF0
+#endif
+#ifdef P15_CN
+#define SPI4_SCK_P15_AF0
+#endif
+#ifdef P14_CN
+#define SPI4_MISO_P14_AF0
+#endif
+#ifdef P13_CN
+#define SPI4_MOSI_P13_AF0
+#endif
+#ifdef P70_CN
+#define SPI5_SCK_P70_AF0
+#endif
+#ifdef P71_CN
+#define SPI5_MISO_P71_AF0
+#endif
+#ifdef P72_CN
+#define SPI5_MOSI_P72_AF0
 #endif
 
 #define SPI_MODULE_0 1
@@ -197,11 +344,17 @@
 //EOF SPI
 
 //TIM
-#ifdef __P016_CN
-#define TIM0_P016_CH1_AF0
+#ifdef P16_CN
+#define TIM0_P16_CH1_AF0
 #endif
-#ifdef __P031_CN
-#define TIM1_P031_CH3_AF0
+#ifdef P71_CN
+#define TIM0_P71_CH1_AF1
+#endif
+#ifdef P31_CN
+#define TIM1_P31_CH3_AF0
+#endif
+#ifdef P11_CN
+#define TIM1_P11_CH3_AF1
 #endif
 
 #define TIM_MODULE_0 1
@@ -219,5 +372,5 @@
 #define UART0_RX_IVT    0x2C // INTSR0
 //EOF IVT_TABLE
 
-#endif // _MCU_DEFINITIONS_H_
+#endif // MCU_DEFINITIONS_H_
 // ------------------------------------------------------------------------- END

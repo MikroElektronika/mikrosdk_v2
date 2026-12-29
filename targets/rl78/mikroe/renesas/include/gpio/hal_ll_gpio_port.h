@@ -41,8 +41,8 @@
  * @brief This file contains all the functions prototypes for the GPIO library.
  */
 
-#ifndef _HAL_LL_GPIO_PORT_H_
-#define _HAL_LL_GPIO_PORT_H_
+#ifndef HAL_LL_GPIO_PORT_H_
+#define HAL_LL_GPIO_PORT_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -54,11 +54,11 @@ extern "C"{
 /**
  *  Helper macros for GPIO HAL
  */
-#define GPIO_MODULE_STRUCT_END (-1)
+#define GPIO_MODULE_STRUCT_END (0xFFFFFFFFU)
 #define GPIO_PIN_NAME_MASK (0xFFUL)
 #define GPIO_AF_MASK (0xFF00UL)
 #define GPIO_AF_OFFSET 8
-#define VALUE(pin, func) (pin | (func << GPIO_AF_OFFSET))
+#define VALUE(pin, func) ((pin) | ((func) << GPIO_AF_OFFSET))
 
 /**
  *  GPIO module struct defining pins and proprietary functions
@@ -161,9 +161,61 @@ void hal_ll_gpio_digital_output( uint32_t *port, uint16_t pin_mask );
   */
 void hal_ll_gpio_module_struct_init( module_struct const *module, bool state );
 
+/**
+ * @brief Function configures pin.
+ *
+ * Configures pin to digital output or digital input.
+ * Sets only the pin defined by pin mask in
+ * hal_ll_gpio_pin_t structure.
+ *
+ * @param *pin Pin object context.
+ *             Configured during this functions process.
+ * @param name Pin name -- GPIO_PA0, GPIO_PA1...
+ * @param direction Pin direction.
+ * HAL_LL_GPIO_DIGITAL_INPUT
+ * HAL_LL_GPIO_DIGITAL_OUTPUT
+ *
+ * @return None.
+ */
+void hal_ll_gpio_configure_pin(hal_ll_gpio_pin_t *pin, hal_ll_pin_name_t name, hal_ll_gpio_direction_t direction);
+
+/**
+ * @brief Configures port.
+ *
+ * Configures port according to specified
+ * direction. Takes into consideration only
+ * pins defined by mask.
+ *
+ * @param *port Port object context.
+ *              Configured during this functions process.
+ * @param name Port name.
+ * @param mask Port pin mask.
+ * @param direction Port pin direction.
+ * HAL_LL_GPIO_DIGITAL_INPUT
+ * HAL_LL_GPIO_DIGITAL_OUTPUT
+ *
+ * @return None
+ */
+void hal_ll_gpio_configure_port(hal_ll_gpio_port_t *port, hal_ll_port_name_t name, hal_ll_gpio_mask_t mask, hal_ll_gpio_direction_t direction);
+
+/**
+ * @brief  Pin and port access functions.
+ * @details Implemented in hal_ll_gpio.c, hal_ll_gpio.h replaces them with
+ *          macros of the same name when the code is flattened.
+ */
+uint8_t hal_ll_gpio_read_pin_input(hal_ll_gpio_pin_t *pin);
+uint8_t hal_ll_gpio_read_pin_output(hal_ll_gpio_pin_t *pin);
+void hal_ll_gpio_write_pin_output(hal_ll_gpio_pin_t *pin, uint8_t value);
+void hal_ll_gpio_toggle_pin_output(hal_ll_gpio_pin_t *pin);
+void hal_ll_gpio_set_pin_output(hal_ll_gpio_pin_t *pin);
+void hal_ll_gpio_clear_pin_output(hal_ll_gpio_pin_t *pin);
+hal_ll_port_size_t hal_ll_gpio_read_port_input(hal_ll_gpio_port_t *port);
+hal_ll_port_size_t hal_ll_gpio_read_port_output(hal_ll_gpio_port_t *port);
+void hal_ll_gpio_write_port_output(hal_ll_gpio_port_t *port, hal_ll_port_size_t value);
+
 #ifdef __cplusplus
 }
 #endif
 
-#endif // _HAL_LL_GPIO_PORT_H_
+#endif // HAL_LL_GPIO_PORT_H_
 // ------------------------------------------------------------------------- END

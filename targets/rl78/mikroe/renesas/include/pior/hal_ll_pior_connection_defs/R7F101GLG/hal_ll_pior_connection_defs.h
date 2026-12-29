@@ -7,8 +7,8 @@
  *        Rows with mask 0 are pins that can't be redirected.
  */
 
-#ifndef _HAL_LL_PIOR_CONNECTION_DEFS_H_
-#define _HAL_LL_PIOR_CONNECTION_DEFS_H_
+#ifndef HAL_LL_PIOR_CONNECTION_DEFS_H_
+#define HAL_LL_PIOR_CONNECTION_DEFS_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -231,5 +231,5 @@ static const hal_ll_pior_pin_map_t hal_ll_pior_map[] =
 }
 #endif
 
-#endif // _HAL_LL_PIOR_CONNECTION_DEFS_H_
+#endif // HAL_LL_PIOR_CONNECTION_DEFS_H_
 // ------------------------------------------------------------------------- END

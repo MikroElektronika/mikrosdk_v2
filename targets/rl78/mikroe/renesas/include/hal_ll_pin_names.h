@@ -41,8 +41,8 @@
  * @brief Header file containing symbolic pin name definitions.
  */
 
-#ifndef _HAL_LL_PIN_NAMES_H_
-#define _HAL_LL_PIN_NAMES_H_
+#ifndef HAL_LL_PIN_NAMES_H_
+#define HAL_LL_PIN_NAMES_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -54,418 +54,418 @@ extern "C"{
 #define GPIO_FEATURE_8BIT_PORT
 
 // PORT 0
-#ifdef __P000_CN
-#define GPIO_P000 (0x00)
+#ifdef P00_CN
+#define GPIO_P00 (0x00)
 #endif
-#ifdef __P001_CN
-#define GPIO_P001 (0x01)
+#ifdef P01_CN
+#define GPIO_P01 (0x01)
 #endif
-#ifdef __P002_CN
-#define GPIO_P002 (0x02)
+#ifdef P02_CN
+#define GPIO_P02 (0x02)
 #endif
-#ifdef __P003_CN
-#define GPIO_P003 (0x03)
+#ifdef P03_CN
+#define GPIO_P03 (0x03)
 #endif
-#ifdef __P004_CN
-#define GPIO_P004 (0x04)
+#ifdef P04_CN
+#define GPIO_P04 (0x04)
 #endif
-#ifdef __P005_CN
-#define GPIO_P005 (0x05)
+#ifdef P05_CN
+#define GPIO_P05 (0x05)
 #endif
-#ifdef __P006_CN
-#define GPIO_P006 (0x06)
+#ifdef P06_CN
+#define GPIO_P06 (0x06)
 #endif
-#ifdef __P007_CN
-#define GPIO_P007 (0x07)
+#ifdef P07_CN
+#define GPIO_P07 (0x07)
 #endif
 
 // PORT 1
-#ifdef __P010_CN
-#define GPIO_P010 (0x10)
+#ifdef P10_CN
+#define GPIO_P10 (0x10)
 #endif
-#ifdef __P011_CN
-#define GPIO_P011 (0x11)
+#ifdef P11_CN
+#define GPIO_P11 (0x11)
 #endif
-#ifdef __P012_CN
-#define GPIO_P012 (0x12)
+#ifdef P12_CN
+#define GPIO_P12 (0x12)
 #endif
-#ifdef __P013_CN
-#define GPIO_P013 (0x13)
+#ifdef P13_CN
+#define GPIO_P13 (0x13)
 #endif
-#ifdef __P014_CN
-#define GPIO_P014 (0x14)
+#ifdef P14_CN
+#define GPIO_P14 (0x14)
 #endif
-#ifdef __P015_CN
-#define GPIO_P015 (0x15)
+#ifdef P15_CN
+#define GPIO_P15 (0x15)
 #endif
-#ifdef __P016_CN
-#define GPIO_P016 (0x16)
+#ifdef P16_CN
+#define GPIO_P16 (0x16)
 #endif
-#ifdef __P017_CN
-#define GPIO_P017 (0x17)
+#ifdef P17_CN
+#define GPIO_P17 (0x17)
 #endif
 
 // PORT 2
-#ifdef __P020_CN
-#define GPIO_P020 (0x20)
+#ifdef P20_CN
+#define GPIO_P20 (0x20)
 #endif
-#ifdef __P021_CN
-#define GPIO_P021 (0x21)
+#ifdef P21_CN
+#define GPIO_P21 (0x21)
 #endif
-#ifdef __P022_CN
-#define GPIO_P022 (0x22)
+#ifdef P22_CN
+#define GPIO_P22 (0x22)
 #endif
-#ifdef __P023_CN
-#define GPIO_P023 (0x23)
+#ifdef P23_CN
+#define GPIO_P23 (0x23)
 #endif
-#ifdef __P024_CN
-#define GPIO_P024 (0x24)
+#ifdef P24_CN
+#define GPIO_P24 (0x24)
 #endif
-#ifdef __P025_CN
-#define GPIO_P025 (0x25)
+#ifdef P25_CN
+#define GPIO_P25 (0x25)
 #endif
-#ifdef __P026_CN
-#define GPIO_P026 (0x26)
+#ifdef P26_CN
+#define GPIO_P26 (0x26)
 #endif
-#ifdef __P027_CN
-#define GPIO_P027 (0x27)
+#ifdef P27_CN
+#define GPIO_P27 (0x27)
 #endif
 
 // PORT 3
-#ifdef __P030_CN
-#define GPIO_P030 (0x30)
+#ifdef P30_CN
+#define GPIO_P30 (0x30)
 #endif
-#ifdef __P031_CN
-#define GPIO_P031 (0x31)
+#ifdef P31_CN
+#define GPIO_P31 (0x31)
 #endif
-#ifdef __P032_CN
-#define GPIO_P032 (0x32)
+#ifdef P32_CN
+#define GPIO_P32 (0x32)
 #endif
-#ifdef __P033_CN
-#define GPIO_P033 (0x33)
+#ifdef P33_CN
+#define GPIO_P33 (0x33)
 #endif
-#ifdef __P034_CN
-#define GPIO_P034 (0x34)
+#ifdef P34_CN
+#define GPIO_P34 (0x34)
 #endif
-#ifdef __P035_CN
-#define GPIO_P035 (0x35)
+#ifdef P35_CN
+#define GPIO_P35 (0x35)
 #endif
-#ifdef __P036_CN
-#define GPIO_P036 (0x36)
+#ifdef P36_CN
+#define GPIO_P36 (0x36)
 #endif
-#ifdef __P037_CN
-#define GPIO_P037 (0x37)
+#ifdef P37_CN
+#define GPIO_P37 (0x37)
 #endif
 
 // PORT 4
-#ifdef __P040_CN
-#define GPIO_P040 (0x40)
+#ifdef P40_CN
+#define GPIO_P40 (0x40)
 #endif
-#ifdef __P041_CN
-#define GPIO_P041 (0x41)
+#ifdef P41_CN
+#define GPIO_P41 (0x41)
 #endif
-#ifdef __P042_CN
-#define GPIO_P042 (0x42)
+#ifdef P42_CN
+#define GPIO_P42 (0x42)
 #endif
-#ifdef __P043_CN
-#define GPIO_P043 (0x43)
+#ifdef P43_CN
+#define GPIO_P43 (0x43)
 #endif
-#ifdef __P044_CN
-#define GPIO_P044 (0x44)
+#ifdef P44_CN
+#define GPIO_P44 (0x44)
 #endif
-#ifdef __P045_CN
-#define GPIO_P045 (0x45)
+#ifdef P45_CN
+#define GPIO_P45 (0x45)
 #endif
-#ifdef __P046_CN
-#define GPIO_P046 (0x46)
+#ifdef P46_CN
+#define GPIO_P46 (0x46)
 #endif
-#ifdef __P047_CN
-#define GPIO_P047 (0x47)
+#ifdef P47_CN
+#define GPIO_P47 (0x47)
 #endif
 
 // PORT 5
-#ifdef __P050_CN
-#define GPIO_P050 (0x50)
+#ifdef P50_CN
+#define GPIO_P50 (0x50)
 #endif
-#ifdef __P051_CN
-#define GPIO_P051 (0x51)
+#ifdef P51_CN
+#define GPIO_P51 (0x51)
 #endif
-#ifdef __P052_CN
-#define GPIO_P052 (0x52)
+#ifdef P52_CN
+#define GPIO_P52 (0x52)
 #endif
-#ifdef __P053_CN
-#define GPIO_P053 (0x53)
+#ifdef P53_CN
+#define GPIO_P53 (0x53)
 #endif
-#ifdef __P054_CN
-#define GPIO_P054 (0x54)
+#ifdef P54_CN
+#define GPIO_P54 (0x54)
 #endif
-#ifdef __P055_CN
-#define GPIO_P055 (0x55)
+#ifdef P55_CN
+#define GPIO_P55 (0x55)
 #endif
-#ifdef __P056_CN
-#define GPIO_P056 (0x56)
+#ifdef P56_CN
+#define GPIO_P56 (0x56)
 #endif
-#ifdef __P057_CN
-#define GPIO_P057 (0x57)
+#ifdef P57_CN
+#define GPIO_P57 (0x57)
 #endif
 
 // PORT 6
-#ifdef __P060_CN
-#define GPIO_P060 (0x60)
+#ifdef P60_CN
+#define GPIO_P60 (0x60)
 #endif
-#ifdef __P061_CN
-#define GPIO_P061 (0x61)
+#ifdef P61_CN
+#define GPIO_P61 (0x61)
 #endif
-#ifdef __P062_CN
-#define GPIO_P062 (0x62)
+#ifdef P62_CN
+#define GPIO_P62 (0x62)
 #endif
-#ifdef __P063_CN
-#define GPIO_P063 (0x63)
+#ifdef P63_CN
+#define GPIO_P63 (0x63)
 #endif
-#ifdef __P064_CN
-#define GPIO_P064 (0x64)
+#ifdef P64_CN
+#define GPIO_P64 (0x64)
 #endif
-#ifdef __P065_CN
-#define GPIO_P065 (0x65)
+#ifdef P65_CN
+#define GPIO_P65 (0x65)
 #endif
-#ifdef __P066_CN
-#define GPIO_P066 (0x66)
+#ifdef P66_CN
+#define GPIO_P66 (0x66)
 #endif
-#ifdef __P067_CN
-#define GPIO_P067 (0x67)
+#ifdef P67_CN
+#define GPIO_P67 (0x67)
 #endif
 
 // PORT 7
-#ifdef __P070_CN
-#define GPIO_P070 (0x70)
+#ifdef P70_CN
+#define GPIO_P70 (0x70)
 #endif
-#ifdef __P071_CN
-#define GPIO_P071 (0x71)
+#ifdef P71_CN
+#define GPIO_P71 (0x71)
 #endif
-#ifdef __P072_CN
-#define GPIO_P072 (0x72)
+#ifdef P72_CN
+#define GPIO_P72 (0x72)
 #endif
-#ifdef __P073_CN
-#define GPIO_P073 (0x73)
+#ifdef P73_CN
+#define GPIO_P73 (0x73)
 #endif
-#ifdef __P074_CN
-#define GPIO_P074 (0x74)
+#ifdef P74_CN
+#define GPIO_P74 (0x74)
 #endif
-#ifdef __P075_CN
-#define GPIO_P075 (0x75)
+#ifdef P75_CN
+#define GPIO_P75 (0x75)
 #endif
-#ifdef __P076_CN
-#define GPIO_P076 (0x76)
+#ifdef P76_CN
+#define GPIO_P76 (0x76)
 #endif
-#ifdef __P077_CN
-#define GPIO_P077 (0x77)
+#ifdef P77_CN
+#define GPIO_P77 (0x77)
 #endif
 
 // PORT 8
-#ifdef __P080_CN
-#define GPIO_P080 (0x80)
+#ifdef P80_CN
+#define GPIO_P80 (0x80)
 #endif
-#ifdef __P081_CN
-#define GPIO_P081 (0x81)
+#ifdef P81_CN
+#define GPIO_P81 (0x81)
 #endif
-#ifdef __P082_CN
-#define GPIO_P082 (0x82)
+#ifdef P82_CN
+#define GPIO_P82 (0x82)
 #endif
-#ifdef __P083_CN
-#define GPIO_P083 (0x83)
+#ifdef P83_CN
+#define GPIO_P83 (0x83)
 #endif
-#ifdef __P084_CN
-#define GPIO_P084 (0x84)
+#ifdef P84_CN
+#define GPIO_P84 (0x84)
 #endif
-#ifdef __P085_CN
-#define GPIO_P085 (0x85)
+#ifdef P85_CN
+#define GPIO_P85 (0x85)
 #endif
-#ifdef __P086_CN
-#define GPIO_P086 (0x86)
+#ifdef P86_CN
+#define GPIO_P86 (0x86)
 #endif
-#ifdef __P087_CN
-#define GPIO_P087 (0x87)
+#ifdef P87_CN
+#define GPIO_P87 (0x87)
 #endif
 
 // PORT 9
-#ifdef __P090_CN
-#define GPIO_P090 (0x90)
+#ifdef P90_CN
+#define GPIO_P90 (0x90)
 #endif
-#ifdef __P091_CN
-#define GPIO_P091 (0x91)
+#ifdef P91_CN
+#define GPIO_P91 (0x91)
 #endif
-#ifdef __P092_CN
-#define GPIO_P092 (0x92)
+#ifdef P92_CN
+#define GPIO_P92 (0x92)
 #endif
-#ifdef __P093_CN
-#define GPIO_P093 (0x93)
+#ifdef P93_CN
+#define GPIO_P93 (0x93)
 #endif
-#ifdef __P094_CN
-#define GPIO_P094 (0x94)
+#ifdef P94_CN
+#define GPIO_P94 (0x94)
 #endif
-#ifdef __P095_CN
-#define GPIO_P095 (0x95)
+#ifdef P95_CN
+#define GPIO_P95 (0x95)
 #endif
-#ifdef __P096_CN
-#define GPIO_P096 (0x96)
+#ifdef P96_CN
+#define GPIO_P96 (0x96)
 #endif
-#ifdef __P097_CN
-#define GPIO_P097 (0x97)
+#ifdef P97_CN
+#define GPIO_P97 (0x97)
 #endif
 
 // PORT 10
-#ifdef __P100_CN
+#ifdef P100_CN
 #define GPIO_P100 (0xA0)
 #endif
-#ifdef __P101_CN
+#ifdef P101_CN
 #define GPIO_P101 (0xA1)
 #endif
-#ifdef __P102_CN
+#ifdef P102_CN
 #define GPIO_P102 (0xA2)
 #endif
-#ifdef __P103_CN
+#ifdef P103_CN
 #define GPIO_P103 (0xA3)
 #endif
-#ifdef __P104_CN
+#ifdef P104_CN
 #define GPIO_P104 (0xA4)
 #endif
-#ifdef __P105_CN
+#ifdef P105_CN
 #define GPIO_P105 (0xA5)
 #endif
-#ifdef __P106_CN
+#ifdef P106_CN
 #define GPIO_P106 (0xA6)
 #endif
-#ifdef __P107_CN
+#ifdef P107_CN
 #define GPIO_P107 (0xA7)
 #endif
 
 // PORT 11
-#ifdef __P110_CN
+#ifdef P110_CN
 #define GPIO_P110 (0xB0)
 #endif
-#ifdef __P111_CN
+#ifdef P111_CN
 #define GPIO_P111 (0xB1)
 #endif
-#ifdef __P112_CN
+#ifdef P112_CN
 #define GPIO_P112 (0xB2)
 #endif
-#ifdef __P113_CN
+#ifdef P113_CN
 #define GPIO_P113 (0xB3)
 #endif
-#ifdef __P114_CN
+#ifdef P114_CN
 #define GPIO_P114 (0xB4)
 #endif
-#ifdef __P115_CN
+#ifdef P115_CN
 #define GPIO_P115 (0xB5)
 #endif
-#ifdef __P116_CN
+#ifdef P116_CN
 #define GPIO_P116 (0xB6)
 #endif
-#ifdef __P117_CN
+#ifdef P117_CN
 #define GPIO_P117 (0xB7)
 #endif
 
 // PORT 12
-#ifdef __P120_CN
+#ifdef P120_CN
 #define GPIO_P120 (0xC0)
 #endif
-#ifdef __P121_CN
+#ifdef P121_CN
 #define GPIO_P121 (0xC1)
 #endif
-#ifdef __P122_CN
+#ifdef P122_CN
 #define GPIO_P122 (0xC2)
 #endif
-#ifdef __P123_CN
+#ifdef P123_CN
 #define GPIO_P123 (0xC3)
 #endif
-#ifdef __P124_CN
+#ifdef P124_CN
 #define GPIO_P124 (0xC4)
 #endif
-#ifdef __P125_CN
+#ifdef P125_CN
 #define GPIO_P125 (0xC5)
 #endif
-#ifdef __P126_CN
+#ifdef P126_CN
 #define GPIO_P126 (0xC6)
 #endif
-#ifdef __P127_CN
+#ifdef P127_CN
 #define GPIO_P127 (0xC7)
 #endif
 
 // PORT 13
-#ifdef __P130_CN
+#ifdef P130_CN
 #define GPIO_P130 (0xD0)
 #endif
-#ifdef __P131_CN
+#ifdef P131_CN
 #define GPIO_P131 (0xD1)
 #endif
-#ifdef __P132_CN
+#ifdef P132_CN
 #define GPIO_P132 (0xD2)
 #endif
-#ifdef __P133_CN
+#ifdef P133_CN
 #define GPIO_P133 (0xD3)
 #endif
-#ifdef __P134_CN
+#ifdef P134_CN
 #define GPIO_P134 (0xD4)
 #endif
-#ifdef __P135_CN
+#ifdef P135_CN
 #define GPIO_P135 (0xD5)
 #endif
-#ifdef __P136_CN
+#ifdef P136_CN
 #define GPIO_P136 (0xD6)
 #endif
-#ifdef __P137_CN
+#ifdef P137_CN
 #define GPIO_P137 (0xD7)
 #endif
 
 // PORT 14
-#ifdef __P140_CN
+#ifdef P140_CN
 #define GPIO_P140 (0xE0)
 #endif
-#ifdef __P141_CN
+#ifdef P141_CN
 #define GPIO_P141 (0xE1)
 #endif
-#ifdef __P142_CN
+#ifdef P142_CN
 #define GPIO_P142 (0xE2)
 #endif
-#ifdef __P143_CN
+#ifdef P143_CN
 #define GPIO_P143 (0xE3)
 #endif
-#ifdef __P144_CN
+#ifdef P144_CN
 #define GPIO_P144 (0xE4)
 #endif
-#ifdef __P145_CN
+#ifdef P145_CN
 #define GPIO_P145 (0xE5)
 #endif
-#ifdef __P146_CN
+#ifdef P146_CN
 #define GPIO_P146 (0xE6)
 #endif
-#ifdef __P147_CN
+#ifdef P147_CN
 #define GPIO_P147 (0xE7)
 #endif
 
 // PORT 15
-#ifdef __P150_CN
+#ifdef P150_CN
 #define GPIO_P150 (0xF0)
 #endif
-#ifdef __P151_CN
+#ifdef P151_CN
 #define GPIO_P151 (0xF1)
 #endif
-#ifdef __P152_CN
+#ifdef P152_CN
 #define GPIO_P152 (0xF2)
 #endif
-#ifdef __P153_CN
+#ifdef P153_CN
 #define GPIO_P153 (0xF3)
 #endif
-#ifdef __P154_CN
+#ifdef P154_CN
 #define GPIO_P154 (0xF4)
 #endif
-#ifdef __P155_CN
+#ifdef P155_CN
 #define GPIO_P155 (0xF5)
 #endif
-#ifdef __P156_CN
+#ifdef P156_CN
 #define GPIO_P156 (0xF6)
 #endif
-#ifdef __P157_CN
+#ifdef P157_CN
 #define GPIO_P157 (0xF7)
 #endif
 
@@ -486,67 +486,67 @@ extern "C"{
 #define GPIO_PIN_7 (0x07)
 #define PIN_7 GPIO_PIN_7 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PIN_7!
 
-#ifdef __PORT_0_CN
+#ifdef PORT_0_CN
 #define GPIO_PORT_0 (0x00)
 #define PORT_0 GPIO_PORT_0 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_0!
 #endif
-#ifdef __PORT_1_CN
+#ifdef PORT_1_CN
 #define GPIO_PORT_1 (0x01)
 #define PORT_1 GPIO_PORT_1 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_1!
 #endif
-#ifdef __PORT_2_CN
+#ifdef PORT_2_CN
 #define GPIO_PORT_2 (0x02)
 #define PORT_2 GPIO_PORT_2 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_2!
 #endif
-#ifdef __PORT_3_CN
+#ifdef PORT_3_CN
 #define GPIO_PORT_3 (0x03)
 #define PORT_3 GPIO_PORT_3 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_3!
 #endif
-#ifdef __PORT_4_CN
+#ifdef PORT_4_CN
 #define GPIO_PORT_4 (0x04)
 #define PORT_4 GPIO_PORT_4 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_4!
 #endif
-#ifdef __PORT_5_CN
+#ifdef PORT_5_CN
 #define GPIO_PORT_5 (0x05)
 #define PORT_5 GPIO_PORT_5 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_5!
 #endif
-#ifdef __PORT_6_CN
+#ifdef PORT_6_CN
 #define GPIO_PORT_6 (0x06)
 #define PORT_6 GPIO_PORT_6 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_6!
 #endif
-#ifdef __PORT_7_CN
+#ifdef PORT_7_CN
 #define GPIO_PORT_7 (0x07)
 #define PORT_7 GPIO_PORT_7 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_7!
 #endif
-#ifdef __PORT_8_CN
+#ifdef PORT_8_CN
 #define GPIO_PORT_8 (0x08)
 #define PORT_8 GPIO_PORT_8 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_8!
 #endif
-#ifdef __PORT_9_CN
+#ifdef PORT_9_CN
 #define GPIO_PORT_9 (0x09)
 #define PORT_9 GPIO_PORT_9 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_9!
 #endif
-#ifdef __PORT_10_CN
+#ifdef PORT_10_CN
 #define GPIO_PORT_10 (0x0A)
 #define PORT_10 GPIO_PORT_10 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_10!
 #endif
-#ifdef __PORT_11_CN
+#ifdef PORT_11_CN
 #define GPIO_PORT_11 (0x0B)
 #define PORT_11 GPIO_PORT_11 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_11!
 #endif
-#ifdef __PORT_12_CN
+#ifdef PORT_12_CN
 #define GPIO_PORT_12 (0x0C)
 #define PORT_12 GPIO_PORT_12 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_12!
 #endif
-#ifdef __PORT_13_CN
+#ifdef PORT_13_CN
 #define GPIO_PORT_13 (0x0D)
 #define PORT_13 GPIO_PORT_13 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_13!
 #endif
-#ifdef __PORT_14_CN
+#ifdef PORT_14_CN
 #define GPIO_PORT_14 (0x0E)
 #define PORT_14 GPIO_PORT_14 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_14!
 #endif
-#ifdef __PORT_15_CN
+#ifdef PORT_15_CN
 #define GPIO_PORT_15 (0x0F)
 #define PORT_15 GPIO_PORT_15 // Notice: Will be removed in one of the upcoming releases. Use GPIO_PORT_15!
 #endif

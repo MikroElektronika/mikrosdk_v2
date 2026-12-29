@@ -6,6 +6,7 @@
  *        entry point that calls into this.
  */
 
+#include "hal_ll_pior_port.h"
 #include "hal_ll_pior_connection_defs.h"
 
 // ---------------------------------------------- PRIVATE FUNCTION DEFINITIONS
@@ -21,7 +22,7 @@ static hal_ll_pior_err_t hal_ll_pior_check_pin_to_function( uint16_t *map_index,
 
     for ( index = 0; index < map_size; index++ ) {
         // Map rows hold the pin index (GPIO_PIN_n), callers may pass a full pin name.
-        if ( ( hal_ll_pior_map[ index ].pin == ( pin_num & 0x0F ) ) &&
+        if ( ( hal_ll_pior_map[ index ].pin == ( pin_num & 0x0FU ) ) &&
              ( hal_ll_pior_map[ index ].port == port_name ) &&
              ( hal_ll_pior_map[ index ].direction == direction ) &&
              ( hal_ll_pior_map[ index ].pior_func == pior_func ) &&

@@ -41,8 +41,8 @@
  * @brief Header file containing symbolic pin name definitions.
  */
 
-#ifndef _HAL_LL_ADC_PIN_MAP_H_
-#define _HAL_LL_ADC_PIN_MAP_H_
+#ifndef HAL_LL_ADC_PIN_MAP_H_
+#define HAL_LL_ADC_PIN_MAP_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -50,11 +50,8 @@ extern "C"{
 
 #include "hal_ll_pin_names.h"
 
-/*!< @brief Macro defining `weak` attribute */
-#define __weak __attribute__((weak))
-
 /*!< @brief Helper macro for getting adequate module index number */
-#define hal_ll_adc_module_num(_module_num) (_module_num - 1)
+#define hal_ll_adc_module_num(_module_num) ((_module_num) - 1)
 
 /**
  * ADC channels, value is the ADS register code.
@@ -99,11 +96,77 @@ typedef struct
 
 static const hal_ll_pin_channel_list_t hal_ll_analog_in_register_list[] =
 {
-    #ifdef ADC0_P027_AN021
-    {GPIO_P027, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_21},
+    #ifdef ADC0_P27_AN021
+    {GPIO_P27, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_21},
     #endif
-    #ifdef ADC0_P022_AN002
-    {GPIO_P022, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_2},
+    #ifdef ADC0_P22_AN002
+    {GPIO_P22, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_2},
+    #endif
+    #ifdef ADC0_P20_AN000
+    {GPIO_P20, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_0},
+    #endif
+    #ifdef ADC0_P21_AN001
+    {GPIO_P21, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_1},
+    #endif
+    #ifdef ADC0_P23_AN003
+    {GPIO_P23, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_3},
+    #endif
+    #ifdef ADC0_P24_AN004
+    {GPIO_P24, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_4},
+    #endif
+    #ifdef ADC0_P25_AN005
+    {GPIO_P25, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_5},
+    #endif
+    #ifdef ADC0_P26_AN006
+    {GPIO_P26, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_6},
+    #endif
+    #ifdef ADC0_P27_AN007
+    {GPIO_P27, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_7},
+    #endif
+    #ifdef ADC0_P03_AN016
+    {GPIO_P03, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_16},
+    #endif
+    #ifdef ADC0_P02_AN017
+    {GPIO_P02, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_17},
+    #endif
+    #ifdef ADC0_P147_AN018
+    {GPIO_P147, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_18},
+    #endif
+    #ifdef ADC0_P120_AN019
+    {GPIO_P120, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_19},
+    #endif
+    #ifdef ADC0_P10_AN020
+    {GPIO_P10, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_20},
+    #endif
+    #ifdef ADC0_P11_AN021
+    {GPIO_P11, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_21},
+    #endif
+    #ifdef ADC0_P12_AN022
+    {GPIO_P12, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_22},
+    #endif
+    #ifdef ADC0_P13_AN023
+    {GPIO_P13, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_23},
+    #endif
+    #ifdef ADC0_P14_AN024
+    {GPIO_P14, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_24},
+    #endif
+    #ifdef ADC0_P15_AN025
+    {GPIO_P15, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_25},
+    #endif
+    #ifdef ADC0_P16_AN026
+    {GPIO_P16, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_26},
+    #endif
+    #ifdef ADC0_P17_AN027
+    {GPIO_P17, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_27},
+    #endif
+    #ifdef ADC0_P146_AN028
+    {GPIO_P146, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_28},
+    #endif
+    #ifdef ADC0_P00_AN029
+    {GPIO_P00, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_29},
+    #endif
+    #ifdef ADC0_P01_AN030
+    {GPIO_P01, HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_ADC_CHANNEL_30},
     #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_ADC_CHANNEL_NC}
@@ -114,5 +177,5 @@ static const hal_ll_pin_channel_list_t hal_ll_analog_in_register_list[] =
 }
 #endif
 
-#endif // _HAL_LL_ADC_PIN_MAP_H_
+#endif // HAL_LL_ADC_PIN_MAP_H_
 // ------------------------------------------------------------------------- END

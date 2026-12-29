@@ -42,8 +42,8 @@
 * @details R7F101GLG register address definitions.
 */
 
-#ifndef _MCU_REG_ADDRESSES_H_
-#define _MCU_REG_ADDRESSES_H_
+#ifndef MCU_REG_ADDRESSES_H_
+#define MCU_REG_ADDRESSES_H_
 
 // R7F101GLG REGISTER DEFINITIONS
 #define GPIO_PORT0_BASE (0xFFF00UL)
@@ -86,11 +86,14 @@ static const hal_ll_base_addr_t HAL_LL_UART2_BASE_ADDR = ( hal_ll_base_addr_t ) 
 // PDIDISn sits at HAL_LL_GPIO_PDIDIS_BASE + n, bit n of the mask is set if port n has one.
 #define HAL_LL_GPIO_PDIDIS_BASE (0xF02B0UL)
 #define HAL_LL_GPIO_PDIDIS_PORTS (0x20ABU)
+// POMn sits at HAL_LL_GPIO_POM_BASE + n, bit n of the mask is set if port n has one.
+#define HAL_LL_GPIO_POM_BASE (0xF0050UL)
+#define HAL_LL_GPIO_POM_PORTS (0x00ABU)
 
 // ADC
 #define HAL_LL_ADC_RESULT_ADDR (0xFFF1EUL) // ADCR, ADCRH at +1
 #define HAL_LL_ADC_ADM3_ADDR (0xF0014UL)
-#define HAL_LL_ADC_AVREFP_PIN (GPIO_P020)
+#define HAL_LL_ADC_AVREFP_PIN ( ( hal_ll_pin_name_t )GPIO_P20 )
 
 // I2C, IICA0 2nd SFR area, INTIICA0 flag/mask and PIOR0 bit 2.
 #define HAL_LL_I2C0_CTRL_BASE_ADDR (0xF0230UL) // IICCTL00
@@ -145,5 +148,5 @@ static const hal_ll_base_addr_t HAL_LL_UART2_BASE_ADDR = ( hal_ll_base_addr_t ) 
 #define HAL_LL_UART2_PIOR_MASK (0x80)
 // EOF MODULE SPECIFICS
 
-#endif // _MCU_REG_ADDRESSES_H_
+#endif // MCU_REG_ADDRESSES_H_
 // ------------------------------------------------------------------------- END

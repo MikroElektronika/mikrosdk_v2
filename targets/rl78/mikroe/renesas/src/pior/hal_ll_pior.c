@@ -6,6 +6,7 @@
  *        own doc comment for why), so this just forwards straight through.
  */
 
+#include "hal_ll_pior.h"
 #include "hal_ll_pior_port.h"
 
 hal_ll_pior_err_t hal_ll_pior_map( hal_ll_port_name_t port_name, hal_ll_pin_name_t pin_num,

@@ -6,8 +6,8 @@
  *        one file per chip, same split as the PIC32 PPS files.
  */
 
-#ifndef _HAL_LL_PIOR_DEFINES_H_
-#define _HAL_LL_PIOR_DEFINES_H_
+#ifndef HAL_LL_PIOR_DEFINES_H_
+#define HAL_LL_PIOR_DEFINES_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -99,9 +99,9 @@ static inline uint8_t hal_ll_pior_af_to_value( uint8_t mask, uint8_t af ) {
     uint8_t value = 0;
     uint8_t bit;
 
-    for ( bit = 0; bit < 8; bit++ ) {
-        if ( mask & ( 1U << bit ) ) {
-            if ( af & 1U ) {
+    for ( bit = 0; bit < 8U; bit++ ) {
+        if ( 0U != ( mask & ( 1U << bit ) ) ) {
+            if ( 0U != ( af & 1U ) ) {
                 value |= ( uint8_t ) ( 1U << bit );
             }
             af >>= 1;
@@ -118,13 +118,13 @@ static inline void hal_ll_pior_route( uint8_t pior_index, uint8_t mask, uint8_t 
 
 /*!< @brief Used in low level source, same shape as the PIC32 pps_defines
  * helpers so callers reading both feel the same. */
-#define reg_addr_ptr( reg_addr )        *( uint8_t * )reg_addr
-#define write_reg_ptr( reg_addr,val )   reg_addr_ptr( reg_addr ) = val
-#define clear_reg_ptr( reg_addr,mask )  reg_addr_ptr( reg_addr ) &= ~mask
-#define set_reg_ptr( reg_addr,mask )    reg_addr_ptr( reg_addr ) |= mask
+#define reg_addr_ptr( reg_addr )        ( *( uint8_t * )( reg_addr ) )
+#define write_reg_ptr( reg_addr,val )   ( reg_addr_ptr( reg_addr ) = ( val ) )
+#define clear_reg_ptr( reg_addr,mask )  ( reg_addr_ptr( reg_addr ) &= ~( mask ) )
+#define set_reg_ptr( reg_addr,mask )    ( reg_addr_ptr( reg_addr ) |= ( mask ) )
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // _HAL_LL_PIOR_DEFINES_H_
+#endif // HAL_LL_PIOR_DEFINES_H_

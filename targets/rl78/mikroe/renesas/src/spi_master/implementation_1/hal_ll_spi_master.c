@@ -48,18 +48,18 @@
 #include <stdbool.h>
 
 /*!< @brief Local handle list */
-static volatile hal_ll_spi_master_handle_register_t hal_ll_module_state[ SPI_MODULE_COUNT ] = { ( handle_t * )NULL, ( handle_t * )NULL, false };
+static volatile hal_ll_spi_master_handle_register_t hal_ll_module_state[ SPI_MODULE_COUNT ];
 
 // ------------------------------------------------------------- PRIVATE MACROS
 
 /*!< @brief Helper macro for getting hal_ll_module_state address */
 #define hal_ll_spi_master_get_module_state_address      ( ( hal_ll_spi_master_handle_register_t * )*handle )
 /*!< @brief Helper macro for getting module specific control register structure base address */
-#define hal_ll_spi_master_get_handle                    ( hal_ll_spi_master_handle_register_t *)hal_ll_spi_master_get_module_state_address->hal_ll_spi_master_handle
+#define hal_ll_spi_master_get_handle                    ( hal_ll_spi_master_handle_register_t * )( void * )hal_ll_spi_master_get_module_state_address->hal_ll_spi_master_handle
 /*!< @brief Helper macro for getting module specific control register structure */
-#define hal_ll_spi_master_get_base_struct( _handle )    ( ( volatile hal_ll_spi_master_base_handle_t * )_handle )
+#define hal_ll_spi_master_get_base_struct( _handle )    ( ( volatile hal_ll_sau_base_handle_t * )( _handle ) )
 /*!< @brief Helper macro for getting module specific base address directly from HAL layer handle */
-#define hal_ll_spi_master_get_base_from_hal_handle      ( ( hal_ll_spi_master_hw_specifics_map_t * )( ( hal_ll_spi_master_handle_register_t * )\
+#define hal_ll_spi_master_get_base_from_hal_handle      ( ( hal_ll_spi_master_hw_specifics_map_t * )( void * )( ( hal_ll_spi_master_handle_register_t * )( void * )\
                                                         ( ( ( hal_ll_spi_master_handle_register_t * )( handle ) )->hal_ll_spi_master_handle ) )->hal_ll_spi_master_handle )->base
 
 /*!< @brief Volatile register accessors, the bit control macros don't add volatile themselves. */
@@ -67,22 +67,22 @@ static volatile hal_ll_spi_master_handle_register_t hal_ll_module_state[ SPI_MOD
 #define hal_ll_spi_master_reg16(_addr)          ( ( volatile uint16_t * )( _addr ) )
 
 /*!< @brief CPU/peripheral clock (fCLK) feeding the SAU prescaler. */
-#define HAL_LL_SPI_MASTER_FCLK_HZ               ( ( uint32_t )Get_Fosc_kHz() * 1000UL )
+#define HAL_LL_SPI_MASTER_FCLK_HZ               ( ( uint32_t )Get_Fosc_kHz() * 1000U )
 
 /*!< @brief Register addresses outside of the SAU unit block. */
 #define HAL_LL_SPI_MASTER_PER0_ADDR             ( 0xF00F0UL )
 #define HAL_LL_SPI_MASTER_PRR0_ADDR             ( 0xF00F1UL )
 
 /*!< @brief SPIx is channel x%4 of SAU x/4 (CSI00 to CSI31). */
-#define hal_ll_spi_master_unit(_index)          ( ( _index ) >> 2 )
-#define hal_ll_spi_master_channel(_index)       ( ( _index ) & 3 )
+#define hal_ll_spi_master_unit(_index)          ( ( _index ) >> 2U )
+#define hal_ll_spi_master_channel(_index)       ( ( uint8_t )( ( _index ) & 3U ) )
 /*!< @brief Channels 0/1 use CKm0, channels 2/3 use CKm1, same split as the UART driver. */
-#define hal_ll_spi_master_cks(_index)           ( hal_ll_spi_master_channel( _index ) >> 1 )
+#define hal_ll_spi_master_cks(_index)           ( ( uint8_t )( hal_ll_spi_master_channel( _index ) >> 1U ) )
 /*!< @brief Channels of a unit sharing the prescaler of the given channel. */
-#define hal_ll_spi_master_cks_channels(_index)  ( 3U << ( hal_ll_spi_master_cks( _index ) << 1 ) )
+#define hal_ll_spi_master_cks_channels(_index)  ( 3U << ( hal_ll_spi_master_cks( _index ) << 1U ) )
 
 /*!< @brief SMRmn bits. */
-#define HAL_LL_SPI_MASTER_SMR_CKS               ( 15 )
+#define HAL_LL_SPI_MASTER_SMR_CKS               ( 15U )
 #define HAL_LL_SPI_MASTER_SMR_FIXED             ( 0x0020U ) // Bit 5 must be 1, MDmn2-0 = 000 (CSI, transfer end interrupt).
 #define HAL_LL_SPI_MASTER_SMR_RESET             ( 0x0020U )
 
@@ -96,25 +96,25 @@ static volatile hal_ll_spi_master_handle_register_t hal_ll_module_state[ SPI_MOD
 #define HAL_LL_SPI_MASTER_SCR_RESET             ( 0x0087U )
 
 /*!< @brief SSRmn/SIRmn bits. */
-#define HAL_LL_SPI_MASTER_SSR_TSF               ( 6 )
+#define HAL_LL_SPI_MASTER_SSR_TSF               ( 6U )
 #define HAL_LL_SPI_MASTER_SIR_OVCT              ( 0x0001U )
 
 /*!< @brief SOm holds CKOmn in bits 11:8 and SOmn in bits 3:0. */
-#define HAL_LL_SPI_MASTER_SO_CKO_SHIFT          ( 8 )
+#define HAL_LL_SPI_MASTER_SO_CKO_SHIFT          ( 8U )
 
 /*!< @brief SDRmn[15:9] transfer clock divider, fSCK = fMCK / (SDRmn[15:9] + 1) / 2. */
-#define HAL_LL_SPI_MASTER_SDR_DIV_SHIFT         ( 9 )
-#define HAL_LL_SPI_MASTER_SDR_DIV_MAX           ( 127 )
-#define HAL_LL_SPI_MASTER_PRS_MAX               ( 15 )
+#define HAL_LL_SPI_MASTER_SDR_DIV_SHIFT         ( 9U )
+#define HAL_LL_SPI_MASTER_SDR_DIV_MAX           ( 127U )
+#define HAL_LL_SPI_MASTER_PRS_MAX               ( 15U )
 #define HAL_LL_SPI_MASTER_PRS_MASK              ( 0x0FU )
 
 /*!< @brief Only CSI00 may run at fCLK/2, the others are limited to fCLK/4. */
-#define HAL_LL_SPI_MASTER_FULL_SPEED_INDEX      ( 0 )
+#define HAL_LL_SPI_MASTER_FULL_SPEED_INDEX      ( 0U )
 
 // -------------------------------------------------------------- PRIVATE TYPES
 
 /*!< @brief Default SPI Master bit-rate if no speed is set */
-#define HAL_LL_SPI_MASTER_SPEED_100K 100000
+#define HAL_LL_SPI_MASTER_SPEED_100K 100000UL
 
 /*!< @brief SPI Master hw specific error values. */
 typedef enum {
@@ -124,24 +124,6 @@ typedef enum {
 
     HAL_LL_SPI_MASTER_ERROR = (-1)
 } hal_ll_spi_master_err_t;
-
-/*!< @brief SAU unit register block, SSRm0 (F0100H / F0140H) up to SSCm. */
-typedef struct {
-    uint16_t ssr[4];      /*!< 0x00 SSRmn - status. */
-    uint16_t sir[4];      /*!< 0x08 SIRmn - error flag clear trigger. */
-    uint16_t smr[4];      /*!< 0x10 SMRmn - mode. */
-    uint16_t scr[4];      /*!< 0x18 SCRmn - communication format. */
-    uint16_t se;          /*!< 0x20 SEm   - channel enable status. */
-    uint16_t ss;          /*!< 0x22 SSm   - channel start trigger. */
-    uint16_t st;          /*!< 0x24 STm   - channel stop trigger. */
-    uint16_t sps;         /*!< 0x26 SPSm  - prescaler select. */
-    uint16_t so;          /*!< 0x28 SOm   - serial output level. */
-    uint16_t soe;         /*!< 0x2A SOEm  - serial output enable. */
-    uint16_t reserved[4]; /*!< 0x2C */
-    uint16_t sol;         /*!< 0x34 SOLm  - output level inversion. */
-    uint16_t reserved1;   /*!< 0x36 */
-    uint16_t ssc;         /*!< 0x38 SSCm  - SNOOZE control. */
-} hal_ll_spi_master_base_handle_t;
 
 /*!< @brief SPI Master hardware specific module values. */
 typedef struct {
@@ -177,54 +159,54 @@ static hal_ll_spi_master_hw_specifics_map_t hal_ll_spi_master_hw_specifics_map[ 
     #ifdef SPI_MODULE_0
     { HAL_LL_SPI0_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI0_IF_ADDR, HAL_LL_SPI0_IF_BIT,
       HAL_LL_SPI0_PIOR_REG, HAL_LL_SPI0_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_0),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
     #ifdef SPI_MODULE_1
     { HAL_LL_SPI1_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI1_IF_ADDR, HAL_LL_SPI1_IF_BIT,
       HAL_LL_SPI1_PIOR_REG, HAL_LL_SPI1_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_1),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
     #ifdef SPI_MODULE_2
     { HAL_LL_SPI2_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI2_IF_ADDR, HAL_LL_SPI2_IF_BIT,
       HAL_LL_SPI2_PIOR_REG, HAL_LL_SPI2_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_2),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
     #ifdef SPI_MODULE_3
     { HAL_LL_SPI3_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI3_IF_ADDR, HAL_LL_SPI3_IF_BIT,
       HAL_LL_SPI3_PIOR_REG, HAL_LL_SPI3_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_3),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
     #ifdef SPI_MODULE_4
     { HAL_LL_SPI4_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI4_IF_ADDR, HAL_LL_SPI4_IF_BIT,
       HAL_LL_SPI4_PIOR_REG, HAL_LL_SPI4_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_4),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
     #ifdef SPI_MODULE_5
     { HAL_LL_SPI5_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI5_IF_ADDR, HAL_LL_SPI5_IF_BIT,
       HAL_LL_SPI5_PIOR_REG, HAL_LL_SPI5_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_5),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
     #ifdef SPI_MODULE_6
     { HAL_LL_SPI6_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI6_IF_ADDR, HAL_LL_SPI6_IF_BIT,
       HAL_LL_SPI6_PIOR_REG, HAL_LL_SPI6_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_6),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
     #ifdef SPI_MODULE_7
     { HAL_LL_SPI7_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI7_IF_ADDR, HAL_LL_SPI7_IF_BIT,
       HAL_LL_SPI7_PIOR_REG, HAL_LL_SPI7_PIOR_MASK, hal_ll_spi_master_module_num(SPI_MODULE_7),
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0,
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0,
       HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
 
     { HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, 0, 0, 0, HAL_LL_MODULE_ERROR,
-     { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 }, 0, 0, 0, 0 }
+     { { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 }, { HAL_LL_PIN_NC, 0 } }, 0, 0, 0, 0 }
 };
 
 // ---------------------------------------------- PRIVATE FUNCTION DECLARATIONS
@@ -250,7 +232,7 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
                                                        hal_ll_pin_name_t miso_pin,
                                                        hal_ll_pin_name_t mosi_pin,
                                                        hal_ll_spi_pin_id *index_list,
-                                                       hal_ll_spi_master_handle_register_t *handle_map );
+                                                       const hal_ll_spi_master_handle_register_t *handle_map );
 
 /**
   * @brief  Enable clock for SPI module on hardware level.
@@ -347,7 +329,7 @@ static uint8_t hal_ll_spi_master_transfer_byte( hal_ll_spi_master_hw_specifics_m
   * @return None.
   */
 static void hal_ll_spi_master_write_bare_metal( hal_ll_spi_master_hw_specifics_map_t *map,
-                                                uint8_t *write_data_buffer,
+                                                const uint8_t *write_data_buffer,
                                                 size_t write_data_length );
 
 /**
@@ -384,7 +366,7 @@ static void hal_ll_spi_master_read_bare_metal( hal_ll_spi_master_hw_specifics_ma
   * @note This implementation uses polling and is blocking.
   */
 static void hal_ll_spi_master_transfer_bare_metal( hal_ll_spi_master_hw_specifics_map_t *map,
-                                                   uint8_t *write_data_buffer,
+                                                   const uint8_t *write_data_buffer,
                                                    uint8_t *read_data_buffer,
                                                    size_t data_length );
 /**
@@ -417,7 +399,7 @@ static void hal_ll_spi_master_map_pins( uint8_t module_index, hal_ll_spi_pin_id 
 hal_ll_err_t hal_ll_spi_master_register_handle( hal_ll_pin_name_t sck, hal_ll_pin_name_t miso, hal_ll_pin_name_t mosi,
                                                 hal_ll_spi_master_handle_register_t *handle_map,
                                                 uint8_t *hal_module_id ) {
-    hal_ll_spi_pin_id index_list[ SPI_MODULE_COUNT ] = { HAL_LL_PIN_NC,HAL_LL_PIN_NC,HAL_LL_PIN_NC };
+    hal_ll_spi_pin_id index_list[ SPI_MODULE_COUNT ] = { 0 };
     uint16_t pin_check_result;
 
     // Check user-defined pins.
@@ -445,11 +427,11 @@ hal_ll_err_t hal_ll_spi_master_register_handle( hal_ll_pin_name_t sck, hal_ll_pi
 
     // Insert current module into hal_ll_module_state map.
     hal_ll_module_state[ pin_check_result ].hal_ll_spi_master_handle =
-                                            ( handle_t * )&hal_ll_spi_master_hw_specifics_map[ pin_check_result ].base;
+                                            ( handle_t * )( void * )&hal_ll_spi_master_hw_specifics_map[ pin_check_result ].base;
 
     // Return the same info about module one level up ( into the HAL level ).
     handle_map[ pin_check_result ].hal_ll_spi_master_handle =
-                                   ( handle_t* )&hal_ll_module_state[ pin_check_result ].hal_ll_spi_master_handle;
+                                   ( handle_t * )( void * )&hal_ll_module_state[ pin_check_result ].hal_ll_spi_master_handle;
 
     return HAL_LL_SPI_MASTER_SUCCESS;
 }
@@ -462,14 +444,14 @@ hal_ll_err_t hal_ll_module_configure_spi( handle_t *handle ) {
     hal_ll_spi_master_init( hal_ll_spi_master_hw_specifics_map_local );
 
     hal_ll_module_state[ pin_check_result ].hal_ll_spi_master_handle =
-                                            ( handle_t * )&hal_ll_spi_master_hw_specifics_map[pin_check_result].base;
+                                            ( handle_t * )( void * )&hal_ll_spi_master_hw_specifics_map[pin_check_result].base;
     hal_ll_module_state[ pin_check_result ].init_ll_state = true;
     hal_handle->init_ll_state = true;
 
     return HAL_LL_SPI_MASTER_SUCCESS;
 }
 
-void hal_ll_spi_master_set_default_write_data( handle_t *handle, uint8_t dummy_data ) {
+void hal_ll_spi_master_set_default_write_data( const handle_t *handle, uint8_t dummy_data ) {
     // Get appropriate hw specifics map.
     hal_ll_spi_master_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_spi_master_get_module_state_address );
 
@@ -478,7 +460,7 @@ void hal_ll_spi_master_set_default_write_data( handle_t *handle, uint8_t dummy_d
     }
 }
 
-hal_ll_err_t hal_ll_spi_master_write( handle_t *handle, uint8_t *write_data_buffer, size_t length_data ) {
+hal_ll_err_t hal_ll_spi_master_write( handle_t *handle, const uint8_t *write_data_buffer, size_t length_data ) {
     // Get low level HAL handle.
     low_level_handle = hal_ll_spi_master_get_handle;
 
@@ -507,7 +489,7 @@ hal_ll_err_t hal_ll_spi_master_read( handle_t *handle, uint8_t *read_data_buffer
 }
 
 hal_ll_err_t hal_ll_spi_master_write_then_read( handle_t *handle,
-                                                uint8_t *write_data_buffer,
+                                                const uint8_t *write_data_buffer,
                                                 size_t length_write_data,
                                                 uint8_t *read_data_buffer,
                                                 size_t length_read_data ) {
@@ -528,7 +510,7 @@ hal_ll_err_t hal_ll_spi_master_write_then_read( handle_t *handle,
 }
 
 hal_ll_err_t hal_ll_spi_master_transfer(handle_t *handle,
-                                        uint8_t *write_data_buffer,
+                                        const uint8_t *write_data_buffer,
                                         uint8_t *read_data_buffer,
                                         size_t data_length) {
     low_level_handle = hal_ll_spi_master_get_handle;
@@ -628,7 +610,9 @@ static uint8_t hal_ll_spi_master_transfer_byte( hal_ll_spi_master_hw_specifics_m
     // While the channel runs, only SDRmn[7:0] (SIOp) is written.
     write_reg( hal_ll_spi_master_reg8( map->base ), data );
 
-    while ( !check_reg_bit( if_reg, map->if_bit ) );
+    while ( 0U == check_reg_bit( if_reg, map->if_bit ) ) {
+        // Wait for the end of transfer.
+    }
 
     clear_reg_bit( if_reg, map->if_bit );
 
@@ -636,9 +620,9 @@ static uint8_t hal_ll_spi_master_transfer_byte( hal_ll_spi_master_hw_specifics_m
 }
 
 static void hal_ll_spi_master_write_bare_metal( hal_ll_spi_master_hw_specifics_map_t *map,
-                                                uint8_t *write_data_buffer, size_t write_data_length ) {
+                                                const uint8_t *write_data_buffer, size_t write_data_length ) {
     for ( size_t i = 0; i < write_data_length; i++ ) {
-        hal_ll_spi_master_transfer_byte( map, write_data_buffer[ i ] );
+        ( void )hal_ll_spi_master_transfer_byte( map, write_data_buffer[ i ] );
     }
 }
 
@@ -651,15 +635,13 @@ static void hal_ll_spi_master_read_bare_metal( hal_ll_spi_master_hw_specifics_ma
 }
 
 static void hal_ll_spi_master_transfer_bare_metal( hal_ll_spi_master_hw_specifics_map_t *map,
-                                                   uint8_t *write_data_buffer,
+                                                   const uint8_t *write_data_buffer,
                                                    uint8_t *read_data_buffer,
                                                    size_t data_length ) {
-    uint8_t read_data;
-
     for ( size_t i = 0; i < data_length; i++ ) {
-        read_data = hal_ll_spi_master_transfer_byte( map, write_data_buffer ? write_data_buffer[ i ] : map->dummy_data );
+        uint8_t read_data = hal_ll_spi_master_transfer_byte( map, ( NULL != write_data_buffer ) ? write_data_buffer[ i ] : map->dummy_data );
 
-        if ( read_data_buffer ) {
+        if ( NULL != read_data_buffer ) {
             read_data_buffer[ i ] = read_data;
         }
     }
@@ -669,7 +651,7 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
                                                        hal_ll_pin_name_t miso_pin,
                                                        hal_ll_pin_name_t mosi_pin,
                                                        hal_ll_spi_pin_id *index_list,
-                                                       hal_ll_spi_master_handle_register_t *handle_map ) {
+                                                       const hal_ll_spi_master_handle_register_t *handle_map ) {
     static const uint16_t sck_map_size  =
                     ( sizeof( hal_ll_spi_master_sck_map ) ) / ( sizeof( hal_ll_spi_master_pin_map_t ) );
     static const uint16_t miso_map_size =
@@ -702,7 +684,7 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
                             hal_ll_module_id = hal_ll_spi_master_sck_map[ sck_index ].module_index;
 
                             // Map module number to map index
-                            for ( uint8_t map_member = 0; map_member < SPI_MODULE_COUNT + 1; map_member++  ) {
+                            for ( uint8_t map_member = 0; map_member <= ( uint8_t )SPI_MODULE_COUNT; map_member++ ) {
                                 if ( hal_ll_spi_master_hw_specifics_map[map_member].module_index ==  hal_ll_module_id ) {
                                     hal_ll_module_id = map_member;
                                     break;
@@ -719,6 +701,8 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
                                 return hal_ll_module_id;
                             } else if ( SPI_MODULE_COUNT == ++index_counter ) {
                                 return --index_counter;
+                            } else {
+                                // Module is taken, keep looking for another one with these pins.
                             }
                         }
                     }
@@ -727,7 +711,7 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
         }
     }
 
-    if ( index_counter ) {
+    if ( 0U != index_counter ) {
         return hal_ll_module_id;
     } else {
         return HAL_LL_PIN_NC;
@@ -739,7 +723,7 @@ static hal_ll_spi_master_hw_specifics_map_t *hal_ll_get_specifics( handle_t hand
 
     static uint8_t hal_ll_module_error = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_spi_master_handle_register_t ) );
 
-    while ( hal_ll_module_count-- ) {
+    while ( 0U != hal_ll_module_count-- ) {
         if ( hal_ll_spi_master_get_base_from_hal_handle ==
              hal_ll_spi_master_hw_specifics_map[ hal_ll_module_count ].base ) {
             return &hal_ll_spi_master_hw_specifics_map[ hal_ll_module_count ];
@@ -805,7 +789,7 @@ static void hal_ll_spi_master_alternate_functions_set_state( hal_ll_spi_master_h
 }
 
 static void hal_ll_spi_master_module_enable( hal_ll_spi_master_hw_specifics_map_t *map, bool hal_ll_state ) {
-    volatile hal_ll_spi_master_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
+    const volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
     uint8_t per0_bit = PER0_SAU0EN_POS + hal_ll_spi_master_unit( map->module_index );
 
     if ( hal_ll_state ) {
@@ -815,37 +799,39 @@ static void hal_ll_spi_master_module_enable( hal_ll_spi_master_hw_specifics_map_
     } else if ( !read_reg( &hal_ll_hw_reg->se ) ) {
         // The other UART/CSI/IIC channels of this unit share the clock, keep it while any of them run.
         clear_reg_bit( hal_ll_spi_master_reg8( HAL_LL_SPI_MASTER_PER0_ADDR ), per0_bit );
+    } else {
+        // Another channel of the unit is still running.
     }
 }
 
 static uint16_t hal_ll_spi_master_set_bit_rate( hal_ll_spi_master_hw_specifics_map_t *map, uint8_t *prs ) {
-    volatile hal_ll_spi_master_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
     uint8_t channel = hal_ll_spi_master_channel( map->module_index );
-    uint8_t cks_shift = hal_ll_spi_master_cks( map->module_index ) << 2;
-    uint32_t speed = map->speed ? map->speed : 1;
+    uint8_t cks_shift = hal_ll_spi_master_cks( map->module_index ) << 2U;
+    uint32_t speed = ( 0U != map->speed ) ? map->speed : 1U;
     bool prs_locked;
     uint32_t fmck = HAL_LL_SPI_MASTER_FCLK_HZ;
     uint32_t div = 1;
-    uint8_t div_min;
 
     // SPSm must not change while the other channel on the same prescaler runs, use its setting then.
-    prs_locked = ( read_reg( &hal_ll_hw_reg->se ) & hal_ll_spi_master_cks_channels( map->module_index ) & ~( 1U << channel ) );
-    *prs = prs_locked ? ( ( read_reg( &hal_ll_hw_reg->sps ) >> cks_shift ) & HAL_LL_SPI_MASTER_PRS_MASK ) : 0;
+    prs_locked = ( 0U != ( read_reg( &hal_ll_hw_reg->se ) & hal_ll_spi_master_cks_channels( map->module_index ) & ~( 1U << channel ) ) );
+    *prs = prs_locked ? ( ( read_reg( &hal_ll_hw_reg->sps ) >> cks_shift ) & HAL_LL_SPI_MASTER_PRS_MASK ) : 0U;
 
     // The lowest prescaler that fits keeps the most resolution.
-    for ( ; *prs <= HAL_LL_SPI_MASTER_PRS_MAX; ( *prs )++ ) {
+    while ( *prs <= HAL_LL_SPI_MASTER_PRS_MAX ) {
         fmck = HAL_LL_SPI_MASTER_FCLK_HZ >> *prs;
         // Round the divider up, so the actual speed is never above the requested one.
-        div = ( fmck + ( 2 * speed ) - 1 ) / ( 2 * speed );
+        div = ( fmck + ( 2U * speed ) - 1U ) / ( 2U * speed );
         // Master transfer clock is limited to fCLK/4, except CSI00 (fCLK/2).
-        div_min = ( ( 0 == *prs ) && ( HAL_LL_SPI_MASTER_FULL_SPEED_INDEX != map->module_index ) ) ? 2 : 1;
+        uint8_t div_min = ( ( 0U == *prs ) && ( HAL_LL_SPI_MASTER_FULL_SPEED_INDEX != map->module_index ) ) ? 2U : 1U;
         if ( div < div_min ) {
             div = div_min;
         }
 
-        if ( ( ( div - 1 ) <= HAL_LL_SPI_MASTER_SDR_DIV_MAX ) || prs_locked ) {
+        if ( ( ( div - 1U ) <= HAL_LL_SPI_MASTER_SDR_DIV_MAX ) || prs_locked ) {
             break;
         }
+        ( *prs )++;
     }
 
     // Requested speed is below the slowest setting, use the slowest one.
@@ -853,21 +839,21 @@ static uint16_t hal_ll_spi_master_set_bit_rate( hal_ll_spi_master_hw_specifics_m
         *prs = HAL_LL_SPI_MASTER_PRS_MAX;
         fmck = HAL_LL_SPI_MASTER_FCLK_HZ >> *prs;
     }
-    if ( ( div - 1 ) > HAL_LL_SPI_MASTER_SDR_DIV_MAX ) {
-        div = HAL_LL_SPI_MASTER_SDR_DIV_MAX + 1;
+    if ( ( div - 1U ) > HAL_LL_SPI_MASTER_SDR_DIV_MAX ) {
+        div = HAL_LL_SPI_MASTER_SDR_DIV_MAX + 1U;
     }
 
-    map->hw_actual_speed = fmck / ( 2 * div );
+    map->hw_actual_speed = fmck / ( 2U * div );
 
-    return ( uint16_t )( div - 1 );
+    return ( uint16_t )( div - 1U );
 }
 
 static void hal_ll_spi_master_clear_regs( hal_ll_spi_master_hw_specifics_map_t *map ) {
-    volatile hal_ll_spi_master_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
     uint8_t channel = hal_ll_spi_master_channel( map->module_index );
 
     // STm is a trigger register, other channels are unaffected by zero bits.
-    write_reg( &hal_ll_hw_reg->st, ( 1U << channel ) );
+    write_reg( &hal_ll_hw_reg->st, ( uint16_t )1U << channel );
     clear_reg_bit( &hal_ll_hw_reg->soe, channel );
 
     write_reg( &hal_ll_hw_reg->smr[ channel ], HAL_LL_SPI_MASTER_SMR_RESET );
@@ -878,12 +864,15 @@ static void hal_ll_spi_master_clear_regs( hal_ll_spi_master_hw_specifics_map_t *
 }
 
 static void hal_ll_spi_master_hw_init( hal_ll_spi_master_hw_specifics_map_t *map ) {
-    volatile hal_ll_spi_master_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
+    volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_spi_master_get_base_struct( map->sau_base );
     uint8_t channel = hal_ll_spi_master_channel( map->module_index );
     uint8_t cks = hal_ll_spi_master_cks( map->module_index );
+    uint8_t cks_shift = cks << 2U;
+    uint8_t cko_bit = channel + HAL_LL_SPI_MASTER_SO_CKO_SHIFT;
     // CPOL = 1 means non-reversed clock (CKPmn = 0), CPHA = 0 means data half a clock early (DAPmn = 1).
-    bool cpol = ( map->mode >> 1 ) & 1;
-    bool cpha = map->mode & 1;
+    uint8_t mode = ( uint8_t )map->mode;
+    bool cpol = ( 0U != ( ( mode >> 1U ) & 1U ) );
+    bool cpha = ( 0U != ( mode & 1U ) );
     uint16_t format;
     uint16_t sdr;
     uint8_t prs;
@@ -894,12 +883,12 @@ static void hal_ll_spi_master_hw_init( hal_ll_spi_master_hw_specifics_map_t *map
     sdr = hal_ll_spi_master_set_bit_rate( map, &prs );
 
     // Only this channel's own CKm0/CKm1 nibble, left alone if a sibling channel already set it.
-    if ( ( ( read_reg( &hal_ll_hw_reg->sps ) >> ( cks << 2 ) ) & HAL_LL_SPI_MASTER_PRS_MASK ) != prs ) {
-        clear_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( HAL_LL_SPI_MASTER_PRS_MASK << ( cks << 2 ) ) );
-        set_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( prs << ( cks << 2 ) ) );
+    if ( ( ( read_reg( &hal_ll_hw_reg->sps ) >> cks_shift ) & HAL_LL_SPI_MASTER_PRS_MASK ) != prs ) {
+        clear_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( ( uint16_t )HAL_LL_SPI_MASTER_PRS_MASK << cks_shift ) );
+        set_reg_bits( &hal_ll_hw_reg->sps, ( uint16_t )( ( uint16_t )prs << cks_shift ) );
     }
 
-    write_reg( &hal_ll_hw_reg->smr[ channel ], ( cks << HAL_LL_SPI_MASTER_SMR_CKS ) | HAL_LL_SPI_MASTER_SMR_FIXED );
+    write_reg( &hal_ll_hw_reg->smr[ channel ], ( ( uint16_t )cks << HAL_LL_SPI_MASTER_SMR_CKS ) | HAL_LL_SPI_MASTER_SMR_FIXED );
 
     // Transmission/reception, MSB first, 8-bit data, no stop bit.
     format = HAL_LL_SPI_MASTER_SCR_TXE | HAL_LL_SPI_MASTER_SCR_RXE |
@@ -917,15 +906,15 @@ static void hal_ll_spi_master_hw_init( hal_ll_spi_master_hw_specifics_map_t *map
 
     // Clock idles at the CPOL level, data line idles high.
     if ( cpol ) {
-        set_reg_bit( &hal_ll_hw_reg->so, channel + HAL_LL_SPI_MASTER_SO_CKO_SHIFT );
+        set_reg_bit( &hal_ll_hw_reg->so, cko_bit );
     } else {
-        clear_reg_bit( &hal_ll_hw_reg->so, channel + HAL_LL_SPI_MASTER_SO_CKO_SHIFT );
+        clear_reg_bit( &hal_ll_hw_reg->so, cko_bit );
     }
     set_reg_bit( &hal_ll_hw_reg->so, channel );
     clear_reg_bit( &hal_ll_hw_reg->sol, channel );
     set_reg_bit( &hal_ll_hw_reg->soe, channel );
 
-    write_reg( &hal_ll_hw_reg->ss, ( 1U << channel ) );
+    write_reg( &hal_ll_hw_reg->ss, ( uint16_t )1U << channel );
 }
 
 static void hal_ll_spi_master_init( hal_ll_spi_master_hw_specifics_map_t *map ) {

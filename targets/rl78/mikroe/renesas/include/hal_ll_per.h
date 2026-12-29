@@ -41,8 +41,8 @@
  * @brief Reset and Clock control defines necessary for HAL.
  */
 
-#ifndef _HAL_LL_PER_H_
-#define _HAL_LL_PER_H_
+#ifndef HAL_LL_PER_H_
+#define HAL_LL_PER_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -53,29 +53,67 @@ extern "C"{
 /**
  *  Peripheral enable register addresses used in source
  */
-#define _PER0_REG_ADDRESS      ( uint32_t * )0xF00F0
-#define _PER1_REG_ADDRESS      ( uint32_t * )0xF00FA
-#define _PER2_REG_ADDRESS      ( uint32_t * )0xF00FC
+#define PER0_REG_ADDRESS      ( uint32_t * )0xF00F0
+#define PER1_REG_ADDRESS      ( uint32_t * )0xF00FA
+#define PER2_REG_ADDRESS      ( uint32_t * )0xF00FC
 
 /**
  *  Bit positions in the peripheral enable registers
  */
 // PER0
-#define PER0_TAU0EN_POS 0 // TAU0
-#define PER0_SAU0EN_POS 2 // SAU0
-#define PER0_SAU1EN_POS 3 // SAU1
-#define PER0_IICA0EN_POS 4 // IICA0
-#define PER0_ADCEN_POS 5 // ADC
-#define PER0_IICA1EN_POS 6 // IICA1
+#define PER0_TAU0EN_POS 0U // TAU0
+#define PER0_SAU0EN_POS 2U // SAU0
+#define PER0_SAU1EN_POS 3U // SAU1
+#define PER0_IICA0EN_POS 4U // IICA0
+#define PER0_ADCEN_POS 5U // ADC
+#define PER0_IICA1EN_POS 6U // IICA1
 // PER1
-#define PER1_UTA0EN_POS 2 // UARTA0
-#define PER1_TML32EN_POS 4 // TML32
+#define PER1_UTA0EN_POS 2U // UARTA0
+#define PER1_TML32EN_POS 4U // TML32
 // PER2
-#define PER2_UTA1EN_POS 2 // UARTA1
-#define PER2_UTA2EN_POS 3 // UARTA2
-#define PER2_UTA3EN_POS 4 // UARTA3
-#define PER2_TKBEN_POS 5 // TKB
+#define PER2_UTA1EN_POS 2U // UARTA1
+#define PER2_UTA2EN_POS 3U // UARTA2
+#define PER2_UTA3EN_POS 4U // UARTA3
+#define PER2_TKBEN_POS 5U // TKB
 
+/**
+ * @brief SAU unit register block, SSRm0 (F0100H / F0140H) up to SSCm.
+ * @details Shared by the UART and SPI (CSI) drivers.
+ */
+typedef struct
+{
+    uint16_t ssr[4];      /*!< 0x00 SSRmn - status. */
+    uint16_t sir[4];      /*!< 0x08 SIRmn - error flag clear trigger. */
+    uint16_t smr[4];      /*!< 0x10 SMRmn - mode. */
+    uint16_t scr[4];      /*!< 0x18 SCRmn - communication format. */
+    uint16_t se;          /*!< 0x20 SEm   - channel enable status. */
+    uint16_t ss;          /*!< 0x22 SSm   - channel start trigger. */
+    uint16_t st;          /*!< 0x24 STm   - channel stop trigger. */
+    uint16_t sps;         /*!< 0x26 SPSm  - prescaler select. */
+    uint16_t so;          /*!< 0x28 SOm   - serial output level. */
+    uint16_t soe;         /*!< 0x2A SOEm  - serial output enable. */
+    uint16_t reserved[4]; /*!< 0x2C */
+    uint16_t sol;         /*!< 0x34 SOLm  - output level inversion. */
+    uint16_t reserved1;   /*!< 0x36 */
+    uint16_t ssc;         /*!< 0x38 SSCm  - SNOOZE control. */
+} hal_ll_sau_base_handle_t;
+
+/**
+ * @brief TAU0 register block, TMR00 (F0190H) up to TOM0.
+ */
+typedef struct
+{
+    uint16_t tmr[8];    /*!< 0x00 TMR0n - mode. */
+    uint16_t tsr[8];    /*!< 0x10 TSR0n - status. */
+    uint16_t te;        /*!< 0x20 TE0   - channel enable status. */
+    uint16_t ts;        /*!< 0x22 TS0   - channel start trigger. */
+    uint16_t tt;        /*!< 0x24 TT0   - channel stop trigger. */
+    uint16_t tps;       /*!< 0x26 TPS0  - prescaler select. */
+    uint16_t to;        /*!< 0x28 TO0   - output level. */
+    uint16_t toe;       /*!< 0x2A TOE0  - output enable. */
+    uint16_t tol;       /*!< 0x2C TOL0  - output level inversion. */
+    uint16_t tom;       /*!< 0x2E TOM0  - output mode. */
+} hal_ll_tau_base_handle_t;
 
 typedef struct
 {
@@ -93,5 +131,5 @@ void SYSTEM_GetClocksFrequency( system_clocks_t * SYSTEM_Clocks );
 }
 #endif
 
-#endif // _HAL_LL_PER_H_
+#endif // HAL_LL_PER_H_
 // ------------------------------------------------------------------------- END

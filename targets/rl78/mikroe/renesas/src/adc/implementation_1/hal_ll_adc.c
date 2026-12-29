@@ -51,14 +51,11 @@
 
 /*!< @brief Helper macro for getting hal_ll_module_state address */
 #define hal_ll_adc_get_module_state_address ((hal_ll_adc_handle_register_t *)*handle)
-/*!< @brief Helper macro for getting module specific control register structure base address // first register address */
-#define hal_ll_adc_get_handle (hal_ll_adc_handle_register_t *)hal_ll_adc_get_module_state_address->hal_ll_adc_handle
+/*!< @brief Helper macro for getting module specific control register structure base address, first register address */
+#define hal_ll_adc_get_handle (hal_ll_adc_handle_register_t *)(void *)hal_ll_adc_get_module_state_address->hal_ll_adc_handle
 /*!< @brief Helper macro for getting module specific base address directly from HAL layer handle */
-#define hal_ll_adc_get_base_from_hal_handle ((hal_ll_adc_hw_specifics_map_t *)((hal_ll_adc_handle_register_t *)\
+#define hal_ll_adc_get_base_from_hal_handle ((hal_ll_adc_hw_specifics_map_t *)(void *)((hal_ll_adc_handle_register_t *)(void *)\
                                             (((hal_ll_adc_handle_register_t *)(handle))->hal_ll_adc_handle))->hal_ll_adc_handle)->base
-
-/*!< @brief Helper macro for getting adequate module index number. */
-#define hal_ll_adc_module_num(_module_num)      (_module_num - 1)
 
 /*!< @brief Volatile register accessors, the bit control macros don't add volatile themselves. */
 #define hal_ll_adc_reg8(_addr)        ( ( volatile uint8_t * )( _addr ) )
@@ -66,7 +63,7 @@
 
 /*!< @brief CPU/peripheral clock (fCLK) used for the conversion clock divider. */
 #ifndef HAL_LL_ADC_FCLK_HZ
-#define HAL_LL_ADC_FCLK_HZ            ( ( uint32_t )Get_Fosc_kHz() * 1000UL )
+#define HAL_LL_ADC_FCLK_HZ            ( ( uint32_t )Get_Fosc_kHz() * 1000U )
 #endif
 
 // ADC register addresses
@@ -79,39 +76,39 @@
 #define HAL_LL_ADC_ADLL_ADDR          ( 0xF0012UL )
 #define HAL_LL_ADC_ADTES_ADDR         ( 0xF0013UL )
 /*!< @brief Conversion result register, HAL_LL_ADC_RESULT_ADDR comes from mcu_reg_addresses.h. */
-#define HAL_LL_ADC_RESULT_H_ADDR      ( HAL_LL_ADC_RESULT_ADDR + 1 )
+#define HAL_LL_ADC_RESULT_H_ADDR      ( HAL_LL_ADC_RESULT_ADDR + 1U )
 
 // ADC bit positions and masks
-#define HAL_LL_ADC_PER0_ADCEN_BIT     ( 5 )
-#define HAL_LL_ADC_ADM0_ADCS_BIT      ( 7 )
-#define HAL_LL_ADC_ADM0_ADCE_BIT      ( 0 )
-#define HAL_LL_ADC_ADM0_FR_SHIFT      ( 3 )     /* Conversion clock, bits 5:3 */
-#define HAL_LL_ADC_ADM0_LV_NORMAL1    ( 0x00 )  /* Normal mode 1, LV1:LV0 = 00 */
-#define HAL_LL_ADC_ADM1_ADSCM         ( 0x20 )  /* One-shot conversion mode */
-#define HAL_LL_ADC_ADM1_ADLSP         ( 0x08 )  /* 1 MHz <= fCLK <= 4 MHz */
+#define HAL_LL_ADC_PER0_ADCEN_BIT     ( 5U )
+#define HAL_LL_ADC_ADM0_ADCS_BIT      ( 7U )
+#define HAL_LL_ADC_ADM0_ADCE_BIT      ( 0U )
+#define HAL_LL_ADC_ADM0_FR_SHIFT      ( 3U )     /* Conversion clock, bits 5:3 */
+#define HAL_LL_ADC_ADM0_LV_NORMAL1    ( 0x00U )  /* Normal mode 1, LV1:LV0 = 00 */
+#define HAL_LL_ADC_ADM1_ADSCM         ( 0x20U )  /* One-shot conversion mode */
+#define HAL_LL_ADC_ADM1_ADLSP         ( 0x08U )  /* 1 MHz <= fCLK <= 4 MHz */
 
-#define HAL_LL_ADC_ADM2_ADTYP_10BIT   ( 0x00 )
-#define HAL_LL_ADC_ADM2_ADTYP_8BIT    ( 0x01 )
-#define HAL_LL_ADC_ADM2_ADTYP_12BIT   ( 0x02 )
-#define HAL_LL_ADC_ADM2_ADREFP_VDD    ( 0x00 )  /* VDD */
-#define HAL_LL_ADC_ADM2_ADREFP_EXT    ( 0x40 )  /* AVREFP pin */
+#define HAL_LL_ADC_ADM2_ADTYP_10BIT   ( 0x00U )
+#define HAL_LL_ADC_ADM2_ADTYP_8BIT    ( 0x01U )
+#define HAL_LL_ADC_ADM2_ADTYP_12BIT   ( 0x02U )
+#define HAL_LL_ADC_ADM2_ADREFP_VDD    ( 0x00U )  /* VDD */
+#define HAL_LL_ADC_ADM2_ADREFP_EXT    ( 0x40U )  /* AVREFP pin */
 
-#define HAL_LL_ADC_ADS_CHANNEL_MASK   ( 0x1F )
-#define HAL_LL_ADC_10BIT_SHIFT        ( 6 )     /* 10-bit result is left aligned in the result register */
+#define HAL_LL_ADC_ADS_CHANNEL_MASK   ( 0x1FU )
+#define HAL_LL_ADC_10BIT_SHIFT        ( 6U )     /* 10-bit result is left aligned in the result register */
 
 #define HAL_LL_ADC_FAD_MAX_HZ         ( 2000000UL ) /* Keeps fAD in 1-2 MHz, valid for every mode */
 #define HAL_LL_ADC_ADLSP_MAX_HZ       ( 4000000UL )
-#define HAL_LL_ADC_FR_FCLK            ( 5 )     /* FR2:FR0 = 101 -> fAD = fCLK */
+#define HAL_LL_ADC_FR_FCLK            ( 5U )     /* FR2:FR0 = 101 -> fAD = fCLK */
 
 /*!< @brief Pin shared between an ANIx input and AVREFP, HAL_LL_ADC_AVREFP_PIN comes from mcu_reg_addresses.h. */
 
-#define HAL_LL_ADC_STOP_WAIT_US       ( 5 )  /* 0.2us before FR/LV change, 5us before re-enabling */
-#define HAL_LL_ADC_REF_STABILIZE_US   ( 5 )  /* Reference voltage stabilization time A */
-#define HAL_LL_ADC_STABILIZATION_US   ( 3 )  /* Time B: 1us + 2 fAD cycles, fAD >= 1 MHz */
+#define HAL_LL_ADC_STOP_WAIT_US       ( 5U )  /* 0.2us before FR/LV change, 5us before re-enabling */
+#define HAL_LL_ADC_REF_STABILIZE_US   ( 5U )  /* Reference voltage stabilization time A */
+#define HAL_LL_ADC_STABILIZATION_US   ( 3U )  /* Time B: 1us + 2 fAD cycles, fAD >= 1 MHz */
 
 // -------------------------------------------------------------- PRIVATE TYPES
 /*!< @brief Local handle list. */
-static hal_ll_adc_handle_register_t hal_ll_module_state[ ADC_MODULE_COUNT ] = { (handle_t *) NULL, (handle_t *) NULL, false };
+static hal_ll_adc_handle_register_t hal_ll_module_state[ ADC_MODULE_COUNT ];
 
 /**
  *  Return values.
@@ -164,7 +161,7 @@ static volatile hal_ll_adc_hw_specifics_map_t *hal_ll_adc_hw_specifics_map_local
   * is adequate.
   */
 static hal_ll_pin_name_t hal_ll_adc_check_pins( hal_ll_pin_name_t pin, hal_ll_adc_pin_id *index,
-                                                hal_ll_adc_handle_register_t *handle_map );
+                                                const hal_ll_adc_handle_register_t *handle_map );
 
 /**
  * @brief  Maps new-found module specific values.
@@ -222,7 +219,7 @@ static void hal_ll_adc_set_reference( hal_ll_adc_voltage_reference_t vref, uint8
   * member in hal_ll_adc_hw_specifics_map global array.
  * @return None
  */
-static void hal_ll_adc_hw_init(hal_ll_adc_hw_specifics_map_t *map);
+static void hal_ll_adc_hw_init(const hal_ll_adc_hw_specifics_map_t *map);
 
 /**
   * @brief  Initialize ADC module @p map.
@@ -241,7 +238,7 @@ hal_ll_err_t hal_ll_adc_register_handle(hal_ll_pin_name_t pin,
                                         hal_ll_adc_handle_register_t *handle_map,
                                         uint8_t *hal_module_id ) {
     uint16_t pin_check_result;
-    hal_ll_adc_pin_id index = { HAL_LL_PIN_NC };
+    hal_ll_adc_pin_id index = { { HAL_LL_PIN_NC } };
 
     if (( pin_check_result = hal_ll_adc_check_pins( pin, &index, handle_map )) == HAL_LL_PIN_NC ) {
         return HAL_LL_ADC_WRONG_PIN;
@@ -286,9 +283,9 @@ hal_ll_err_t hal_ll_adc_register_handle(hal_ll_pin_name_t pin,
     *hal_module_id = pin_check_result;
 
     hal_ll_module_state[ pin_check_result ].hal_ll_adc_handle =
-            ( handle_t* )&hal_ll_adc_hw_specifics_map[ pin_check_result ].base;
+            ( handle_t * )( void * )&hal_ll_adc_hw_specifics_map[ pin_check_result ].base;
     handle_map[ pin_check_result ].hal_ll_adc_handle =
-            ( handle_t* )&hal_ll_module_state[ pin_check_result ].hal_ll_adc_handle;
+            ( handle_t * )( void * )&hal_ll_module_state[ pin_check_result ].hal_ll_adc_handle;
 
     return HAL_LL_ADC_SUCCESS;
 }
@@ -301,7 +298,7 @@ hal_ll_err_t hal_ll_module_configure_adc( handle_t *handle ) {
     hal_ll_adc_init( hal_ll_adc_hw_specifics_map_local );
 
     hal_ll_module_state[ pin_check_result ].hal_ll_adc_handle =
-                    ( handle_t* )&hal_ll_adc_hw_specifics_map[ pin_check_result ].base;
+                    ( handle_t * )( void * )&hal_ll_adc_hw_specifics_map[ pin_check_result ].base;
 
     hal_ll_module_state[ pin_check_result ].init_ll_state = true;
 
@@ -342,14 +339,14 @@ hal_ll_err_t hal_ll_adc_set_resolution( handle_t *handle, hal_ll_adc_resolution_
 }
 
 hal_ll_err_t hal_ll_adc_set_vref_input( handle_t *handle, hal_ll_adc_voltage_reference_t vref_input ) {
-    hal_ll_adc_handle_register_t *low_level_handle = hal_ll_adc_get_handle;
+    hal_ll_adc_handle_register_t *hal_handle = hal_ll_adc_get_handle;
     hal_ll_adc_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_adc_get_module_state_address );
 
-    if( low_level_handle->hal_ll_adc_handle == NULL ) {
+    if( hal_handle->hal_ll_adc_handle == NULL ) {
         return HAL_LL_MODULE_ERROR;
     }
 
-    low_level_handle->init_ll_state = false;
+    hal_handle->init_ll_state = false;
 
     switch( vref_input ) {
         case HAL_LL_ADC_VREF_EXTERNAL:
@@ -368,7 +365,7 @@ hal_ll_err_t hal_ll_adc_set_vref_input( handle_t *handle, hal_ll_adc_voltage_ref
     }
 
     hal_ll_adc_init( hal_ll_adc_hw_specifics_map_local );
-    low_level_handle->init_ll_state = true;
+    hal_handle->init_ll_state = true;
 
     return HAL_LL_ADC_SUCCESS;
 }
@@ -402,7 +399,9 @@ hal_ll_err_t hal_ll_adc_read( handle_t *handle, uint16_t *readDatabuf ) {
     set_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_ADM0_ADDR ), HAL_LL_ADC_ADM0_ADCS_BIT );
 
     // One-shot mode: ADCS self-clears when conversion ends.
-    while ( check_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_ADM0_ADDR ), HAL_LL_ADC_ADM0_ADCS_BIT ) );
+    while ( 0U != check_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_ADM0_ADDR ), HAL_LL_ADC_ADM0_ADCS_BIT ) ) {
+        // Wait for the end of conversion.
+    }
 
     switch ( hal_ll_adc_hw_specifics_map_local->resolution ) {
         case HAL_ADC_8BIT_RES_VAL:
@@ -420,24 +419,23 @@ hal_ll_err_t hal_ll_adc_read( handle_t *handle, uint16_t *readDatabuf ) {
 }
 
 void hal_ll_adc_close( handle_t *handle ) {
-    hal_ll_adc_hw_specifics_map_t *hal_ll_adc_hw_specifics_map_local =
-                    hal_ll_get_specifics(hal_ll_adc_get_module_state_address);
+    hal_ll_adc_hw_specifics_map_t *map = hal_ll_get_specifics(hal_ll_adc_get_module_state_address);
     low_level_handle = hal_ll_adc_get_handle;
 
-    if( hal_ll_adc_hw_specifics_map_local->base != HAL_LL_MODULE_ERROR ) {
+    if( map->base != HAL_LL_MODULE_ERROR ) {
 
-        hal_ll_adc_hw_specifics_map_local->vref_input = HAL_LL_ADC_VREF_DEFAULT;
-        hal_ll_adc_hw_specifics_map_local->vref_value = 0;
-        hal_ll_adc_hw_specifics_map_local->resolution = HAL_LL_ADC_RESOLUTION_12_BIT;
+        map->vref_input = HAL_LL_ADC_VREF_DEFAULT;
+        map->vref_value = 0;
+        map->resolution = HAL_LL_ADC_RESOLUTION_12_BIT;
 
-        hal_ll_adc_module_enable( hal_ll_adc_hw_specifics_map_local, false );
+        hal_ll_adc_module_enable( map, false );
 
         low_level_handle->hal_ll_adc_handle = NULL;
         low_level_handle->hal_drv_adc_handle = NULL;
 
         low_level_handle->init_ll_state = false;
 
-        hal_ll_adc_hw_specifics_map_local->pin = HAL_LL_PIN_NC;
+        map->pin = HAL_LL_PIN_NC;
     }
 }
 
@@ -445,7 +443,7 @@ void hal_ll_adc_close( handle_t *handle ) {
 
 static hal_ll_pin_name_t hal_ll_adc_check_pins( hal_ll_pin_name_t pin,
                                                 hal_ll_adc_pin_id *index,
-                                                hal_ll_adc_handle_register_t *handle_map ) {
+                                                const hal_ll_adc_handle_register_t *handle_map ) {
     static const uint16_t adc_map_size =
         ( sizeof( hal_ll_analog_in_register_list ) / sizeof( hal_ll_pin_channel_list_t ) );
     uint16_t pin_index = 0;
@@ -470,11 +468,13 @@ static hal_ll_pin_name_t hal_ll_adc_check_pins( hal_ll_pin_name_t pin,
                 return hal_ll_module_id;
             } else if ( ADC_MODULE_COUNT == ++index_counter ) {
                 return --index_counter;
+            } else {
+                // Module is taken, keep looking for another one with these pins.
             }
         }
     }
 
-    if ( index_counter ) {
+    if ( 0U != index_counter ) {
         return hal_ll_module_id;
     } else {
         return HAL_LL_PIN_NC;
@@ -495,7 +495,7 @@ static hal_ll_adc_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
     static uint8_t hal_ll_module_error =
                     sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_adc_handle_register_t ));
 
-    while( hal_ll_module_count-- ) {
+    while( 0U != hal_ll_module_count-- ) {
         if ( hal_ll_adc_get_base_from_hal_handle == hal_ll_adc_hw_specifics_map[ hal_ll_module_count ].base ) {
             return &hal_ll_adc_hw_specifics_map[ hal_ll_module_count ];
         }
@@ -551,7 +551,7 @@ static void hal_ll_adc_set_reference( hal_ll_adc_voltage_reference_t vref, uint8
     Delay_us( HAL_LL_ADC_REF_STABILIZE_US );
 }
 
-static void hal_ll_adc_hw_init( hal_ll_adc_hw_specifics_map_t *map ) {
+static void hal_ll_adc_hw_init( const hal_ll_adc_hw_specifics_map_t *map ) {
     uint8_t adm2_adtyp_resolution;
 
     // Stop conversion (ADCS = ADCE = 0) before changing FR/LV, ADM1 and ADM2.

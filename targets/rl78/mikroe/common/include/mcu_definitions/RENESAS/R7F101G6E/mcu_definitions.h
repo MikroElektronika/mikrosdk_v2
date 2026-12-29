@@ -1,0 +1,215 @@
+/****************************************************************************
+**
+** Copyright (C) ${COPYRIGHT_YEAR} MikroElektronika d.o.o.
+** Contact: https://www.mikroe.com/contact
+**
+** This file is part of the mikroSDK package
+**
+** Commercial License Usage
+**
+** Licensees holding valid commercial NECTO compilers AI licenses may use this
+** file in accordance with the commercial license agreement provided with the
+** Software or, alternatively, in accordance with the terms contained in
+** a written agreement between you and The MikroElektronika Company.
+** For licensing terms and conditions see
+** https://www.mikroe.com/legal/software-license-agreement.
+** For further information use the contact form at
+** https://www.mikroe.com/contact.
+**
+**
+** GNU Lesser General Public License Usage
+**
+** Alternatively, this file may be used for
+** non-commercial projects under the terms of the GNU Lesser
+** General Public License version 3 as published by the Free Software
+** Foundation: https://www.gnu.org/licenses/lgpl-3.0.html.
+**
+** The above copyright notice and this permission notice shall be
+** included in all copies or substantial portions of the Software.
+**
+** THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+** EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+** OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+** IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+** DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT
+** OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+** OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+**
+****************************************************************************/
+/*!
+ * @file  mcu_definitions.h
+ * @brief MCU specific pin and module definitions.
+ */
+
+#ifndef MCU_DEFINITIONS_H_
+#define MCU_DEFINITIONS_H_
+
+#include "mcu_reg_addresses.h"
+
+//GPIO
+#define P00_CN
+#define P01_CN
+#define P10_CN
+#define P11_CN
+#define P12_CN
+#define P13_CN
+#define P14_CN
+#define P15_CN
+#define P20_CN
+#define P21_CN
+#define P22_CN
+#define P23_CN
+#define P40_CN
+#define P120_CN
+#define P122_CN
+#define P137_CN
+
+#define PORT_0_CN
+#define PORT_1_CN
+#define PORT_2_CN
+#define PORT_4_CN
+#define PORT_12_CN
+#define PORT_13_CN
+
+#define PORT_SIZE (8)
+#define PORT_COUNT (6)
+//EOF GPIO
+
+//ADC
+#ifdef P20_CN
+#define ADC0_P20_AN000
+#endif
+#ifdef P21_CN
+#define ADC0_P21_AN001
+#endif
+#ifdef P22_CN
+#define ADC0_P22_AN002
+#endif
+#ifdef P23_CN
+#define ADC0_P23_AN003
+#endif
+#ifdef P120_CN
+#define ADC0_P120_AN019
+#endif
+#ifdef P10_CN
+#define ADC0_P10_AN020
+#endif
+#ifdef P11_CN
+#define ADC0_P11_AN021
+#endif
+#ifdef P12_CN
+#define ADC0_P12_AN022
+#endif
+#ifdef P13_CN
+#define ADC0_P13_AN023
+#endif
+#ifdef P14_CN
+#define ADC0_P14_AN024
+#endif
+#ifdef P00_CN
+#define ADC0_P00_AN029
+#endif
+#ifdef P01_CN
+#define ADC0_P01_AN030
+#endif
+
+#define ADC_MODULE_0 1
+
+#define ADC_MODULE_COUNT 1
+//EOF ADC
+
+//I2C
+#ifdef P14_CN
+#define I2C0_SCL_P14_AF1
+#endif
+#ifdef P15_CN
+#define I2C0_SDA_P15_AF1
+#endif
+
+#define I2C_MODULE_0 1
+
+#define I2C_MODULE_COUNT 1
+//EOF I2C
+
+//UART
+#ifdef P00_CN
+#define UART1_TX_P00_AF0
+#endif
+#ifdef P01_CN
+#define UART1_RX_P01_AF0
+#endif
+#ifdef P13_CN
+#define UART2_TX_P13_AF0
+#endif
+#ifdef P10_CN
+#define UART2_TX_P10_AF1
+#endif
+#ifdef P14_CN
+#define UART2_RX_P14_AF0
+#endif
+#ifdef P11_CN
+#define UART2_RX_P11_AF1
+#endif
+
+#define UART_MODULE_0 1
+#define UART_MODULE_1 2
+#define UART_MODULE_2 3
+
+#define UART_MODULE_COUNT 3
+//EOF UART
+
+//SPI
+#ifdef P10_CN
+#define SPI3_SCK_P10_AF0
+#endif
+#ifdef P11_CN
+#define SPI3_MISO_P11_AF0
+#endif
+#ifdef P12_CN
+#define SPI3_MOSI_P12_AF0
+#endif
+#ifdef P15_CN
+#define SPI4_SCK_P15_AF0
+#endif
+#ifdef P14_CN
+#define SPI4_MISO_P14_AF0
+#endif
+#ifdef P13_CN
+#define SPI4_MOSI_P13_AF0
+#endif
+
+#define SPI_MODULE_0 1
+#define SPI_MODULE_1 2
+#define SPI_MODULE_2 3
+#define SPI_MODULE_3 4
+#define SPI_MODULE_4 5
+#define SPI_MODULE_5 6
+
+#define SPI_MODULE_COUNT 6
+//EOF SPI
+
+//TIM
+#ifdef P15_CN
+#define TIM0_P15_CH1_AF1
+#endif
+#ifdef P11_CN
+#define TIM1_P11_CH3_AF1
+#endif
+
+#define TIM_MODULE_0 1
+#define TIM_MODULE_1 2
+
+#define TIM_MODULE_COUNT 2
+//EOF TIM
+
+//IVT_TABLE
+#define UART2_TX_IVT    0x14 // INTST2
+#define UART2_RX_IVT    0x16 // INTSR2
+#define UART0_TX_IVT    0x1E // INTST0
+#define UART1_TX_IVT    0x24 // INTST1
+#define UART1_RX_IVT    0x26 // INTSR1
+#define UART0_RX_IVT    0x2C // INTSR0
+//EOF IVT_TABLE
+
+#endif // MCU_DEFINITIONS_H_
+// ------------------------------------------------------------------------- END

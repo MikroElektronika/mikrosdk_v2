@@ -43,9 +43,9 @@
 
 #include "hal_ll_gpio_port.h"
 
-#define hal_ll_gpio_port_get_pin_index(__index) ( ( uint8_t )__index & 0xF )
+#define hal_ll_gpio_port_get_pin_index(__index) ( ( uint8_t )( __index ) & 0x0FU )
 
-#define hal_ll_gpio_port_get_port_index(__index) ( ( uint8_t )( __index & 0xF0 ) >> 4 )
+#define hal_ll_gpio_port_get_port_index(__index) ( ( uint8_t )( ( __index ) & 0xF0U ) >> 4U )
 
 #define GPIO_ALT_FUNC_MASK (0xFF00)
 
@@ -73,7 +73,7 @@ static const uint8_t hal_ll_gpio_pmca_masks[] = HAL_LL_GPIO_PMCA_MASKS;
 #endif
 
 /* Port 13 has no PM register (P130 output only, P137 input only). */
-#define HAL_LL_GPIO_PORT_13_INDEX  ( 13 )
+#define HAL_LL_GPIO_PORT_13_INDEX  ( 13U )
 
 #define HAL_LL_GPIO_PORT_INDEX_MAX ( sizeof( hal_ll_gpio_port_base_arr ) / sizeof( hal_ll_gpio_port_base_arr[ 0 ] ) )
 
@@ -106,7 +106,7 @@ static const hal_ll_gpio_seg_map_t hal_ll_gpio_seg_map[] =
 #endif
 
 static inline hal_ll_base_addr_t hal_ll_gpio_analog_ctrl_base( uint8_t port_index, uint8_t *implemented ) {
-    if ( ( sizeof( hal_ll_gpio_pmca_masks ) > port_index ) && hal_ll_gpio_pmca_masks[ port_index ] ) {
+    if ( ( sizeof( hal_ll_gpio_pmca_masks ) > port_index ) && ( 0U != hal_ll_gpio_pmca_masks[ port_index ] ) ) {
         *implemented = hal_ll_gpio_pmca_masks[ port_index ];
         return HAL_LL_GPIO_PMCA_BASE + port_index;
     }
@@ -116,7 +116,7 @@ static inline hal_ll_base_addr_t hal_ll_gpio_analog_ctrl_base( uint8_t port_inde
 }
 
 static inline hal_ll_base_addr_t hal_ll_gpio_pdidis_reg( uint8_t port_index ) {
-    if ( HAL_LL_GPIO_PDIDIS_PORTS & ( 1UL << port_index ) ) {
+    if ( 0U != ( HAL_LL_GPIO_PDIDIS_PORTS & ( 1UL << port_index ) ) ) {
         return HAL_LL_GPIO_PDIDIS_BASE + port_index;
     }
 
@@ -245,15 +245,17 @@ static uint8_t hal_ll_gpio_pin_index( hal_ll_pin_name_t name );
 static void hal_ll_gpio_set_digital_mode( uint8_t port_index, uint8_t mask, bool digital );
 #else
 /* No LCD port functions, every pin keeps its digital buffer. */
-#define hal_ll_gpio_set_digital_mode( _port_index, _mask, _digital )
+static inline void hal_ll_gpio_set_digital_mode( uint8_t port_index, uint8_t mask, bool digital ) {
+    ( void )port_index;
+    ( void )mask;
+    ( void )digital;
+}
 #endif
 
 // ------------------------------------------------ PUBLIC FUNCTION DEFINITIONS
 
 uint8_t hal_ll_gpio_port_index( hal_ll_pin_name_t name ) {
-    uint16_t ret;
-    ret = hal_ll_gpio_port_get_port_index( name );
-    return ret;
+    return hal_ll_gpio_port_get_port_index( name );
 }
 
 uint16_t hal_ll_gpio_pin_mask( hal_ll_pin_name_t name ) {
@@ -301,7 +303,7 @@ static uint8_t hal_ll_gpio_pin_index( hal_ll_pin_name_t name ) {
 
 static uint8_t hal_ll_gpio_get_port_number(uint32_t base_addr)
 {
-    for (int i = 0; i < sizeof(hal_ll_gpio_port_base_arr) / sizeof(hal_ll_gpio_port_base_arr[0]); i++) {
+    for (uint8_t i = 0; i < HAL_LL_GPIO_PORT_INDEX_MAX; i++) {
         if (hal_ll_gpio_port_base_arr[i] == base_addr) {
             return i; // Port number.
         }
@@ -311,48 +313,57 @@ static uint8_t hal_ll_gpio_get_port_number(uint32_t base_addr)
 
 #ifdef HAL_LL_GPIO_PFSEG0_ADDR
 static void hal_ll_gpio_set_digital_mode( uint8_t port_index, uint8_t mask, bool digital ) {
-    uint8_t pin;
-    uint8_t seg;
     uint8_t iscl = 0;
-    hal_ll_base_addr_t reg;
 
     // P90-P93 -> PFCOM0-PFCOM3.
-    if ( 9 == port_index ) {
+    if ( 9U == port_index ) {
         if ( !digital ) {
-            set_reg_bits( ( uint8_t * ) HAL_LL_GPIO_PFSEG0_ADDR, mask & 0x0F );
+            set_reg_bits( ( uint8_t * ) HAL_LL_GPIO_PFSEG0_ADDR, mask & 0x0FU );
         } else {
-            clear_reg_bits( ( uint8_t * ) HAL_LL_GPIO_PFSEG0_ADDR, mask & 0x0F );
+            clear_reg_bits( ( uint8_t * ) HAL_LL_GPIO_PFSEG0_ADDR, mask & 0x0FU );
         }
     }
 
     if ( ( sizeof( hal_ll_gpio_seg_map ) / sizeof( hal_ll_gpio_seg_map[ 0 ] ) ) > port_index ) {
-        for ( pin = 0; pin < 8; pin++ ) {
-            if ( !( mask & hal_ll_gpio_seg_map[ port_index ].pin_mask & ( 1U << pin ) ) ) {
+        for ( uint8_t pin = 0; pin < 8U; pin++ ) {
+            if ( 0U == ( mask & hal_ll_gpio_seg_map[ port_index ].pin_mask & ( 1U << pin ) ) ) {
                 continue;
             }
 
-            seg = hal_ll_gpio_seg_map[ port_index ].seg_offset + pin;
-            reg = HAL_LL_GPIO_PFSEG1_ADDR + ( seg >> 3 );
+            uint32_t seg = ( uint32_t ) hal_ll_gpio_seg_map[ port_index ].seg_offset + pin;
+            hal_ll_base_addr_t reg = HAL_LL_GPIO_PFSEG1_ADDR + ( seg >> 3U );
 
             if ( !digital ) {
-                set_reg_bit( ( uint8_t * ) reg, seg & 0x07 );
+                set_reg_bit( ( uint8_t * ) reg, seg & 0x07U );
             } else {
-                clear_reg_bit( ( uint8_t * ) reg, seg & 0x07 );
+                clear_reg_bit( ( uint8_t * ) reg, seg & 0x07U );
             }
         }
     }
 
     // VL1-VL4, CAPL, CAPH pins: ISCLCD bit = 1 enables the digital input buffer.
-    if ( 8 == port_index ) {
-        if ( mask & 0x20 ) iscl |= HAL_LL_ISCLCD_ISCVL4;
-        if ( mask & 0x40 ) iscl |= HAL_LL_ISCLCD_ISCVL2;
-        if ( mask & 0x80 ) iscl |= HAL_LL_ISCLCD_ISCVL1;
-    } else if ( 12 == port_index ) {
-        if ( mask & 0x20 ) iscl |= HAL_LL_ISCLCD_ISCVL3;
-        if ( mask & 0xC0 ) iscl |= HAL_LL_ISCLCD_ISCCAP;
+    if ( 8U == port_index ) {
+        if ( 0U != ( mask & 0x20U ) ) {
+            iscl |= HAL_LL_ISCLCD_ISCVL4;
+        }
+        if ( 0U != ( mask & 0x40U ) ) {
+            iscl |= HAL_LL_ISCLCD_ISCVL2;
+        }
+        if ( 0U != ( mask & 0x80U ) ) {
+            iscl |= HAL_LL_ISCLCD_ISCVL1;
+        }
+    } else if ( 12U == port_index ) {
+        if ( 0U != ( mask & 0x20U ) ) {
+            iscl |= HAL_LL_ISCLCD_ISCVL3;
+        }
+        if ( 0U != ( mask & 0xC0U ) ) {
+            iscl |= HAL_LL_ISCLCD_ISCCAP;
+        }
+    } else {
+        // Other ports have no ISCLCD bits.
     }
 
-    if ( iscl ) {
+    if ( 0U != iscl ) {
         if ( !digital ) {
             clear_reg_bits( ( uint8_t * ) HAL_LL_GPIO_ISCLCD_ADDR, iscl );
         } else {
@@ -384,20 +395,20 @@ static void hal_ll_gpio_config( uint32_t *port, uint16_t pin_mask, uint32_t conf
 
     switch ( config ) {
         case GPIO_CFG_DIGITAL_INPUT:
-            if ( 0 != analog_reg ) {
+            if ( 0U != analog_reg ) {
                 clear_reg_bits( ( uint8_t * ) analog_reg, mask & analog_implemented );
             }
             hal_ll_gpio_set_digital_mode( port_index, mask, true );
             if ( HAL_LL_GPIO_PORT_13_INDEX != port_index ) {
                 set_reg_bits( ( uint8_t * ) ( port_addr + HAL_LL_GPIO_PM_OFFSET ), mask );
             }
-            if ( 0 != pdidis_reg ) {
+            if ( 0U != pdidis_reg ) {
                 clear_reg_bits( ( uint8_t * ) pdidis_reg, mask );
             }
             break;
 
         case GPIO_CFG_DIGITAL_OUTPUT:
-            if ( 0 != analog_reg ) {
+            if ( 0U != analog_reg ) {
                 clear_reg_bits( ( uint8_t * ) analog_reg, mask & analog_implemented );
             }
             hal_ll_gpio_set_digital_mode( port_index, mask, true );
@@ -409,7 +420,7 @@ static void hal_ll_gpio_config( uint32_t *port, uint16_t pin_mask, uint32_t conf
             if ( HAL_LL_GPIO_PORT_13_INDEX != port_index ) {
                 clear_reg_bits( ( uint8_t * ) ( port_addr + HAL_LL_GPIO_PM_OFFSET ), mask );
             }
-            if ( 0 != pdidis_reg ) {
+            if ( 0U != pdidis_reg ) {
                 clear_reg_bits( ( uint8_t * ) pdidis_reg, mask );
             }
             break;
@@ -418,7 +429,7 @@ static void hal_ll_gpio_config( uint32_t *port, uint16_t pin_mask, uint32_t conf
             /* Only pins with a PMCAmn bit have an analog function. Analog
              * requires PMCAmn = 1, PFSEGz = 1 (where the pin has one) and
              * PMmn = 1. */
-            if ( 0 == analog_reg ) {
+            if ( 0U == analog_reg ) {
                 break;
             }
             mask &= analog_implemented;
@@ -448,7 +459,7 @@ static void hal_ll_gpio_config_pin_alternate_enable( uint32_t module_pin, uint32
         return;
     }
 
-    hal_ll_gpio_config( ( uint32_t * ) port_addr, ( uint16_t ) ( 1 << pin_index ), module_config );
+    hal_ll_gpio_config( ( uint32_t * ) port_addr, ( uint16_t ) ( ( uint16_t ) 1U << pin_index ), module_config );
 }
 
 // ------------------------------------------------------------------------- END

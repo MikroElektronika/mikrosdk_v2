@@ -41,8 +41,8 @@
  * @brief API for One Wire HAL LOW LEVEL layer.
  */
 
-#ifndef _HAL_LL_ONE_WIRE_H_
-#define _HAL_LL_ONE_WIRE_H_
+#ifndef HAL_LL_ONE_WIRE_H_
+#define HAL_LL_ONE_WIRE_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -157,7 +157,7 @@ hal_ll_err_t hal_ll_one_wire_skip_rom( hal_ll_one_wire_t *obj );
  * @pre Before calling this function,
  * the user is expected to call #hal_one_wire_open function.
  */
-hal_ll_err_t hal_ll_one_wire_match_rom( hal_ll_one_wire_t *obj, hal_ll_one_wire_rom_address_t *device_rom_address );
+hal_ll_err_t hal_ll_one_wire_match_rom( hal_ll_one_wire_t *obj, const hal_ll_one_wire_rom_address_t *device_rom_address );
 
 /**
  * @brief Search One Wire capable device on bus.
@@ -196,7 +196,7 @@ hal_ll_err_t hal_ll_one_wire_search_next_device( hal_ll_one_wire_t *obj, hal_ll_
  * @pre Before calling this function,
  * the user is expected to call #hal_ll_one_wire_open function.
  */
-void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_length );
+void hal_ll_one_wire_write_byte( const uint8_t *write_data_buffer, size_t write_data_length );
 
 /**
  * @brief Reads byte from One Wire bus.
@@ -221,9 +221,25 @@ void hal_ll_one_wire_read_byte( uint8_t *read_data_buffer, size_t read_data_leng
  */
 void hal_ll_one_wire_reconfigure( hal_ll_one_wire_t *obj );
 
+/**
+ * @brief  One Wire timing hooks.
+ *
+ * Weak default implementations provide the standard timing,
+ * the application may redefine them to adjust it.
+ */
+void one_wire_timing_value_a( void );
+void one_wire_timing_value_b( void );
+void one_wire_timing_value_c( void );
+void one_wire_timing_value_d( void );
+void one_wire_timing_value_e( void );
+void one_wire_timing_value_f( void );
+void one_wire_timing_value_h( void );
+void one_wire_timing_value_i( void );
+void one_wire_timing_value_j( void );
+
 #ifdef __cplusplus
 }
 #endif
 
-#endif // _HAL_LL_ONE_WIRE_H_
+#endif // HAL_LL_ONE_WIRE_H_
 // ------------------------------------------------------------------------- END

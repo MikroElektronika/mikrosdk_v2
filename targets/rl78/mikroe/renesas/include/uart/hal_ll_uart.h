@@ -41,8 +41,8 @@
  * @brief API for UART HAL LOW LEVEL layer.
  */
 
-#ifndef _HAL_LL_UART_H_
-#define _HAL_LL_UART_H_
+#ifndef HAL_LL_UART_H_
+#define HAL_LL_UART_H_
 
 #include "hal_ll_target.h"
 
@@ -82,9 +82,9 @@ typedef enum
 typedef enum
 {
     HAL_LL_UART_STOP_BITS_HALF = 0,
-    HAL_LL_UART_STOP_BITS_ONE,
-    HAL_LL_UART_STOP_BITS_ONE_AND_A_HALF,
-    HAL_LL_UART_STOP_BITS_TWO,
+    HAL_LL_UART_STOP_BITS_ONE = 1,
+    HAL_LL_UART_STOP_BITS_ONE_AND_A_HALF = 2,
+    HAL_LL_UART_STOP_BITS_TWO = 3,
 
     HAL_LL_UART_STOP_BITS_DEFAULT = HAL_LL_UART_STOP_BITS_ONE
 } hal_ll_uart_stop_bits_t;
@@ -95,10 +95,10 @@ typedef enum
 typedef enum
 {
     HAL_LL_UART_DATA_BITS_5 = -2,
-    HAL_LL_UART_DATA_BITS_6,
-    HAL_LL_UART_DATA_BITS_7,
-    HAL_LL_UART_DATA_BITS_8,
-    HAL_LL_UART_DATA_BITS_9,
+    HAL_LL_UART_DATA_BITS_6 = -1,
+    HAL_LL_UART_DATA_BITS_7 = 0,
+    HAL_LL_UART_DATA_BITS_8 = 1,
+    HAL_LL_UART_DATA_BITS_9 = 2,
 
     HAL_LL_UART_DATA_BITS_DEFAULT = HAL_LL_UART_DATA_BITS_8
 } hal_ll_uart_data_bits_t;
@@ -179,7 +179,7 @@ hal_ll_err_t hal_ll_module_configure_uart( handle_t *handle );
 
  * @return None.
  */
-void hal_ll_uart_register_irq_handler( handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj );
+void hal_ll_uart_register_irq_handler( const handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj );
 
 /**
  * @brief  Sets desired baud rate.
@@ -248,7 +248,7 @@ hal_ll_err_t hal_ll_uart_set_data_bits( handle_t *handle, hal_ll_uart_data_bits_
  *
  * @return void None.
  */
-void hal_ll_uart_set_polling_write_timeout( handle_t *handle, uint32_t timeout );
+void hal_ll_uart_set_polling_write_timeout( const handle_t *handle, uint32_t timeout );
 
 /**
  * @brief  Enables module specific interrupt.
@@ -261,7 +261,7 @@ void hal_ll_uart_set_polling_write_timeout( handle_t *handle, uint32_t timeout )
  *
  * @return void None.
  */
-void hal_ll_uart_irq_enable( handle_t *handle, hal_ll_uart_irq_t irq );
+void hal_ll_uart_irq_enable( const handle_t *handle, hal_ll_uart_irq_t irq );
 
 /**
  * @brief  Disables module specific interrupt.
@@ -273,7 +273,7 @@ void hal_ll_uart_irq_enable( handle_t *handle, hal_ll_uart_irq_t irq );
  *
  * @return void None.
  */
-void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq );
+void hal_ll_uart_irq_disable( const handle_t *handle, hal_ll_uart_irq_t irq );
 
 /**
  * @brief  Performs read operation.
@@ -284,7 +284,7 @@ void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq );
  *
  * @return uint8_t Data read from hw register.
  */
-uint8_t hal_ll_uart_read( handle_t *handle );
+uint8_t hal_ll_uart_read( const handle_t *handle );
 
 /**
  * @brief  Performs read operation in polling mode.
@@ -295,7 +295,7 @@ uint8_t hal_ll_uart_read( handle_t *handle );
  *
  * @return uint8_t Data read from hw register.
  */
-uint8_t hal_ll_uart_read_polling( handle_t *handle );
+uint8_t hal_ll_uart_read_polling( const handle_t *handle );
 
 /**
  * @brief  Performs write operation.
@@ -308,7 +308,7 @@ uint8_t hal_ll_uart_read_polling( handle_t *handle );
  *
  * @return void None.
  */
-void hal_ll_uart_write( handle_t *handle, uint8_t wr_data);
+void hal_ll_uart_write( const handle_t *handle, uint8_t wr_data);
 
 /**
  * @brief  Performs write operation in polling mode.
@@ -321,7 +321,7 @@ void hal_ll_uart_write( handle_t *handle, uint8_t wr_data);
  *
  * @return void None.
  */
-void hal_ll_uart_write_polling( handle_t *handle, uint8_t wr_data);
+void hal_ll_uart_write_polling( const handle_t *handle, uint8_t wr_data);
 
 /**
  * @brief  Closes UART HAL and HAL_LOW_LEVEL context object.
@@ -339,5 +339,5 @@ void hal_ll_uart_close( handle_t *handle );
 }
 #endif
 
-#endif // _HAL_LL_UART_H_
+#endif // HAL_LL_UART_H_
 // ------------------------------------------------------------------------- END

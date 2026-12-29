@@ -41,8 +41,8 @@
  * @brief Macros used for bitwise register manipulation.
  */
 
-#ifndef _HAL_LL_ASSEMBLY_H_
-#define _HAL_LL_ASSEMBLY_H_
+#ifndef HAL_LL_ASSEMBLY_H_
+#define HAL_LL_ASSEMBLY_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -54,5 +54,5 @@ extern "C"{
 }
 #endif
 
-#endif // _HAL_LL_ASSEMBLY_H_
+#endif // HAL_LL_ASSEMBLY_H_
 // ------------------------------------------------------------------------- END
