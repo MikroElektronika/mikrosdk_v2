@@ -4,7 +4,7 @@ set(hal_ll_def_list "")
 ## BEGIN RTC
 list(APPEND hal_ll_def_list "MACRO_USAGE_RTC")
 
-if(${MCU_NAME} MATCHES "TM4C129.+")
+if(${MCU_NAME} MATCHES "TM4C129.+|MSP432E.+")
     set(rtc_subimplementation "implementation_1/hal_ll_rtc.c")
 elseif(${MCU_NAME} MATCHES "TM4C123[137BG].+")
     set(rtc_subimplementation "implementation_2/hal_ll_rtc.c")

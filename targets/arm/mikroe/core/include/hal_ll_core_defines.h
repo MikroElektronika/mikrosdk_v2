@@ -319,7 +319,7 @@ extern "C"{
         #define HAL_LL_CORE_NVIC_SCB_SHPR2 (( uint32_t * )0xE000ED1C)
         #define HAL_LL_CORE_NVIC_SCB_SHPR3 (( uint32_t * )0xE000ED20)
     #endif
-#elif defined(tiva)
+#elif defined(tiva) || defined(msp432)
     typedef enum
     {
         HAL_LL_IVT_PRIORITY_LEVEL_0 = 0,

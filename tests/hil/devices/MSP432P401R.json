@@ -1,0 +1,36 @@
+{
+  "mcu": "MSP432P401R",
+  "board": "UNI-DS v8 with MCU card for MSP432P401R",
+  "compiler": "mikroc",
+  "clock_mhz": "48.000000",
+  "flash": 262144,
+  "ram": 65536,
+  "ram_start": "0x20000000",
+  "program_memory": [["0x00000000", "0x00040000"]],
+  "id": { "address": "0x0020100C", "value": "0x0000A000", "mask": "0x0000FFFF" },
+  "openocd": [
+    "adapter driver cmsis-dap",
+    "cmsis_dap_vid_pid 0x2dbc 0x1924",
+    "transport select swd",
+    "adapter speed 2000",
+    "swd newdap chip cpu -irlen 4",
+    "dap create chip.dap -chain-position chip.cpu",
+    "target create chip.cpu cortex_m -dap chip.dap -ap-num 0",
+    "chip.cpu configure -work-area-phys 0x20000000 -work-area-size 0x4000 -work-area-backup 0",
+    "cortex_m reset_config sysresetreq",
+    "flash bank main msp432 0x00000000 0 0 0 chip.cpu"
+  ],
+  "sdk_config": {
+    "CORE_NAME": "M4EF",
+    "MCU_NAME": "MSP432P401R",
+    "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+    "_MSDK_ETH_PHY_CHIP_": "NULL",
+    "_MSDK_MCU_CARD_NAME_": "MCU_CARD_FOR_MSP432P401R",
+    "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+    "_MSDK_PACKAGE_NAME_": "LQFP",
+    "_MSDK_PACKAGE_PIN_COUNT_": "100",
+    "_MSDK_DIP_SOCKET_TYPE_": "",
+    "_MSDK_SHIELD_": "",
+    "_MSDK_TFT_BOARD_": ""
+  }
+}

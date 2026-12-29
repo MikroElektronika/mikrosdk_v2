@@ -3,9 +3,11 @@ if(${MCU_NAME} MATCHES "(^STM32(.+)$)")
     set(vendor_id "stm32")
 elseif(${MCU_NAME} MATCHES "(^MK(.+)$)")
     set(vendor_id "nxp")
-elseif(${MCU_NAME} MATCHES "(^TM4C1(.+)$)")
-    ## TIVA has only the 71 MCUs already implemented
+elseif(${MCU_NAME} MATCHES "^(TM4C1|MSP432E).+$")
+    ## MSP432E4 MCUs have the same peripherals as TM4C129
     set(vendor_id "tiva")
+elseif(${MCU_NAME} MATCHES "^MSP432P.+$")
+    set(vendor_id "msp432")
 elseif(${MCU_NAME} MATCHES "(^R7(.+)$)")
     set(vendor_id "renesas")
 elseif(${MCU_NAME} MATCHES "(^TMPM(.+)$)")

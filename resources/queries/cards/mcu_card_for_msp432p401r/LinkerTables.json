@@ -1,0 +1,37 @@
+{
+    "device_uid": "MCU_CARD_FOR_MSP432P401R",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "board_uid": [
+                    "FUSION_FOR_ARM_V8",
+                    "FUSION_FOR_TIVA_V8",
+                    "UNI_CLICKER",
+                    "UNI_DS_V8"
+                ]
+            }
+        },
+        {
+            "CompilerToDevice": {
+                "compiler_uid": [
+                    "mikrocarm"
+                ]
+            }
+        },
+        {
+            "DeviceToPackage": {
+                "package_uid": "100/LQFP"
+            }
+        },
+        {
+            "DeviceToSocket": {
+                "socket_uid": "SIBRAIN_SOCKET"
+            }
+        },
+        {
+            "SDKToDevice": {
+                "sdk_uid": "2.21.3+"
+            }
+        }
+    ]
+}
