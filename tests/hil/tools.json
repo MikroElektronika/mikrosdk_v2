@@ -1,0 +1,17 @@
+{
+  "_comment": "Paths of the tools. Each entry is a list, the first path which exists is used. HIL_<NAME> in the environment overrides an entry.",
+  "openocd": ["~/local/OpenOCD/bin/openocd_cmsis-dap"],
+  "openocd_xpack": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/runner/xpack-openocd-0.12.0-7/bin/openocd"],
+  "core_mikroc": ["~/git/DAILY_RELEASES/core_packages/ARM/mikroC", "../../../core_packages/ARM/mikroC"],
+  "mikroc": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/compilers/mikroc/arm/mikroc/mikroCARM"],
+  "mikroc_cmake": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/tools/mikroc-cmake"],
+  "mikroe_cmake": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/infrastructure/mikroe_utils_common/general_packages_assets"],
+  "preinit": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/infrastructure/preinit/general_packages_assets"],
+  "unit_test_lib": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/infrastructure/unit_test_lib/general_packages_assets"],
+  "core_gcc": ["~/git/DAILY_RELEASES/core_packages/ARM/gcc_clang", "../../../core_packages/ARM/gcc_clang"],
+  "gcc": ["~/.MIKROE/NECTOStudio7/packages/compilers/gcc/arm/gcc-arm-none-eabi/bin/arm-none-eabi-gcc", "~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/compilers/gcc/arm-15.2.1-1.1/bin/arm-none-eabi-gcc"],
+  "gcc_cmake": ["~/.MIKROE/NECTOStudio7/cmake"],
+  "cmake": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/tools/necto-cmake/bin/cmake"],
+  "ninja": ["~/.config/Code/User/globalStorage/mikroe.mikrobus-rust-tools/c-runtime/packages/tools/ninja/ninja"],
+  "necto_db": ["~/git/general_packages/utils/databases/database_dev/necto_db.db"]
+}

@@ -1,0 +1,50 @@
+{
+ "mcu": "STM32L152RE",
+ "vendor": "STMicroelectronics",
+ "card": "MCU_CARD_3_FOR_STM32",
+ "card_version": "084",
+ "board": "UNI-DS v8 with MCU CARD 3 for STM32 STM32L152RE",
+ "compiler": "mikroc",
+ "clock_mhz": "32.000000",
+ "flash": 524288,
+ "ram": 81920,
+ "ram_main": 81920,
+ "ram_blocks": [
+  [
+   "0x20000000",
+   81920
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x08000000",
+   "0x08080000"
+  ]
+ ],
+ "port": "stm32",
+ "id": {
+  "address": "0xE0042000",
+  "value": "0x00000437",
+  "mask": "0x00000FFF"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/stm32l1x_dual_bank.cfg]",
+  "adapter speed 1000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "STM32L152RE",
+  "CORE_NAME": "M3",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "NULL",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_3_FOR_STM32",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "Tx",
+  "_MSDK_PACKAGE_PIN_COUNT_": "64",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

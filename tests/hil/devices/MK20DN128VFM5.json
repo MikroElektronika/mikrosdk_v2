@@ -1,0 +1,48 @@
+{
+ "mcu": "MK20DN128VFM5",
+ "vendor": "NXP",
+ "card": "MCU_CARD_2_FOR_KINETIS",
+ "card_version": "084",
+ "board": "UNI-DS v8 with MCU CARD 2 for Kinetis MK20DN128VFM5",
+ "compiler": "mikroc",
+ "clock_mhz": "50.000000",
+ "flash": 131072,
+ "ram": 16384,
+ "ram_main": 8192,
+ "ram_blocks": [
+  [
+   "0x1FFFE000",
+   16384
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x00000000",
+   "0x00020000"
+  ]
+ ],
+ "port": "kinetis",
+ "id": {
+  "flash_name": "MK20DN128\\w{3}5"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/kx.cfg]",
+  "adapter speed 1000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "MK20DN128VFM5",
+  "CORE_NAME": "M4DSP",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "NULL",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_2_FOR_KINETIS",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "HVQFN",
+  "_MSDK_PACKAGE_PIN_COUNT_": "32",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

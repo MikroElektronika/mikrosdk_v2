@@ -1,0 +1,48 @@
+{
+ "mcu": "MKV44F128VLH16",
+ "vendor": "NXP",
+ "card": "MCU_CARD_5_FOR_KINETIS",
+ "card_version": "084",
+ "board": "UNI-DS v8 with MCU CARD 5 for Kinetis MKV44F128VLH16",
+ "compiler": "mikroc",
+ "clock_mhz": "1.000000",
+ "flash": 131072,
+ "ram": 24576,
+ "ram_main": 8192,
+ "ram_blocks": [
+  [
+   "0x1FFFE000",
+   24576
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x00000000",
+   "0x00020000"
+  ]
+ ],
+ "port": "kinetis",
+ "id": {
+  "flash_name": "MKV44F128\\w{3}16"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/kx.cfg]",
+  "adapter speed 1000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "MKV44F128VLH16",
+  "CORE_NAME": "M4EF",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "NULL",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_5_FOR_KINETIS",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "LQFP",
+  "_MSDK_PACKAGE_PIN_COUNT_": "64",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

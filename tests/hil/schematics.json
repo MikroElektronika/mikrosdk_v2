@@ -1,0 +1,708 @@
+{
+ "_comment": "Version in the title of the newest schematic on the product page of each card. Checked 2026-12-29.",
+ "ATMEGA1280": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/sibrain-for-atmega1280-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-atmega1280"
+ },
+ "ATMEGA2560": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/sibrain-for-atmega2560-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-atmega2560"
+ },
+ "ATMEGA3250": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-ATmega3250-Schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-atmega3250"
+ },
+ "ATMEGA6450": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-ATmega6450-Schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-atmega6450"
+ },
+ "CEC1302": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-CEC1302-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-cec-cec1302"
+ },
+ "GD32VF103VBT6": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAN%20for%20GD32VF%20v081%20GD32VF103Vx_Schematic.PDF",
+  "page": "https://www.mikroe.com/sibrain-for-gd32vf103vbt6"
+ },
+ "MK20DN128VFM5": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MK20DN128VFM5-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-kinetis-mk20dn128vfm5"
+ },
+ "MK20DX128VFM5": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MK20DX128VFM5-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-kinetis-mk20dx128vfm5"
+ },
+ "MK51DN512CLQ10": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/Schematic-MCU-Card-4-for-kinetis.pdf",
+  "page": "https://www.mikroe.com/mcu-card-4-for-kinetis-mk51dn512clq10"
+ },
+ "MK60DN512VLQ10": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MK60DN512VLQ10-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-10-for-kinetis-mk60dn512vlq10"
+ },
+ "MK64FN1M0VDC12": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MK64FN1M0VDC12-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-kinetis-mk64fn1m0vdc12"
+ },
+ "MK64FX512VDC12": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MK64FX512VDC12-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-kinetis-mk64fx512vdc12"
+ },
+ "MKV42F128VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV42F128VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv42f128vlh16"
+ },
+ "MKV42F256VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV42F256VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv42f256vlh16"
+ },
+ "MKV42F64VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV42F64VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv42f64vlh16"
+ },
+ "MKV44F128VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV44F128VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv44f128vlh16"
+ },
+ "MKV44F256VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV44F256VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv44f256vlh16"
+ },
+ "MKV44F64VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV44F64VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv44f64vlh16"
+ },
+ "MKV46F128VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV46F128VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv46f128vlh16"
+ },
+ "MKV46F256VLH16": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV46F256VLH16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-kinetis-mkv46f256vlh16"
+ },
+ "MKV58F1M0VLQ24": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MKV58F1M0VLQ24-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-kinetis-mkv58f1m0vlq24"
+ },
+ "MSP432P401R": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-MSP432P401R-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-msp432-msp432p401r"
+ },
+ "PIC18F55K42": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F55K42-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-11-for-pic-pic18f55k42"
+ },
+ "PIC18F56K42": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F56K42-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-11-for-pic-pic18f56k42"
+ },
+ "PIC18F57K42": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F57K42-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-11-for-pic-pic18f57k42"
+ },
+ "PIC18F57Q43": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC-PIC18F57Q43-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-11-for-pic-pic18f57q43"
+ },
+ "PIC18F65K40": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F65K40-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-10-for-pic-pic18f65k40"
+ },
+ "PIC18F66K40": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F66K40-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-10-for-pic-pic18f66k40"
+ },
+ "PIC18F67K40": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F67K40-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-10-for-pic-pic18f67k40"
+ },
+ "PIC18F85J10": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC18F85J10-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f85j10"
+ },
+ "PIC18F85J50": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F85J50-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-7-for-pic-pic18f85j50"
+ },
+ "PIC18F85K22": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F85K22-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f85k22"
+ },
+ "PIC18F85K90": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC18F85K90-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f85k90"
+ },
+ "PIC18F86J10": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC18F86J10-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f86j10"
+ },
+ "PIC18F86J11": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F86J11-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f86j11"
+ },
+ "PIC18F86J15": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F86J15-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f86j15"
+ },
+ "PIC18F86J16": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F86J16-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f86j16"
+ },
+ "PIC18F86J50": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F86J50-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-7-for-pic-pic18f86j50"
+ },
+ "PIC18F86J55": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F86J55-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-7-for-pic-pic18f86j55"
+ },
+ "PIC18F86K22": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F86K22-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f86k22"
+ },
+ "PIC18F86K90": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F86K90-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f86k90"
+ },
+ "PIC18F87J10": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC18F87J10-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f87j10"
+ },
+ "PIC18F87J11": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F87J11-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f87j11"
+ },
+ "PIC18F87J50": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F87J50-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-7-for-pic-pic18f87j50"
+ },
+ "PIC18F87K22": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F87K22-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-pic-pic18f87k22"
+ },
+ "PIC18F96J65": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F96J65-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-pic-pic18f96j65"
+ },
+ "PIC18F96J94": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-pic18f96j94-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic-pic18f96j94"
+ },
+ "PIC18F97J60": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F97J60-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-pic-pic18f97j60"
+ },
+ "PIC18F97J94": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC18F97J94-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic-pic18f97j94"
+ },
+ "PIC24EP512GU814": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC24EP512GU814-Schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-pic24ep512gu814"
+ },
+ "PIC24HJ256GP610": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC24HJ256GP610-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-pic24hj256gp610"
+ },
+ "PIC32MX664F064L": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC32MX664F064L-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic32-pic32mx664f064l"
+ },
+ "PIC32MX675F256L": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC32MX675F256L-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic32-pic32mx675f256l"
+ },
+ "PIC32MX675F512L": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC32MX675F512L-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic32-pic32mx675f512l"
+ },
+ "PIC32MX695F512L": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC32MX695F512L-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic32-pic32mx695f512l"
+ },
+ "PIC32MX764F128L": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC32MX764F128L-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic32-pic32mx764f128l"
+ },
+ "PIC32MX795F512L": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC32MX795F512L-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-pic32-pic32mx795f512l"
+ },
+ "PIC32MZ1024EFE144": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC32MZ1024EFE144-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-pic32mz1024efe144"
+ },
+ "PIC32MZ1024EFF144": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC32MZ1024EFF144-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-pic32mz1024eff144"
+ },
+ "PIC32MZ1024EFK144": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-PIC32MZ1024EFK144-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-pic32mz1024efk144"
+ },
+ "PIC32MZ2048EFH144": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-PIC32MZ2048EFH144-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-pic32-pic32mz2048efh144"
+ },
+ "STM32F030RC": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F030RC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-7-for-stm32-stm32f030rc"
+ },
+ "STM32F031C6": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F031C6-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-19-for-stm32-stm32f031c6"
+ },
+ "STM32F042C6": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F042C6-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-6-for-stm32-stm32f042c6"
+ },
+ "STM32F042K6": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F042K6-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-stm32-stm32f042k6"
+ },
+ "STM32F071VB": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F071VB-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-27-for-stm32-stm32f071vb"
+ },
+ "STM32F091RC": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F091RC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-stm32-stm32f091rc"
+ },
+ "STM32F100ZE": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F100ZE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-13-for-stm32-stm32f100ze"
+ },
+ "STM32F101ZG": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F101ZG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-13-for-stm32-stm32f101zg"
+ },
+ "STM32F103RC": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F103RC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-33-for-stm32-stm32f103rc"
+ },
+ "STM32F107VC": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F107VC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-10-for-stm32-stm32f107vc"
+ },
+ "STM32F205RB": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F205RB-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f205rb"
+ },
+ "STM32F207ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F207ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f207zg"
+ },
+ "STM32F215RE": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F215RE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f215re"
+ },
+ "STM32F215ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F215ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f215zg"
+ },
+ "STM32F217ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F217ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f217zg"
+ },
+ "STM32F302VC": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F302VC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-11-for-stm32-stm32f302vc"
+ },
+ "STM32F303RC": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F303RC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-stm32-stm32f303rc"
+ },
+ "STM32F303VE": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F303VE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-11-for-stm32-stm32f303ve"
+ },
+ "STM32F334R8": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F334R8-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-7-for-stm32-stm32f334r8"
+ },
+ "STM32F373RC": {
+  "schematic": "083",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F373RC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-9-for-stm32-stm32f373rc"
+ },
+ "STM32F373VC": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F373VC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-22-for-stm32-stm32f373vc"
+ },
+ "STM32F401RB": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F401RB-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f401rb"
+ },
+ "STM32F405RG": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F405RG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f405rg"
+ },
+ "STM32F405ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F405ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f405zg"
+ },
+ "STM32F407ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F407ZG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f407zg"
+ },
+ "STM32F410RB": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F410RB-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-8-for-stm32-stm32f410rb"
+ },
+ "STM32F411RE": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F411RE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f411re"
+ },
+ "STM32F412RE": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F412RE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f412re"
+ },
+ "STM32F413RH": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F413RH-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f413rh"
+ },
+ "STM32F415RG": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F415RG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f415rg"
+ },
+ "STM32F415ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F415ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f415zg"
+ },
+ "STM32F417ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F417ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f417zg"
+ },
+ "STM32F423RH": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F423RH-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f423rh"
+ },
+ "STM32F427ZI": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F427ZI-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f427zi"
+ },
+ "STM32F429NI": {
+  "schematic": null,
+  "url": null,
+  "page": null
+ },
+ "STM32F429ZI": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F429ZI-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f429zi"
+ },
+ "STM32F437ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F437ZG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f437zg"
+ },
+ "STM32F439ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F439ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f439zg"
+ },
+ "STM32F446RE": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F446RE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-29-for-stm32-stm32f446re"
+ },
+ "STM32F446ZE": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F446ZE-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f446ze"
+ },
+ "STM32F469II": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F469II-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-26-for-stm32-stm32f469ii"
+ },
+ "STM32F722VE": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F722VE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-24-for-stm32-stm32f722ve"
+ },
+ "STM32F723ZE": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F723ZE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-15-for-stm32-stm32f723ze"
+ },
+ "STM32F732IE": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F732IE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-28-for-stm32-stm32f732ie"
+ },
+ "STM32F745VG": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F745VG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-31-for-stm32-stm32f745vg"
+ },
+ "STM32F745ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F745ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f745zg"
+ },
+ "STM32F746ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F746ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f746zg"
+ },
+ "STM32F756ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F756ZG-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f756zg"
+ },
+ "STM32F765ZI": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F765ZI-Schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f765zi"
+ },
+ "STM32F767BI": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F767BI-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-23-for-stm32-stm32f767bi"
+ },
+ "STM32F767ZG": {
+  "schematic": "085",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32F767ZG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-stm32-stm32f767zg"
+ },
+ "STM32H743ZI": {
+  "schematic": "087",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-stm32h743zi-Schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-stm32h743zi"
+ },
+ "STM32H753ZI": {
+  "schematic": "087",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-stm32h753zi-Schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-stm32h753zi"
+ },
+ "STM32L021K4": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L021K4-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-5-for-stm32-stm32l021k4"
+ },
+ "STM32L031C6": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L031C6-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-18-for-stm32-stm32l031c6"
+ },
+ "STM32L041C6": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/schematic-mcu-card-18-for-stm32.pdf",
+  "page": "https://www.mikroe.com/mcu-card-18-for-stm32-stm32l041c6"
+ },
+ "STM32L073RZ": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L073RZ-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-stm32-stm32l073rz"
+ },
+ "STM32L151ZD": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L151ZD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-13-for-stm32-stm32l151zd"
+ },
+ "STM32L152RE": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L152RE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-stm32-stm32l152re"
+ },
+ "STM32L152ZD": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L152ZD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-13-for-stm32-stm32l152zd"
+ },
+ "STM32L162ZE": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L162ZE-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-13-for-stm32-stm32l162ze"
+ },
+ "STM32L432KC": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L432KC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-16-for-stm32-stm32l432kc"
+ },
+ "STM32L442KC": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L442KC-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-16-for-stm32-stm32l442kc"
+ },
+ "STM32L4A6RG": {
+  "schematic": "084",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L4A6RG-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-stm32-stm32l4a6rg"
+ },
+ "STM32L4R5ZI": {
+  "schematic": "100",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L4R5ZI-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-stm32l4r5zi"
+ },
+ "STM32L4S5ZI": {
+  "schematic": "082",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-STM32L4S5ZI-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-13-for-stm32-stm32l4s5zi"
+ },
+ "TM4C123GH6PZ": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C123GH6PZ-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-2-for-tiva-tm4c123gh6pz"
+ },
+ "TM4C1294KCPDT": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C1294KCPDT-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-tiva-tm4c1294kcpdt"
+ },
+ "TM4C1294NCPDT": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C1294NCPDT-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-tiva-tm4c1294ncpdt"
+ },
+ "TM4C1294NCZAD": {
+  "schematic": "089",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C1294NCZAD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-tiva-tm4c1294nczad"
+ },
+ "TM4C1299KCZAD": {
+  "schematic": "089",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C1299KCZAD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-tiva-tm4c1299kczad"
+ },
+ "TM4C1299NCZAD": {
+  "schematic": "089",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C1299NCZAD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-tiva-tm4c1299nczad"
+ },
+ "TM4C129EKCPDT": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C129EKCPDT-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-tiva-tm4c129ekcpdt"
+ },
+ "TM4C129ENCPDT": {
+  "schematic": "080",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C129ENCPDT-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-3-for-tiva-tm4c129encpdt"
+ },
+ "TM4C129ENCZAD": {
+  "schematic": "089",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C129ENCZAD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-tiva-tm4c129enczad"
+ },
+ "TM4C129LNCZAD": {
+  "schematic": "089",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C129LNCZAD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-tiva-tm4c129lnczad"
+ },
+ "TM4C129XKCZAD": {
+  "schematic": "089",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C129XKCZAD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-tiva-tm4c129xkczad"
+ },
+ "TM4C129XNCZAD": {
+  "schematic": "089",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN/SiBRAIN-for-TM4C129XNCZAD-schematic.pdf",
+  "page": "https://www.mikroe.com/mcu-card-for-tiva-tm4c129xnczad"
+ },
+ "dsPIC33EP512MU814": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBrain-for-dsPIC33-dsPIC33EP512MU814-Schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-dspic33ep512mu814"
+ },
+ "dsPIC33FJ256GP710A": {
+  "schematic": "081",
+  "url": "https://download.mikroe.com/examples/full-featured-boards/8th-generation/schematic/SiBRAIN-for-dsPIC33FJ256GP710A-schematic.pdf",
+  "page": "https://www.mikroe.com/sibrain-for-dspic33fj256gp710a"
+ }
+}

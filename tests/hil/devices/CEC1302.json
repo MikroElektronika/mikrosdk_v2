@@ -1,0 +1,35 @@
+{
+  "manual": true,
+  "mcu": "CEC1302",
+  "vendor": "Microchip",
+  "card": "MCU_CARD_FOR_CEC",
+  "card_version": "084",
+  "board": "UNI-DS v8 with MCU card for CEC1302",
+  "compiler": "mikroc",
+  "clock_mhz": "48.000000",
+  "flash": 98304,
+  "ram": 32768,
+  "ram_blocks": [["0x20000000", 32768]],
+  "program_memory": [["0x00100000", "0x00118000"]],
+  "id": { "address": "0x400FFF20", "value": "0x00008115", "mask": "0x0000FFFF" },
+  "jtag_ram": {
+    "vid": "0x2DBC",
+    "pid": "0x1924",
+    "speed": 2000000,
+    "ir_length": 4,
+    "idcode": "0x4BA00477"
+  },
+  "sdk_config": {
+    "CORE_NAME": "M4EF",
+    "MCU_NAME": "CEC1302",
+    "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+    "_MSDK_ETH_PHY_CHIP_": "NULL",
+    "_MSDK_MCU_CARD_NAME_": "MCU_CARD_FOR_CEC",
+    "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+    "_MSDK_PACKAGE_NAME_": "WFBGA",
+    "_MSDK_PACKAGE_PIN_COUNT_": "144",
+    "_MSDK_DIP_SOCKET_TYPE_": "",
+    "_MSDK_SHIELD_": "",
+    "_MSDK_TFT_BOARD_": ""
+  }
+}

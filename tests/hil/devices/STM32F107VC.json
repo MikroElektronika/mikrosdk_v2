@@ -1,0 +1,50 @@
+{
+ "mcu": "STM32F107VC",
+ "vendor": "STMicroelectronics",
+ "card": "MCU_CARD_10_FOR_STM32",
+ "card_version": "083",
+ "board": "UNI-DS v8 with MCU CARD 10 for STM32 STM32F107VC",
+ "compiler": "mikroc",
+ "clock_mhz": "72.000000",
+ "flash": 262144,
+ "ram": 65536,
+ "ram_main": 65536,
+ "ram_blocks": [
+  [
+   "0x20000000",
+   65536
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x08000000",
+   "0x08040000"
+  ]
+ ],
+ "port": "stm32",
+ "id": {
+  "address": "0xE0042000",
+  "value": "0x00000418",
+  "mask": "0x00000FFF"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/stm32f1x.cfg]",
+  "adapter speed 2000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "STM32F107VC",
+  "CORE_NAME": "M3",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "&lan8720PhyDriver",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_10_FOR_STM32",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "Tx",
+  "_MSDK_PACKAGE_PIN_COUNT_": "100",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

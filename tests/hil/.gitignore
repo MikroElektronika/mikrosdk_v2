@@ -1,0 +1,4 @@
+__pycache__/
+# The root .gitignore skips build*, this file belongs to the test suite.
+!tools/builder.py
+!build_all.py

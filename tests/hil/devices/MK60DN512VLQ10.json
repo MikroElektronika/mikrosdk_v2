@@ -1,0 +1,48 @@
+{
+ "mcu": "MK60DN512VLQ10",
+ "vendor": "NXP",
+ "card": "MCU_CARD_10_FOR_KINETIS",
+ "card_version": "084",
+ "board": "UNI-DS v8 with MCU CARD 10 for Kinetis MK60DN512VLQ10",
+ "compiler": "mikroc",
+ "clock_mhz": "100.000000",
+ "flash": 524288,
+ "ram": 131072,
+ "ram_main": 65536,
+ "ram_blocks": [
+  [
+   "0x1FFF0000",
+   131072
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x00000000",
+   "0x00080000"
+  ]
+ ],
+ "port": "kinetis",
+ "id": {
+  "flash_name": "MK60DN512\\w{3}10"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/kx.cfg]",
+  "adapter speed 1000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "MK60DN512VLQ10",
+  "CORE_NAME": "M4DSP",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "&lan8720PhyDriver",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_10_FOR_KINETIS",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "LFBGA",
+  "_MSDK_PACKAGE_PIN_COUNT_": "121",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

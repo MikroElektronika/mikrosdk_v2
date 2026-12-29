@@ -1,0 +1,48 @@
+{
+ "mcu": "MK64FX512VDC12",
+ "vendor": "NXP",
+ "card": "MCU_CARD_FOR_KINETIS",
+ "card_version": "085",
+ "board": "UNI-DS v8 with MCU CARD for Kinetis MK64FX512VDC12",
+ "compiler": "mikroc",
+ "clock_mhz": "120.000000",
+ "flash": 655360,
+ "ram": 196608,
+ "ram_main": 65536,
+ "ram_blocks": [
+  [
+   "0x1FFF0000",
+   196608
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x00000000",
+   "0x00080000"
+  ]
+ ],
+ "port": "kinetis",
+ "id": {
+  "flash_name": "MK64FX512\\w{3}12"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/kx.cfg]",
+  "adapter speed 1000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "MK64FX512VDC12",
+  "CORE_NAME": "M4EF",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "&lan8720PhyDriver",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_FOR_KINETIS",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "XFBGA",
+  "_MSDK_PACKAGE_PIN_COUNT_": "121",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

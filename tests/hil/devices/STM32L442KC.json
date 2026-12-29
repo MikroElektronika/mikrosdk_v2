@@ -1,0 +1,54 @@
+{
+ "mcu": "STM32L442KC",
+ "vendor": "STMicroelectronics",
+ "card": "MCU_CARD_16_FOR_STM32",
+ "card_version": "082",
+ "board": "UNI-DS v8 with MCU CARD 16 for STM32 STM32L442KC",
+ "compiler": "mikroc",
+ "clock_mhz": "80.000000",
+ "flash": 262144,
+ "ram": 65536,
+ "ram_main": 65536,
+ "ram_blocks": [
+  [
+   "0x10000000",
+   16384
+  ],
+  [
+   "0x20000000",
+   65536
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x08000000",
+   "0x08040000"
+  ]
+ ],
+ "port": "stm32",
+ "id": {
+  "address": "0xE0042000",
+  "value": "0x00000435",
+  "mask": "0x00000FFF"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/stm32l4x.cfg]",
+  "adapter speed 2000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "STM32L442KC",
+  "CORE_NAME": "M4EF",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "NULL",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_16_FOR_STM32",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "Ux",
+  "_MSDK_PACKAGE_PIN_COUNT_": "32",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

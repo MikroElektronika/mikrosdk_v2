@@ -1,0 +1,56 @@
+{
+ "mcu": "MKV58F1M0VLQ24",
+ "vendor": "NXP",
+ "card": "MCU_CARD_3_FOR_KINETIS",
+ "card_version": "084",
+ "board": "UNI-DS v8 with MCU CARD 3 for Kinetis MKV58F1M0VLQ24",
+ "compiler": "mikroc",
+ "clock_mhz": "237.500000",
+ "flash": 1048576,
+ "ram": 262144,
+ "ram_main": 65472,
+ "ram_blocks": [
+  [
+   "0x00000040",
+   65472
+  ],
+  [
+   "0x20000000",
+   131072
+  ],
+  [
+   "0x2F000000",
+   65536
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x10000000",
+   "0x10100000"
+  ]
+ ],
+ "port": "kinetis",
+ "id": {
+  "flash_name": "MKV58F1M0\\w{3}24"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/kx.cfg]",
+  "adapter speed 1000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "MKV58F1M0VLQ24",
+  "CORE_NAME": "M7",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "&lan8720PhyDriver",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_3_FOR_KINETIS",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "LQFP",
+  "_MSDK_PACKAGE_PIN_COUNT_": "144",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}

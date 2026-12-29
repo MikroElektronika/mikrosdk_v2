@@ -1,0 +1,50 @@
+{
+ "mcu": "STM32F423RH",
+ "vendor": "STMicroelectronics",
+ "card": "MCU_CARD_29_FOR_STM32",
+ "card_version": "081",
+ "board": "UNI-DS v8 with MCU CARD 29 for STM32 STM32F423RH",
+ "compiler": "mikroc",
+ "clock_mhz": "100.000000",
+ "flash": 1572864,
+ "ram": 327680,
+ "ram_main": 327680,
+ "ram_blocks": [
+  [
+   "0x20000000",
+   327680
+  ]
+ ],
+ "program_memory": [
+  [
+   "0x08000000",
+   "0x08180000"
+  ]
+ ],
+ "port": "stm32",
+ "id": {
+  "address": "0xE0042000",
+  "value": "0x00000463",
+  "mask": "0x00000FFF"
+ },
+ "openocd_tool": "openocd_xpack",
+ "openocd": [
+  "adapter driver cmsis-dap",
+  "transport select swd",
+  "source [find target/stm32f4x.cfg]",
+  "adapter speed 2000"
+ ],
+ "sdk_config": {
+  "MCU_NAME": "STM32F423RH",
+  "CORE_NAME": "M4EF",
+  "_MSDK_HAL_LOW_LEVEL_TARGET_": "mikroe",
+  "_MSDK_ETH_PHY_CHIP_": "NULL",
+  "_MSDK_MCU_CARD_NAME_": "MCU_CARD_29_FOR_STM32",
+  "_MSDK_BOARD_NAME_": "BOARD_UNI_DS_V8",
+  "_MSDK_PACKAGE_NAME_": "Tx",
+  "_MSDK_PACKAGE_PIN_COUNT_": "64",
+  "_MSDK_DIP_SOCKET_TYPE_": "",
+  "_MSDK_SHIELD_": "",
+  "_MSDK_TFT_BOARD_": ""
+ }
+}
