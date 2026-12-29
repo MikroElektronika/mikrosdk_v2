@@ -61,33 +61,33 @@ typedef struct
 
 static const hal_ll_uart_pin_map_t hal_ll_uart_tx_map[] =
 {
-    #ifdef UART0_TX_P1_3_AF1
-    { GPIO_P1_3, hal_ll_uart_module_num( UART_MODULE_0 ), 1 },
+    #ifdef UART0_TX_P13_AF1
+    { GPIO_P13, hal_ll_uart_module_num( UART_MODULE_0 ), 1 },
     #endif
-    #ifdef UART1_TX_P2_3_AF1
-    { GPIO_P2_3, hal_ll_uart_module_num( UART_MODULE_1 ), 1 },
+    #ifdef UART1_TX_P23_AF1
+    { GPIO_P23, hal_ll_uart_module_num( UART_MODULE_1 ), 1 },
     #endif
-    #ifdef UART2_TX_P3_3_AF1
-    { GPIO_P3_3, hal_ll_uart_module_num( UART_MODULE_2 ), 1 },
+    #ifdef UART2_TX_P33_AF1
+    { GPIO_P33, hal_ll_uart_module_num( UART_MODULE_2 ), 1 },
     #endif
-    #ifdef UART3_TX_P9_7_AF1
-    { GPIO_P9_7, hal_ll_uart_module_num( UART_MODULE_3 ), 1 },
+    #ifdef UART3_TX_P97_AF1
+    { GPIO_P97, hal_ll_uart_module_num( UART_MODULE_3 ), 1 },
     #endif
 };
 
 static const hal_ll_uart_pin_map_t hal_ll_uart_rx_map[] =
 {
-    #ifdef UART0_RX_P1_2_AF1
-    { GPIO_P1_2, hal_ll_uart_module_num( UART_MODULE_0 ), 1 },
+    #ifdef UART0_RX_P12_AF1
+    { GPIO_P12, hal_ll_uart_module_num( UART_MODULE_0 ), 1 },
     #endif
-    #ifdef UART1_RX_P2_2_AF1
-    { GPIO_P2_2, hal_ll_uart_module_num( UART_MODULE_1 ), 1 },
+    #ifdef UART1_RX_P22_AF1
+    { GPIO_P22, hal_ll_uart_module_num( UART_MODULE_1 ), 1 },
     #endif
-    #ifdef UART2_RX_P3_2_AF1
-    { GPIO_P3_2, hal_ll_uart_module_num( UART_MODULE_2 ), 1 },
+    #ifdef UART2_RX_P32_AF1
+    { GPIO_P32, hal_ll_uart_module_num( UART_MODULE_2 ), 1 },
     #endif
-    #ifdef UART3_RX_P9_6_AF1
-    { GPIO_P9_6, hal_ll_uart_module_num( UART_MODULE_3 ), 1 },
+    #ifdef UART3_RX_P96_AF1
+    { GPIO_P96, hal_ll_uart_module_num( UART_MODULE_3 ), 1 },
     #endif
 };
 

@@ -6,13 +6,13 @@
     "max_speed": "48.000",
     "name": "MCU CARD FOR MSP432 MSP432P401R",
     "ram": "65536",
-    "sdk_config": "{\"MCU_NAME\":\"MSP432P401R\",\"CORE_NAME\":\"M4EF\",\"_MSDK_HAL_LOW_LEVEL_TARGET_\":\"mikroe\",\"_MSDK_ETH_PHY_CHIP_\":\"NULL\",\"_MSDK_MCU_CARD_NAME_\":\"MCU_CARD_FOR_MSP432P401R\"}",
+    "sdk_config": "{\"MCU_NAME\":\"MSP432P401R\",\"CORE_NAME\":\"M4EF\",\"_MSDK_HAL_LOW_LEVEL_TARGET_\":\"mikroe\",\"_MSDK_ETH_PHY_CHIP_\":\"NULL\",\"_MSDK_MCU_CARD_NAME_\":\"MCU_CARD_FOR_MSP432\"}",
     "necto_config": "",
-    "uid": "MCU_CARD_FOR_MSP432P401R",
+    "uid": "MCU_CARD_FOR_MSP432_MSP432P401R",
     "vendor": "Texas Instruments",
     "compiler_flags": "",
     "linker_flags": "",
     "tft_socket": "1",
     "sdk_support": "1",
-    "installer_package": "{\"package\":\"mcu_card_for_msp432p401r\"}"
+    "installer_package": "{\"package\":\"mcu_card_for_msp432_msp432p401r\"}"
 }

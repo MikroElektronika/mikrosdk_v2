@@ -39,7 +39,7 @@
 /*!
  * @file  hal_ll_pin_names.h
  * @brief GPIO pin names for the MSP432P4 family.
- * @details Pins are named GPIO_P<port>_<bit>, e.g. GPIO_P10_4 is P10.4.
+ * @details Pins are named GPIO_P<port><bit>, e.g. GPIO_P36 is P3.6 and GPIO_P104 is P10.4.
  */
 
 #ifndef _HAL_LL_PIN_NAMES_H_
@@ -88,257 +88,257 @@ extern "C"{
 #define GPIO_FEATURE_GROUP_11
 #endif
 
-#ifdef __P1_0_CN
-#define GPIO_P1_0 (0x00)
+#ifdef __P10_CN
+#define GPIO_P10 (0x00)
 #endif
-#ifdef __P1_1_CN
-#define GPIO_P1_1 (0x01)
+#ifdef __P11_CN
+#define GPIO_P11 (0x01)
 #endif
-#ifdef __P1_2_CN
-#define GPIO_P1_2 (0x02)
+#ifdef __P12_CN
+#define GPIO_P12 (0x02)
 #endif
-#ifdef __P1_3_CN
-#define GPIO_P1_3 (0x03)
+#ifdef __P13_CN
+#define GPIO_P13 (0x03)
 #endif
-#ifdef __P1_4_CN
-#define GPIO_P1_4 (0x04)
+#ifdef __P14_CN
+#define GPIO_P14 (0x04)
 #endif
-#ifdef __P1_5_CN
-#define GPIO_P1_5 (0x05)
+#ifdef __P15_CN
+#define GPIO_P15 (0x05)
 #endif
-#ifdef __P1_6_CN
-#define GPIO_P1_6 (0x06)
+#ifdef __P16_CN
+#define GPIO_P16 (0x06)
 #endif
-#ifdef __P1_7_CN
-#define GPIO_P1_7 (0x07)
+#ifdef __P17_CN
+#define GPIO_P17 (0x07)
 #endif
-#ifdef __P2_0_CN
-#define GPIO_P2_0 (0x08)
+#ifdef __P20_CN
+#define GPIO_P20 (0x08)
 #endif
-#ifdef __P2_1_CN
-#define GPIO_P2_1 (0x09)
+#ifdef __P21_CN
+#define GPIO_P21 (0x09)
 #endif
-#ifdef __P2_2_CN
-#define GPIO_P2_2 (0x0A)
+#ifdef __P22_CN
+#define GPIO_P22 (0x0A)
 #endif
-#ifdef __P2_3_CN
-#define GPIO_P2_3 (0x0B)
+#ifdef __P23_CN
+#define GPIO_P23 (0x0B)
 #endif
-#ifdef __P2_4_CN
-#define GPIO_P2_4 (0x0C)
+#ifdef __P24_CN
+#define GPIO_P24 (0x0C)
 #endif
-#ifdef __P2_5_CN
-#define GPIO_P2_5 (0x0D)
+#ifdef __P25_CN
+#define GPIO_P25 (0x0D)
 #endif
-#ifdef __P2_6_CN
-#define GPIO_P2_6 (0x0E)
+#ifdef __P26_CN
+#define GPIO_P26 (0x0E)
 #endif
-#ifdef __P2_7_CN
-#define GPIO_P2_7 (0x0F)
+#ifdef __P27_CN
+#define GPIO_P27 (0x0F)
 #endif
-#ifdef __P3_0_CN
-#define GPIO_P3_0 (0x10)
+#ifdef __P30_CN
+#define GPIO_P30 (0x10)
 #endif
-#ifdef __P3_1_CN
-#define GPIO_P3_1 (0x11)
+#ifdef __P31_CN
+#define GPIO_P31 (0x11)
 #endif
-#ifdef __P3_2_CN
-#define GPIO_P3_2 (0x12)
+#ifdef __P32_CN
+#define GPIO_P32 (0x12)
 #endif
-#ifdef __P3_3_CN
-#define GPIO_P3_3 (0x13)
+#ifdef __P33_CN
+#define GPIO_P33 (0x13)
 #endif
-#ifdef __P3_4_CN
-#define GPIO_P3_4 (0x14)
+#ifdef __P34_CN
+#define GPIO_P34 (0x14)
 #endif
-#ifdef __P3_5_CN
-#define GPIO_P3_5 (0x15)
+#ifdef __P35_CN
+#define GPIO_P35 (0x15)
 #endif
-#ifdef __P3_6_CN
-#define GPIO_P3_6 (0x16)
+#ifdef __P36_CN
+#define GPIO_P36 (0x16)
 #endif
-#ifdef __P3_7_CN
-#define GPIO_P3_7 (0x17)
+#ifdef __P37_CN
+#define GPIO_P37 (0x17)
 #endif
-#ifdef __P4_0_CN
-#define GPIO_P4_0 (0x18)
+#ifdef __P40_CN
+#define GPIO_P40 (0x18)
 #endif
-#ifdef __P4_1_CN
-#define GPIO_P4_1 (0x19)
+#ifdef __P41_CN
+#define GPIO_P41 (0x19)
 #endif
-#ifdef __P4_2_CN
-#define GPIO_P4_2 (0x1A)
+#ifdef __P42_CN
+#define GPIO_P42 (0x1A)
 #endif
-#ifdef __P4_3_CN
-#define GPIO_P4_3 (0x1B)
+#ifdef __P43_CN
+#define GPIO_P43 (0x1B)
 #endif
-#ifdef __P4_4_CN
-#define GPIO_P4_4 (0x1C)
+#ifdef __P44_CN
+#define GPIO_P44 (0x1C)
 #endif
-#ifdef __P4_5_CN
-#define GPIO_P4_5 (0x1D)
+#ifdef __P45_CN
+#define GPIO_P45 (0x1D)
 #endif
-#ifdef __P4_6_CN
-#define GPIO_P4_6 (0x1E)
+#ifdef __P46_CN
+#define GPIO_P46 (0x1E)
 #endif
-#ifdef __P4_7_CN
-#define GPIO_P4_7 (0x1F)
+#ifdef __P47_CN
+#define GPIO_P47 (0x1F)
 #endif
-#ifdef __P5_0_CN
-#define GPIO_P5_0 (0x20)
+#ifdef __P50_CN
+#define GPIO_P50 (0x20)
 #endif
-#ifdef __P5_1_CN
-#define GPIO_P5_1 (0x21)
+#ifdef __P51_CN
+#define GPIO_P51 (0x21)
 #endif
-#ifdef __P5_2_CN
-#define GPIO_P5_2 (0x22)
+#ifdef __P52_CN
+#define GPIO_P52 (0x22)
 #endif
-#ifdef __P5_3_CN
-#define GPIO_P5_3 (0x23)
+#ifdef __P53_CN
+#define GPIO_P53 (0x23)
 #endif
-#ifdef __P5_4_CN
-#define GPIO_P5_4 (0x24)
+#ifdef __P54_CN
+#define GPIO_P54 (0x24)
 #endif
-#ifdef __P5_5_CN
-#define GPIO_P5_5 (0x25)
+#ifdef __P55_CN
+#define GPIO_P55 (0x25)
 #endif
-#ifdef __P5_6_CN
-#define GPIO_P5_6 (0x26)
+#ifdef __P56_CN
+#define GPIO_P56 (0x26)
 #endif
-#ifdef __P5_7_CN
-#define GPIO_P5_7 (0x27)
+#ifdef __P57_CN
+#define GPIO_P57 (0x27)
 #endif
-#ifdef __P6_0_CN
-#define GPIO_P6_0 (0x28)
+#ifdef __P60_CN
+#define GPIO_P60 (0x28)
 #endif
-#ifdef __P6_1_CN
-#define GPIO_P6_1 (0x29)
+#ifdef __P61_CN
+#define GPIO_P61 (0x29)
 #endif
-#ifdef __P6_2_CN
-#define GPIO_P6_2 (0x2A)
+#ifdef __P62_CN
+#define GPIO_P62 (0x2A)
 #endif
-#ifdef __P6_3_CN
-#define GPIO_P6_3 (0x2B)
+#ifdef __P63_CN
+#define GPIO_P63 (0x2B)
 #endif
-#ifdef __P6_4_CN
-#define GPIO_P6_4 (0x2C)
+#ifdef __P64_CN
+#define GPIO_P64 (0x2C)
 #endif
-#ifdef __P6_5_CN
-#define GPIO_P6_5 (0x2D)
+#ifdef __P65_CN
+#define GPIO_P65 (0x2D)
 #endif
-#ifdef __P6_6_CN
-#define GPIO_P6_6 (0x2E)
+#ifdef __P66_CN
+#define GPIO_P66 (0x2E)
 #endif
-#ifdef __P6_7_CN
-#define GPIO_P6_7 (0x2F)
+#ifdef __P67_CN
+#define GPIO_P67 (0x2F)
 #endif
-#ifdef __P7_0_CN
-#define GPIO_P7_0 (0x30)
+#ifdef __P70_CN
+#define GPIO_P70 (0x30)
 #endif
-#ifdef __P7_1_CN
-#define GPIO_P7_1 (0x31)
+#ifdef __P71_CN
+#define GPIO_P71 (0x31)
 #endif
-#ifdef __P7_2_CN
-#define GPIO_P7_2 (0x32)
+#ifdef __P72_CN
+#define GPIO_P72 (0x32)
 #endif
-#ifdef __P7_3_CN
-#define GPIO_P7_3 (0x33)
+#ifdef __P73_CN
+#define GPIO_P73 (0x33)
 #endif
-#ifdef __P7_4_CN
-#define GPIO_P7_4 (0x34)
+#ifdef __P74_CN
+#define GPIO_P74 (0x34)
 #endif
-#ifdef __P7_5_CN
-#define GPIO_P7_5 (0x35)
+#ifdef __P75_CN
+#define GPIO_P75 (0x35)
 #endif
-#ifdef __P7_6_CN
-#define GPIO_P7_6 (0x36)
+#ifdef __P76_CN
+#define GPIO_P76 (0x36)
 #endif
-#ifdef __P7_7_CN
-#define GPIO_P7_7 (0x37)
+#ifdef __P77_CN
+#define GPIO_P77 (0x37)
 #endif
-#ifdef __P8_0_CN
-#define GPIO_P8_0 (0x38)
+#ifdef __P80_CN
+#define GPIO_P80 (0x38)
 #endif
-#ifdef __P8_1_CN
-#define GPIO_P8_1 (0x39)
+#ifdef __P81_CN
+#define GPIO_P81 (0x39)
 #endif
-#ifdef __P8_2_CN
-#define GPIO_P8_2 (0x3A)
+#ifdef __P82_CN
+#define GPIO_P82 (0x3A)
 #endif
-#ifdef __P8_3_CN
-#define GPIO_P8_3 (0x3B)
+#ifdef __P83_CN
+#define GPIO_P83 (0x3B)
 #endif
-#ifdef __P8_4_CN
-#define GPIO_P8_4 (0x3C)
+#ifdef __P84_CN
+#define GPIO_P84 (0x3C)
 #endif
-#ifdef __P8_5_CN
-#define GPIO_P8_5 (0x3D)
+#ifdef __P85_CN
+#define GPIO_P85 (0x3D)
 #endif
-#ifdef __P8_6_CN
-#define GPIO_P8_6 (0x3E)
+#ifdef __P86_CN
+#define GPIO_P86 (0x3E)
 #endif
-#ifdef __P8_7_CN
-#define GPIO_P8_7 (0x3F)
+#ifdef __P87_CN
+#define GPIO_P87 (0x3F)
 #endif
-#ifdef __P9_0_CN
-#define GPIO_P9_0 (0x40)
+#ifdef __P90_CN
+#define GPIO_P90 (0x40)
 #endif
-#ifdef __P9_1_CN
-#define GPIO_P9_1 (0x41)
+#ifdef __P91_CN
+#define GPIO_P91 (0x41)
 #endif
-#ifdef __P9_2_CN
-#define GPIO_P9_2 (0x42)
+#ifdef __P92_CN
+#define GPIO_P92 (0x42)
 #endif
-#ifdef __P9_3_CN
-#define GPIO_P9_3 (0x43)
+#ifdef __P93_CN
+#define GPIO_P93 (0x43)
 #endif
-#ifdef __P9_4_CN
-#define GPIO_P9_4 (0x44)
+#ifdef __P94_CN
+#define GPIO_P94 (0x44)
 #endif
-#ifdef __P9_5_CN
-#define GPIO_P9_5 (0x45)
+#ifdef __P95_CN
+#define GPIO_P95 (0x45)
 #endif
-#ifdef __P9_6_CN
-#define GPIO_P9_6 (0x46)
+#ifdef __P96_CN
+#define GPIO_P96 (0x46)
 #endif
-#ifdef __P9_7_CN
-#define GPIO_P9_7 (0x47)
+#ifdef __P97_CN
+#define GPIO_P97 (0x47)
 #endif
-#ifdef __P10_0_CN
-#define GPIO_P10_0 (0x48)
+#ifdef __P100_CN
+#define GPIO_P100 (0x48)
 #endif
-#ifdef __P10_1_CN
-#define GPIO_P10_1 (0x49)
+#ifdef __P101_CN
+#define GPIO_P101 (0x49)
 #endif
-#ifdef __P10_2_CN
-#define GPIO_P10_2 (0x4A)
+#ifdef __P102_CN
+#define GPIO_P102 (0x4A)
 #endif
-#ifdef __P10_3_CN
-#define GPIO_P10_3 (0x4B)
+#ifdef __P103_CN
+#define GPIO_P103 (0x4B)
 #endif
-#ifdef __P10_4_CN
-#define GPIO_P10_4 (0x4C)
+#ifdef __P104_CN
+#define GPIO_P104 (0x4C)
 #endif
-#ifdef __P10_5_CN
-#define GPIO_P10_5 (0x4D)
+#ifdef __P105_CN
+#define GPIO_P105 (0x4D)
 #endif
-#ifdef __PJ_0_CN
-#define GPIO_PJ_0 (0x50)
+#ifdef __PJ0_CN
+#define GPIO_PJ0 (0x50)
 #endif
-#ifdef __PJ_1_CN
-#define GPIO_PJ_1 (0x51)
+#ifdef __PJ1_CN
+#define GPIO_PJ1 (0x51)
 #endif
-#ifdef __PJ_2_CN
-#define GPIO_PJ_2 (0x52)
+#ifdef __PJ2_CN
+#define GPIO_PJ2 (0x52)
 #endif
-#ifdef __PJ_3_CN
-#define GPIO_PJ_3 (0x53)
+#ifdef __PJ3_CN
+#define GPIO_PJ3 (0x53)
 #endif
-#ifdef __PJ_4_CN
-#define GPIO_PJ_4 (0x54)
+#ifdef __PJ4_CN
+#define GPIO_PJ4 (0x54)
 #endif
-#ifdef __PJ_5_CN
-#define GPIO_PJ_5 (0x55)
+#ifdef __PJ5_CN
+#define GPIO_PJ5 (0x55)
 #endif
 
 #ifdef __PORT_1_CN

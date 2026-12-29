@@ -18,7 +18,7 @@ report opens in a browser. **This replaces the program in the MCU flash.** It ta
 | PASSED, NOT FULLY COVERED | 2 | Nothing failed, but some checks could not be done, see "Not covered" |
 | ERROR | 3 | Build, probe or connection problem |
 
-Useful options: `--quick` (build only the firmware), `--groups spi,i2c`, `--device NAME`,
+Useful options: `--quick` (build only the firmware), `--compiler gcc` (instead of the compiler in the device file), `--groups spi,i2c`, `--device NAME`,
 `--hex FILE` (firmware built in NECTO Studio), `--no-open`.
 
 ## Full coverage

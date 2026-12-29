@@ -1,5 +1,5 @@
 {
-    "device_uid": "MCU_CARD_FOR_MSP432P401R",
+    "device_uid": "MCU_CARD_FOR_MSP432_MSP432P401R",
     "tables": [
         {
             "BoardToDevice": {

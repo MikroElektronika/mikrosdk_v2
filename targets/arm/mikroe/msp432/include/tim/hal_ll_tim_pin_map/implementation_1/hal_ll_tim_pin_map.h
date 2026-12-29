@@ -70,56 +70,56 @@ typedef struct
 
 static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] =
 {
-    #ifdef TIM0_CCR1_P2_4_AF1
-    { GPIO_P2_4, 0, 0, 1, false, 1 },
+    #ifdef TIM0_CCR1_P24_AF1
+    { GPIO_P24, 0, 0, 1, false, 1 },
     #endif
-    #ifdef TIM0_CCR2_P2_5_AF1
-    { GPIO_P2_5, 1, 0, 2, false, 1 },
+    #ifdef TIM0_CCR2_P25_AF1
+    { GPIO_P25, 1, 0, 2, false, 1 },
     #endif
-    #ifdef TIM0_CCR3_P2_6_AF1
-    { GPIO_P2_6, 2, 0, 3, false, 1 },
+    #ifdef TIM0_CCR3_P26_AF1
+    { GPIO_P26, 2, 0, 3, false, 1 },
     #endif
-    #ifdef TIM0_CCR4_P2_7_AF1
-    { GPIO_P2_7, 3, 0, 4, false, 1 },
+    #ifdef TIM0_CCR4_P27_AF1
+    { GPIO_P27, 3, 0, 4, false, 1 },
     #endif
-    #ifdef TIM1_CCR4_P7_4_AF1
-    { GPIO_P7_4, 7, 1, 4, false, 1 },
+    #ifdef TIM1_CCR4_P74_AF1
+    { GPIO_P74, 7, 1, 4, false, 1 },
     #endif
-    #ifdef TIM1_CCR3_P7_5_AF1
-    { GPIO_P7_5, 6, 1, 3, false, 1 },
+    #ifdef TIM1_CCR3_P75_AF1
+    { GPIO_P75, 6, 1, 3, false, 1 },
     #endif
-    #ifdef TIM1_CCR2_P7_6_AF1
-    { GPIO_P7_6, 5, 1, 2, false, 1 },
+    #ifdef TIM1_CCR2_P76_AF1
+    { GPIO_P76, 5, 1, 2, false, 1 },
     #endif
-    #ifdef TIM1_CCR1_P7_7_AF1
-    { GPIO_P7_7, 4, 1, 1, false, 1 },
+    #ifdef TIM1_CCR1_P77_AF1
+    { GPIO_P77, 4, 1, 1, false, 1 },
     #endif
-    #ifdef TIM2_CCR1_P5_6_AF1
-    { GPIO_P5_6, 8, 2, 1, false, 1 },
+    #ifdef TIM2_CCR1_P56_AF1
+    { GPIO_P56, 8, 2, 1, false, 1 },
     #endif
-    #ifdef TIM2_CCR2_P5_7_AF1
-    { GPIO_P5_7, 9, 2, 2, false, 1 },
+    #ifdef TIM2_CCR2_P57_AF1
+    { GPIO_P57, 9, 2, 2, false, 1 },
     #endif
-    #ifdef TIM2_CCR3_P6_6_AF1
-    { GPIO_P6_6, 10, 2, 3, false, 1 },
+    #ifdef TIM2_CCR3_P66_AF1
+    { GPIO_P66, 10, 2, 3, false, 1 },
     #endif
-    #ifdef TIM2_CCR4_P6_7_AF1
-    { GPIO_P6_7, 11, 2, 4, false, 1 },
+    #ifdef TIM2_CCR4_P67_AF1
+    { GPIO_P67, 11, 2, 4, false, 1 },
     #endif
-    #ifdef TIM3_CCR0_P10_4_AF1
-    { GPIO_P10_4, 15, 3, 4, true, 1 },
+    #ifdef TIM3_CCR0_P104_AF1
+    { GPIO_P104, 15, 3, 4, true, 1 },
     #endif
-    #ifdef TIM3_CCR1_P10_5_AF1
-    { GPIO_P10_5, 12, 3, 1, false, 1 },
+    #ifdef TIM3_CCR1_P105_AF1
+    { GPIO_P105, 12, 3, 1, false, 1 },
     #endif
-    #ifdef TIM3_CCR2_P8_2_AF1
-    { GPIO_P8_2, 13, 3, 2, false, 1 },
+    #ifdef TIM3_CCR2_P82_AF1
+    { GPIO_P82, 13, 3, 2, false, 1 },
     #endif
-    #ifdef TIM3_CCR3_P9_2_AF1
-    { GPIO_P9_2, 14, 3, 3, false, 1 },
+    #ifdef TIM3_CCR3_P92_AF1
+    { GPIO_P92, 14, 3, 3, false, 1 },
     #endif
-    #ifdef TIM3_CCR4_P9_3_AF1
-    { GPIO_P9_3, 15, 3, 4, false, 1 },
+    #ifdef TIM3_CCR4_P93_AF1
+    { GPIO_P93, 15, 3, 4, false, 1 },
     #endif
 };
 

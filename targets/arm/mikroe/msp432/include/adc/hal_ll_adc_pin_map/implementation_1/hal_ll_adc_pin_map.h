@@ -61,77 +61,77 @@ typedef struct
 
 static const hal_ll_adc_pin_map_t hal_ll_adc_pin_map[] =
 {
-    #ifdef ADC0_P5_5_AIN0
-    { GPIO_P5_5, hal_ll_adc_module_num( ADC_MODULE_0 ), 0 },
+    #ifdef ADC0_P55_AIN0
+    { GPIO_P55, hal_ll_adc_module_num( ADC_MODULE_0 ), 0 },
     #endif
-    #ifdef ADC0_P5_4_AIN1
-    { GPIO_P5_4, hal_ll_adc_module_num( ADC_MODULE_0 ), 1 },
+    #ifdef ADC0_P54_AIN1
+    { GPIO_P54, hal_ll_adc_module_num( ADC_MODULE_0 ), 1 },
     #endif
-    #ifdef ADC0_P5_3_AIN2
-    { GPIO_P5_3, hal_ll_adc_module_num( ADC_MODULE_0 ), 2 },
+    #ifdef ADC0_P53_AIN2
+    { GPIO_P53, hal_ll_adc_module_num( ADC_MODULE_0 ), 2 },
     #endif
-    #ifdef ADC0_P5_2_AIN3
-    { GPIO_P5_2, hal_ll_adc_module_num( ADC_MODULE_0 ), 3 },
+    #ifdef ADC0_P52_AIN3
+    { GPIO_P52, hal_ll_adc_module_num( ADC_MODULE_0 ), 3 },
     #endif
-    #ifdef ADC0_P5_1_AIN4
-    { GPIO_P5_1, hal_ll_adc_module_num( ADC_MODULE_0 ), 4 },
+    #ifdef ADC0_P51_AIN4
+    { GPIO_P51, hal_ll_adc_module_num( ADC_MODULE_0 ), 4 },
     #endif
-    #ifdef ADC0_P5_0_AIN5
-    { GPIO_P5_0, hal_ll_adc_module_num( ADC_MODULE_0 ), 5 },
+    #ifdef ADC0_P50_AIN5
+    { GPIO_P50, hal_ll_adc_module_num( ADC_MODULE_0 ), 5 },
     #endif
-    #ifdef ADC0_P4_7_AIN6
-    { GPIO_P4_7, hal_ll_adc_module_num( ADC_MODULE_0 ), 6 },
+    #ifdef ADC0_P47_AIN6
+    { GPIO_P47, hal_ll_adc_module_num( ADC_MODULE_0 ), 6 },
     #endif
-    #ifdef ADC0_P4_6_AIN7
-    { GPIO_P4_6, hal_ll_adc_module_num( ADC_MODULE_0 ), 7 },
+    #ifdef ADC0_P46_AIN7
+    { GPIO_P46, hal_ll_adc_module_num( ADC_MODULE_0 ), 7 },
     #endif
-    #ifdef ADC0_P4_5_AIN8
-    { GPIO_P4_5, hal_ll_adc_module_num( ADC_MODULE_0 ), 8 },
+    #ifdef ADC0_P45_AIN8
+    { GPIO_P45, hal_ll_adc_module_num( ADC_MODULE_0 ), 8 },
     #endif
-    #ifdef ADC0_P4_4_AIN9
-    { GPIO_P4_4, hal_ll_adc_module_num( ADC_MODULE_0 ), 9 },
+    #ifdef ADC0_P44_AIN9
+    { GPIO_P44, hal_ll_adc_module_num( ADC_MODULE_0 ), 9 },
     #endif
-    #ifdef ADC0_P4_3_AIN10
-    { GPIO_P4_3, hal_ll_adc_module_num( ADC_MODULE_0 ), 10 },
+    #ifdef ADC0_P43_AIN10
+    { GPIO_P43, hal_ll_adc_module_num( ADC_MODULE_0 ), 10 },
     #endif
-    #ifdef ADC0_P4_2_AIN11
-    { GPIO_P4_2, hal_ll_adc_module_num( ADC_MODULE_0 ), 11 },
+    #ifdef ADC0_P42_AIN11
+    { GPIO_P42, hal_ll_adc_module_num( ADC_MODULE_0 ), 11 },
     #endif
-    #ifdef ADC0_P4_1_AIN12
-    { GPIO_P4_1, hal_ll_adc_module_num( ADC_MODULE_0 ), 12 },
+    #ifdef ADC0_P41_AIN12
+    { GPIO_P41, hal_ll_adc_module_num( ADC_MODULE_0 ), 12 },
     #endif
-    #ifdef ADC0_P4_0_AIN13
-    { GPIO_P4_0, hal_ll_adc_module_num( ADC_MODULE_0 ), 13 },
+    #ifdef ADC0_P40_AIN13
+    { GPIO_P40, hal_ll_adc_module_num( ADC_MODULE_0 ), 13 },
     #endif
-    #ifdef ADC0_P6_1_AIN14
-    { GPIO_P6_1, hal_ll_adc_module_num( ADC_MODULE_0 ), 14 },
+    #ifdef ADC0_P61_AIN14
+    { GPIO_P61, hal_ll_adc_module_num( ADC_MODULE_0 ), 14 },
     #endif
-    #ifdef ADC0_P6_0_AIN15
-    { GPIO_P6_0, hal_ll_adc_module_num( ADC_MODULE_0 ), 15 },
+    #ifdef ADC0_P60_AIN15
+    { GPIO_P60, hal_ll_adc_module_num( ADC_MODULE_0 ), 15 },
     #endif
-    #ifdef ADC0_P9_1_AIN16
-    { GPIO_P9_1, hal_ll_adc_module_num( ADC_MODULE_0 ), 16 },
+    #ifdef ADC0_P91_AIN16
+    { GPIO_P91, hal_ll_adc_module_num( ADC_MODULE_0 ), 16 },
     #endif
-    #ifdef ADC0_P9_0_AIN17
-    { GPIO_P9_0, hal_ll_adc_module_num( ADC_MODULE_0 ), 17 },
+    #ifdef ADC0_P90_AIN17
+    { GPIO_P90, hal_ll_adc_module_num( ADC_MODULE_0 ), 17 },
     #endif
-    #ifdef ADC0_P8_7_AIN18
-    { GPIO_P8_7, hal_ll_adc_module_num( ADC_MODULE_0 ), 18 },
+    #ifdef ADC0_P87_AIN18
+    { GPIO_P87, hal_ll_adc_module_num( ADC_MODULE_0 ), 18 },
     #endif
-    #ifdef ADC0_P8_6_AIN19
-    { GPIO_P8_6, hal_ll_adc_module_num( ADC_MODULE_0 ), 19 },
+    #ifdef ADC0_P86_AIN19
+    { GPIO_P86, hal_ll_adc_module_num( ADC_MODULE_0 ), 19 },
     #endif
-    #ifdef ADC0_P8_5_AIN20
-    { GPIO_P8_5, hal_ll_adc_module_num( ADC_MODULE_0 ), 20 },
+    #ifdef ADC0_P85_AIN20
+    { GPIO_P85, hal_ll_adc_module_num( ADC_MODULE_0 ), 20 },
     #endif
-    #ifdef ADC0_P8_4_AIN21
-    { GPIO_P8_4, hal_ll_adc_module_num( ADC_MODULE_0 ), 21 },
+    #ifdef ADC0_P84_AIN21
+    { GPIO_P84, hal_ll_adc_module_num( ADC_MODULE_0 ), 21 },
     #endif
-    #ifdef ADC0_P8_3_AIN22
-    { GPIO_P8_3, hal_ll_adc_module_num( ADC_MODULE_0 ), 22 },
+    #ifdef ADC0_P83_AIN22
+    { GPIO_P83, hal_ll_adc_module_num( ADC_MODULE_0 ), 22 },
     #endif
-    #ifdef ADC0_P8_2_AIN23
-    { GPIO_P8_2, hal_ll_adc_module_num( ADC_MODULE_0 ), 23 },
+    #ifdef ADC0_P82_AIN23
+    { GPIO_P82, hal_ll_adc_module_num( ADC_MODULE_0 ), 23 },
     #endif
 };
 

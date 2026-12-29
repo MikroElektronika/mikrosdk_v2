@@ -61,39 +61,39 @@ typedef struct
 
 static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] =
 {
-    #ifdef I2C0_SCL_P1_7_AF1
-    { GPIO_P1_7, hal_ll_i2c_module_num( I2C_MODULE_0 ), 1 },
+    #ifdef I2C0_SCL_P17_AF1
+    { GPIO_P17, hal_ll_i2c_module_num( I2C_MODULE_0 ), 1 },
     #endif
-    #ifdef I2C1_SCL_P6_5_AF1
-    { GPIO_P6_5, hal_ll_i2c_module_num( I2C_MODULE_1 ), 1 },
+    #ifdef I2C1_SCL_P65_AF1
+    { GPIO_P65, hal_ll_i2c_module_num( I2C_MODULE_1 ), 1 },
     #endif
-    #ifdef I2C2_SCL_P3_7_AF1
-    { GPIO_P3_7, hal_ll_i2c_module_num( I2C_MODULE_2 ), 1 },
+    #ifdef I2C2_SCL_P37_AF1
+    { GPIO_P37, hal_ll_i2c_module_num( I2C_MODULE_2 ), 1 },
     #endif
-    #ifdef I2C3_SCL_P6_7_AF2
-    { GPIO_P6_7, hal_ll_i2c_module_num( I2C_MODULE_3 ), 2 },
+    #ifdef I2C3_SCL_P67_AF2
+    { GPIO_P67, hal_ll_i2c_module_num( I2C_MODULE_3 ), 2 },
     #endif
-    #ifdef I2C3_SCL_P10_3_AF1
-    { GPIO_P10_3, hal_ll_i2c_module_num( I2C_MODULE_3 ), 1 },
+    #ifdef I2C3_SCL_P103_AF1
+    { GPIO_P103, hal_ll_i2c_module_num( I2C_MODULE_3 ), 1 },
     #endif
 };
 
 static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] =
 {
-    #ifdef I2C0_SDA_P1_6_AF1
-    { GPIO_P1_6, hal_ll_i2c_module_num( I2C_MODULE_0 ), 1 },
+    #ifdef I2C0_SDA_P16_AF1
+    { GPIO_P16, hal_ll_i2c_module_num( I2C_MODULE_0 ), 1 },
     #endif
-    #ifdef I2C1_SDA_P6_4_AF1
-    { GPIO_P6_4, hal_ll_i2c_module_num( I2C_MODULE_1 ), 1 },
+    #ifdef I2C1_SDA_P64_AF1
+    { GPIO_P64, hal_ll_i2c_module_num( I2C_MODULE_1 ), 1 },
     #endif
-    #ifdef I2C2_SDA_P3_6_AF1
-    { GPIO_P3_6, hal_ll_i2c_module_num( I2C_MODULE_2 ), 1 },
+    #ifdef I2C2_SDA_P36_AF1
+    { GPIO_P36, hal_ll_i2c_module_num( I2C_MODULE_2 ), 1 },
     #endif
-    #ifdef I2C3_SDA_P6_6_AF2
-    { GPIO_P6_6, hal_ll_i2c_module_num( I2C_MODULE_3 ), 2 },
+    #ifdef I2C3_SDA_P66_AF2
+    { GPIO_P66, hal_ll_i2c_module_num( I2C_MODULE_3 ), 2 },
     #endif
-    #ifdef I2C3_SDA_P10_2_AF1
-    { GPIO_P10_2, hal_ll_i2c_module_num( I2C_MODULE_3 ), 1 },
+    #ifdef I2C3_SDA_P102_AF1
+    { GPIO_P102, hal_ll_i2c_module_num( I2C_MODULE_3 ), 1 },
     #endif
 };
 

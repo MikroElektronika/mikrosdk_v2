@@ -164,8 +164,15 @@ static void capture_edges( hil_pin_t *pin, uint32_t window )
     }
 }
 
+/* Sampling has to be short even when the build is not optimized. */
+#if defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __MIKROC__ )
+#define FAST_CODE __attribute__(( optimize( "O2" ) ))
+#else
+#define FAST_CODE
+#endif
+
 /* For fast signals: samples first, looks for edges later. */
-static void capture_raw( hil_pin_t *pin, uint16_t samples )
+FAST_CODE static void capture_raw( hil_pin_t *pin, uint16_t samples )
 {
     hil_pin_t local;
     uint8_t *store = sample_buffer;

@@ -61,6 +61,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--device", help="name of a file in devices/, found automatically when omitted")
     parser.add_argument("--groups", default="all", help="comma separated: " + ", ".join(report.GROUPS))
+    parser.add_argument("--compiler", choices=("mikroc", "gcc"), help="instead of the compiler in the device file")
     parser.add_argument("--hex", type=Path, help="use firmware which is already built, for example in NECTO Studio")
     parser.add_argument("--quick", action="store_true", help="build only the firmware, mikroSDK is already built")
     parser.add_argument("--work", type=Path, default=Path.home() / ".cache" / "mikrosdk_hil")
@@ -88,8 +89,12 @@ def main():
         raise ProbeError("no known device is connected\n" + "\n".join(problems))
 
     try:
-        work = args.work / device["mcu"]
-        print(f"Found {device['mcu']} on {device['board']}", flush=True)
+        if args.compiler and args.compiler != device["compiler"]:
+            device["compiler"] = args.compiler
+            work = args.work / f"{device['mcu']}_{args.compiler}"
+        else:
+            work = args.work / device["mcu"]
+        print(f"Found {device['mcu']} on {device['board']}, compiler {device['compiler']}", flush=True)
         profile = coverage.load_profile()
         image = args.hex
         if not image:
