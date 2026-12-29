@@ -39,10 +39,22 @@ on:
         description: Run SDK board filtering after indexing?
         default: false
 
+  # One-day exception for the mikroSDK 2.21.2 Live release on 05.01.2027. Safe to remove afterwards.
+  schedule:
+    - cron: "30 5 5 1 *"
+
+env:
+  SCHEDULED_RELEASE: mikroSDK-2.21.2
+
 jobs:
   update_general_database:
     runs-on: ubuntu-latest
     steps:
+      # Cron has no year, so stop the scheduled run in any other one
+      - name: Check scheduled release year
+        if: ${{ github.event_name == 'schedule' }}
+        run: test "$(date +%Y)" = 2027
+
       - name: Validate SDK support regex
         if: ${{ inputs.set_sdk_support }}
         env:
@@ -80,7 +92,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          case '${{ inputs.select_index }}' in
+          case '${{ github.event_name == 'schedule' && 'Live' || inputs.select_index }}' in
             Live) channel=live ;;
             Experimental) channel=experimental ;;
             *) channel=development ;;
@@ -96,7 +108,7 @@ jobs:
             -f 'client_payload[request_id]=sdk-${{ github.run_id }}'
             -f "client_payload[channel]=$channel"
             -f "client_payload[operation]=$operation"
-            -f 'client_payload[sdk_version]=${{ inputs.release_version }}'
+            -f 'client_payload[sdk_version]=${{ github.event_name == 'schedule' && env.SCHEDULED_RELEASE || inputs.release_version }}'
           )
 
           if [[ '${{ inputs.set_sdk_support }}' == 'true' ]]; then
@@ -182,7 +194,7 @@ jobs:
           MIKROE_NECTO_AWS: ${{ secrets.MIKROE_NECTO_AWS }}
         run: |
           echo "Indexing to Live."
-          python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "mikroSDK-2.17.4" ${{ secrets.ES_INDEX_LIVE }} "True" "--index_type" "live"
+          python -u scripts/index.py ${{ github.repository }} ${{ steps.app-token.outputs.token }} "$SCHEDULED_RELEASE" ${{ secrets.ES_INDEX_LIVE }} "True" "--index_type" "live"
 
       - name: Run Index Script - Manual Run
         if: ${{ github.event_name == 'workflow_dispatch' }}
