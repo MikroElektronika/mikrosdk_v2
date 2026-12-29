@@ -381,19 +381,25 @@ hal_ll_err_t hal_ll_sau_i2c_write_bare_metal( hal_ll_sau_i2c_hw_specifics_map_t 
                                               hal_ll_sau_i2c_end_mode_t mode ) {
     hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_sau_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
+    bool slave_nack = false;
 
     hal_ll_sau_i2c_send_start_condition( map );
 
-    hal_ll_sau_i2c_send_slave_address( map, HAL_LL_SAU_I2C_WRITE_FLAG );
+    if ( ( hal_ll_err_t )HAL_LL_SAU_I2C_SUCCESS != hal_ll_sau_i2c_send_slave_address( map, HAL_LL_SAU_I2C_WRITE_FLAG ) ) {
+        // Address was not shifted out - release the bus before reporting the timeout.
+        hal_ll_sau_i2c_send_stop_condition( map );
+        return ( hal_ll_err_t )HAL_LL_SAU_I2C_TIMEOUT_WRITE;
+    }
 
     // Check if ACK response was received.
-    if ( check_reg_bit( &hal_ll_hw_reg->ssr[map->sau_channel], HAL_LL_SAU_SSR_PEF )) {
+    if ( 0UL != check_reg_bit( &hal_ll_hw_reg->ssr[map->sau_channel], HAL_LL_SAU_SSR_PEF ) ) {
         // If Flag is set, then ACK was not received -> handle error flags and generate stop condition.
         write_reg( &hal_ll_hw_reg->sir[ map->sau_channel ], HAL_LL_SAU_SIR_ERRORS_MASK );
+        slave_nack = true;
     } else {
-        // If Falg is not set, then ACK was received -> send data.
+        // If Flag is not set, then ACK was received -> send data.
         time_counter = map->timeout;
-        for( uint8_t i = 0; i < len_write_data; i++ ) {
+        for( size_t i = 0U; i < len_write_data; i++ ) {
             while ( check_reg_bit( &hal_ll_hw_reg->ssr[ map->sau_channel ], HAL_LL_SAU_SSR_TSF )) {
                 if( map->timeout ) {
                     if( !time_counter-- )
@@ -413,12 +419,21 @@ hal_ll_err_t hal_ll_sau_i2c_write_bare_metal( hal_ll_sau_i2c_hw_specifics_map_t 
                     return HAL_LL_SAU_I2C_TIMEOUT_WRITE;
             }
         }
+
+        // A data byte was not acknowledged by the slave.
+        if ( 0UL != check_reg_bit( &hal_ll_hw_reg->ssr[map->sau_channel], HAL_LL_SAU_SSR_PEF ) ) {
+            write_reg( &hal_ll_hw_reg->sir[ map->sau_channel ], HAL_LL_SAU_SIR_ERRORS_MASK );
+            slave_nack = true;
+        }
     }
 
-    if ( HAL_LL_SAU_I2C_END_MODE_STOP == mode )
+    // Issue a STOP condition at the end of the transfer, or when the slave did not acknowledge.
+    if ( ( HAL_LL_SAU_I2C_END_MODE_STOP == mode ) || slave_nack ) {
         hal_ll_sau_i2c_send_stop_condition( map );
+    }
 
-    return HAL_LL_SAU_I2C_SUCCESS;
+    // Error - reported once the STOP condition has been issued.
+    return slave_nack ? ( hal_ll_err_t )HAL_LL_SAU_ERROR : ( hal_ll_err_t )HAL_LL_SAU_I2C_SUCCESS;
 }
 
 hal_ll_err_t hal_ll_sau_i2c_read_bare_metal( hal_ll_sau_i2c_hw_specifics_map_t *map,
@@ -428,13 +443,19 @@ hal_ll_err_t hal_ll_sau_i2c_read_bare_metal( hal_ll_sau_i2c_hw_specifics_map_t *
     hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_sau_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
     uint8_t dummy_byte = 0xFF;
+    bool slave_nack = false;
 
-    if ( HAL_LL_SAU_I2C_END_MODE_STOP == mode )
+    if ( HAL_LL_SAU_I2C_END_MODE_STOP == mode ) {
         hal_ll_sau_i2c_send_start_condition( map );
-    else
+    } else {
         hal_ll_sau_i2c_send_restart_condition( map );
+    }
 
-    hal_ll_sau_i2c_send_slave_address( map, HAL_LL_SAU_I2C_READ_FLAG );
+    if ( ( hal_ll_err_t )HAL_LL_SAU_I2C_SUCCESS != hal_ll_sau_i2c_send_slave_address( map, HAL_LL_SAU_I2C_READ_FLAG ) ) {
+        // Address was not shifted out - release the bus before reporting the timeout.
+        hal_ll_sau_i2c_send_stop_condition( map );
+        return ( hal_ll_err_t )HAL_LL_SAU_I2C_TIMEOUT_READ;
+    }
 
     // Stop operation for rewriting SCRmn register.
     set_reg_bit( &hal_ll_hw_reg->st, map->sau_channel );
@@ -447,12 +468,13 @@ hal_ll_err_t hal_ll_sau_i2c_read_bare_metal( hal_ll_sau_i2c_hw_specifics_map_t *
     set_reg_bit( &hal_ll_hw_reg->ss, map->sau_channel );
 
     // Check if ACK response was received.
-    if ( check_reg_bit( &hal_ll_hw_reg->ssr[map->sau_channel], HAL_LL_SAU_SSR_PEF )) {
+    if ( 0UL != check_reg_bit( &hal_ll_hw_reg->ssr[map->sau_channel], HAL_LL_SAU_SSR_PEF ) ) {
         // If Flag is set, then ACK was not received -> handle error flags and generate stop condition.
         write_reg( &hal_ll_hw_reg->sir[ map->sau_channel ], HAL_LL_SAU_SIR_ERRORS_MASK );
+        slave_nack = true;
     } else {
         // Receive all bytes till the last.
-        for( uint8_t i = 0; i < len_read_data; i++ ) {
+        for( size_t i = 0U; i < len_read_data; i++ ) {
             if ( i == ( len_read_data - 1 ))
                 // Disable output so there is no ACK response for the last received byte.
                 clear_reg_bit( &hal_ll_hw_reg->soe, map->sau_channel );
@@ -489,7 +511,8 @@ hal_ll_err_t hal_ll_sau_i2c_read_bare_metal( hal_ll_sau_i2c_hw_specifics_map_t *
     clear_reg_bits( &hal_ll_hw_reg->scr[ map->sau_channel ], HAL_LL_SAU_SCR_TRXE_MASK );
     set_reg_bits( &hal_ll_hw_reg->scr[ map->sau_channel ], HAL_LL_SAU_SCR_TRXE_MASK_TX );
 
-    return HAL_LL_SAU_I2C_SUCCESS;
+    // Error - reported once the STOP condition has been issued.
+    return slave_nack ? ( hal_ll_err_t )HAL_LL_SAU_ERROR : ( hal_ll_err_t )HAL_LL_SAU_I2C_SUCCESS;
 }
 
 void hal_ll_sau_set_clock( hal_ll_pin_name_t module_index, bool hal_ll_state ) {

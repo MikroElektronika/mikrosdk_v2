@@ -3,7 +3,7 @@
     "name": "GigaDevice GD32F310G Start Board",
     "icon": "images/boards/board-start-gigadevice-gd32f310g.png",
     "default_device": "",
-    "soldered_device": "GD32F310G8U6",
+    "soldered_device": "GD32F310G8U6TR",
     "category": "Starter Boards",
     "mikrobus_count": 0,
     "sort_order": 7,

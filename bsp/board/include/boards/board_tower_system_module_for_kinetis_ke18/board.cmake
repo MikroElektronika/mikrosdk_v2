@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "BOARD_TOWER_SYSTEM_MODULE_FOR_KINETIS_KE18")
+    set(BOARD_PATH "include/boards/board_tower_system_module_for_kinetis_ke18")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()

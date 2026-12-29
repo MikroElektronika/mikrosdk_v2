@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_TOWER_SYSTEM_MODULE_FOR_KINETIS_K60",
+    "name": "Tower System Module for Kinetis K60 MCUs",
+    "icon": "images/boards/board-tower-system-module-for-kinetis-k60.png",
+    "default_device": "",
+    "soldered_device": "MK60DN512VMD10",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_TOWER_SYSTEM_MODULE_FOR_KINETIS_K60\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "120/WLCSP"
+}

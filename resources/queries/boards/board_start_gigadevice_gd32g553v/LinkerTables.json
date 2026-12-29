@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_START_GIGADEVICE_GD32G553V",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "GD32G553VET7"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

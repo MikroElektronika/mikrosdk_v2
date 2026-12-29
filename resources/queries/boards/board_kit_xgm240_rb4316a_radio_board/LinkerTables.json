@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_XGM240_RB4316A_RADIO_BOARD",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MGM240PB22VNA"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

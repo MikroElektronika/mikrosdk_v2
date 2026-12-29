@@ -1,6 +1,10 @@
 ## ./thirdparty/ethernet/cyclonetcp/config/CMakeLists.txt
 cmake_minimum_required(VERSION 3.17)
 
+## The active driver header (eth_driver.h) is generated for the selected MCU, so it goes to the build directory,
+## never to the source tree: builds for different MCUs can run in parallel on the same SDK source tree.
+set(ETH_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
+
 ## Get current MCU specific source files.
 ethernet_get_device_lib_files(source_list_device header_list_device)
 
@@ -9,10 +13,10 @@ ethernet_get_device_lib_include_directories(include_directories_private "PRIVATE
 ethernet_get_device_lib_include_directories(include_directories_interface "INTERFACE")
 
 ## Set active driver header.
-set_active_driver(${CMAKE_CURRENT_SOURCE_DIR} eth_driver.h)
+set_active_driver(${ETH_GENERATED_DIR} eth_driver.h)
 
 mikrosdk_add_library(lib_cyclone_tcp_config MikroSDK.Ethernet.CycloneTCP.Config
-    ./eth_driver.h
+    ${ETH_GENERATED_DIR}/eth_driver.h
     ./net_config.h
     ./os_port_config.h
     ${source_list_device}
@@ -31,10 +35,14 @@ get_plds(additional_plds)
 if(DEFINED CMAKE_PROJECT_NAME)
     if(${CMAKE_PROJECT_NAME} STREQUAL "MikroSDK")
         list(APPEND ethernet_module_list "__PROJECT_MIKROSDK_MIKROE__")
-        ## Accept GPL license.
-        list(APPEND ethernet_module_list "GPL_LICENSE_TERMS_ACCEPTED")
         ## NOTE - MikroE implementation doesn't use an OS.
         list(APPEND ethernet_module_list "NET_RTOS_SUPPORT=DISABLED")
+        ## CycloneTCP is GPL-2.0-or-later and refuses to compile unless
+        ## GPL_LICENSE_TERMS_ACCEPTED is defined. It is defined PRIVATE, only to
+        ## build this library: it is NOT passed on to projects that link it, so
+        ## every project using Ethernet must accept the GPL itself (see
+        ## thirdparty/ethernet/cyclonetcp/README.md). Do not make it PUBLIC.
+        target_compile_definitions(lib_cyclone_tcp_config PRIVATE GPL_LICENSE_TERMS_ACCEPTED)
     endif()
 endif()
 
@@ -62,10 +70,13 @@ target_link_libraries(lib_cyclone_tcp_config PUBLIC
 ## Include search paths.
 target_include_directories(lib_cyclone_tcp_config
     PRIVATE
+        ## Generated driver header first (an older SDK version may have left one in the source tree).
+        ${ETH_GENERATED_DIR}
         ${CMAKE_CURRENT_SOURCE_DIR}
         ## Generic root cmake file path included.
         ${include_directories_private}
     INTERFACE
+        $<BUILD_INTERFACE:${ETH_GENERATED_DIR}>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
         ## Generic root cmake file path included.
         ${include_directories_interface}

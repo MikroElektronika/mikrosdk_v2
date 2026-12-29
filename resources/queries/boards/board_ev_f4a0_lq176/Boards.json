@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_EV_F4A0_LQ176",
+    "name": "EV-F4A0-LQ176",
+    "icon": "images/boards/board-ev-f4a0-lq176.png",
+    "default_device": "",
+    "soldered_device": "HC32F4A0SITB",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_EV_F4A0_LQ176\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "176/LQFP"
+}

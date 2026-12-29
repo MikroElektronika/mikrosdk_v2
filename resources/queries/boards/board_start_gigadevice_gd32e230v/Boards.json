@@ -3,7 +3,7 @@
     "name": "GigaDevice GD32E230V Start Board",
     "icon": "images/boards/board-start-gigadevice-gd32e230v.png",
     "default_device": "",
-    "soldered_device": "GD32E230F8V6",
+    "soldered_device": "GD32E230F8V6TR",
     "category": "Starter Boards",
     "mikrobus_count": 0,
     "sort_order": 7,

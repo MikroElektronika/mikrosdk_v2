@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_XG26_RB4121A_RADIO_BOARD",
+    "name": "xG26-RB4121A Radio Board",
+    "icon": "images/boards/board-kit-xg26-rb4121a-radio-board.png",
+    "default_device": "",
+    "soldered_device": "EFR32MG26B420F3200IM68",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_XG26_RB4121A_RADIO_BOARD\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "68/QFN"
+}

@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "KIT_SPARKFUN_THING_PLUS_MATTER_MGM240P")
+    set(BOARD_PATH "include/boards/board_kit_sparkfun_thing_plus_matter_mgm240p")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()

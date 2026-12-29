@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_STK_HC32F120",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "HC32F120H8TA"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

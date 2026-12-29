@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_ZGM230_DEV",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "ZGM230SB27HGN"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

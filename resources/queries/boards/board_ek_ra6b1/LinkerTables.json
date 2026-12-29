@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_EK_RA6B1",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "R7KA6B1BG4ZNQ"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

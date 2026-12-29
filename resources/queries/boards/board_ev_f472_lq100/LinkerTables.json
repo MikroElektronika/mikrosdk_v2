@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_EV_F472_LQ100",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "HC32F472PETI"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

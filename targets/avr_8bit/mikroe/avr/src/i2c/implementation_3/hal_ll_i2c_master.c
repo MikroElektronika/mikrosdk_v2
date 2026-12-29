@@ -539,6 +539,7 @@ void hal_ll_i2c_master_close( handle_t *handle ) {
 static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_map_t *map, uint8_t *read_data_buf, size_t len_read_data, hal_ll_i2c_master_end_mode_t mode ) {
     uint8_t ptr_slave_address = ( ( hal_ll_i2c_hw_specifics_map_local->address << 1 ) | 1 );
     uint16_t time_counter = map->timeout;
+    hal_ll_err_t status;
 
     // Apply start signal only if READ functionality is used (skip if WRITE then READ is used instead).
     if( HAL_LL_I2C_MASTER_WRITE_THEN_READ != mode ) {
@@ -549,21 +550,24 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     map_pointer_functions( hal_ll_i2c_hw_specifics_map_local->module_index );
 
     // Send slave address and a "Read" bit (via function pointer).
-    ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_write )
-    ( hal_ll_i2c_hw_specifics_map_local->base, &ptr_slave_address, HAL_LL_I2C_MASTER_SLAVE_ADDRESS_BYTE );
+    status = ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_write )
+             ( hal_ll_i2c_hw_specifics_map_local->base, &ptr_slave_address, HAL_LL_I2C_MASTER_SLAVE_ADDRESS_BYTE );
 
-    // Read byte(s) of data (via function pointer).
-    ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_read )
-    ( hal_ll_i2c_hw_specifics_map_local->base, read_data_buf, len_read_data );
+    // Read byte(s) of data (via function pointer), only if the slave acknowledged its address.
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS == status ) {
+        status = ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_read )
+                 ( hal_ll_i2c_hw_specifics_map_local->base, read_data_buf, len_read_data );
+    }
 
-    // Stop signal.
+    // Stop signal, also sent on failure so the bus is released.
     hal_ll_i2c_master_stop( hal_ll_i2c_hw_specifics_map_local );
 
-    return HAL_LL_I2C_MASTER_SUCCESS;
+    return status;
 }
 
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_t *map, uint8_t *write_data_buf, size_t len_write_data, hal_ll_i2c_master_end_mode_t mode ) {
     uint8_t ptr_slave_address = hal_ll_i2c_hw_specifics_map_local->address << 1;
+    hal_ll_err_t status;
 
     /*!< @brief Start signal. */
     hal_ll_i2c_master_start( hal_ll_i2c_hw_specifics_map_local );
@@ -572,12 +576,20 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     map_pointer_functions( hal_ll_i2c_hw_specifics_map_local->module_index );
 
     /*!< @brief Send slave address and a "Write" bit (via function pointer). */
-    ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_write )
-    ( hal_ll_i2c_hw_specifics_map_local->base, &ptr_slave_address, HAL_LL_I2C_MASTER_SLAVE_ADDRESS_BYTE );
+    status = ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_write )
+             ( hal_ll_i2c_hw_specifics_map_local->base, &ptr_slave_address, HAL_LL_I2C_MASTER_SLAVE_ADDRESS_BYTE );
 
-    /*!< @brief Write byte(s) of data (via function pointer). */
-    ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_write )
-    ( hal_ll_i2c_hw_specifics_map_local->base, write_data_buf, len_write_data );
+    /*!< @brief Write byte(s) of data (via function pointer), only if the slave acknowledged its address. */
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS == status ) {
+        status = ( hal_ll_i2c_hw_specifics_map_local->mapped_functions.mapped_function_software_i2c_signal_write )
+                 ( hal_ll_i2c_hw_specifics_map_local->base, write_data_buf, len_write_data );
+    }
+
+    /*!< @brief On NACK or timeout, release the bus with a stop signal and report the error. */
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+        ( void )hal_ll_i2c_master_stop( hal_ll_i2c_hw_specifics_map_local );
+        return status;
+    }
 
     /*!< @brief Generate stop (or a restart) signal. */
     if( HAL_LL_I2C_MASTER_END_MODE_STOP == mode ) {

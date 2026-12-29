@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_AT_START_F425",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "AT32F425R8T7-7"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

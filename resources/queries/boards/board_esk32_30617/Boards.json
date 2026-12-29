@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_ESK32_30617",
+    "name": "HT32F61357 Starter Kit",
+    "icon": "images/boards/board-esk32-30617.png",
+    "default_device": "",
+    "soldered_device": "HT32F61357-48LQFP",
+    "category": "Starter boards",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_ESK32_30617\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "48/LQFP"
+}

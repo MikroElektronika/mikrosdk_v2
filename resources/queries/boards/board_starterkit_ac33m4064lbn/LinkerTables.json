@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_STARTERKIT_AC33M4064LBN",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "AC33M4064"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_THUNDERBOARD_SENSE_2",
+    "name": "Thunderboard Sense 2",
+    "icon": "images/boards/board-kit-thunderboard-sense-2.png",
+    "default_device": "",
+    "soldered_device": "EFR32MG12P332F1024GL125",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_THUNDERBOARD_SENSE_2\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "125/BGA"
+}

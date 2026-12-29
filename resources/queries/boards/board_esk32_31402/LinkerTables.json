@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_ESK32_31402",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "HT32F49163-100LQFP"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

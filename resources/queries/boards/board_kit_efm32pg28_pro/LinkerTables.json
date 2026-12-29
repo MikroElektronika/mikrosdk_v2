@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_EFM32PG28_PRO",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "EFM32PG28B310F1024IM68"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}
