@@ -302,7 +302,7 @@ void MARK_AS_IRQ_HANDLER TA3_N_IRQHandler( void ) MIKROC_IV( TIM3_CCRN_NVIC ) {
     hal_ll_tim_base_handle_t *hal_ll_hw_reg = ( hal_ll_tim_base_handle_t * )TIMER_A3_BASE_ADDRESS;
 
     hal_ll_hw_reg->cctl[ HAL_LL_TIM_SOFTWARE_COMPARE ] = HAL_LL_TIM_CCTL_CCIE;
-    hal_ll_hw_reg->cctl[ 0 ] &= ~HAL_LL_TIM_CCTL_OUT;
+    hal_ll_hw_reg->cctl[ 0 ] &= ~( uint32_t )HAL_LL_TIM_CCTL_OUT;
 }
 
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS

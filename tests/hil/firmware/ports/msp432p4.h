@@ -16,6 +16,13 @@
     else { HIL_REG( _pin )->out &= HIL_REG( _pin )->dir; } \
     HIL_REG( _pin )->ren |= ( uint8_t )~HIL_REG( _pin )->dir
 
+/* Open drain on a pin which is configured as an input: for lines with external pull up resistors. */
+#define HIL_PORT_CAN_HOLD
+#define hil_port_hold_low(_pin) \
+    { HIL_REG( _pin )->out &= ( uint8_t )~( _pin ).mask; HIL_REG( _pin )->dir |= ( _pin ).mask; }
+#define hil_port_release(_pin) \
+    { HIL_REG( _pin )->dir &= ( uint8_t )~( _pin ).mask; }
+
 /* Not zero while the pin is an output, for drivers which release the line like open drain. */
 #define HIL_PORT_CAN_SEE_DRIVE
 #define HIL_DRIVEN(_pin) ( ( ( hal_ll_gpio_base_handle_t * )( _pin ).base )->dir & ( _pin ).mask )

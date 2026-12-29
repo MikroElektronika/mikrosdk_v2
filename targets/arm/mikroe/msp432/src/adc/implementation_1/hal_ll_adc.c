@@ -70,8 +70,10 @@ static volatile hal_ll_adc_handle_register_t hal_ll_module_state[ ADC_MODULE_COU
 #define HAL_LL_ADC_CTL1_RES_12BIT        (2UL)
 #define HAL_LL_ADC_CTL1_RES_14BIT        (3UL)
 
+// AVCC is used for both reference selections. The external one is the default of the upper
+// layers, but VeREF+ and VeREF- are shared with GPIO pins P5.6 and P5.7, which boards use
+// for other signals, so the converter would work with a floating reference.
 #define HAL_LL_ADC_MCTL_VRSEL_AVCC       (0x00000000UL)
-#define HAL_LL_ADC_MCTL_VRSEL_EXTERNAL   (0x00000E00UL)
 
 #define HAL_LL_ADC_IFG0                  (0x00000001UL)
 #define HAL_LL_ADC_NO_CHANNEL            (0xFF)
@@ -330,7 +332,6 @@ static void hal_ll_adc_init( hal_ll_adc_hw_specifics_map_t *map ) {
     hal_ll_hw_reg->ctl0 &= ~HAL_LL_ADC_CTL0_ENC;
     hal_ll_hw_reg->ctl0 = HAL_LL_ADC_CTL0_CONFIG;
     hal_ll_hw_reg->ctl1 = map->resolution << HAL_LL_ADC_CTL1_RES_OFFSET;
-    hal_ll_hw_reg->mctl[ 0 ] = map->channel | ( ( HAL_LL_ADC_VREF_EXTERNAL == map->vref_input ) ?
-                               HAL_LL_ADC_MCTL_VRSEL_EXTERNAL : HAL_LL_ADC_MCTL_VRSEL_AVCC );
+    hal_ll_hw_reg->mctl[ 0 ] = map->channel | HAL_LL_ADC_MCTL_VRSEL_AVCC;
 }
 // ------------------------------------------------------------------------- END

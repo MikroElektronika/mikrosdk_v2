@@ -436,6 +436,7 @@ static void test_gpio( void )
     uint8_t index;
     uint8_t second;
     uint8_t level;
+    uint8_t partner;
     int32_t shorted;
 
     for ( index = 0; index < 12; index++ )
@@ -473,6 +474,24 @@ static void test_gpio( void )
             #ifdef HIL_PORT_CAN_PULL
             if ( !pull_moves_slowly( &pin, 1 ) )
             {
+                #ifdef HIL_PORT_CAN_HOLD
+                /* I2C line with a pull up resistor: it must return to high alone, and be read as low when held. */
+                digital_in_init( &input, socket_pin( current, index ) );
+                Delay_1ms();
+                if ( ( index >= 10 ) && HIL_RAW( pin ) )
+                {
+                    hil_port_hold_low( pin );
+                    wait_100us();
+                    if ( level )
+                    {
+                        hil_port_release( pin );
+                        wait_100us();
+                    }
+                    check_equal( second ? HIL_T_GPIO_IN_LOW : HIL_T_GPIO_IN_HIGH, index, level, digital_in_read( &input ) );
+                    hil_port_release( pin );
+                    continue;
+                }
+                #endif
                 report( second ? HIL_T_GPIO_IN_LOW : HIL_T_GPIO_IN_HIGH, index, HIL_SKIP, level, HIL_WHY_LINE_DRIVEN );
                 continue;
             }
@@ -490,12 +509,14 @@ static void test_gpio( void )
         }
 
         #ifdef HIL_PORT_CAN_PULL
-        /* No other pin of the socket may follow this one against its own pull. */
+        /* No other pin of the socket may follow this one against its own pull,
+           except through the test wires: MISO to MOSI and RX to TX. */
         shorted = 0;
+        partner = ( ( index == 4 ) || ( index == 8 ) ) ? ( index + 1 ) : ( ( ( index == 5 ) || ( index == 9 ) ) ? ( index - 1 ) : index );
         digital_out_init( &output, socket_pin( current, index ) );
         for ( second = 0; second < 12; second++ )
         {
-            if ( second == index )
+            if ( ( second == index ) || ( second == partner ) )
             {
                 continue;
             }
@@ -514,6 +535,8 @@ static void test_gpio( void )
             }
             digital_in_init( &input, socket_pin( current, second ) );
         }
+        /* Release the pin, otherwise it drives against the next one through a test wire. */
+        digital_in_init( &input, socket_pin( current, index ) );
         check_equal( HIL_T_GPIO_SHORT, index, 0, shorted );
         #endif
     }
@@ -1030,14 +1053,18 @@ static void test_uart( void )
     uart_set_data_bits( &uart, UART_DATA_BITS_DEFAULT );
     uart_set_blocking( &uart, false );
     uart_set_baud( &uart, 9600 );
-    if ( pull_moves( &pin_in ) )
+    index = pull_moves( &pin_in );
+    if ( index || wired )
     {
         uart_read( &uart, received, 1 );
         Delay_5ms();
         uart_clear( &uart );
         /* Non blocking read without data returns immediately. */
         check_equal( HIL_T_UART_EMPTY, 0, 0, uart_read( &uart, received, 4 ) );
-
+    }
+    /* With a wire, the pin is proven by the loop below. */
+    if ( index && !wired )
+    {
         #ifdef HIL_PORT_CAN_PULL
         begin( HIL_T_UART_RX_PIN, 9600 );
         observe( &wire_to, current->uart_in );
@@ -1453,6 +1480,88 @@ static int32_t i2c_decode( void )
     return value;
 }
 
+#ifdef HIL_PORT_CAN_HOLD
+/* One clock by software, returns the data line while the clock is high. */
+static uint8_t i2c_soft_clock( hil_pin_t *scl, hil_pin_t *sda, uint8_t level )
+{
+    uint8_t value;
+
+    if ( level )
+    {
+        hil_port_release( *sda );
+    }
+    else
+    {
+        hil_port_hold_low( *sda );
+    }
+    wait_100us();
+    hil_port_release( *scl );
+    wait_100us();
+    value = HIL_RAW( *sda ) ? 1 : 0;
+    hil_port_hold_low( *scl );
+    wait_100us();
+
+    return value;
+}
+
+/* Leaves a read unfinished while the device sends a zero, so the device holds the data line low.
+   Returns 1 when the line is held. */
+static uint8_t i2c_device_holds( hil_pin_t *scl, hil_pin_t *sda, uint8_t address )
+{
+    uint8_t value = ( uint8_t )( ( address << 1 ) | 1 );
+    uint8_t index;
+
+    hil_port_hold_low( *sda );
+    wait_100us();
+    hil_port_hold_low( *scl );
+    wait_100us();
+    for ( index = 0; index < 8; index++ )
+    {
+        i2c_soft_clock( scl, sda, ( value & 0x80 ) ? 1 : 0 );
+        value <<= 1;
+    }
+    if ( !i2c_soft_clock( scl, sda, 1 ) )
+    {
+        for ( index = 0; index < 144; index++ )
+        {
+            hil_port_release( *sda );
+            wait_100us();
+            if ( ( ( index % 9 ) != 8 ) && !HIL_RAW( *sda ) )
+            {
+                hil_port_release( *scl );
+                wait_100us();
+                return HIL_RAW( *sda ) ? 0 : 1;
+            }
+            i2c_soft_clock( scl, sda, ( ( index % 9 ) == 8 ) ? 0 : 1 );
+        }
+    }
+    hil_port_release( *scl );
+
+    return 0;
+}
+
+/* The usual recovery: clocks until the device releases the data line, then a stop condition. */
+static uint8_t i2c_soft_recover( hil_pin_t *scl, hil_pin_t *sda )
+{
+    uint8_t index;
+
+    hil_port_release( *sda );
+    hil_port_hold_low( *scl );
+    for ( index = 0; index < 9; index++ )
+    {
+        i2c_soft_clock( scl, sda, 1 );
+    }
+    hil_port_hold_low( *sda );
+    wait_100us();
+    hil_port_release( *scl );
+    wait_100us();
+    hil_port_release( *sda );
+    wait_100us();
+
+    return ( HIL_RAW( *scl ) && HIL_RAW( *sda ) ) ? 1 : 0;
+}
+#endif
+
 static void test_i2c( void )
 {
     static i2c_master_t i2c;
@@ -1466,6 +1575,7 @@ static void test_i2c( void )
     uint32_t speed;
     uint8_t address;
     uint8_t devices = 0;
+    uint8_t device = 0;
     uint8_t index;
     uint8_t first;
     uint8_t second;
@@ -1551,6 +1661,10 @@ static void test_i2c( void )
             continue;
         }
         devices++;
+        if ( !device )
+        {
+            device = address;
+        }
         report( HIL_T_I2C_DEVICE, address, HIL_INFO, 0, first );
         for ( index = 0; index < 2; index++ )
         {
@@ -1588,6 +1702,54 @@ static void test_i2c( void )
         log_stop();
         check_equal( HIL_T_I2C_STUCK, 1, ( 0x7B << 2 ) | 1, ( ( clock_hz / 100000 ) >= 400 ) ? i2c_decode() : ( ( 0x7B << 2 ) | 1 ) );
     }
+    #ifdef HIL_PORT_CAN_HOLD
+    else if ( device )
+    {
+        /* Pull up resistors are too strong for the MCU pull, so the device holds the line. */
+        i2c_master_set_slave_address( &i2c, device );
+        payload[ 0 ] = 0;
+        i2c_master_write_then_read( &i2c, payload, 1, &first, 1 );
+        i2c_master_write( &i2c, payload, 1 );
+        i2c_master_close( &i2c );
+        digital_in_init( &input, current->scl );
+        digital_in_init( &input, current->sda );
+        index = i2c_device_holds( &pin_scl, &pin_sda, device );
+        i2c_master_open( &i2c, &config );
+        i2c_master_set_speed( &i2c, I2C_MASTER_SPEED_STANDARD );
+        i2c_master_set_slave_address( &i2c, device );
+        if ( index && !HIL_RAW( pin_sda ) )
+        {
+            status = i2c_master_write_then_read( &i2c, payload, 1, &second, 1 );
+            /* Success is only possible when the driver has released the bus and read the right data. */
+            report( HIL_T_I2C_STUCK, 0, ( ( I2C_MASTER_SUCCESS != status ) || ( second == first ) ) ? HIL_PASS : HIL_FAIL, -1, status );
+            i2c_master_close( &i2c );
+            digital_in_init( &input, current->scl );
+            digital_in_init( &input, current->sda );
+            wait_100us();
+            /* Not every driver releases the bus by itself, then it is done here. */
+            index = ( HIL_RAW( pin_scl ) && HIL_RAW( pin_sda ) ) ? 1 : 0;
+            report( HIL_T_I2C_STUCK, 3, index ? HIL_PASS : HIL_INFO, 1, index );
+            if ( !index )
+            {
+                check_equal( HIL_T_I2C_STUCK, 1, 1, i2c_soft_recover( &pin_scl, &pin_sda ) );
+            }
+            i2c_master_open( &i2c, &config );
+            i2c_master_set_speed( &i2c, I2C_MASTER_SPEED_STANDARD );
+            i2c_master_set_slave_address( &i2c, device );
+            second = ( uint8_t )( first + 1 );
+            status = i2c_master_write_then_read( &i2c, payload, 1, &second, 1 );
+            report( HIL_T_I2C_STUCK, 2, ( ( I2C_MASTER_SUCCESS == status ) && ( second == first ) ) ? HIL_PASS : HIL_FAIL, first, second );
+        }
+        else
+        {
+            i2c_master_close( &i2c );
+            digital_in_init( &input, current->scl );
+            digital_in_init( &input, current->sda );
+            i2c_soft_recover( &pin_scl, &pin_sda );
+            report( HIL_T_I2C_STUCK, 0, HIL_SKIP, -1, HIL_WHY_LINE_DRIVEN );
+        }
+    }
+    #endif
     else
     {
         report( HIL_T_I2C_STUCK, 0, HIL_SKIP, -1, HIL_WHY_LINE_DRIVEN );

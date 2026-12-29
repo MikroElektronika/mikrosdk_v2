@@ -360,9 +360,9 @@ void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq ) {
     hal_ll_hw_reg = ( hal_ll_uart_base_handle_t * )map->base;
 
     if ( HAL_LL_UART_IRQ_RX == irq ) {
-        hal_ll_hw_reg->ie &= ~HAL_LL_UART_RX_FLAG;
+        hal_ll_hw_reg->ie &= ~( uint32_t )HAL_LL_UART_RX_FLAG;
     } else if ( HAL_LL_UART_IRQ_TX == irq ) {
-        hal_ll_hw_reg->ie &= ~HAL_LL_UART_TX_FLAG;
+        hal_ll_hw_reg->ie &= ~( uint32_t )HAL_LL_UART_TX_FLAG;
     }
 
     if ( !( hal_ll_hw_reg->ie & ( HAL_LL_UART_RX_FLAG | HAL_LL_UART_TX_FLAG ) ) ) {

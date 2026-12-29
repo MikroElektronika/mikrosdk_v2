@@ -78,6 +78,9 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[ I2C_MOD
 #define HAL_LL_I2C_IFG_AL                 (0x0010U)
 #define HAL_LL_I2C_IFG_NACK               (0x0020U)
 
+#define HAL_LL_I2C_RELEASE_CLOCKS         (9)
+#define HAL_LL_I2C_STUCK_SAMPLES          (20)
+
 #define HAL_LL_I2C_AF_CONFIG              ( GPIO_CFG_MODE_INPUT | GPIO_CFG_PULL_UP )
 
 // -------------------------------------------------------------- PRIVATE TYPES
@@ -152,6 +155,9 @@ static void hal_ll_i2c_master_alternate_functions_set_state( hal_ll_i2c_hw_speci
 static uint32_t hal_ll_i2c_get_speed( uint32_t bit_rate );
 static hal_ll_err_t hal_ll_i2c_master_wait_flag( hal_ll_i2c_hw_specifics_map_t *map, uint16_t flag, hal_ll_err_t timeout_error );
 static hal_ll_err_t hal_ll_i2c_master_wait_control( hal_ll_i2c_hw_specifics_map_t *map, uint16_t control_mask, hal_ll_err_t timeout_error );
+static void hal_ll_i2c_master_line_set( hal_ll_pin_name_t pin, bool level );
+static bool hal_ll_i2c_master_line_get( hal_ll_pin_name_t pin );
+static void hal_ll_i2c_master_release_bus( hal_ll_i2c_hw_specifics_map_t *map );
 static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map_t *map );
 static hal_ll_err_t hal_ll_i2c_master_abort( hal_ll_i2c_hw_specifics_map_t *map, hal_ll_err_t error );
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_t *map, uint8_t *write_data_buf, size_t len_write_data, bool stop );
@@ -357,6 +363,65 @@ static uint32_t hal_ll_i2c_get_speed( uint32_t bit_rate ) {
     return HAL_LL_I2C_MASTER_SPEED_1M;
 }
 
+// Open drain output in GPIO mode: low is driven, high is left to the pull up resistors.
+static void hal_ll_i2c_master_line_set( hal_ll_pin_name_t pin, bool level ) {
+    hal_ll_gpio_base_handle_t *port = ( hal_ll_gpio_base_handle_t * )hal_ll_gpio_port_base( hal_ll_gpio_port_index( pin ) );
+    uint8_t mask = hal_ll_gpio_pin_mask( pin );
+
+    if ( level ) {
+        port->dir &= ( uint8_t )~mask;
+        port->out |= mask;
+        port->ren |= mask;
+    } else {
+        port->out &= ( uint8_t )~mask;
+        port->dir |= mask;
+    }
+    Delay_10us();
+}
+
+static bool hal_ll_i2c_master_line_get( hal_ll_pin_name_t pin ) {
+    hal_ll_gpio_base_handle_t *port = ( hal_ll_gpio_base_handle_t * )hal_ll_gpio_port_base( hal_ll_gpio_port_index( pin ) );
+
+    return ( port->in & hal_ll_gpio_pin_mask( pin ) ) ? true : false;
+}
+
+/**
+ * @brief  Frees the bus when a device holds SDA low.
+ *
+ * It happens when a transfer is interrupted, for example by a reset of the MCU,
+ * while the device sends a zero. Neither start nor stop condition is possible then.
+ * Clocks let the device finish the byte, and it gets no acknowledge for it.
+ * Nothing is done if SDA is high, if SCL is low, or if there is traffic on the bus.
+ */
+static void hal_ll_i2c_master_release_bus( hal_ll_i2c_hw_specifics_map_t *map ) {
+    hal_ll_pin_name_t scl = map->pins.pin_scl.pin_name;
+    hal_ll_pin_name_t sda = map->pins.pin_sda.pin_name;
+    uint8_t counter;
+
+    for ( counter = 0; counter < HAL_LL_I2C_STUCK_SAMPLES; counter++ ) {
+        if ( hal_ll_i2c_master_line_get( sda ) || !hal_ll_i2c_master_line_get( scl ) ) {
+            return;
+        }
+        Delay_10us();
+    }
+
+    ( ( hal_ll_i2c_base_handle_t * )map->base )->ctlw0 = HAL_LL_I2C_CTLW0_SWRST;
+    hal_ll_i2c_master_alternate_functions_set_state( map, false );
+    hal_ll_i2c_master_line_set( sda, true );
+    for ( counter = 0; counter < HAL_LL_I2C_RELEASE_CLOCKS; counter++ ) {
+        hal_ll_i2c_master_line_set( scl, false );
+        hal_ll_i2c_master_line_set( scl, true );
+    }
+
+    // Stop condition.
+    hal_ll_i2c_master_line_set( scl, false );
+    hal_ll_i2c_master_line_set( sda, false );
+    hal_ll_i2c_master_line_set( scl, true );
+    hal_ll_i2c_master_line_set( sda, true );
+
+    hal_ll_i2c_init( map );
+}
+
 /**
  * @brief  Stops the transfer after an error.
  *
@@ -374,6 +439,7 @@ static hal_ll_err_t hal_ll_i2c_master_abort( hal_ll_i2c_hw_specifics_map_t *map,
         }
     }
     hal_ll_i2c_init( map );
+    hal_ll_i2c_master_release_bus( map );
 
     return error;
 }
@@ -382,6 +448,7 @@ static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map
     hal_ll_i2c_base_handle_t *hal_ll_hw_reg = ( hal_ll_i2c_base_handle_t * )map->base;
     uint16_t time_counter = map->timeout;
 
+    hal_ll_i2c_master_release_bus( map );
     while ( hal_ll_hw_reg->statw & HAL_LL_I2C_STATW_BBUSY ) {
         if ( map->timeout ) {
             if ( !time_counter-- ) {
@@ -490,7 +557,8 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     }
 
     hal_ll_hw_reg->i2csa = map->address;
-    hal_ll_hw_reg->ctlw0 &= ~HAL_LL_I2C_CTLW0_TR;
+    // mikroC inverts a small constant as 8 bits, which would clear the mode bits in the upper byte.
+    hal_ll_hw_reg->ctlw0 &= ~( uint32_t )HAL_LL_I2C_CTLW0_TR;
     hal_ll_hw_reg->ctlw0 |= HAL_LL_I2C_CTLW0_TXSTT;
 
     status = hal_ll_i2c_master_wait_control( map, HAL_LL_I2C_CTLW0_TXSTT, HAL_LL_I2C_MASTER_TIMEOUT_START );

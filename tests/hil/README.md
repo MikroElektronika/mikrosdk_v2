@@ -27,10 +27,10 @@ The MCU can not prove everything alone. The firmware finds these connections by 
 
 | Not covered | What to do |
 |---|---|
-| GPIO input, UART RX, One Wire presence: "line is held by the board" | Turn off port LEDs and pull-up/pull-down switches of the board |
+| GPIO input, UART RX, One Wire presence: "line is held by the board" | Turn off port LEDs, pull-up/pull-down switches and USB-UART switches of the board |
 | UART RX pin | Wire TX to RX on the socket |
 | SPI MISO pin | Wire MOSI to MISO on the socket |
-| I2C data transfer: "no device on the bus" | Put any I2C click on the socket. It must allow a write of one byte (register 0) and a read |
+| I2C data transfer: "no device on the bus" | Put any I2C click on the socket. It must allow a write of one byte (register 0) and a read. EEPROM click is proven, its data is not changed |
 | I2C: "bus lines are low while idle" | Turn on I2C pull-up resistors of the board, or use an I2C click |
 
 ## What is tested
@@ -46,8 +46,10 @@ the click drivers. Run it again when new clicks bring new settings.
 | PWM | Every frequency, duty 0 to 100 %, stop, restart, two sockets at once |
 | UART | Waveform (baud rate, parity, stop bits, data), interrupt, polling and blocking transfers |
 | SPI | Waveform, idle level and data in all modes, bit rate, chip select, mode change on a shared bus |
-| I2C | Address waveform, clock rate, missing device, bus held low, transfers with every device found |
+| I2C | Address waveform, clock rate, missing device, transfers with every device found, bus held low by a device in the middle of a read and work after it is released |
 | One Wire | Reset pulse, bit slots, bit order, presence detection |
+
+When a device holds the I2C bus, a driver has to release it or report an error. If it only reports the error, the test releases the bus.
 
 Limits: PWM above 1/40 of the core clock is only checked for activity. Peripherals outside of mikroBUS
 (CAN, USB, Ethernet, TFT, RTC, DMA) are not tested. A click with its own timing demands still needs a test with that click.
