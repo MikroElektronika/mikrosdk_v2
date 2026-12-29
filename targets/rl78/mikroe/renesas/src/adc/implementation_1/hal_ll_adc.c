@@ -396,12 +396,14 @@ hal_ll_err_t hal_ll_adc_read( handle_t *handle, uint16_t *readDatabuf ) {
         Delay_us( HAL_LL_ADC_STABILIZATION_US );
     }
 
+    // ADCS still reads as 0 for some time after it is set, so only ADIF0 tells the end of this conversion.
+    clear_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_IF_ADDR ), HAL_LL_ADC_IF_BIT );
     set_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_ADM0_ADDR ), HAL_LL_ADC_ADM0_ADCS_BIT );
 
-    // One-shot mode: ADCS self-clears when conversion ends.
-    while ( 0U != check_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_ADM0_ADDR ), HAL_LL_ADC_ADM0_ADCS_BIT ) ) {
-        // Wait for the end of conversion.
+    while ( 0U == check_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_IF_ADDR ), HAL_LL_ADC_IF_BIT ) ) {
+        // ADIF0 is set at the end of conversion, even while the interrupt is masked.
     }
+    clear_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_IF_ADDR ), HAL_LL_ADC_IF_BIT );
 
     switch ( hal_ll_adc_hw_specifics_map_local->resolution ) {
         case HAL_ADC_8BIT_RES_VAL:

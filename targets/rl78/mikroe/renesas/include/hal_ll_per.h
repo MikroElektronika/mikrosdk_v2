@@ -115,6 +115,24 @@ typedef struct
     uint16_t tom;       /*!< 0x2E TOM0  - output mode. */
 } hal_ll_tau_base_handle_t;
 
+/**
+ * @brief Timer KB3n register block, TKBCRn0 up to TKBCTLn1.
+ */
+typedef struct
+{
+    uint16_t cr[4];         /*!< 0x00 TKBCRn0-3 - period and output edges. */
+    uint16_t reserved0[5];  /*!< 0x08 */
+    uint8_t  trg;           /*!< 0x12 TKBTRGn  - batch overwrite trigger. */
+    uint8_t  flg;           /*!< 0x13 TKBFLGn  - status flags. */
+    uint16_t reserved1[7];  /*!< 0x14 */
+    uint16_t ctl0;          /*!< 0x22 TKBCTLn0 - optional functions. */
+    uint16_t reserved2;     /*!< 0x24 */
+    uint8_t  ioc0;          /*!< 0x26 TKBIOCn0 - default and active level. */
+    uint8_t  clr;           /*!< 0x27 TKBCLRn  - flag clear trigger. */
+    uint8_t  ioc1;          /*!< 0x28 TKBIOCn1 - output enable. */
+    uint8_t  ctl1;          /*!< 0x29 TKBCTLn1 - count enable, clock and mode. */
+} hal_ll_tkb_base_handle_t;
+
 typedef struct
 {
     uint32_t placeholder;

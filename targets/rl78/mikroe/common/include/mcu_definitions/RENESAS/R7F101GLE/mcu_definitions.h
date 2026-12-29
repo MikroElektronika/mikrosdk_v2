@@ -356,11 +356,35 @@
 #ifdef P11_CN
 #define TIM1_P11_CH3_AF1
 #endif
+#ifdef P12_CN
+#define TIM2_P12_KBO00
+#endif
+#ifdef P13_CN
+#define TIM3_P13_KBO01
+#endif
+#ifdef P14_CN
+#define TIM4_P14_KBO10
+#endif
+#ifdef P15_CN
+#define TIM5_P15_KBO11
+#endif
+#ifdef P16_CN
+#define TIM6_P16_KBO20
+#endif
+#ifdef P17_CN
+#define TIM7_P17_KBO21
+#endif
 
 #define TIM_MODULE_0 1
 #define TIM_MODULE_1 2
+#define TIM_MODULE_2 3
+#define TIM_MODULE_3 4
+#define TIM_MODULE_4 5
+#define TIM_MODULE_5 6
+#define TIM_MODULE_6 7
+#define TIM_MODULE_7 8
 
-#define TIM_MODULE_COUNT 2
+#define TIM_MODULE_COUNT 8
 //EOF TIM
 
 //IVT_TABLE

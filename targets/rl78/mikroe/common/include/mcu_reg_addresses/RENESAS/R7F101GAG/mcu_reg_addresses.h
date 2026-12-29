@@ -69,6 +69,12 @@ static const hal_ll_base_addr_t HAL_LL_SPI5_BASE_ADDR = ( hal_ll_base_addr_t ) (
 static const hal_ll_base_addr_t HAL_LL_TAU0_BASE_ADDR = ( hal_ll_base_addr_t ) (0xF0190UL); // TMR00
 static const hal_ll_base_addr_t HAL_LL_TIM0_BASE_ADDR = ( hal_ll_base_addr_t ) (0xFFF1AUL); // TDR01 (TO01 slave)
 static const hal_ll_base_addr_t HAL_LL_TIM1_BASE_ADDR = ( hal_ll_base_addr_t ) (0xFFF66UL); // TDR03 (TO03 slave)
+static const hal_ll_base_addr_t HAL_LL_TIM2_BASE_ADDR = ( hal_ll_base_addr_t ) (0xF0742UL); // TKBCR01 (TKBO00)
+static const hal_ll_base_addr_t HAL_LL_TIM3_BASE_ADDR = ( hal_ll_base_addr_t ) (0xF0746UL); // TKBCR03 (TKBO01)
+static const hal_ll_base_addr_t HAL_LL_TIM4_BASE_ADDR = ( hal_ll_base_addr_t ) (0xF0782UL); // TKBCR11 (TKBO10)
+static const hal_ll_base_addr_t HAL_LL_TIM5_BASE_ADDR = ( hal_ll_base_addr_t ) (0xF0786UL); // TKBCR13 (TKBO11)
+static const hal_ll_base_addr_t HAL_LL_TIM6_BASE_ADDR = ( hal_ll_base_addr_t ) (0xF0402UL); // TKBCR21 (TKBO20)
+static const hal_ll_base_addr_t HAL_LL_TIM7_BASE_ADDR = ( hal_ll_base_addr_t ) (0xF0406UL); // TKBCR23 (TKBO21)
 static const hal_ll_base_addr_t HAL_LL_UART0_BASE_ADDR = ( hal_ll_base_addr_t ) (0xFFF10UL); // SDR00 (TXD0)
 static const hal_ll_base_addr_t HAL_LL_UART1_BASE_ADDR = ( hal_ll_base_addr_t ) (0xFFF44UL); // SDR02 (TXD1)
 static const hal_ll_base_addr_t HAL_LL_UART2_BASE_ADDR = ( hal_ll_base_addr_t ) (0xFFF48UL); // SDR10 (TXD2)
@@ -91,6 +97,8 @@ static const hal_ll_base_addr_t HAL_LL_UART2_BASE_ADDR = ( hal_ll_base_addr_t ) 
 
 // ADC
 #define HAL_LL_ADC_RESULT_ADDR (0xFFF1EUL) // ADCR, ADCRH at +1
+#define HAL_LL_ADC_IF_ADDR (0xFFFE3UL) // IF1H
+#define HAL_LL_ADC_IF_BIT (0) // ADIF0
 #define HAL_LL_ADC_ADM3_ADDR (0xF0014UL)
 #define HAL_LL_ADC_AVREFP_PIN ( ( hal_ll_pin_name_t )GPIO_P20 )
 
@@ -133,6 +141,20 @@ static const hal_ll_base_addr_t HAL_LL_UART2_BASE_ADDR = ( hal_ll_base_addr_t ) 
 #define HAL_LL_TIM0_PIOR_MASK (0x20)
 #define HAL_LL_TIM1_PIOR_REG (3)
 #define HAL_LL_TIM1_PIOR_MASK (0x10)
+// TIM2 and up are the outputs of timer KB, which have fixed pins.
+#define HAL_LL_TIM_KB_FIRST_MODULE (2U)
+#define HAL_LL_TIM2_PIOR_REG (3)
+#define HAL_LL_TIM2_PIOR_MASK (0x00)
+#define HAL_LL_TIM3_PIOR_REG (3)
+#define HAL_LL_TIM3_PIOR_MASK (0x00)
+#define HAL_LL_TIM4_PIOR_REG (3)
+#define HAL_LL_TIM4_PIOR_MASK (0x00)
+#define HAL_LL_TIM5_PIOR_REG (3)
+#define HAL_LL_TIM5_PIOR_MASK (0x00)
+#define HAL_LL_TIM6_PIOR_REG (3)
+#define HAL_LL_TIM6_PIOR_MASK (0x00)
+#define HAL_LL_TIM7_PIOR_REG (3)
+#define HAL_LL_TIM7_PIOR_MASK (0x00)
 
 // UART, receive data register (SDRm1/SDRm3) and PIOR0 bits.
 // UART0 uses bits 1 and 6: AF 0 = P51/P50, AF 1 = P17/P16, AF 2 = P12/P11.

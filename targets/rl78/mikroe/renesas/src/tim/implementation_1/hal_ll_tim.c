@@ -99,6 +99,36 @@ static volatile hal_ll_tim_handle_register_t hal_ll_module_state[ TIM_MODULE_COU
 #define HAL_LL_TIM_PRS_MASK             ( 0x0FU )
 #define HAL_LL_TIM_PERIOD_MAX           ( 0x10000U )
 
+#ifdef HAL_LL_TIM_KB_FIRST_MODULE
+/*!< @brief Modules from this one on are outputs of timer KB3n, two outputs with a common period per timer. */
+#define hal_ll_tim_is_kb(_index)        ( HAL_LL_TIM_KB_FIRST_MODULE <= ( _index ) )
+
+/*!< @brief TKBCRn1 identifies output TKBOn0 and TKBCRn3 identifies output TKBOn1. */
+#define hal_ll_tim_kb_get_base_struct(_base) ( ( volatile hal_ll_tkb_base_handle_t * )( ( _base ) & 0xFFFC0UL ) )
+#define hal_ll_tim_kb_output(_base)     ( ( uint8_t )( ( ( _base ) >> 2U ) & 1U ) )
+
+/*!< @brief KB30 and KB32 use CK20, KB31 uses CK21. */
+#define hal_ll_tim_kb_cks(_index)       ( ( uint8_t )( ( ( ( _index ) - HAL_LL_TIM_KB_FIRST_MODULE ) >> 1U ) & 1U ) )
+
+/*!< @brief Register addresses outside of the timer KB register blocks. */
+#define HAL_LL_TIM_PER2_ADDR            ( 0xF00FCUL )
+#define HAL_LL_TIM_PRR2_ADDR            ( 0xF00FDUL )
+#define HAL_LL_TIM_HSCLKSEL_ADDR        ( 0xF0219UL )
+#define HAL_LL_TIM_MCKC_ADDR            ( 0xF02E6UL )
+#define HAL_LL_TIM_TPS2_ADDR            ( 0xF0373UL )
+
+#define HAL_LL_TIM_PER2_TKBEN_BIT       ( 5U )
+#define HAL_LL_TIM_HSCLKSEL_FIHST_BIT   ( 1U ) // fIH is a half of fHOCO.
+#define HAL_LL_TIM_MCKC_CKSELR_BIT      ( 0U ) // PLL is the main system clock.
+#define HAL_LL_TIM_MCKC_RDIV0_BIT       ( 1U ) // fPLL is divided by 4 instead of 2.
+#define HAL_LL_TIM_KB_CTL1_CE_BIT       ( 7U )
+#define HAL_LL_TIM_KB_CTL1_CKS_BIT      ( 4U )
+#define HAL_LL_TIM_KB_FLG_RSF_BIT       ( 0U )
+#define HAL_LL_TIM_KB_TRG_RDT           ( 0x01U )
+#define HAL_LL_TIM_KB_PRS_MAX           ( 5U )
+#define HAL_LL_TIM_KB_PRS_MASK          ( 0x07U )
+#endif
+
 // -------------------------------------------------------------- PRIVATE TYPES
 /*!< @brief TIM pin structure */
 typedef struct
@@ -150,6 +180,22 @@ static hal_ll_tim_hw_specifics_map_t hal_ll_tim_hw_specifics_map[] =
     {HAL_LL_TIM3_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_3),
      HAL_LL_TIM3_PIOR_REG, HAL_LL_TIM3_PIOR_MASK, 0},
     #endif
+    #ifdef TIM_MODULE_4
+    {HAL_LL_TIM4_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_4),
+     HAL_LL_TIM4_PIOR_REG, HAL_LL_TIM4_PIOR_MASK, 0},
+    #endif
+    #ifdef TIM_MODULE_5
+    {HAL_LL_TIM5_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_5),
+     HAL_LL_TIM5_PIOR_REG, HAL_LL_TIM5_PIOR_MASK, 0},
+    #endif
+    #ifdef TIM_MODULE_6
+    {HAL_LL_TIM6_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_6),
+     HAL_LL_TIM6_PIOR_REG, HAL_LL_TIM6_PIOR_MASK, 0},
+    #endif
+    #ifdef TIM_MODULE_7
+    {HAL_LL_TIM7_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_7),
+     HAL_LL_TIM7_PIOR_REG, HAL_LL_TIM7_PIOR_MASK, 0},
+    #endif
 
     {HAL_LL_MODULE_ERROR, {HAL_LL_PIN_NC, 0}, 0, 0, HAL_LL_PIN_NC, 0, 0, 0}
 };
@@ -181,7 +227,7 @@ static uint32_t hal_ll_tim_init( hal_ll_tim_hw_specifics_map_t *map );
   * @param  hal_ll_state - True(enable clock)/False(disable clock).
   * @return None
   */
-static void hal_ll_tim_module_enable( hal_ll_tim_hw_specifics_map_t *map, bool hal_ll_state );
+static void hal_ll_tim_module_enable( const hal_ll_tim_hw_specifics_map_t *map, bool hal_ll_state );
 
 /**
   * @brief  Get local hardware specific map.
@@ -283,6 +329,85 @@ static uint32_t hal_ll_tim_hw_init( hal_ll_tim_hw_specifics_map_t *map );
   */
 static void hal_ll_tim_stop_channels( const hal_ll_tim_hw_specifics_map_t *map );
 
+#ifdef HAL_LL_TIM_KB_FIRST_MODULE
+/**
+  * @brief  Enable timer KB clock.
+  *
+  * The clock is only stopped if no other timer KB output is in use.
+  *
+  * @param  map - Object specific context handler.
+  * @param  hal_ll_state - True(enable clock)/False(disable clock).
+  * @return None
+  */
+static void hal_ll_tim_kb_module_enable( const hal_ll_tim_hw_specifics_map_t *map, bool hal_ll_state );
+
+/**
+  * @brief  Get the module which uses the other output of the same timer.
+  *
+  * @param  map - Object specific context handler.
+  * @return hal_ll_tim_hw_specifics_map_t Map address, NULL if the other output is not in use.
+  */
+static hal_ll_tim_hw_specifics_map_t *hal_ll_tim_kb_get_partner( const hal_ll_tim_hw_specifics_map_t *map );
+
+/**
+  * @brief  Get timer KB source clock.
+  *
+  * @param[out] prs_max - Highest prescaler allowed with this clock.
+  * @return uint32_t - Clock in Hz.
+  */
+static uint32_t hal_ll_tim_kb_clock( uint8_t *prs_max );
+
+/**
+  * @brief  Calculate timer KB period.
+  *
+  * The prescaler is kept if another timer which uses it is running.
+  *
+  * @param[in]  map - Object specific context handler.
+  * @param[out] prs - Prescaler value for TPS2.
+  * @return uint32_t - Counts per PWM period.
+  */
+static uint32_t hal_ll_tim_kb_set_freq_bare_metal( const hal_ll_tim_hw_specifics_map_t *map, uint8_t *prs );
+
+/**
+  * @brief  Write the duty of one output.
+  *
+  * While the timer counts, the new value is used from the next period.
+  *
+  * @param  map - Object specific context handler.
+  * @return none
+  */
+static void hal_ll_tim_kb_write_duty( const hal_ll_tim_hw_specifics_map_t *map );
+
+/**
+  * @brief  Initialize one timer KB output in standalone PWM mode.
+  *
+  * Both outputs of one timer have the same period, so the
+  * last selected frequency applies to both, and each keeps its duty.
+  *
+  * @param  map - Object specific context handler.
+  * @return uint32_t - Counts per PWM period.
+  */
+static uint32_t hal_ll_tim_kb_hw_init( hal_ll_tim_hw_specifics_map_t *map );
+
+/**
+  * @brief  Start one timer KB output.
+  *
+  * @param  map - Object specific context handler.
+  * @return none
+  */
+static void hal_ll_tim_kb_start( const hal_ll_tim_hw_specifics_map_t *map );
+
+/**
+  * @brief  Stop one timer KB output at low level.
+  *
+  * The timer itself is stopped if the other output is not active.
+  *
+  * @param  map - Object specific context handler.
+  * @return none
+  */
+static void hal_ll_tim_kb_stop( const hal_ll_tim_hw_specifics_map_t *map );
+#endif
+
 // ------------------------------------------------ PUBLIC FUNCTION DEFINITIONS
 hal_ll_err_t hal_ll_tim_register_handle( hal_ll_pin_name_t pin, hal_ll_tim_handle_register_t *handle_map,
                                                                 uint8_t *hal_module_id ) {
@@ -343,6 +468,16 @@ uint32_t hal_ll_tim_set_freq( handle_t *handle, uint32_t freq_hz ) {
 
     hal_ll_tim_hw_specifics_map_local->freq_hz = freq_hz;
 
+    #ifdef HAL_LL_TIM_KB_FIRST_MODULE
+    if ( hal_ll_tim_is_kb( module_index ) ) {
+        // Outputs which are active stay active.
+        ( void )hal_ll_tim_init( hal_ll_tim_hw_specifics_map_local );
+        low_level_handle->init_ll_state = true;
+
+        return hal_ll_tim_hw_specifics_map_local->max_period;
+    }
+    #endif
+
     // TMR0n can't be rewritten while counting, so the channels are stopped and restarted.
     running = ( 0U != ( read_reg( &hal_ll_hw_reg->te ) & hal_ll_tim_channels( module_index ) ) );
 
@@ -367,6 +502,14 @@ hal_ll_err_t hal_ll_tim_set_duty( handle_t *handle, float duty_ratio ) {
 
     hal_ll_tim_hw_specifics_map_local->duty_ratio = duty_ratio;
 
+    #ifdef HAL_LL_TIM_KB_FIRST_MODULE
+    if ( hal_ll_tim_is_kb( hal_ll_tim_hw_specifics_map_local->module_index ) ) {
+        hal_ll_tim_kb_write_duty( hal_ll_tim_hw_specifics_map_local );
+
+        return HAL_LL_TIM_SUCCESS;
+    }
+    #endif
+
     // TDR0p may be changed at any time, it is loaded on the next INTTM0n of the master channel.
     write_reg( hal_ll_tim_reg16( hal_ll_tim_hw_specifics_map_local->base ),
                hal_ll_tim_duty_count( hal_ll_tim_hw_specifics_map_local ) );
@@ -383,6 +526,14 @@ hal_ll_err_t hal_ll_tim_start( handle_t *handle ) {
     if ( HAL_LL_MODULE_ERROR == hal_ll_tim_hw_specifics_map_local->base ) {
         return HAL_LL_TIM_MODULE_ERROR;
     }
+
+    #ifdef HAL_LL_TIM_KB_FIRST_MODULE
+    if ( hal_ll_tim_is_kb( module_index ) ) {
+        hal_ll_tim_kb_start( hal_ll_tim_hw_specifics_map_local );
+
+        return HAL_LL_TIM_SUCCESS;
+    }
+    #endif
 
     set_reg_bit( &hal_ll_hw_reg->toe, hal_ll_tim_slave_channel( module_index ) );
 
@@ -453,8 +604,11 @@ static hal_ll_pin_name_t hal_ll_tim_check_pin( hal_ll_pin_name_t pin, uint8_t *i
                 }
             }
 
-            if ( NULL == handle_map[hal_ll_module_id].hal_drv_tim_handle ) {
-                *index = pin_num;
+            *index = pin_num;
+
+            // A pin which is opened again keeps its module, some pins are outputs of two modules.
+            if ( ( NULL == handle_map[hal_ll_module_id].hal_drv_tim_handle ) ||
+                 ( pin == hal_ll_tim_hw_specifics_map[hal_ll_module_id].config.pin ) ) {
                 return hal_ll_module_id;
             } else if ( TIM_MODULE_COUNT == ++index_counter ) {
                 return --index_counter;
@@ -484,8 +638,16 @@ static hal_ll_tim_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
     return &hal_ll_tim_hw_specifics_map[ hal_ll_module_error ];
 }
 
-static void hal_ll_tim_module_enable ( hal_ll_tim_hw_specifics_map_t *map, bool hal_ll_state ) {
+static void hal_ll_tim_module_enable ( const hal_ll_tim_hw_specifics_map_t *map, bool hal_ll_state ) {
     const volatile hal_ll_tau_base_handle_t *hal_ll_hw_reg = hal_ll_tim_get_base_struct( HAL_LL_TAU0_BASE_ADDR );
+
+    #ifdef HAL_LL_TIM_KB_FIRST_MODULE
+    if ( hal_ll_tim_is_kb( map->module_index ) ) {
+        hal_ll_tim_kb_module_enable( map, hal_ll_state );
+
+        return;
+    }
+    #endif
 
     if ( hal_ll_state ) {
         // TAU0RES shares the PER0 bit position in PRR0.
@@ -579,6 +741,14 @@ static void hal_ll_tim_stop_channels( const hal_ll_tim_hw_specifics_map_t *map )
     volatile hal_ll_tau_base_handle_t *hal_ll_hw_reg = hal_ll_tim_get_base_struct( HAL_LL_TAU0_BASE_ADDR );
     uint8_t slave = hal_ll_tim_slave_channel( map->module_index );
 
+    #ifdef HAL_LL_TIM_KB_FIRST_MODULE
+    if ( hal_ll_tim_is_kb( map->module_index ) ) {
+        hal_ll_tim_kb_stop( map );
+
+        return;
+    }
+    #endif
+
     // Master and slave must be stopped at the same time, TT0 is a trigger register.
     write_reg( &hal_ll_hw_reg->tt, hal_ll_tim_channels( map->module_index ) );
 
@@ -636,6 +806,191 @@ static uint32_t hal_ll_tim_init( hal_ll_tim_hw_specifics_map_t *map ) {
     hal_ll_tim_module_enable( map, true );
     hal_ll_tim_alternate_functions_set_state( map, true );
 
+    #ifdef HAL_LL_TIM_KB_FIRST_MODULE
+    if ( hal_ll_tim_is_kb( map->module_index ) ) {
+        return hal_ll_tim_kb_hw_init( map );
+    }
+    #endif
+
     return hal_ll_tim_hw_init( map );
 }
+
+#ifdef HAL_LL_TIM_KB_FIRST_MODULE
+static void hal_ll_tim_kb_module_enable( const hal_ll_tim_hw_specifics_map_t *map, bool hal_ll_state ) {
+    bool in_use = false;
+
+    if ( hal_ll_state ) {
+        // TKBRES shares the PER2 bit position in PRR2.
+        clear_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_PRR2_ADDR ), HAL_LL_TIM_PER2_TKBEN_BIT );
+        set_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_PER2_ADDR ), HAL_LL_TIM_PER2_TKBEN_BIT );
+
+        return;
+    }
+
+    for ( uint8_t i = HAL_LL_TIM_KB_FIRST_MODULE; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        if ( ( i != map->module_index ) && ( HAL_LL_PIN_NC != hal_ll_tim_hw_specifics_map[ i ].config.pin ) ) {
+            in_use = true;
+        }
+    }
+
+    if ( !in_use ) {
+        clear_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_PER2_ADDR ), HAL_LL_TIM_PER2_TKBEN_BIT );
+    }
+}
+
+static hal_ll_tim_hw_specifics_map_t *hal_ll_tim_kb_get_partner( const hal_ll_tim_hw_specifics_map_t *map ) {
+    // Outputs of one timer are neighbours in the map.
+    uint8_t offset = ( uint8_t )( ( map->module_index - HAL_LL_TIM_KB_FIRST_MODULE ) ^ 1U );
+    hal_ll_tim_hw_specifics_map_t *partner = &hal_ll_tim_hw_specifics_map[ HAL_LL_TIM_KB_FIRST_MODULE + offset ];
+
+    return ( HAL_LL_PIN_NC != partner->config.pin ) ? partner : NULL;
+}
+
+static uint32_t hal_ll_tim_kb_clock( uint8_t *prs_max ) {
+    uint32_t clock_hz = HAL_LL_TIM_FCLK_HZ;
+
+    *prs_max = HAL_LL_TIM_KB_PRS_MAX;
+
+    if ( 0U != check_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_MCKC_ADDR ), HAL_LL_TIM_MCKC_CKSELR_BIT ) ) {
+        // Timer KB gets fPLL, before it is divided for the CPU.
+        clock_hz *= ( 0U != check_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_MCKC_ADDR ), HAL_LL_TIM_MCKC_RDIV0_BIT ) ) ? 4U : 2U;
+    } else if ( 0U != check_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_HSCLKSEL_ADDR ), HAL_LL_TIM_HSCLKSEL_FIHST_BIT ) ) {
+        // Timer KB gets fHOCO, which can't be divided when it is faster than the CPU clock.
+        clock_hz *= 2U;
+        *prs_max = 0U;
+    } else {
+        // Timer KB gets the same clock as the CPU.
+    }
+
+    return clock_hz;
+}
+
+static uint32_t hal_ll_tim_kb_set_freq_bare_metal( const hal_ll_tim_hw_specifics_map_t *map, uint8_t *prs ) {
+    uint8_t cks = hal_ll_tim_kb_cks( map->module_index );
+    uint32_t freq_hz = ( 0U != map->freq_hz ) ? map->freq_hz : 1U;
+    uint32_t period = 1;
+    uint32_t clock_hz;
+    uint8_t prs_max;
+    bool prs_locked = false;
+
+    clock_hz = hal_ll_tim_kb_clock( &prs_max );
+
+    // TPS2 bits must not change while another timer which uses them runs, use their setting then.
+    for ( uint8_t i = HAL_LL_TIM_KB_FIRST_MODULE; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        const volatile hal_ll_tkb_base_handle_t *other = hal_ll_tim_kb_get_base_struct( hal_ll_tim_hw_specifics_map[ i ].base );
+
+        if ( ( cks == hal_ll_tim_kb_cks( i ) ) && ( other != hal_ll_tim_kb_get_base_struct( map->base ) ) &&
+             ( 0U != check_reg_bit( &other->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT ) ) ) {
+            prs_locked = true;
+        }
+    }
+    *prs = prs_locked ? ( ( read_reg( hal_ll_tim_reg8( HAL_LL_TIM_TPS2_ADDR ) ) >> ( cks << 2U ) ) & HAL_LL_TIM_KB_PRS_MASK ) : 0U;
+
+    // The lowest prescaler that fits keeps the most duty resolution.
+    period = ( ( clock_hz >> *prs ) + ( freq_hz / 2U ) ) / freq_hz;
+    while ( ( period > HAL_LL_TIM_PERIOD_MAX ) && !prs_locked && ( *prs < prs_max ) ) {
+        ( *prs )++;
+        period = ( ( clock_hz >> *prs ) + ( freq_hz / 2U ) ) / freq_hz;
+    }
+
+    // Requested frequency is outside of the range, use the nearest setting.
+    if ( period > HAL_LL_TIM_PERIOD_MAX ) {
+        period = HAL_LL_TIM_PERIOD_MAX;
+    } else if ( 0U == period ) {
+        period = 1;
+    } else {
+        // Period is within the counter range.
+    }
+
+    return period;
+}
+
+static void hal_ll_tim_kb_write_duty( const hal_ll_tim_hw_specifics_map_t *map ) {
+    volatile hal_ll_tkb_base_handle_t *hal_ll_hw_reg = hal_ll_tim_kb_get_base_struct( map->base );
+
+    // Values of the previous change are taken over at the end of the period.
+    while ( ( 0U != check_reg_bit( &hal_ll_hw_reg->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT ) ) &&
+            ( 0U != check_reg_bit( &hal_ll_hw_reg->flg, HAL_LL_TIM_KB_FLG_RSF_BIT ) ) ) {
+        // Wait for the end of the period.
+    }
+
+    // TKBOn0 is active from 0 to TKBCRn1, TKBOn1 from TKBCRn2 = 0 to TKBCRn3.
+    write_reg( hal_ll_tim_reg16( map->base ), hal_ll_tim_duty_count( map ) );
+
+    if ( 0U != check_reg_bit( &hal_ll_hw_reg->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT ) ) {
+        write_reg( &hal_ll_hw_reg->trg, HAL_LL_TIM_KB_TRG_RDT );
+    }
+}
+
+static uint32_t hal_ll_tim_kb_hw_init( hal_ll_tim_hw_specifics_map_t *map ) {
+    volatile hal_ll_tkb_base_handle_t *hal_ll_hw_reg = hal_ll_tim_kb_get_base_struct( map->base );
+    hal_ll_tim_hw_specifics_map_t *partner = hal_ll_tim_kb_get_partner( map );
+    uint8_t cks = hal_ll_tim_kb_cks( map->module_index );
+    uint8_t cks_shift = cks << 2U;
+    bool running = ( 0U != check_reg_bit( &hal_ll_hw_reg->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT ) );
+    uint8_t prs;
+
+    // Without a selected frequency, the period of the other output is not touched.
+    if ( ( NULL != partner ) && ( 0U == map->freq_hz ) ) {
+        map->freq_hz = partner->freq_hz;
+    }
+
+    if ( running && ( NULL != partner ) && ( map->freq_hz == partner->freq_hz ) ) {
+        map->max_period = partner->max_period;
+        hal_ll_tim_kb_write_duty( map );
+
+        return map->max_period;
+    }
+
+    // TKBCTLn0, TKBCTLn1, TKBIOCn0 and TPS2 may only be written while the timer is stopped.
+    clear_reg_bit( &hal_ll_hw_reg->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT );
+
+    map->max_period = hal_ll_tim_kb_set_freq_bare_metal( map, &prs );
+
+    // Only this timer's own CK20/CK21 field, left alone if it is already set.
+    if ( ( ( read_reg( hal_ll_tim_reg8( HAL_LL_TIM_TPS2_ADDR ) ) >> cks_shift ) & HAL_LL_TIM_KB_PRS_MASK ) != prs ) {
+        write_reg( hal_ll_tim_reg8( HAL_LL_TIM_TPS2_ADDR ),
+                   ( uint8_t )( ( read_reg( hal_ll_tim_reg8( HAL_LL_TIM_TPS2_ADDR ) ) & ( HAL_LL_TIM_KB_PRS_MASK << ( 4U - cks_shift ) ) ) |
+                                ( ( uint8_t )( prs << cks_shift ) ) ) );
+    }
+
+    // Standalone mode without additional functions, active high, low while stopped.
+    write_reg( &hal_ll_hw_reg->ctl0, 0U );
+    write_reg( &hal_ll_hw_reg->ctl1, ( uint8_t )( cks << HAL_LL_TIM_KB_CTL1_CKS_BIT ) );
+    write_reg( &hal_ll_hw_reg->ioc0, 0U );
+
+    write_reg( &hal_ll_hw_reg->cr[ 0 ], ( uint16_t )( map->max_period - 1U ) );
+    write_reg( &hal_ll_hw_reg->cr[ 2 ], 0U );
+    hal_ll_tim_kb_write_duty( map );
+
+    if ( NULL != partner ) {
+        partner->freq_hz = map->freq_hz;
+        partner->max_period = map->max_period;
+        hal_ll_tim_kb_write_duty( partner );
+    }
+
+    if ( running ) {
+        set_reg_bit( &hal_ll_hw_reg->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT );
+    }
+
+    return map->max_period;
+}
+
+static void hal_ll_tim_kb_start( const hal_ll_tim_hw_specifics_map_t *map ) {
+    volatile hal_ll_tkb_base_handle_t *hal_ll_hw_reg = hal_ll_tim_kb_get_base_struct( map->base );
+
+    set_reg_bit( &hal_ll_hw_reg->ioc1, hal_ll_tim_kb_output( map->base ) );
+    set_reg_bit( &hal_ll_hw_reg->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT );
+}
+
+static void hal_ll_tim_kb_stop( const hal_ll_tim_hw_specifics_map_t *map ) {
+    volatile hal_ll_tkb_base_handle_t *hal_ll_hw_reg = hal_ll_tim_kb_get_base_struct( map->base );
+
+    clear_reg_bit( &hal_ll_hw_reg->ioc1, hal_ll_tim_kb_output( map->base ) );
+
+    if ( 0U == read_reg( &hal_ll_hw_reg->ioc1 ) ) {
+        clear_reg_bit( &hal_ll_hw_reg->ctl1, HAL_LL_TIM_KB_CTL1_CE_BIT );
+    }
+}
+#endif
 // ------------------------------------------------------------------------- END

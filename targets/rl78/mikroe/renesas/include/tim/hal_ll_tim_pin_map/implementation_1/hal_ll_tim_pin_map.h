@@ -87,6 +87,24 @@ static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
     #ifdef TIM1_P11_CH3_AF1
     {GPIO_P11, HAL_LL_TIM1_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_1 )},
     #endif
+    #ifdef TIM2_P12_KBO00
+    {GPIO_P12, HAL_LL_TIM2_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_2 )},
+    #endif
+    #ifdef TIM3_P13_KBO01
+    {GPIO_P13, HAL_LL_TIM3_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_3 )},
+    #endif
+    #ifdef TIM4_P14_KBO10
+    {GPIO_P14, HAL_LL_TIM4_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_4 )},
+    #endif
+    #ifdef TIM5_P15_KBO11
+    {GPIO_P15, HAL_LL_TIM5_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_5 )},
+    #endif
+    #ifdef TIM6_P16_KBO20
+    {GPIO_P16, HAL_LL_TIM6_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_6 )},
+    #endif
+    #ifdef TIM7_P17_KBO21
+    {GPIO_P17, HAL_LL_TIM7_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_7 )},
+    #endif
 
     { HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC }
 };
