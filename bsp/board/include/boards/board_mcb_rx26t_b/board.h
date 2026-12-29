@@ -54,10 +54,10 @@ extern "C"
 #include "hal_target.h"
 
 // Mapping
-#define LED1       GPIO_P21
-#define LED2       GPIO_P20
-#define LED3       GPIO_P65
-#define LED4       GPIO_P64
+#define LED1       GPIO_P201
+#define LED2       GPIO_P200
+#define LED3       GPIO_P605
+#define LED4       GPIO_P604
 
 #ifdef __cplusplus
 }

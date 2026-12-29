@@ -54,14 +54,14 @@ extern "C"
 #include "hal_target.h"
 
 // Mapping
-#define BUTTON1    GPIO_P10
-#define BUTTON2    GPIO_PB3
-#define BUTTON3    GPIO_P20
+#define BUTTON1    GPIO_P100
+#define BUTTON2    GPIO_PB03
+#define BUTTON3    GPIO_P200
 
-#define LED0       GPIO_P95
-#define LED1       GPIO_P94
-#define LED2       GPIO_P93
-#define LED3       GPIO_PE0
+#define LED0       GPIO_P905
+#define LED1       GPIO_P904
+#define LED2       GPIO_P903
+#define LED3       GPIO_PE00
 
 #ifdef __cplusplus
 }

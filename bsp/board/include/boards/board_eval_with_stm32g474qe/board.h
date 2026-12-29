@@ -139,7 +139,7 @@ extern "C"
 #define HEADER_CONNECTOR_CN28_D4 	// Pin not routed
 #define HEADER_CONNECTOR_CN28_D5 	GPIO_PF9
 #define HEADER_CONNECTOR_CN28_D6 	// Pin not routed
-#define HEADER_CONNECTOR_CN28_D7 	GPIO_PV14
+#define HEADER_CONNECTOR_CN28_D7 	// Pin not routed
 #define HEADER_CONNECTOR_CN28_D8 	// Pin not routed
 #define HEADER_CONNECTOR_CN28_D9 	// Pin not routed
 #define HEADER_CONNECTOR_CN28_D10	// Pin not routed
