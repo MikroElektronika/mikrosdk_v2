@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_EVALUATION_KIT_FOR_KW45",
+    "name": "Evaluation Kit for KW45 MCUs",
+    "icon": "images/boards/board-evaluation-kit-for-kw45.png",
+    "default_device": "",
+    "soldered_device": "KW45B41Z83AFTA",
+    "category": "Development Systems",
+    "mikrobus_count": 1,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_EVALUATION_KIT_FOR_KW45\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "40/HUQFN"
+}

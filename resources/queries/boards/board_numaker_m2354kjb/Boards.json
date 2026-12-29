@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_NUMAKER_M2354KJB",
+    "name": "NuMaker M2354KJB",
+    "icon": "images/boards/board-numaker-m2354kjb.png",
+    "default_device": "",
+    "soldered_device": "M2354KJFBE",
+    "category": "Starter Boards",
+    "mikrobus_count": 0,
+    "sort_order": 7,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_NUMAKER_M2354KJB\",\"_MSDK_SHIELD_\":\"shield_for_arduino_uno\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "128/QFP"
+}

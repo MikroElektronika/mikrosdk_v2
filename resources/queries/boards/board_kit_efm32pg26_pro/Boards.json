@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_EFM32PG26_PRO",
+    "name": "EFM32PG26 Pro Kit",
+    "icon": "images/boards/board-kit-efm32pg26-pro.png",
+    "default_device": "",
+    "soldered_device": "EFM32PG26B500F3200IL136",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_EFM32PG26_PRO\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "136/BGA"
+}

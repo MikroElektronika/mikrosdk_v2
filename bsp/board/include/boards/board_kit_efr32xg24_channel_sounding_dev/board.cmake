@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "KIT_EFR32XG24_CHANNEL_SOUNDING_DEV")
+    set(BOARD_PATH "include/boards/board_kit_efr32xg24_channel_sounding_dev")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()

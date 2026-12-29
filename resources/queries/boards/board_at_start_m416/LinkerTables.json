@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_AT_START_M416",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "AT32M416CBT7"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.0+"
+            }
+        }
+    ]
+}

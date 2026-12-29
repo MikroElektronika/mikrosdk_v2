@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_M433SE",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M433SE8AE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.17.13+"
+            }
+        }
+    ]
+}

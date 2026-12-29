@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_FRDM_MCXA346",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MCXA346VLQ"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

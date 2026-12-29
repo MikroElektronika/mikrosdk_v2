@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "KIT_FG25_RB4270B_RADIO_BOARD")
+    set(BOARD_PATH "include/boards/board_kit_fg25_rb4270b_radio_board")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()

@@ -1,0 +1,22 @@
+{
+    "board_uid": "KIT_XGM260P_EXPLORER",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "MGM260PB32VNA"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

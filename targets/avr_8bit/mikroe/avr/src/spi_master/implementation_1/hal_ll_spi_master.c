@@ -625,35 +625,40 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
     uint8_t miso_index;
     uint8_t mosi_index;
     uint8_t sck_index;
+    bool miso_used;
+    uint8_t miso_count;
 
-    if ( ( HAL_LL_PIN_NC == sck_pin ) || ( HAL_LL_PIN_NC == miso_pin ) || ( HAL_LL_PIN_NC == mosi_pin ) ) {
+    if ( ( HAL_LL_PIN_NC == sck_pin ) || ( HAL_LL_PIN_NC == mosi_pin ) ) {
         return HAL_LL_PIN_NC;
     }
+
+    // When MISO is not used (write-only device), match only SCK and MOSI.
+    miso_used = ( HAL_LL_PIN_NC != miso_pin );
+    miso_count = miso_used ? miso_map_size : 1;
 
     // Check pins from the specific pin maps with the user defined pins.
     for ( sck_index = 0; sck_index < sck_map_size; sck_index++ ) {
         if ( _spi_sck_map[sck_index].pin == sck_pin ) {
-            for ( miso_index = 0; miso_index < miso_map_size; miso_index++ ) {
-                if ( _spi_miso_map[miso_index].pin == miso_pin ) {
-                    if ( _spi_sck_map[sck_index].module_index ==_spi_miso_map[miso_index].module_index ) {
-                        for ( mosi_index = 0; mosi_index < mosi_map_size; mosi_index++ ) {
-                            if ( _spi_mosi_map[mosi_index ].pin ==  mosi_pin ) {
-                                if ( _spi_sck_map[sck_index].module_index ==_spi_mosi_map[mosi_index].module_index ) {
-                                    // Get module number
-                                    hal_ll_module_id = _spi_sck_map[ sck_index ].module_index;
+            for ( miso_index = 0; miso_index < miso_count; miso_index++ ) {
+                if ( !miso_used || ( ( _spi_miso_map[miso_index].pin == miso_pin ) &&
+                                     ( _spi_sck_map[sck_index].module_index ==_spi_miso_map[miso_index].module_index ) ) ) {
+                    for ( mosi_index = 0; mosi_index < mosi_map_size; mosi_index++ ) {
+                        if ( _spi_mosi_map[mosi_index ].pin ==  mosi_pin ) {
+                            if ( _spi_sck_map[sck_index].module_index ==_spi_mosi_map[mosi_index].module_index ) {
+                                // Get module number
+                                hal_ll_module_id = _spi_sck_map[ sck_index ].module_index;
 
-                                    // Map pin names
-                                    index_list[ hal_ll_module_id ]->sck = sck_index;
-                                    index_list[ hal_ll_module_id ]->miso = miso_index;
-                                    index_list[ hal_ll_module_id ]->mosi = mosi_index;
-                                    index_list[ hal_ll_module_id ]->ss = sck_index;
+                                // Map pin names
+                                index_list[ hal_ll_module_id ]->sck = sck_index;
+                                index_list[ hal_ll_module_id ]->miso = miso_used ? miso_index : HAL_LL_PIN_NC;
+                                index_list[ hal_ll_module_id ]->mosi = mosi_index;
+                                index_list[ hal_ll_module_id ]->ss = sck_index;
 
-                                    // Check if module is taken
-                                    if ( NULL == handle_map[hal_ll_module_id]->hal_drv_spi_master_handle ) {
-                                        return hal_ll_module_id;
-                                    } else if ( SPI_MODULE_COUNT == ++index_counter ) {
-                                        return --index_counter;
-                                    }
+                                // Check if module is taken
+                                if ( NULL == handle_map[hal_ll_module_id]->hal_drv_spi_master_handle ) {
+                                    return hal_ll_module_id;
+                                } else if ( SPI_MODULE_COUNT == ++index_counter ) {
+                                    return --index_counter;
                                 }
                             }
                         }
@@ -672,7 +677,12 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
 
 static void hal_ll_spi_master_map_pins( uint8_t module_index, hal_ll_spi_master_pins_t *index_list ) {
     hal_ll_spi_master_hw_specifics_map[ module_index ].pins.sck  = _spi_sck_map[ index_list[ module_index ]->sck ].pin;
-    hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso = _spi_miso_map[ index_list[ module_index ]->miso ].pin;
+    if ( HAL_LL_PIN_NC == index_list[ module_index ]->miso ) {
+        // MISO is not used (write-only device), so store "not connected".
+        hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso = HAL_LL_PIN_NC;
+    } else {
+        hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso = _spi_miso_map[ index_list[ module_index ]->miso ].pin;
+    }
     hal_ll_spi_master_hw_specifics_map[ module_index ].pins.mosi = _spi_mosi_map[ index_list[ module_index ]->mosi ].pin;
     #if defined (__hal_ll_spi_master_subset_atmega__)
     hal_ll_spi_master_hw_specifics_map[ module_index ].pins.ss = _spi_ss_map[ index_list[ module_index ]->ss ].pin;
@@ -697,17 +707,21 @@ static hal_ll_spi_master_hw_specifics_map_t *hal_ll_get_specifics( handle_t hand
 static void hal_ll_spi_master_configure_pins( hal_ll_spi_master_hw_specifics_map_t *map, bool hal_ll_state ) {
     hal_ll_gpio_pin_t local_pin;
 
-    if ( ( HAL_LL_PIN_NC != map->pins.sck ) && ( HAL_LL_PIN_NC != map->pins.miso ) && ( HAL_LL_PIN_NC != map->pins.mosi ) ) {
+    if ( ( HAL_LL_PIN_NC != map->pins.sck ) && ( HAL_LL_PIN_NC != map->pins.mosi ) ) {
         if ( hal_ll_state ) {
             hal_ll_gpio_configure_pin( &local_pin, map->pins.sck, HAL_LL_GPIO_DIGITAL_OUTPUT );
-            hal_ll_gpio_configure_pin( &local_pin, map->pins.miso, HAL_LL_GPIO_DIGITAL_INPUT );
+            if ( HAL_LL_PIN_NC != map->pins.miso ) {
+                hal_ll_gpio_configure_pin( &local_pin, map->pins.miso, HAL_LL_GPIO_DIGITAL_INPUT );
+            }
             hal_ll_gpio_configure_pin( &local_pin, map->pins.mosi, HAL_LL_GPIO_DIGITAL_OUTPUT );
             #if defined (__hal_ll_spi_master_subset_atmega__)
             hal_ll_gpio_configure_pin( &local_pin, map->pins.ss, HAL_LL_GPIO_DIGITAL_OUTPUT );
             #endif
         } else {
             hal_ll_gpio_configure_pin( &local_pin, map->pins.sck, HAL_LL_GPIO_DIGITAL_INPUT );
-            hal_ll_gpio_configure_pin( &local_pin, map->pins.miso, HAL_LL_GPIO_DIGITAL_INPUT );
+            if ( HAL_LL_PIN_NC != map->pins.miso ) {
+                hal_ll_gpio_configure_pin( &local_pin, map->pins.miso, HAL_LL_GPIO_DIGITAL_INPUT );
+            }
             hal_ll_gpio_configure_pin( &local_pin, map->pins.mosi, HAL_LL_GPIO_DIGITAL_INPUT );
             #if defined (__hal_ll_spi_master_subset_atmega__)
             hal_ll_gpio_configure_pin( &local_pin, map->pins.ss, HAL_LL_GPIO_DIGITAL_INPUT );

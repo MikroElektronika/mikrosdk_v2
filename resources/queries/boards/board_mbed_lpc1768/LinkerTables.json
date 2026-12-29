@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_MBED_LPC1768",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "LPC1768FBD100"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

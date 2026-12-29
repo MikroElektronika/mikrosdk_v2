@@ -74,8 +74,17 @@ static volatile hal_ll_spi_master_handle_register_t hal_ll_module_state[ SPI_MOD
 /*!< @brief Default FMTR0 configuration: MSB first, 8-bit frame, CS1 negative logic, Mode 0 timing */
 #define HAL_LL_SPI_FMTR0_DEFAULT_CONFIG (0x88000411)
 
+#ifdef TMPM4L
+// TMPM4L has no CGFSYSMENA, TSPI clocks are in CGFSYSENB
+#define HAL_LL_CG_SPI_CLK_REG fsysenb
+#define HAL_LL_CG_SPI0_BIT (0)
+#define HAL_LL_CG_SPI1_BIT (1)
+#define HAL_LL_CG_SPI2_BIT (2)
+#else
+#define HAL_LL_CG_SPI_CLK_REG fsysmena
 #define HAL_LL_CG_SPI0_BIT (19)
 #define HAL_LL_CG_SPI1_BIT (20)
+#endif
 
 #define HAL_LL_SPI_CR_ENABLE_BIT (0)
 
@@ -120,7 +129,11 @@ static volatile hal_ll_spi_master_handle_register_t hal_ll_module_state[ SPI_MOD
 #define HAL_LL_SPI_CR0_TIDLE_POS (22)
 #define HAL_LL_SPI_CR0_TIDLE_MASK (0x00C00000)
 
+#ifdef TMPM4L
+#define TSPI_MAX_SPEED (20000000UL)
+#else
 #define TSPI_MAX_SPEED (25000000UL)
+#endif
 
 // Offsets for registers DR, SR and ERR
 #define HAL_LL_SPI_DR_OFFSET (0x100)
@@ -191,6 +204,11 @@ static hal_ll_spi_master_hw_specifics_map_t hal_ll_spi_master_hw_specifics_map[S
     #endif
     #ifdef SPI_MODULE_1
     { HAL_LL_SPI1_MASTER_BASE_ADDR, hal_ll_spi_master_module_num( SPI_MODULE_1 ),
+      { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 },
+      0, HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
+    #endif
+    #ifdef SPI_MODULE_2
+    { HAL_LL_SPI2_MASTER_BASE_ADDR, hal_ll_spi_master_module_num( SPI_MODULE_2 ),
       { HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0, HAL_LL_PIN_NC, 0 },
       0, HAL_LL_SPI_MASTER_SPEED_100K, 0, HAL_LL_SPI_MASTER_MODE_DEFAULT },
     #endif
@@ -775,36 +793,41 @@ static hal_ll_pin_name_t hal_ll_spi_master_check_pins( hal_ll_pin_name_t sck_pin
     uint16_t miso_index;
     uint16_t mosi_index;
     uint16_t sck_index;
+    bool miso_used;
+    uint16_t miso_count;
 
-    if ( ( HAL_LL_PIN_NC == sck_pin ) || ( HAL_LL_PIN_NC == miso_pin ) || ( HAL_LL_PIN_NC == mosi_pin ) ) {
+    if ( ( HAL_LL_PIN_NC == sck_pin ) || ( HAL_LL_PIN_NC == mosi_pin ) ) {
         return HAL_LL_PIN_NC;
     }
+
+    // When MISO is not used (write-only device), match only SCK and MOSI.
+    miso_used = ( HAL_LL_PIN_NC != miso_pin );
+    miso_count = miso_used ? miso_map_size : 1;
 
     // Check pins from the specific pin maps with the user defined pins.
     for ( sck_index = 0; sck_index < sck_map_size; sck_index++ ) {
         if (hal_ll_spi_master_sck_map[ sck_index ].pin == sck_pin ) {
-            for ( miso_index = 0; miso_index < miso_map_size; miso_index++ ) {
-                if (hal_ll_spi_master_miso_map[ miso_index ].pin == miso_pin ) {
-                    if (hal_ll_spi_master_sck_map[ sck_index ].module_index ==
-                                hal_ll_spi_master_miso_map[ miso_index ].module_index ) {
-                        for ( mosi_index = 0; mosi_index < mosi_map_size; mosi_index++ ) {
-                            if (hal_ll_spi_master_mosi_map[mosi_index ].pin ==  mosi_pin ) {
-                                if (hal_ll_spi_master_sck_map[sck_index].module_index ==
-                                             hal_ll_spi_master_mosi_map[ mosi_index ].module_index ) {
-                                    // Get module number
-                                    hal_ll_module_id =hal_ll_spi_master_sck_map[ sck_index ].module_index;
+            for ( miso_index = 0; miso_index < miso_count; miso_index++ ) {
+                if ( !miso_used || ( ( hal_ll_spi_master_miso_map[ miso_index ].pin == miso_pin ) &&
+                                     ( hal_ll_spi_master_sck_map[ sck_index ].module_index ==
+                                       hal_ll_spi_master_miso_map[ miso_index ].module_index ) ) ) {
+                    for ( mosi_index = 0; mosi_index < mosi_map_size; mosi_index++ ) {
+                        if (hal_ll_spi_master_mosi_map[mosi_index ].pin ==  mosi_pin ) {
+                            if (hal_ll_spi_master_sck_map[sck_index].module_index ==
+                                         hal_ll_spi_master_mosi_map[ mosi_index ].module_index ) {
+                                // Get module number
+                                hal_ll_module_id =hal_ll_spi_master_sck_map[ sck_index ].module_index;
 
-                                    // Map pin names
-                                    index_list[ hal_ll_module_id ].pin_sck = sck_index;
-                                    index_list[ hal_ll_module_id ].pin_miso = miso_index;
-                                    index_list[ hal_ll_module_id ].pin_mosi = mosi_index;
+                                // Map pin names
+                                index_list[ hal_ll_module_id ].pin_sck = sck_index;
+                                index_list[ hal_ll_module_id ].pin_miso = miso_used ? miso_index : HAL_LL_PIN_NC;
+                                index_list[ hal_ll_module_id ].pin_mosi = mosi_index;
 
-                                    // Check if module is taken
-                                    if ( NULL == handle_map[hal_ll_module_id].hal_drv_spi_master_handle ) {
-                                        return hal_ll_module_id;
-                                    } else if ( SPI_MODULE_COUNT == ++index_counter ) {
-                                        return --index_counter;
-                                    }
+                                // Check if module is taken
+                                if ( NULL == handle_map[hal_ll_module_id].hal_drv_spi_master_handle ) {
+                                    return hal_ll_module_id;
+                                } else if ( SPI_MODULE_COUNT == ++index_counter ) {
+                                    return --index_counter;
                                 }
                             }
                         }
@@ -841,16 +864,25 @@ static void hal_ll_spi_master_map_pins( uint8_t module_index, hal_ll_spi_pin_id 
     // If every single pin is OK, insert them into this new map, and use this map in all low level functions.
     hal_ll_spi_master_hw_specifics_map[ module_index ].pins.sck.pin_name  =
                                     hal_ll_spi_master_sck_map[ index_list[ module_index ].pin_sck ].pin;
-    hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso.pin_name =
-                                    hal_ll_spi_master_miso_map[ index_list[ module_index ].pin_miso ].pin;
+    if ( HAL_LL_PIN_NC == index_list[ module_index ].pin_miso ) {
+        // MISO is not used (write-only device), so store "not connected".
+        hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso.pin_name = HAL_LL_PIN_NC;
+    } else {
+        hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso.pin_name =
+                                        hal_ll_spi_master_miso_map[ index_list[ module_index ].pin_miso ].pin;
+    }
     hal_ll_spi_master_hw_specifics_map[ module_index ].pins.mosi.pin_name =
                                     hal_ll_spi_master_mosi_map[ index_list[ module_index ].pin_mosi ].pin;
 
     // SCK, MISO and MOSI pins could have different alternate function settings, hence save all the AF-s.
     hal_ll_spi_master_hw_specifics_map[ module_index ].pins.sck.pin_af   =
                                     hal_ll_spi_master_sck_map[ index_list[ module_index ].pin_sck ].af;
-    hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso.pin_af  =
-                                    hal_ll_spi_master_miso_map[ index_list[ module_index ].pin_miso ].af;
+    if ( HAL_LL_PIN_NC == index_list[ module_index ].pin_miso ) {
+        hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso.pin_af = 0;
+    } else {
+        hal_ll_spi_master_hw_specifics_map[ module_index ].pins.miso.pin_af =
+                                        hal_ll_spi_master_miso_map[ index_list[ module_index ].pin_miso ].af;
+    }
     hal_ll_spi_master_hw_specifics_map[ module_index ].pins.mosi.pin_af  =
                                     hal_ll_spi_master_mosi_map[ index_list[ module_index ].pin_mosi ].af;
 }
@@ -858,18 +890,22 @@ static void hal_ll_spi_master_map_pins( uint8_t module_index, hal_ll_spi_pin_id 
 static void hal_ll_spi_master_alternate_functions_set_state( hal_ll_spi_master_hw_specifics_map_t *map,
                                                              bool hal_ll_state ) {
     module_struct module;
+    uint8_t count = 0;
 
-    if ( ( map->pins.sck.pin_name != HAL_LL_PIN_NC ) && ( map->pins.miso.pin_name != HAL_LL_PIN_NC )
-         && ( map->pins.mosi.pin_name != HAL_LL_PIN_NC ) ) {
-        module.pins[0] = VALUE( map->pins.sck.pin_name, map->pins.sck.pin_af );
-        module.pins[1] = VALUE( map->pins.miso.pin_name, map->pins.miso.pin_af );
-        module.pins[2] = VALUE( map->pins.mosi.pin_name, map->pins.mosi.pin_af );
-        module.pins[3] = GPIO_MODULE_STRUCT_END;
+    if ( ( map->pins.sck.pin_name != HAL_LL_PIN_NC ) && ( map->pins.mosi.pin_name != HAL_LL_PIN_NC ) ) {
+        module.pins[ count ]      = VALUE( map->pins.sck.pin_name, map->pins.sck.pin_af );
+        module.configs[ count++ ] = GPIO_CFG_SPI_SCK;
 
-        module.configs[0] = GPIO_CFG_SPI_SCK;
-        module.configs[1] = GPIO_CFG_SPI_MISO;
-        module.configs[2] = GPIO_CFG_SPI_MOSI;
-        module.configs[3] = GPIO_MODULE_STRUCT_END;
+        if ( map->pins.miso.pin_name != HAL_LL_PIN_NC ) {
+            module.pins[ count ]      = VALUE( map->pins.miso.pin_name, map->pins.miso.pin_af );
+            module.configs[ count++ ] = GPIO_CFG_SPI_MISO;
+        }
+
+        module.pins[ count ]      = VALUE( map->pins.mosi.pin_name, map->pins.mosi.pin_af );
+        module.configs[ count++ ] = GPIO_CFG_SPI_MOSI;
+
+        module.pins[ count ]    = GPIO_MODULE_STRUCT_END;
+        module.configs[ count ] = GPIO_MODULE_STRUCT_END;
 
         module.gpio_remap = map->pins.sck.pin_af;
 
@@ -887,14 +923,21 @@ static void hal_ll_spi_master_module_enable( hal_ll_spi_master_hw_specifics_map_
             #ifdef SPI_MODULE_0
             case hal_ll_spi_master_module_num( SPI_MODULE_0 ):
                 #ifdef HAL_LL_CG_SPI0_BIT
-                set_reg_bit( &hal_ll_cg_reg->fsysmena, HAL_LL_CG_SPI0_BIT );  // Enable clock for SPI0 module
+                set_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI0_BIT );  // Enable clock for SPI0 module
                 #endif
                 break;
             #endif
             #ifdef SPI_MODULE_1
             case hal_ll_spi_master_module_num( SPI_MODULE_1 ):
                 #ifdef HAL_LL_CG_SPI1_BIT
-                set_reg_bit( &hal_ll_cg_reg->fsysmena, HAL_LL_CG_SPI1_BIT );  // Enable clock for SPI1 module
+                set_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI1_BIT );  // Enable clock for SPI1 module
+                #endif
+                break;
+            #endif
+            #ifdef SPI_MODULE_2
+            case hal_ll_spi_master_module_num( SPI_MODULE_2 ):
+                #ifdef HAL_LL_CG_SPI2_BIT
+                set_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI2_BIT );  // Enable clock for SPI2 module
                 #endif
                 break;
             #endif
@@ -908,14 +951,21 @@ static void hal_ll_spi_master_module_enable( hal_ll_spi_master_hw_specifics_map_
             #ifdef SPI_MODULE_0
             case hal_ll_spi_master_module_num( SPI_MODULE_0 ):
                 #ifdef HAL_LL_CG_SPI0_BIT
-                clear_reg_bit( &hal_ll_cg_reg->fsysmena, HAL_LL_CG_SPI0_BIT );  // Disable clock for SPI0 module
+                clear_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI0_BIT );  // Disable clock for SPI0 module
                 #endif
                 break;
             #endif
             #ifdef SPI_MODULE_1
             case hal_ll_spi_master_module_num( SPI_MODULE_1 ):
                 #ifdef HAL_LL_CG_SPI1_BIT
-                clear_reg_bit( &hal_ll_cg_reg->fsysmena, HAL_LL_CG_SPI1_BIT );  // Disable clock for SPI1 module
+                clear_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI1_BIT );  // Disable clock for SPI1 module
+                #endif
+                break;
+            #endif
+            #ifdef SPI_MODULE_2
+            case hal_ll_spi_master_module_num( SPI_MODULE_2 ):
+                #ifdef HAL_LL_CG_SPI2_BIT
+                clear_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI2_BIT );  // Disable clock for SPI2 module
                 #endif
                 break;
             #endif
@@ -982,15 +1032,22 @@ static void hal_ll_spi_master_hw_init( hal_ll_spi_master_hw_specifics_map_t *map
     switch ( map->module_index ) {
         #ifdef SPI_MODULE_0
         case hal_ll_spi_master_module_num( SPI_MODULE_0 ):
-            if ( !( hal_ll_cg_reg->fsysmena & ( 1UL << HAL_LL_CG_SPI0_BIT ) ) ) {
-                set_reg_bit( &hal_ll_cg_reg->fsysmena, HAL_LL_CG_SPI0_BIT );
+            if ( !( hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG & ( 1UL << HAL_LL_CG_SPI0_BIT ) ) ) {
+                set_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI0_BIT );
             }
             break;
         #endif
         #ifdef SPI_MODULE_1
         case hal_ll_spi_master_module_num( SPI_MODULE_1 ):
-            if ( !( hal_ll_cg_reg->fsysmena & ( 1UL << HAL_LL_CG_SPI1_BIT ) ) ) {
-                set_reg_bit( &hal_ll_cg_reg->fsysmena, HAL_LL_CG_SPI1_BIT );
+            if ( !( hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG & ( 1UL << HAL_LL_CG_SPI1_BIT ) ) ) {
+                set_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI1_BIT );
+            }
+            break;
+        #endif
+        #ifdef SPI_MODULE_2
+        case hal_ll_spi_master_module_num( SPI_MODULE_2 ):
+            if ( !( hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG & ( 1UL << HAL_LL_CG_SPI2_BIT ) ) ) {
+                set_reg_bit( &hal_ll_cg_reg->HAL_LL_CG_SPI_CLK_REG, HAL_LL_CG_SPI2_BIT );
             }
             break;
         #endif

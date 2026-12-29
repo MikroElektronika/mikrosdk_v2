@@ -79,6 +79,8 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #define HAL_LL_I2C_TWCR_STOP            (0x94)
 #define HAL_LL_I2C_TWCR_TWINT_CLEAR     (0x84)
 #define HAL_LL_I2C_TWCR_SEND_ACK        (0xC4)
+#define HAL_LL_I2C_TWCR_ENABLE          (0x04)
+#define HAL_LL_I2C_TWCR_DISABLE         (0x00)
 
 /*!< @brief Macros defining status codes for master transmitter and receiver mode */
 #define HAL_LL_I2C_TWSR_DATA_T_ACK      (0x28)
@@ -316,6 +318,43 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal(hal_ll_i2c_hw_specifics_ma
   */
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal(hal_ll_i2c_hw_specifics_map_t *map, uint8_t *write_data_buf, size_t len_write_data, hal_ll_i2c_master_end_mode_t mode);
 
+/**
+  * @brief  Releases the bus after a failed transfer step.
+  *
+  * Must be called while TWINT is set. Generates a STOP condition,
+  * or only clears TWINT if arbitration was lost (the bus is no longer
+  * owned by the master then). Leaving TWINT set keeps SCL low and
+  * blocks the bus.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C module base address.
+  * @return None
+  */
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
+/**
+  * @brief  Checks TWI status after TWINT is set.
+  *
+  * If the status differs from the expected one (e.g. slave NACK),
+  * releases the bus by calling @ref hal_ll_i2c_master_release_bus.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C module base address.
+  * @param[in]  expected_status - Expected TWSR status code.
+  * @return bool True if status matches, false otherwise.
+  */
+static bool hal_ll_i2c_master_check_status( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg, uint8_t expected_status );
+
+/**
+  * @brief  Resets the TWI module.
+  *
+  * Disables and re-enables the TWI, which terminates any ongoing
+  * operation and releases SCL and SDA. Used after a timeout, when
+  * the module state is unknown, and on module initialization.
+  *
+  * @param[in]  hal_ll_hw_reg - I2C module base address.
+  * @return None
+  */
+static void hal_ll_i2c_master_reset( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg );
+
 // ------------------------------------------------ PUBLIC FUNCTION DEFINITIONS
 hal_ll_err_t hal_ll_i2c_master_register_handle( hal_ll_pin_name_t scl, hal_ll_pin_name_t sda, hal_ll_i2c_master_handle_register_t *handle_map, uint8_t *hal_module_id ) {
     hal_ll_i2c_pins_t index_list[I2C_MODULE_COUNT] = {HAL_LL_PIN_NC,HAL_LL_PIN_NC};
@@ -445,10 +484,26 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     uint16_t time_counter = map->timeout;
 
     if( HAL_LL_I2C_MASTER_END_MODE_STOP == mode ) {
-        hal_ll_i2c_master_start( map );
-        while( HAL_LL_I2C_TWSR_START != ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )); // START condition
+        if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != hal_ll_i2c_master_start( map )) {
+            hal_ll_i2c_master_reset( hal_ll_hw_reg );
+            return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+        }
+        if ( !hal_ll_i2c_master_check_status( hal_ll_hw_reg, HAL_LL_I2C_TWSR_START )) { // START condition
+            return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+        }
     } else if ( HAL_LL_I2C_MASTER_WRITE_THEN_READ == mode ) {
-        while( HAL_LL_I2C_TWSR_REPEATED_START != ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )); // REPEATED START condition
+        time_counter = map->timeout;
+        while( !check_reg_bit( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_BIT )) { // Wait for TWINT flag
+            if ( 0U != map->timeout ) {
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_reset( hal_ll_hw_reg );
+                    return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                }
+            }
+        }
+        if ( !hal_ll_i2c_master_check_status( hal_ll_hw_reg, HAL_LL_I2C_TWSR_REPEATED_START )) { // REPEATED START condition
+            return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+        }
     }
 
     write_reg( hal_ll_hw_reg->twdr, ( map->address << 1 ) | 1 );
@@ -456,8 +511,10 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     time_counter = map->timeout;
     while( !check_reg_bit( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_BIT )) { // Wait for TWINT flag
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_reset( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
         }
     }
 
@@ -466,15 +523,20 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     time_counter = map->timeout;
     while( !check_reg_bit( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_BIT )) { // Wait for TWINT flag
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_reset( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
         }
     }
 
     if ( HAL_LL_I2C_TWSR_ARB_LOST == ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )) {
+        hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
         return HAL_LL_I2C_MASTER_ARBITRATION_LOST;
     }
-    while ( HAL_LL_I2C_TWSR_SADDR_R_ACK != ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )); // SLA+R transmitted + ACK
+    if ( !hal_ll_i2c_master_check_status( hal_ll_hw_reg, HAL_LL_I2C_TWSR_SADDR_R_ACK )) { // SLA+R transmitted + ACK, NACK ends with STOP
+        return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+    }
 
     for( int i = 0; i < len_read_data; i++ ) {
         if( len_read_data - 1 != i ) {
@@ -482,13 +544,17 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
             time_counter = map->timeout;
             while( !check_reg_bit( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_BIT )) { // Wait for TWINT flag
                 if ( map->timeout ) {
-                    if ( !time_counter-- )
+                    if ( !time_counter-- ) {
+                        hal_ll_i2c_master_reset( hal_ll_hw_reg );
                         return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                    }
                 }
             }
 
             read_data_buf[i] = read_reg( hal_ll_hw_reg->twdr );
-            while( HAL_LL_I2C_TWSR_DATA_R_ACK != ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )); // Data byte received, ACK returned
+            if ( !hal_ll_i2c_master_check_status( hal_ll_hw_reg, HAL_LL_I2C_TWSR_DATA_R_ACK )) { // Data byte received, ACK returned
+                return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+            }
         }
 
         if( len_read_data - 1 == i ) {
@@ -496,8 +562,10 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
             time_counter = map->timeout;
             while( !check_reg_bit( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_BIT )) { // Wait for TWINT flag
                 if ( map->timeout ) {
-                    if ( !time_counter-- )
+                    if ( !time_counter-- ) {
+                        hal_ll_i2c_master_reset( hal_ll_hw_reg );
                         return HAL_LL_I2C_MASTER_TIMEOUT_READ;
+                    }
                 }
             }
             read_data_buf[i] = read_reg( hal_ll_hw_reg->twdr );
@@ -513,30 +581,34 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
     const hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct(map->base);
     uint16_t time_counter = map->timeout;
 
-    hal_ll_i2c_master_start( map );
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != hal_ll_i2c_master_start( map )) {
+        hal_ll_i2c_master_reset( hal_ll_hw_reg );
+        return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+    }
 
-    while( HAL_LL_I2C_TWSR_START != ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )); // START condition
+    if ( !hal_ll_i2c_master_check_status( hal_ll_hw_reg, HAL_LL_I2C_TWSR_START )) { // START condition
+        return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+    }
 
     write_reg( hal_ll_hw_reg->twdr, map->address << 1 );
     write_reg( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_CLEAR );
 
     while( !check_reg_bit( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_BIT )) { // Wait for TWINT flag
         if ( map->timeout ) {
-            if ( !time_counter-- )
+            if ( !time_counter-- ) {
+                hal_ll_i2c_master_reset( hal_ll_hw_reg );
                 return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+            }
         }
     }
 
     if ( HAL_LL_I2C_TWSR_ARB_LOST == ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )) {
+        hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
         return HAL_LL_I2C_MASTER_ARBITRATION_LOST;
     }
 
-    time_counter = map->timeout;
-    while( HAL_LL_I2C_TWSR_SADDR_W_ACK != ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )) { // SLA+W transmitted + ACK
-        if ( map->timeout ) {
-            if ( !time_counter-- )
-                return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
-        }
+    if ( !hal_ll_i2c_master_check_status( hal_ll_hw_reg, HAL_LL_I2C_TWSR_SADDR_W_ACK )) { // SLA+W transmitted + ACK, NACK ends with STOP
+        return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
     }
     for( int i = 0; i < len_write_data; i++ ) {
         write_reg( hal_ll_hw_reg->twdr, write_data_buf[i] );
@@ -545,17 +617,15 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         time_counter = map->timeout;
         while( !check_reg_bit( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_BIT )) { // Wait for TWINT flag
             if ( map->timeout ) {
-                if ( !time_counter-- )
+                if ( !time_counter-- ) {
+                    hal_ll_i2c_master_reset( hal_ll_hw_reg );
                     return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
+                }
             }
         }
 
-        time_counter = map->timeout;
-        while( HAL_LL_I2C_TWSR_DATA_T_ACK != (( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK ))) { // Data byte transmitted + ACK
-            if ( map->timeout ) {
-                if ( !time_counter-- )
-                    return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
-                }
+        if ( !hal_ll_i2c_master_check_status( hal_ll_hw_reg, HAL_LL_I2C_TWSR_DATA_T_ACK )) { // Data byte transmitted + ACK, NACK ends with STOP
+            return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
     }
 
@@ -582,6 +652,29 @@ static hal_ll_err_t hal_ll_i2c_master_start( hal_ll_i2c_hw_specifics_map_t *map 
     }
 
     return HAL_LL_I2C_MASTER_SUCCESS;
+}
+
+static void hal_ll_i2c_master_release_bus( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    if ( ( uint8_t )HAL_LL_I2C_TWSR_ARB_LOST == ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )) {
+        // Bus is not owned anymore, only clear TWINT so SCL is not held low.
+        write_reg( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_TWINT_CLEAR );
+    } else {
+        write_reg( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_STOP );
+    }
+}
+
+static bool hal_ll_i2c_master_check_status( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg, uint8_t expected_status ) {
+    if ( expected_status != ( read_reg( hal_ll_hw_reg->twsr ) & HAL_LL_I2C_TWSR_STATUS_MASK )) {
+        hal_ll_i2c_master_release_bus( hal_ll_hw_reg );
+        return false;
+    }
+
+    return true;
+}
+
+static void hal_ll_i2c_master_reset( const hal_ll_i2c_base_handle_t *hal_ll_hw_reg ) {
+    write_reg( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_DISABLE );
+    write_reg( hal_ll_hw_reg->twcr, HAL_LL_I2C_TWCR_ENABLE );
 }
 
 static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl, hal_ll_pin_name_t sda, hal_ll_i2c_pins_t *index_list, hal_ll_i2c_master_handle_register_t *handle_map ) {
@@ -678,6 +771,8 @@ static void hal_ll_i2c_master_set_bit_rate( hal_ll_i2c_hw_specifics_map_t *map )
 }
 
 static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map ) {
+    // Reset the TWI so a module stuck after a failed transfer recovers on next open.
+    hal_ll_i2c_master_reset( hal_ll_i2c_get_base_struct( map->base ));
     hal_ll_i2c_master_set_bit_rate( map );
 }
 // ------------------------------------------------------------------------- END

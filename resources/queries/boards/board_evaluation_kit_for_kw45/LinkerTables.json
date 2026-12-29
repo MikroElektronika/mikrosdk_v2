@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_EVALUATION_KIT_FOR_KW45",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "KW45B41Z83AFTA"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.18.3+"
+            }
+        }
+    ]
+}

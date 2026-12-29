@@ -36,6 +36,9 @@
      CFG_TUSB_MCU == OPT_MCU_DSPIC33)
 
 #include <xc.h>
+#if defined(__XC16__)
+#include <libpic30.h>
+#endif
 
 #include "device/dcd.h"
 
@@ -52,6 +55,15 @@
 
 #error Unsupportd PIC MCU
 
+#endif
+
+// Note: Added for MikroE implementation.
+// PIC24E/dsPIC33E have the USB module of PIC32: buffer descriptors are 8 bytes
+// (status, byte count, 32-bit address), not 4 bytes as on PIC24F.
+#if TU_PIC_INT_SIZE == 4 || defined(__PIC24E__) || defined(__dsPIC33E__)
+#define TU_PIC_BDT_SIZE         8
+#else
+#define TU_PIC_BDT_SIZE         4
 #endif
 
 
@@ -88,8 +100,8 @@ enum {
   TOK_PID_SETUP = 0xDu,
 };
 
-// The BDT is 8 bytes on 32bit PICs and 4 bytes on 8/16bit PICs
-#if TU_PIC_INT_SIZE == 4
+// The BDT is 8 bytes on 32bit PICs and PIC24E/dsPIC33E, and 4 bytes on other 8/16bit PICs
+#if TU_PIC_BDT_SIZE == 8
 typedef struct TU_ATTR_PACKED
 {
   union {
@@ -117,6 +129,9 @@ typedef struct TU_ATTR_PACKED
     };
   };
   uint8_t *addr;
+#if TU_PIC_INT_SIZE == 2
+  uint16_t addr_high; // always 0: data memory is below 64 KB
+#endif
 } buffer_descriptor_t;
 
 TU_VERIFY_STATIC( sizeof(buffer_descriptor_t) == 8, "size is not correct" );
@@ -174,7 +189,7 @@ typedef struct
   union {
     /* [#EP][OUT,IN][EVEN,ODD] */
     buffer_descriptor_t bdt[16][2][2];
-#if TU_PIC_INT_SIZE == 4
+#if TU_PIC_BDT_SIZE == 8
     uint16_t            bda[256];
 #else
     uint8_t            bda[256];
@@ -194,7 +209,7 @@ typedef struct
 // BDT(Buffer Descriptor Table) must be 256-byte aligned
 CFG_TUD_MEM_SECTION TU_ATTR_ALIGNED(512) volatile static dcd_data_t _dcd;
 
-#if TU_PIC_INT_SIZE == 4
+#if TU_PIC_BDT_SIZE == 8
 TU_VERIFY_STATIC( sizeof(_dcd.bdt) == 512, "size is not correct" );
 #else
 TU_VERIFY_STATIC( sizeof(_dcd.bdt) == 256, "size is not correct" );
@@ -508,8 +523,17 @@ bool dcd_init(uint8_t rhport, const tusb_rhport_init_t* rh_init) {
   U1BDTP3 = (uint8_t)(bdt_phys >> 24);
 #else
   U1BDTP1 = (uint8_t)((uint16_t)(void *)_dcd.bdt >> 8);
+#if TU_PIC_BDT_SIZE == 8
+  U1BDTP2 = 0;
+  U1BDTP3 = 0;
+#endif
 
+  // Note: Changed for MikroE implementation.
+  // PPB bits exist only on PIC24F. On PIC24E/dsPIC33E (same USB module as PIC32)
+  // even/odd ping-pong is always enabled for all endpoints, so there is nothing to set.
+  #ifdef _U1CNFG1_PPB_MASK
   U1CNFG1bits.PPB = 2;
+  #endif
 #endif
 
   U1IE = _U1IE_URSTIE_MASK;
@@ -572,7 +596,9 @@ void dcd_remote_wakeup(uint8_t rhport)
   uint32_t cnt = 120000000 / 1000 / 3;
   while (cnt--) asm volatile("nop");
 #else
-  __delay_ms(10);
+  // Note: Changed for MikroE implementation.
+  // __delay_ms() needs FCY, which is not defined here.
+  __delay32(OSC_KHZ * 10UL / FOSC_PER_CYC);
 #endif
 
 #if TU_PIC_INT_SIZE == 4
@@ -831,6 +857,9 @@ void dcd_int_handler(uint8_t rhport)
     #ifndef __PROJECT_MIKROSDK_MIKROE__
     // Note: Added for MikroE implementation.
     U1OTGIESET = _U1OTGIE_ACTVIE_MASK;
+    #elif defined(__PIC24E__) || defined(__dsPIC33E__)
+    // Needed to detect resume. 16-bit PICs have no SET registers.
+    U1OTGIE |= _U1OTGIE_ACTVIE_MASK;
     #endif
     U1IR = _U1IR_IDLEIF_MASK;
     process_bus_sleep(rhport);

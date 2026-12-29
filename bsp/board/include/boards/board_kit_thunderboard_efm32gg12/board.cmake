@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "KIT_THUNDERBOARD_EFM32GG12")
+    set(BOARD_PATH "include/boards/board_kit_thunderboard_efm32gg12")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()

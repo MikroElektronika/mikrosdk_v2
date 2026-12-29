@@ -1,0 +1,16 @@
+{
+    "uid": "BOARD_STK_HC32F120",
+    "name": "STK-HC32F120",
+    "icon": "images/boards/board-stk-hc32f120.png",
+    "default_device": "",
+    "soldered_device": "HC32F120H8TA",
+    "category": "Starter boards",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"BOARD_STK_HC32F120\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "44/LQFP"
+}

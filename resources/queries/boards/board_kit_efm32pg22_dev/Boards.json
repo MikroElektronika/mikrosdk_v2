@@ -1,0 +1,16 @@
+{
+    "uid": "KIT_EFM32PG22_DEV",
+    "name": "EFM32PG22 Dev Kit",
+    "icon": "images/boards/board-kit-efm32pg22-dev.png",
+    "default_device": "",
+    "soldered_device": "EFM32PG22C200F512IM40",
+    "category": "Development Systems",
+    "mikrobus_count": 0,
+    "sort_order": 6,
+    "min_pin_count": 0,
+    "display_socket": "NO_DISPLAY",
+    "sdk_config": "{\"_MSDK_BOARD_NAME_\":\"KIT_EFM32PG22_DEV\"}",
+    "necto_config": "",
+    "display": "NO_DISPLAY",
+    "package_uid": "40/QFN"
+}

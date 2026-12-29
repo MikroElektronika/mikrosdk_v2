@@ -1,0 +1,22 @@
+{
+    "board_uid": "BOARD_NUMAKER_GESTUREAI_M55M1",
+    "tables": [
+        {
+            "BoardToDevice": {
+                "device_uid": "M55M1R2LJAE"
+            }
+        },
+        {
+            "BoardToSocket": {
+                "socket_uid": [
+                    "NONE"
+                ]
+            }
+        },
+        {
+            "SDKToBoard": {
+                "sdk_uid": "2.20.4+"
+            }
+        }
+    ]
+}

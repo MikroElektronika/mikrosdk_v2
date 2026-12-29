@@ -1,0 +1,6 @@
+if(${_MSDK_BOARD_NAME_} STREQUAL "KIT_MGM260P_RB4350A_RADIO_BOARD")
+    set(BOARD_PATH "include/boards/board_kit_mgm260p_rb4350a_radio_board")
+    set(MCU_CARD FALSE)
+    set(SHIELD FALSE)
+    set(DIP_SOCKET FALSE)
+endif()

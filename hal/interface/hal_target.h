@@ -62,7 +62,7 @@ extern "C"{
 
 #define HAL_MODULE_ERROR (hal_base_addr_t)(0xFFFFFFFF) /*!< @def General module error. */
 #define HAL_CHANNEL_ERROR (hal_channel_t)(0xFFFFFFFF) /*!< @def Channel error. ( Timer, ADC... ) */
-#define HAL_PIN_NC (hal_pin_name_t)(0xFFFFFFFF) /*!< @def Pin error. ( Wrong pin selected ) */
+#define HAL_PIN_NC (hal_pin_name_t)(0xFFFFFFFFU) /*!< @def Pin error. ( Wrong pin selected ) */
 #define HAL_PORT_NC (hal_port_name_t)(0xFFFFFFFF) /*!< @def Port error. ( Wrong port selected ) */
 
 typedef hal_ll_base_addr_t hal_base_addr_t; /*!< Base address, which is size dependant on the architecture. */
