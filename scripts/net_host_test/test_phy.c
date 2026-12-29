@@ -20,6 +20,7 @@ static struct
     int reset_reads;            /* reads of BMCR until the reset bit clears (-1: never) */
     int bmsr_link_latched_low;  /* first BMSR read reports the old link failure */
     bool mdio_error;
+    bool floating;              /* no pull-up: MDIO keeps the last bit the MAC drove */
 } sim;
 
 static int32_t sim_read( void *ctx, uint8_t addr, uint8_t reg, uint16_t *value )
@@ -31,7 +32,8 @@ static int32_t sim_read( void *ctx, uint8_t addr, uint8_t reg, uint16_t *value )
     }
     if ( addr != sim.addr )
     {
-        *value = 0xFFFF;        /* nobody drives MDIO: pulled up */
+        /* nobody drives MDIO: pulled up, or the register address' low bit */
+        *value = ( sim.floating && !( reg & 1U ) ) ? 0x0000 : 0xFFFF;
         return 0;
     }
     if ( NET_PHY_REG_BMCR == reg && ( sim.reg[ 0 ] & 0x8000 ) && sim.reset_reads >= 0 )
@@ -102,6 +104,9 @@ int main( void )
     sim.addr = 40;      /* nobody on the bus */
     p = phy_at( NET_PHY_ADDR_AUTO );
     CHECK( "no-phy-fails", 0 != net_phy_init( &p ) && NET_PHY_ADDR_AUTO == p.addr );
+    sim.floating = true;    /* EK-RA8M1 with J61 fitted: ID1 0x0000, ID2 0xFFFF */
+    p = phy_at( NET_PHY_ADDR_AUTO );
+    CHECK( "floating-mdio-no-phy-fails", 0 != net_phy_init( &p ) && NET_PHY_ADDR_AUTO == p.addr );
 
     sim_lan8720( 2 );
     sim.reset_reads = -1;   /* reset never finishes */

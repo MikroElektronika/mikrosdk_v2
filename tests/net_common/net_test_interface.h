@@ -41,7 +41,7 @@
  * @file net_test_interface.h
  * @brief Network interface setup shared by the network layer tests
  * (net_web_server, net_http_client): an SPI Ethernet Click or the on-chip
- * Ethernet of PIC32, STM32, Kinetis or TM4C129.
+ * Ethernet of PIC32, STM32, Kinetis, TM4C129 or Renesas RA.
  * @details Include it after the settings in main.c:
  *   NET_INTERFACE (NET_IF_*), SPI_ETH_CHIP and MIKROBUS_POSITION_SPI_ETH for
  *   NET_IF_SPI. net_test_interface.cmake links the matching libraries, reading
@@ -61,9 +61,10 @@
 #define NET_IF_STM32    2
 #define NET_IF_KINETIS  3
 #define NET_IF_TM4C     4
+#define NET_IF_RENESAS  5
 
 #ifndef NET_INTERFACE
-    #error "Define NET_INTERFACE (NET_IF_SPI, NET_IF_PIC32, NET_IF_STM32, NET_IF_KINETIS or NET_IF_TM4C) before including net_test_interface.h"
+    #error "Define NET_INTERFACE (NET_IF_SPI, NET_IF_PIC32, NET_IF_STM32, NET_IF_KINETIS, NET_IF_TM4C or NET_IF_RENESAS) before including net_test_interface.h"
 #endif
 #ifndef MIKROBUS_POSITION_SPI_ETH
     #define MIKROBUS_POSITION_SPI_ETH 1
@@ -86,6 +87,9 @@
 #elif NET_INTERFACE == NET_IF_TM4C
     #include "net_driver_tm4c.h"
     #define INTERFACE_NAME "TM4C129 Ethernet"
+#elif NET_INTERFACE == NET_IF_RENESAS
+    #include "net_driver_renesas.h"
+    #define INTERFACE_NAME "Renesas RA Ethernet"
 #else
     #error "Unknown NET_INTERFACE"
 #endif
@@ -137,6 +141,15 @@ static void net_test_interface_init( net_driver_t *driver, const uint8_t *mac, l
     ( void )mac;
     ( void )logger;
     net_driver_tm4c( driver, &eth_cfg );
+}
+#elif NET_INTERFACE == NET_IF_RENESAS
+static void net_test_interface_init( net_driver_t *driver, const uint8_t *mac, log_t *logger )
+{
+    net_renesas_cfg_t eth_cfg;
+    net_renesas_cfg_setup( &eth_cfg );  // RMII pins as wired on the Renesas kits, PHY found on MDIO
+    ( void )mac;
+    ( void )logger;
+    net_driver_renesas( driver, &eth_cfg );
 }
 #else
 #if defined( NET_EXAMPLE_PIC32MX )

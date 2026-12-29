@@ -7,10 +7,13 @@ mDNS responder. Behind it runs [lwIP](../../thirdparty/ethernet/lwip/README.md)
 
 > **Status.** The API, lwIP, the HTTP client and server, SNTP, MQTT, FTP, mDNS and the driver for the SPI controllers of
 > `middleware/ethernet` are done and tested on a host (see [Testing](#testing)). On-chip drivers exist for every MCU
-> CycloneTCP supports through CMake (PIC32MX/MZ, STM32F107/F2/F4/F7, Kinetis MK6x/MKV58, TM4C129); they are
-> unit-tested against simulated hardware and their register maps checked against the vendors' headers. On hardware
-> so far: the STM32 F1/F4/F7, Kinetis and TM4C129 drivers, and the SPI Click driver with a W5500 (ETH WIZ Click) on
-> STM32F767; PIC32MX/MZ, STM32 F2 and the other SPI controllers have **not yet run on hardware**. It is the default
+> CycloneTCP supports through CMake (PIC32MX/MZ, STM32F107/F2/F4/F7, Kinetis MK6x/MKV58, TM4C129) and for Renesas RA
+> (RA6M2/M3/M4/M5, RA6E1, RA8M1/D1/E1/T1); they are unit-tested against simulated hardware and their register maps
+> checked against the vendors' headers. On hardware so far: the STM32 F1/F4/F7, Kinetis and TM4C129 drivers, and the
+> SPI Click driver with a W5500 (ETH WIZ Click) on STM32F767, and Renesas EK-RA6M3, EK-RA6M4 and EK-RA8M1
+> (DHCP, DNS, HTTP client/server, SNTP and ping);
+> PIC32MX/MZ, STM32 F2, other Renesas RA boards and the other SPI
+> controllers have **not yet run on hardware**. It is the default
 > stack (`MIKROSDK_NET_STACK=LWIP`).
 
 ## Selecting the stack
@@ -43,6 +46,7 @@ It is built for `gcc_arm_none_eabi` and `mchp_xc32`, on MCUs with at least 32 KB
 | `drivers/kinetis/net_driver_kinetis.h` | ENET of NXP Kinetis MK60/61/63/64/65/66 and MKV58 (RMII, legacy descriptors, pins, RMII clock and system MPU set up by the driver, MKV58 cache maintenance) — `MikroSDK.Net.Kinetis` |
 | `drivers/tm4c/net_driver_tm4c.h` | Ethernet of TI TM4C129 with its integrated PHY (clocks, power, resets and LED pins set up by the driver, no TivaWare) — `MikroSDK.Net.Tm4c` |
 | `drivers/stm32/net_driver_stm32.h` | On-chip Ethernet of STM32F107, F2x7, F4x7/F4x9, F74x–F77x (RMII, polled DMA rings, pins and PHY clock through the mikroSDK GPIO layer, Cortex-M7 cache maintenance) — `MikroSDK.Net.Stm32`, built only for those MCUs |
+| `drivers/renesas/net_driver_renesas.h` | ETHERC + EDMAC of Renesas RA6M2/M3/M4/M5, RA6E1, RA8M1/D1/E1/T1 (RMII, polled 32-byte descriptor rings, MDIO by software through PIR, pins and RMII mode set up by the driver, Cortex-M85 cache maintenance) — `MikroSDK.Net.Renesas` |
 | `drivers/phy/net_phy.h` | Generic PHY control over MDIO (IEEE 802.3 clause 22 registers only), for the on-chip drivers — `MikroSDK.Net.Phy` |
 | `src/net_lwip.c` | `net_api.h` on lwIP (raw API) |
 | `src/net_http.c`, `src/net_http_server.c`, `src/net_sntp.c`, `src/net_mqtt.c`, `src/net_ftp.c`, `src/net_common.c` | Stack-independent parts |
@@ -159,7 +163,7 @@ multicast; for an SPI controller it depends on its receive filter in `middleware
 
 [tests/net_web_server](../../tests/net_web_server/ReadMe.txt): a web server (HTML page and `/api/status`, mDNS name
 `mikrosdk.local`) that runs unchanged on an SPI Ethernet Click (the same controller selection as `tests/spi_ethernet`)
-or on the on-chip Ethernet of PIC32, STM32, Kinetis or TM4C129 boards, chosen with `NET_INTERFACE` in `main.c`.
+or on the on-chip Ethernet of PIC32, STM32, Kinetis, TM4C129 or Renesas RA boards, chosen with `NET_INTERFACE` in `main.c`.
 [tests/net_client](../../tests/net_client/ReadMe.txt): HTTP and FTP (replacing the CycloneTCP tests
 `tests/ethernet/test_http_client` and `test_ftp_client`), SNTP and MQTT against public servers, on the same interfaces. Both use
 `tests/net_common` for the interface setup.
@@ -240,6 +244,32 @@ net_driver_tm4c( &drv, &eth_cfg );
 The integrated PHY is selected with auto-negotiation and auto-MDIX (`EMACPC`), then MAC and PHY are reset, as
 TivaWare does. The MAC and DMA are the same design as in STM32. About 19 KB of RAM.
 
+## Renesas RA on-chip Ethernet (RA6M2, RA6M3, RA6E1, RA6M4, RA6M5, RA8M1, RA8D1, RA8E1, RA8T1)
+
+```c
+static net_driver_t drv;
+net_renesas_cfg_t eth_cfg;
+net_renesas_cfg_setup( &eth_cfg );      // RMII pins of the Renesas kits, PHY found on MDIO
+net_driver_renesas( &drv, &eth_cfg );
+```
+
+The ETHERC (MAC) and EDMAC are the same in every group; only their addresses differ (`NET_RENESAS_RA6M3` for
+RA6M2/M3, `NET_RENESAS_RA6M5` for RA6E1/M4/M5, `NET_RENESAS_RA8`, set by CMake from the MCU).
+
+| | Default | Option |
+| --- | --- | --- |
+| Pins (RMII "B" group, PSEL 0x17, high drive) | P401 MDC, P402 MDIO, P405 TXD_EN, P406 TXD1, P700 TXD0, P701 REF50CK, P702/P703 RXD0/1, P704 RX_ER, P705 CRS_DV: EK-RA6M3, EK-RA6M4, EK-RA6M5, EK-RA8M1, EK-RA8D1, MCK-RA8T1 | `pins = NET_RENESAS_PINS_AIK_RA8D1` (MDC P214, MDIO P211, TXD1 P404; default when built for that board, not yet run), or `NET_RENESAS_PINS_APPLICATION` with `pins_init` (default for packages without P700-P705, e.g. 100 pins) |
+| RMII 50 MHz clock | from the PHY into REF50CK | - |
+| PHY | found by scanning MDIO (address 0 on the EK-RA6 kits, 5 on the RA8 kits), no reset pin | `phy_addr`, `phy_reset` |
+| MDIO speed | 8 PIR accesses per quarter MDC period, as FSP | `mdio_wait` |
+
+The pin function registers (PmnPFS) and PFENET are written directly, unlocked with the same write-protect register
+the mikroSDK GPIO layer uses: the GPIO layer cannot set the high drive strength the RMII pins need. The controller
+does not pad short frames, so the driver does. On RA8 the descriptors are one cache line each and the buffers are
+cleaned and invalidated when the application has the Cortex-M85 data cache on; the buffers must stay in SRAM
+(the EDMAC cannot reach the DTCM). RA8M2, RA8P1, RA8D2 and RA8T2 have a different controller (Ethernet switch
+and GMAC) and are not covered. 8 receive and 4 transmit buffers, about 19 KB of RAM and 1.5 KB of Flash.
+
 ## Writing a driver
 
 Implement `net_driver_t` (`include/net_driver.h`): `send` one frame, `receive` one frame without blocking,
@@ -251,8 +281,9 @@ drivers (GPL).
 
 `scripts/net_host_test/run.sh` builds this library and lwIP for Linux and runs, with AddressSanitizer and UBSan:
 unit tests of `platform/systime` (fake cycle counter), of the PHY code (simulated PHY) and of every on-chip driver
-(PIC32, STM32 F1/F2/F4/F7, Kinetis K64/K66/KV58, TM4C129: fake registers, a hardware model, the test playing the DMA
-engines), the drivers' register maps compared with ST's, NXP's and TI's device headers, then the network checks against the Linux TCP/IP stack in a
+(PIC32, STM32 F1/F2/F4/F7, Kinetis K64/K66/KV58, TM4C129, Renesas RA6M3/RA6M5/RA8: fake registers, a hardware model,
+the test playing the DMA engines; for Renesas also a PHY that decodes the software MDIO frames), the drivers' register
+maps compared with ST's, NXP's and TI's device headers (and Renesas FSP's, when given with `-DRA_FSP_INCLUDE`), then the network checks against the Linux TCP/IP stack in a
 private network namespace (DHCP and DNS from dnsmasq, TCP/UDP echo, HTTP client and server, TCP server mode, link
 loss, error cases, SNTP against good and misbehaving servers, MQTT against a scripted broker, FTP against a scripted
 server, mDNS queries and a name conflict). See [its README](../../scripts/net_host_test/README.md). GitHub Actions runs it
@@ -263,5 +294,6 @@ server, mDNS queries and a name conflict). See [its README](../../scripts/net_ho
 ## Next steps
 
 1. Run `tests/net_web_server` and `tests/net_client` on the hardware not covered yet: PIC32MX, PIC32MZ, STM32 F2,
+   Renesas RA (EK-RA6M5 and EK-RA8M1 first: one board per controller group with a Cortex-M33 and a Cortex-M85),
    and the SPI controllers other than the W5500 (ENC28J60, W6100, LAN9250, LAN8651).
 2. After 31 December 2026: remove CycloneTCP, `hw_eth`, the CycloneTCP tests and the `MIKROSDK_NET_STACK` option.

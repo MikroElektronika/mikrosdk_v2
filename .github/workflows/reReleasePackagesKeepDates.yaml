@@ -70,8 +70,8 @@ jobs:
           TAG_NAME: ${{ github.event.inputs.tag_name }}
         run: |
           VERSION="${TAG_NAME#mikroSDK-}"
-          echo "cdx=sbom/mikrosdk-$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
-          echo "spdx=sbom/mikrosdk-$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
+          echo "cdx=sbom/SBOM_mikroSDK_v$VERSION.cdx.json" >> "$GITHUB_OUTPUT"
+          echo "spdx=sbom/SBOM_mikroSDK_v$VERSION.spdx.json" >> "$GITHUB_OUTPUT"
 
       - name: Attest CycloneDX SBOM
         uses: actions/attest@v4

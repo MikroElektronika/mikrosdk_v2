@@ -6,6 +6,7 @@ The same web server runs on several kinds of Ethernet, chosen with NET_INTERFACE
 - NET_IF_STM32: the on-chip Ethernet of STM32F107, F2x7, F4x7/F4x9 and F74x-F77x boards and MCU cards (RMII PHY; its 50 MHz clock from MCO1 on PA8 as on the MikroE MCU cards). If net_init fails, the PHY gets no reference clock or does not answer: check mco_div / ref_clock in net_stm32_cfg_t.
 - NET_IF_KINETIS: the on-chip ENET of NXP Kinetis MK60/MK61/MK63/MK64/MK65/MK66/MKV58 MCU cards (RMII PHY; its 50 MHz clock into ENET_1588_CLKIN, PTE26).
 - NET_IF_TM4C: the on-chip Ethernet of TI TM4C129 MCU cards (integrated PHY, link LEDs on PK5/PK6).
+- NET_IF_RENESAS: the on-chip Ethernet of Renesas RA6M2/M3/M4/M5, RA6E1 and RA8M1/D1/E1/T1 (RMII PHY, 50 MHz clock from the PHY). The default pins are those of EK-RA6M3, EK-RA6M4, EK-RA6M5, EK-RA8M1, EK-RA8D1 and MCK-RA8T1 (P401/P402 MDC/MDIO, P405/P406/P700 TX, P701 REF50CK, P702-P705 RX); on EK-RA8D1 the Ethernet pins are shared with the SD card (SDHI), so set the board's configuration switches for Ethernet (EK-RA8D1 user's manual). If net_init fails, the PHY does not answer on MDIO.
 
 The board gets its address by DHCP (USE_DHCP = 1, default) or uses the static address in main.c, and prints it on the USB UART terminal.
 

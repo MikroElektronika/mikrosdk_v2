@@ -62,7 +62,7 @@
 
 // ----------------------------------------------------------------- Settings
 
-// NET_IF_SPI (Click), NET_IF_PIC32, NET_IF_STM32, NET_IF_KINETIS or NET_IF_TM4C (on-chip)
+// NET_IF_SPI (Click), NET_IF_PIC32, NET_IF_STM32, NET_IF_KINETIS, NET_IF_TM4C or NET_IF_RENESAS (on-chip)
 #define NET_INTERFACE   NET_IF_SPI              // Define your interface
 
 #define SPI_ETH_CHIP    SPI_ETH_CHIP_LAN9250    // NET_IF_SPI: your chip (SPI_ETH_CHIP_* in transport_select.h)

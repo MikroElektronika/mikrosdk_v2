@@ -68,6 +68,13 @@ function(net_test_link_interface target main_c)
         target_link_libraries(${target} PUBLIC
             MikroSDK.Net.Tm4c
         )
+    elseif (net_if STREQUAL "RENESAS")
+        if (NOT TARGET MikroSDK.Net.Renesas)
+            message(FATAL_ERROR "${target}: NET_IF_RENESAS needs a Renesas RA6M2/M3/M4/M5, RA6E1 or RA8M1/D1/E1/T1 (${MCU_NAME})")
+        endif()
+        target_link_libraries(${target} PUBLIC
+            MikroSDK.Net.Renesas
+        )
     else()
         message(FATAL_ERROR "${target}: unknown NET_INTERFACE \"${net_if}\" in main.c")
     endif()

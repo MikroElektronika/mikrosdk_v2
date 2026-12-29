@@ -4,10 +4,19 @@
 string(REGEX REPLACE "_CLICK$" "" _ips_click "${_MSDK_TFT_BOARD_}")
 string(REPLACE "_" "" _ips_click "${_ips_click}")
 set(_ips_position_var "MIKROBUS_POSITION_${_ips_click}")
-string(REGEX REPLACE "1$" "" _ips_position_var "${_ips_position_var}")
+set(_ips_position "")
+if(_ips_position_var MATCHES "1$")
+    # IPS Display 1 Click arrives as MIKROBUS_POSITION_IPSDISPLAY or as
+    # MIKROBUS_POSITION_IPSDISPLAY1, depending on the setup. The first one wins when both are set.
+    string(REGEX REPLACE "1$" "" _ips_position_var_short "${_ips_position_var}")
+    set(_ips_position "${${_ips_position_var_short}}")
+endif()
+if("${_ips_position}" STREQUAL "")
+    set(_ips_position "${${_ips_position_var}}")
+endif()
 
 ips_lvgl_mikrobus_selection(${CMAKE_CURRENT_BINARY_DIR}/include ips_lvgl_mikrobus.h
-                            ${${_ips_position_var}})
+                            ${_ips_position})
 
 mikrosdk_add_library(lib_ips Components.IpsDisplay
     src/ips.c
@@ -23,6 +32,7 @@ target_link_libraries(lib_ips
         MikroSDK.Driver.GPIO.Out
         MikroSDK.Driver.SPI.Master
         MikroSDK.ST7789
+        MikroSDK.Gc9107
         MikroSDK.GraphicLibrary
 )
 target_compile_definitions(lib_ips

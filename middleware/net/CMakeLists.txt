@@ -266,3 +266,52 @@ if(${has_eth} STREQUAL "true" AND ${MCU_NAME} MATCHES "^TM4C129")
         drivers/tm4c/net_driver_tm4c.h
     )
 endif()
+
+## Renesas RA with ETHERC + EDMAC: RA6M2/M3, RA6E1/M4/M5, RA8M1/D1/E1/T1. Not part of
+## check_eth_components, which also enables CycloneTCP and hw_eth (no Renesas support there).
+## RA8M2/RA8P1/RA8D2/RA8T2 have another controller (Ethernet switch) and are not covered.
+if(MCU_RAM AND NOT (${MCU_RAM} LESS 49152) AND ${MCU_NAME} MATCHES "^R7FA(6M[2-5]|6E1|8(M1|D1|E1|T1))")
+    if(${MCU_NAME} MATCHES "^R7FA6M[23]")
+        set(renesas_group RA6M3)
+    elseif(${MCU_NAME} MATCHES "^R7FA6")
+        set(renesas_group RA6M5)
+    else()
+        set(renesas_group RA8)
+    endif()
+    mikrosdk_add_library(lib_net_renesas MikroSDK.Net.Renesas
+        drivers/renesas/net_driver_renesas.h
+        drivers/renesas/net_driver_renesas.c
+    )
+
+    target_compile_definitions(lib_net_renesas PRIVATE NET_RENESAS_${renesas_group})
+    if(NOT renesas_group STREQUAL "RA6M3")
+        target_link_options(lib_net_renesas INTERFACE
+            "$<BUILD_INTERFACE:LINKER:-T,${CMAKE_CURRENT_SOURCE_DIR}/drivers/renesas/net_renesas_dma.ld>"
+            "$<INSTALL_INTERFACE:LINKER:-T,$<INSTALL_PREFIX>/${CMAKE_INSTALL_INCLUDEDIR}/middleware/net/net_renesas_dma.ld>"
+        )
+        install(FILES drivers/renesas/net_renesas_dma.ld
+            DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/middleware/net)
+    endif()
+    if("${_MSDK_BOARD_NAME_}" STREQUAL "BOARD_AIK_RA8D1")
+        target_compile_definitions(lib_net_renesas PRIVATE NET_RENESAS_BOARD_AIK_RA8D1)
+    endif()
+
+    target_include_directories(lib_net_renesas
+        PUBLIC
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/drivers/renesas>
+            $<INSTALL_INTERFACE:include/middleware/net>
+    )
+
+    target_link_libraries(lib_net_renesas PUBLIC
+        MikroC.Core
+        MikroSDK.Net
+        MikroSDK.Net.Phy
+        MikroSDK.Driver.GPIO.Out
+        MikroSDK.HalLowLevel.GPIO
+    )
+
+    mikrosdk_install(MikroSDK.Net.Renesas)
+    install_headers(${CMAKE_INSTALL_PREFIX}/include/middleware/net MikroSDK.Net.Renesas
+        drivers/renesas/net_driver_renesas.h
+    )
+endif()
