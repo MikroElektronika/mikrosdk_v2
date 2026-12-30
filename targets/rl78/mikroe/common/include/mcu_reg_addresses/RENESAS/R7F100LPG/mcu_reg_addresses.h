@@ -133,14 +133,81 @@ static const hal_ll_base_addr_t HAL_LL_UART7_BASE_ADDR = ( hal_ll_base_addr_t ) 
 #define HAL_LL_I2C0_INT_BIT (3)
 #define HAL_LL_I2C0_PIOR_REG (12)
 #define HAL_LL_I2C0_PIOR_MASK (0x03)
+#define HAL_LL_I2C0_SAU_CHANNEL (0)
+#define HAL_LL_I2C0_IS_SAU (false)
 #define HAL_LL_I2C1_CTRL_BASE_ADDR (0xF0238UL) // IICCTL10
 #define HAL_LL_I2C1_IF_ADDR (0xFFFD1UL) // IF2H
 #define HAL_LL_I2C1_MK_ADDR (0xFFFD5UL) // MK2H
 #define HAL_LL_I2C1_INT_BIT (7)
 #define HAL_LL_I2C1_PIOR_REG (12)
 #define HAL_LL_I2C1_PIOR_MASK (0x0C)
-// I2C2 and up are simplified I2C channels of the SAU units.
-#define HAL_LL_I2C_SAU_FIRST_MODULE (2U)
+#define HAL_LL_I2C1_SAU_CHANNEL (0)
+#define HAL_LL_I2C1_IS_SAU (false)
+// Simplified I2C, registers, interrupt and PIOR bits are common with the SPI on the same SAU channel.
+#define HAL_LL_I2C2_CTRL_BASE_ADDR (0xF0100UL) // SSR00
+#define HAL_LL_I2C2_IF_ADDR (0xFFFE1UL) // IF0H
+#define HAL_LL_I2C2_MK_ADDR (0xFFFE5UL) // MK0H
+#define HAL_LL_I2C2_INT_BIT (5)
+#define HAL_LL_I2C2_PIOR_REG (10)
+#define HAL_LL_I2C2_PIOR_MASK (0x03)
+#define HAL_LL_I2C2_SAU_CHANNEL (0)
+#define HAL_LL_I2C2_IS_SAU (true)
+#define HAL_LL_I2C3_CTRL_BASE_ADDR (0xF0100UL) // SSR00
+#define HAL_LL_I2C3_IF_ADDR (0xFFFE2UL) // IF1L
+#define HAL_LL_I2C3_MK_ADDR (0xFFFE6UL) // MK1L
+#define HAL_LL_I2C3_INT_BIT (4)
+#define HAL_LL_I2C3_PIOR_REG (10)
+#define HAL_LL_I2C3_PIOR_MASK (0x0C)
+#define HAL_LL_I2C3_SAU_CHANNEL (1)
+#define HAL_LL_I2C3_IS_SAU (true)
+#define HAL_LL_I2C4_CTRL_BASE_ADDR (0xF0100UL) // SSR00
+#define HAL_LL_I2C4_IF_ADDR (0xFFFE2UL) // IF1L
+#define HAL_LL_I2C4_MK_ADDR (0xFFFE6UL) // MK1L
+#define HAL_LL_I2C4_INT_BIT (0)
+#define HAL_LL_I2C4_PIOR_REG (10)
+#define HAL_LL_I2C4_PIOR_MASK (0x30)
+#define HAL_LL_I2C4_SAU_CHANNEL (2)
+#define HAL_LL_I2C4_IS_SAU (true)
+#define HAL_LL_I2C5_CTRL_BASE_ADDR (0xF0100UL) // SSR00
+#define HAL_LL_I2C5_IF_ADDR (0xFFFE2UL) // IF1L
+#define HAL_LL_I2C5_MK_ADDR (0xFFFE6UL) // MK1L
+#define HAL_LL_I2C5_INT_BIT (1)
+#define HAL_LL_I2C5_PIOR_REG (10)
+#define HAL_LL_I2C5_PIOR_MASK (0xC0)
+#define HAL_LL_I2C5_SAU_CHANNEL (3)
+#define HAL_LL_I2C5_IS_SAU (true)
+#define HAL_LL_I2C6_CTRL_BASE_ADDR (0xF0140UL) // SSR10
+#define HAL_LL_I2C6_IF_ADDR (0xFFFE1UL) // IF0H
+#define HAL_LL_I2C6_MK_ADDR (0xFFFE5UL) // MK0H
+#define HAL_LL_I2C6_INT_BIT (0)
+#define HAL_LL_I2C6_PIOR_REG (11)
+#define HAL_LL_I2C6_PIOR_MASK (0x03)
+#define HAL_LL_I2C6_SAU_CHANNEL (0)
+#define HAL_LL_I2C6_IS_SAU (true)
+#define HAL_LL_I2C7_CTRL_BASE_ADDR (0xF0140UL) // SSR10
+#define HAL_LL_I2C7_IF_ADDR (0xFFFE1UL) // IF0H
+#define HAL_LL_I2C7_MK_ADDR (0xFFFE5UL) // MK0H
+#define HAL_LL_I2C7_INT_BIT (1)
+#define HAL_LL_I2C7_PIOR_REG (11)
+#define HAL_LL_I2C7_PIOR_MASK (0x0C)
+#define HAL_LL_I2C7_SAU_CHANNEL (1)
+#define HAL_LL_I2C7_IS_SAU (true)
+#define HAL_LL_I2C8_CTRL_BASE_ADDR (0xF0140UL) // SSR10
+#define HAL_LL_I2C8_IF_ADDR (0xFFFE3UL) // IF1H
+#define HAL_LL_I2C8_MK_ADDR (0xFFFE7UL) // MK1H
+#define HAL_LL_I2C8_INT_BIT (4)
+#define HAL_LL_I2C8_PIOR_REG (11)
+#define HAL_LL_I2C8_PIOR_MASK (0x30)
+#define HAL_LL_I2C8_SAU_CHANNEL (2)
+#define HAL_LL_I2C8_IS_SAU (true)
+#define HAL_LL_I2C9_CTRL_BASE_ADDR (0xF0140UL) // SSR10
+#define HAL_LL_I2C9_IF_ADDR (0xFFFE3UL) // IF1H
+#define HAL_LL_I2C9_MK_ADDR (0xFFFE7UL) // MK1H
+#define HAL_LL_I2C9_INT_BIT (5)
+#define HAL_LL_I2C9_PIOR_REG (11)
+#define HAL_LL_I2C9_PIOR_MASK (0xC0)
+#define HAL_LL_I2C9_SAU_CHANNEL (3)
+#define HAL_LL_I2C9_IS_SAU (true)
 
 // SPI, INTCSIp flag and PIOR10/PIOR11 field.
 #define HAL_LL_SPI0_IF_ADDR (0xFFFE1UL) // IF0H
@@ -179,58 +246,108 @@ static const hal_ll_base_addr_t HAL_LL_UART7_BASE_ADDR = ( hal_ll_base_addr_t ) 
 // TIM, PIOR field routing TO0(2n+1).
 #define HAL_LL_TIM0_PIOR_REG (0)
 #define HAL_LL_TIM0_PIOR_MASK (0x1C)
+#define HAL_LL_TIM0_CHANNEL (1) // TO01
+#define HAL_LL_TIM0_IS_TKB (false)
 #define HAL_LL_TIM1_PIOR_REG (1)
 #define HAL_LL_TIM1_PIOR_MASK (0x07)
+#define HAL_LL_TIM1_CHANNEL (3) // TO03
+#define HAL_LL_TIM1_IS_TKB (false)
 #define HAL_LL_TIM2_PIOR_REG (1)
 #define HAL_LL_TIM2_PIOR_MASK (0xE0)
+#define HAL_LL_TIM2_CHANNEL (5) // TO05
+#define HAL_LL_TIM2_IS_TKB (false)
 #define HAL_LL_TIM3_PIOR_REG (2)
 #define HAL_LL_TIM3_PIOR_MASK (0x0C)
+#define HAL_LL_TIM3_CHANNEL (7) // TO07
+#define HAL_LL_TIM3_IS_TKB (false)
 // TIM4 and up are the outputs of timer KB.
-#define HAL_LL_TIM_KB_FIRST_MODULE (4U)
-// Both outputs of a timer share the PIOR field.
-#define HAL_LL_TIM_KB_SHARED_PIOR
-// FRQSEL4 of the option byte selects fHOCO as the clock of timer KB.
-#define HAL_LL_TIM_KB_FRQSEL4
 #define HAL_LL_TIM4_PIOR_REG (3)
 #define HAL_LL_TIM4_PIOR_MASK (0x07)
+#define HAL_LL_TIM4_CHANNEL (0) // TKBO00
+#define HAL_LL_TIM4_IS_TKB (true)
 #define HAL_LL_TIM5_PIOR_REG (3)
 #define HAL_LL_TIM5_PIOR_MASK (0x07)
+#define HAL_LL_TIM5_CHANNEL (1) // TKBO01
+#define HAL_LL_TIM5_IS_TKB (true)
 #define HAL_LL_TIM6_PIOR_REG (3)
 #define HAL_LL_TIM6_PIOR_MASK (0x18)
+#define HAL_LL_TIM6_CHANNEL (2) // TKBO10
+#define HAL_LL_TIM6_IS_TKB (true)
 #define HAL_LL_TIM7_PIOR_REG (3)
 #define HAL_LL_TIM7_PIOR_MASK (0x18)
+#define HAL_LL_TIM7_CHANNEL (3) // TKBO11
+#define HAL_LL_TIM7_IS_TKB (true)
 #define HAL_LL_TIM8_PIOR_REG (3)
 #define HAL_LL_TIM8_PIOR_MASK (0x60)
+#define HAL_LL_TIM8_CHANNEL (4) // TKBO20
+#define HAL_LL_TIM8_IS_TKB (true)
 #define HAL_LL_TIM9_PIOR_REG (3)
 #define HAL_LL_TIM9_PIOR_MASK (0x60)
+#define HAL_LL_TIM9_CHANNEL (5) // TKBO21
+#define HAL_LL_TIM9_IS_TKB (true)
+// Clock selection of timer KB, only on MCUs which have it.
+#define HAL_LL_TKB_TPS2_ADDR (0xF037FUL) // TPS2
+#define HAL_LL_TKB_FIHST_ADDR (0x000C2UL) // Option byte
+#define HAL_LL_TKB_FIHST_BIT (4U) // FRQSEL4, fIH is a half of fHOCO.
 
 // UART, receive data register (SDRm1/SDRm3) and PIOR10/PIOR11 field.
 #define HAL_LL_UART0_RX_DATA_ADDR (0xFFF12UL) // SDR01
 #define HAL_LL_UART0_PIOR_REG (10)
 #define HAL_LL_UART0_PIOR_MASK (0x03)
+#define HAL_LL_UART0_UNIT_ADDR (0xF0100UL) // SSR00
+#define HAL_LL_UART0_TX_ISR INT_ST0
+#define HAL_LL_UART0_RX_ISR INT_SR0
+#define HAL_LL_UART0_IS_SAU (true)
 #define HAL_LL_UART1_RX_DATA_ADDR (0xFFF46UL) // SDR03
 #define HAL_LL_UART1_PIOR_REG (10)
 #define HAL_LL_UART1_PIOR_MASK (0x30)
+#define HAL_LL_UART1_UNIT_ADDR (0xF0100UL) // SSR00
+#define HAL_LL_UART1_TX_ISR INT_ST1
+#define HAL_LL_UART1_RX_ISR INT_SR1
+#define HAL_LL_UART1_IS_SAU (true)
 #define HAL_LL_UART2_RX_DATA_ADDR (0xFFF4AUL) // SDR11
 #define HAL_LL_UART2_PIOR_REG (11)
 #define HAL_LL_UART2_PIOR_MASK (0x03)
+#define HAL_LL_UART2_UNIT_ADDR (0xF0140UL) // SSR10
+#define HAL_LL_UART2_TX_ISR INT_ST2
+#define HAL_LL_UART2_RX_ISR INT_SR2
+#define HAL_LL_UART2_IS_SAU (true)
 #define HAL_LL_UART3_RX_DATA_ADDR (0xFFF16UL) // SDR13
 #define HAL_LL_UART3_PIOR_REG (11)
 #define HAL_LL_UART3_PIOR_MASK (0x30)
+#define HAL_LL_UART3_UNIT_ADDR (0xF0140UL) // SSR10
+#define HAL_LL_UART3_TX_ISR INT_ST3
+#define HAL_LL_UART3_RX_ISR INT_SR3
+#define HAL_LL_UART3_IS_SAU (true)
 // UART4 and up are UARTA units, PIOR13 field.
-#define HAL_LL_UART_UARTA_FIRST_MODULE (4U)
 #define HAL_LL_UART4_RX_DATA_ADDR (0xF0301UL) // RXBA0
 #define HAL_LL_UART4_PIOR_REG (13)
 #define HAL_LL_UART4_PIOR_MASK (0x03)
+#define HAL_LL_UART4_UNIT_ADDR (0xF0300UL) // TXBA0
+#define HAL_LL_UART4_TX_ISR INT_UT0
+#define HAL_LL_UART4_RX_ISR INT_UR0
+#define HAL_LL_UART4_IS_SAU (false)
 #define HAL_LL_UART5_RX_DATA_ADDR (0xF0611UL) // RXBA1
 #define HAL_LL_UART5_PIOR_REG (13)
 #define HAL_LL_UART5_PIOR_MASK (0x0C)
+#define HAL_LL_UART5_UNIT_ADDR (0xF0610UL) // TXBA1
+#define HAL_LL_UART5_TX_ISR INT_UT1
+#define HAL_LL_UART5_RX_ISR INT_UR1
+#define HAL_LL_UART5_IS_SAU (false)
 #define HAL_LL_UART6_RX_DATA_ADDR (0xF0631UL) // RXBA2
 #define HAL_LL_UART6_PIOR_REG (13)
 #define HAL_LL_UART6_PIOR_MASK (0x30)
+#define HAL_LL_UART6_UNIT_ADDR (0xF0630UL) // TXBA2
+#define HAL_LL_UART6_TX_ISR INT_UT2
+#define HAL_LL_UART6_RX_ISR INT_UR2
+#define HAL_LL_UART6_IS_SAU (false)
 #define HAL_LL_UART7_RX_DATA_ADDR (0xF0651UL) // RXBA3
 #define HAL_LL_UART7_PIOR_REG (13)
 #define HAL_LL_UART7_PIOR_MASK (0xC0)
+#define HAL_LL_UART7_UNIT_ADDR (0xF0650UL) // TXBA3
+#define HAL_LL_UART7_TX_ISR INT_UT3
+#define HAL_LL_UART7_RX_ISR INT_UR3
+#define HAL_LL_UART7_IS_SAU (false)
 // EOF MODULE SPECIFICS
 
 #endif // MCU_REG_ADDRESSES_H_
