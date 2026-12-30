@@ -929,7 +929,7 @@ hal_ll_err_t hal_ll_sci_i2c_read_bare_metal( hal_ll_sci_i2c_hw_specifics_map_t *
 }
 
 void hal_ll_sci_spi_write_bare_metal( hal_ll_sci_spi_hw_specifics_map_t *map,
-                                      uint8_t *write_data_buffer,
+                                      const uint8_t *write_data_buffer,
                                       size_t write_data_length ) {
     hal_ll_sci_base_handle_t *hal_ll_hw_reg = hal_ll_sci_get_base_struct( map->base );
 
@@ -981,7 +981,7 @@ void hal_ll_sci_spi_read_bare_metal( hal_ll_sci_spi_hw_specifics_map_t *map,
 }
 
 void hal_ll_sci_spi_transfer_bare_metal( hal_ll_sci_spi_hw_specifics_map_t *map,
-                                         uint8_t *write_data_buffer,
+                                         const uint8_t *write_data_buffer,
                                          uint8_t *read_data_buffer,
                                          size_t data_length ) {
     hal_ll_sci_base_handle_t *hal_ll_hw_reg = hal_ll_sci_get_base_struct( map->base );

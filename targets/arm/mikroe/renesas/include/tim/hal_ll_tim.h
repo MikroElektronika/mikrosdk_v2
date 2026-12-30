@@ -138,7 +138,7 @@ hal_ll_err_t hal_ll_module_configure_tim( handle_t *handle );
  * Returns one of pre-defined error values.
  * Take into consideration that this is hardware specific.
  */
-hal_ll_err_t hal_ll_tim_start( handle_t *handle );
+hal_ll_err_t hal_ll_tim_start( const handle_t *handle );
 
 /**
  * @brief  Stops counter for TIM module.
@@ -153,7 +153,7 @@ hal_ll_err_t hal_ll_tim_start( handle_t *handle );
  * Returns one of pre-defined error values.
  * Take into consideration that this is hardware specific.
  */
-hal_ll_err_t hal_ll_tim_stop( handle_t *handle );
+hal_ll_err_t hal_ll_tim_stop( const handle_t *handle );
 
 /**
  * @brief  Set TIM frequency in Hertz.
@@ -189,7 +189,7 @@ uint32_t hal_ll_tim_set_freq( handle_t *handle, uint32_t freq_hz );
  * @note  Returns one of pre-defined error values.
  *        Take into consideration that this is hardware specific.
  */
-hal_ll_err_t hal_ll_tim_set_duty( handle_t *handle, float duty_ratio );
+hal_ll_err_t hal_ll_tim_set_duty( const handle_t *handle, float duty_ratio );
 
 /**
  * @brief  Closes TIM master HAL and HAL_LOW_LEVEL context object.

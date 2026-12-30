@@ -413,7 +413,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
   * Take into consideration that this is hardware specific.
   */
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_t *map,
-                                                        uint8_t *write_data_buf,
+                                                        const uint8_t *write_data_buf,
                                                         size_t len_write_data,
                                                         hal_ll_i2c_master_end_mode_t mode );
 
@@ -483,7 +483,7 @@ hal_ll_err_t hal_ll_i2c_master_set_speed( handle_t *handle, uint32_t speed ) {
     return hal_ll_i2c_hw_specifics_map_local->speed;
 }
 
-void hal_ll_i2c_master_set_timeout( handle_t *handle, uint16_t timeout ) {
+void hal_ll_i2c_master_set_timeout( const handle_t *handle, uint16_t timeout ) {
     hal_ll_i2c_hw_specifics_map_local = hal_ll_get_specifics(hal_ll_i2c_get_module_state_address);
 
     if( HAL_LL_MODULE_ERROR != hal_ll_i2c_hw_specifics_map_local->base ) {
@@ -491,7 +491,7 @@ void hal_ll_i2c_master_set_timeout( handle_t *handle, uint16_t timeout ) {
     }
 }
 
-void hal_ll_i2c_master_set_slave_address( handle_t *handle, uint8_t addr ) {
+void hal_ll_i2c_master_set_slave_address( const handle_t *handle, uint8_t addr ) {
     hal_ll_i2c_hw_specifics_map_local = hal_ll_get_specifics(hal_ll_i2c_get_module_state_address);
 
     if( HAL_LL_MODULE_ERROR != hal_ll_i2c_hw_specifics_map_local->base ) {
@@ -503,7 +503,7 @@ void hal_ll_i2c_master_set_slave_address( handle_t *handle, uint8_t addr ) {
     low_level_handle->init_ll_state = true;
 }
 
-hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, size_t len_read_data ) {
+hal_ll_err_t hal_ll_i2c_master_read( const handle_t *handle, uint8_t *read_data_buf, size_t len_read_data ) {
     hal_ll_i2c_hw_specifics_map_t *map = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
 
     low_level_handle = hal_ll_i2c_get_handle;
@@ -515,7 +515,7 @@ hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, s
                                               HAL_LL_I2C_MASTER_END_MODE_STOP );
 }
 
-hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf, size_t len_write_data ) {
+hal_ll_err_t hal_ll_i2c_master_write( const handle_t *handle, const uint8_t *write_data_buf, size_t len_write_data ) {
     hal_ll_i2c_hw_specifics_map_t *map = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
 
     low_level_handle = hal_ll_i2c_get_handle;
@@ -527,8 +527,8 @@ hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf,
                                                HAL_LL_I2C_MASTER_END_MODE_STOP );
 }
 
-hal_ll_err_t hal_ll_i2c_master_write_then_read( handle_t *handle,
-                                                uint8_t *write_data_buf,
+hal_ll_err_t hal_ll_i2c_master_write_then_read( const handle_t *handle,
+                                                const uint8_t *write_data_buf,
                                                 size_t len_write_data,
                                                 uint8_t *read_data_buf,
                                                 size_t len_read_data ) {
@@ -610,7 +610,7 @@ static bool hal_ll_i2c_master_timeout_expired( uint16_t timeout, uint16_t *time_
 }
 
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_t *map,
-                                                        uint8_t *write_data_buf,
+                                                        const uint8_t *write_data_buf,
                                                         size_t len_write_data,
                                                         hal_ll_i2c_master_end_mode_t mode ) {
     if ( map->is_sau_module ) {

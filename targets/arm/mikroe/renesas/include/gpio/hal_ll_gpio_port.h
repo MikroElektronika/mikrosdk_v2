@@ -103,6 +103,15 @@ typedef struct
     uint16_t posr;
     uint16_t eorr;
     uint16_t eosr;
+    #elif defined(RA6B1)
+    union {
+        volatile uint32_t podr; // Written as output data.
+        volatile uint32_t pidr; // Read as pin level, also for outputs.
+    };
+    uint32_t _unused0[2];
+    volatile uint32_t posr;
+    uint32_t _unused1[2];
+    volatile uint32_t porr;
     #else
     union {
         uint32_t pcntr1;
@@ -134,6 +143,24 @@ typedef struct
     };
     #endif
 } hal_ll_gpio_base_handle_t;
+
+/**
+ *  Helper macros for changing port outputs
+ */
+#if defined(RA6B1)
+/*!< @brief Pin mode register values for a pin which isn't used by a peripheral. */
+#define GPIO_MODE_INPUT  (0x00000000U)
+#define GPIO_MODE_OUTPUT (0x00000300U)
+
+// The data register reads pin levels and not output latches, so outputs are changed through set and reset registers.
+#define hal_ll_gpio_port_set_bits(_base,_mask) ((_base)->posr = (_mask))
+#define hal_ll_gpio_port_clear_bits(_base,_mask) ((_base)->porr = (_mask))
+#define hal_ll_gpio_port_write_bits(_base,_mask,_value) ((_base)->posr = ((_mask) & (_value)), (_base)->porr = ((_mask) & ~(_value)))
+#else
+#define hal_ll_gpio_port_set_bits(_base,_mask) ((_base)->podr |= (_mask))
+#define hal_ll_gpio_port_clear_bits(_base,_mask) ((_base)->podr &= ~(_mask))
+#define hal_ll_gpio_port_write_bits(_base,_mask,_value) ((_base)->podr = (uint32_t)((_mask) & (_value)))
+#endif
 
 /**
  *  GPIO module struct defining pins and proprietary functions
@@ -260,7 +287,7 @@ uint8_t hal_ll_gpio_port_index( hal_ll_pin_name_t name );
   * @param  name - desired pin
   * @return uint32_t
   */
-uint16_t hal_ll_gpio_pin_mask( hal_ll_pin_name_t name );
+hal_ll_gpio_mask_t hal_ll_gpio_pin_mask( hal_ll_pin_name_t name );
 
 /**
   * @brief  Get base address of ports registers
@@ -270,12 +297,19 @@ uint16_t hal_ll_gpio_pin_mask( hal_ll_pin_name_t name );
 uint32_t hal_ll_gpio_port_base( hal_ll_port_name_t name );
 
 /**
+  * @brief  Get address of the pin mode register, only for MCUs which have one register per pin.
+  * @param  name - Desired hal low level pin name.
+  * @return uint32_t Register address, 0 if there is no such pin.
+  */
+uint32_t hal_ll_gpio_port_mode_address(hal_ll_pin_name_t name);
+
+/**
   * @brief  Set pin as analog input
   * @param  port - port base address acquired from hal_gpio_ll_port_base
   * @param  pin_mask - pin mask acquired from hal_gpio_ll_pin_mask
   * @return none
   */
-void hal_ll_gpio_analog_input( uint32_t *port, uint16_t pin_mask );
+void hal_ll_gpio_analog_input( const uint32_t *port, hal_ll_gpio_mask_t pin_mask );
 
 /**
   * @brief  Set pin as digital input
@@ -283,7 +317,7 @@ void hal_ll_gpio_analog_input( uint32_t *port, uint16_t pin_mask );
   * @param  pin_mask - pin mask acquired from hal_gpio_ll_pin_mask
   * @return none
   */
-void hal_ll_gpio_digital_input( uint32_t *port, uint16_t pin_mask );
+void hal_ll_gpio_digital_input( const uint32_t *port, hal_ll_gpio_mask_t pin_mask );
 
 /**
   * @brief  Set pin as digital output
@@ -291,7 +325,7 @@ void hal_ll_gpio_digital_input( uint32_t *port, uint16_t pin_mask );
   * @param  pin_mask - pin mask acquired from hal_gpio_ll_pin_mask
   * @return none
   */
-void hal_ll_gpio_digital_output( uint32_t *port, uint16_t pin_mask );
+void hal_ll_gpio_digital_output( const uint32_t *port, hal_ll_gpio_mask_t pin_mask );
 
 /**
   * @brief  Initialize structure of pins associated to specific peripheral

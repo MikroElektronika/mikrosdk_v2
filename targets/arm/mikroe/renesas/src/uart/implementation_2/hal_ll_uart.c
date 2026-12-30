@@ -469,7 +469,7 @@ hal_ll_err_t hal_ll_uart_set_data_bits( handle_t *handle, hal_ll_uart_data_bits_
     return HAL_LL_UART_SUCCESS;
 }
 
-void hal_ll_uart_set_polling_write_timeout( handle_t *handle, uint32_t timeout ) {
+void hal_ll_uart_set_polling_write_timeout( const handle_t *handle, uint32_t timeout ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics(hal_ll_uart_get_module_state_address);
 
     if( hal_ll_uart_hw_specifics_map_local->base != HAL_LL_MODULE_ERROR ) {
@@ -509,7 +509,7 @@ void hal_ll_uart_close( handle_t *handle ) {
     }
 }
 
-void hal_ll_uart_register_irq_handler( handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj ){
+void hal_ll_uart_register_irq_handler( const handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj ){
     irq_handler = handler;
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
     objects[ hal_ll_uart_find_index( handle ) ] = obj;
@@ -677,39 +677,39 @@ void hal_ll_uart_register_irq_handler( handle_t *handle, hal_ll_uart_isr_t handl
     }
 }
 
-void hal_ll_uart_irq_enable( handle_t *handle, hal_ll_uart_irq_t irq ) {
+void hal_ll_uart_irq_enable( const handle_t *handle, hal_ll_uart_irq_t irq ) {
     low_level_handle = hal_ll_uart_get_handle;
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     hal_ll_sci_uart_irq_enable( hal_ll_uart_hw_specifics_map_local, irq );
 }
 
-void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq ) {
+void hal_ll_uart_irq_disable( const handle_t *handle, hal_ll_uart_irq_t irq ) {
     low_level_handle = hal_ll_uart_get_handle;
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     hal_ll_sci_uart_irq_disable( hal_ll_uart_hw_specifics_map_local, irq );
 }
 
-void hal_ll_uart_write( handle_t *handle, uint8_t wr_data ) {
+void hal_ll_uart_write( const handle_t *handle, uint8_t wr_data ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     hal_ll_sci_uart_write( hal_ll_uart_hw_specifics_map_local, wr_data );
 }
 
-void hal_ll_uart_write_polling( handle_t *handle, uint8_t wr_data ) {
+void hal_ll_uart_write_polling( const handle_t *handle, uint8_t wr_data ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     hal_ll_sci_uart_write_polling( hal_ll_uart_hw_specifics_map_local, wr_data );
 }
 
-uint8_t hal_ll_uart_read( handle_t *handle ) {
+uint8_t hal_ll_uart_read( const handle_t *handle ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     return hal_ll_sci_uart_read( hal_ll_uart_hw_specifics_map_local );
 }
 
-uint8_t hal_ll_uart_read_polling( handle_t *handle ) {
+uint8_t hal_ll_uart_read_polling( const handle_t *handle ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
     return hal_ll_sci_uart_read_polling( hal_ll_uart_hw_specifics_map_local );

@@ -55,12 +55,22 @@ extern "C"{
 #include <stdlib.h>
 
 typedef uintptr_t handle_t;
-typedef uint16_t hal_ll_gpio_mask_t;
 typedef uint8_t hal_ll_pin_name_t;
 typedef uint8_t hal_ll_port_name_t;
-typedef uint16_t hal_ll_port_size_t;
 typedef uint32_t hal_ll_base_addr_t;
 typedef uint8_t hal_ll_channel_t;
+
+// Addresses in MCU definitions use hal_ll_base_addr_t.
+#include "mcu_definitions.h"
+
+// Ports have up to 16 pins, except on some MCUs.
+#if (PORT_SIZE > 16)
+typedef uint32_t hal_ll_gpio_mask_t;
+typedef uint32_t hal_ll_port_size_t;
+#else
+typedef uint16_t hal_ll_gpio_mask_t;
+typedef uint16_t hal_ll_port_size_t;
+#endif
 
 typedef int32_t hal_ll_err_t;
 

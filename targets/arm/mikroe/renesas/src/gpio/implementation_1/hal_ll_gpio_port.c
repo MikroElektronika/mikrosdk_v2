@@ -138,7 +138,7 @@ static const uint32_t hal_ll_gpio_port_base_arr[] =
   *         config   - pin settings
   * @return none
   */
-static void hal_ll_gpio_config( uint32_t *port, uint16_t pin_mask, uint32_t config );
+static void hal_ll_gpio_config( const uint32_t *port, uint16_t pin_mask, uint32_t config );
 
 /**
   * @brief  Configure port pins alternate
@@ -182,15 +182,15 @@ uint32_t hal_ll_gpio_port_base( hal_ll_port_name_t name ) {
     return hal_ll_gpio_port_base_arr[ name ];
 }
 
-void hal_ll_gpio_analog_input( uint32_t *port, uint16_t pin_mask ) {
+void hal_ll_gpio_analog_input( const uint32_t *port, uint16_t pin_mask ) {
     hal_ll_gpio_config( port, pin_mask, GPIO_CFG_ANALOG_INPUT );
 }
 
-void hal_ll_gpio_digital_input( uint32_t *port, uint16_t pin_mask ) {
+void hal_ll_gpio_digital_input( const uint32_t *port, uint16_t pin_mask ) {
     hal_ll_gpio_config( port, pin_mask, GPIO_CFG_DIGITAL_INPUT );
 }
 
-void hal_ll_gpio_digital_output( uint32_t *port, uint16_t pin_mask ) {
+void hal_ll_gpio_digital_output( const uint32_t *port, uint16_t pin_mask ) {
     hal_ll_gpio_config( port, pin_mask, GPIO_CFG_DIGITAL_OUTPUT );
 }
 
@@ -229,7 +229,7 @@ static inline uint32_t hal_ll_gpio_get_base_addr( uint8_t port_index )
     return 0;
 }
 
-static void hal_ll_gpio_config( uint32_t *port, uint16_t pin_mask, uint32_t config ) {
+static void hal_ll_gpio_config( const uint32_t *port, uint16_t pin_mask, uint32_t config ) {
     uint32_t pin_index = ( pin_mask == 0xFFFF ) ? 0xFFFF : __builtin_ctz(pin_mask);
     hal_ll_port_name_t port_index;
     port_index = hal_ll_gpio_get_port_number( *port );

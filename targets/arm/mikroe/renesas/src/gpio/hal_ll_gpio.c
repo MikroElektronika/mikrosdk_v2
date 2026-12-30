@@ -61,7 +61,7 @@ void hal_ll_gpio_configure_pin(hal_ll_gpio_pin_t *pin, hal_ll_pin_name_t name, h
  */
 #if (FLATTEN_ME_LEVEL < FLATTEN_ME_LEVEL_LOW)
 uint8_t hal_ll_gpio_read_pin_input(hal_ll_gpio_pin_t *pin) {
-    uint16_t gpio_data_value;
+    hal_ll_gpio_mask_t gpio_data_value;
 
     gpio_data_value = ((hal_ll_gpio_base_handle_t *)(pin->base))->pidr;
     return (gpio_data_value & pin->mask) ? 0x01 : 0x00;
@@ -73,7 +73,7 @@ uint8_t hal_ll_gpio_read_pin_input(hal_ll_gpio_pin_t *pin) {
  */
 #if (FLATTEN_ME_LEVEL < FLATTEN_ME_LEVEL_LOW)
 uint8_t hal_ll_gpio_read_pin_output(hal_ll_gpio_pin_t *pin) {
-    uint16_t gpio_data_value;
+    hal_ll_gpio_mask_t gpio_data_value;
 
     gpio_data_value = ((hal_ll_gpio_base_handle_t *)(pin->base))->podr;
     return (gpio_data_value & pin->mask) ? 0x01 : 0x00;
@@ -86,9 +86,9 @@ uint8_t hal_ll_gpio_read_pin_output(hal_ll_gpio_pin_t *pin) {
 #if (FLATTEN_ME_LEVEL < FLATTEN_ME_LEVEL_LOW)
 void hal_ll_gpio_write_pin_output(hal_ll_gpio_pin_t *pin, uint8_t value) {
     if (value)
-        ((hal_ll_gpio_base_handle_t *)(pin->base))->podr |= pin->mask;
+        hal_ll_gpio_port_set_bits((hal_ll_gpio_base_handle_t *)(pin->base), pin->mask);
     else
-        ((hal_ll_gpio_base_handle_t *)(pin->base))->podr &= ~pin->mask;
+        hal_ll_gpio_port_clear_bits((hal_ll_gpio_base_handle_t *)(pin->base), pin->mask);
 }
 #endif
 
@@ -107,7 +107,7 @@ void hal_ll_gpio_toggle_pin_output(hal_ll_gpio_pin_t *pin) {
  */
 #if (FLATTEN_ME_LEVEL < FLATTEN_ME_LEVEL_LOW)
 void hal_ll_gpio_set_pin_output(hal_ll_gpio_pin_t *pin) {
-    ((hal_ll_gpio_base_handle_t *)(pin->base))->podr |= pin->mask;
+    hal_ll_gpio_port_set_bits((hal_ll_gpio_base_handle_t *)(pin->base), pin->mask);
 }
 #endif
 
@@ -116,7 +116,7 @@ void hal_ll_gpio_set_pin_output(hal_ll_gpio_pin_t *pin) {
  */
 #if (FLATTEN_ME_LEVEL < FLATTEN_ME_LEVEL_LOW)
 void hal_ll_gpio_clear_pin_output(hal_ll_gpio_pin_t *pin) {
-    ((hal_ll_gpio_base_handle_t *)(pin->base))->podr &= ~pin->mask;
+    hal_ll_gpio_port_clear_bits((hal_ll_gpio_base_handle_t *)(pin->base), pin->mask);
 }
 #endif
 
@@ -160,7 +160,7 @@ hal_ll_port_size_t hal_ll_gpio_read_port_output(hal_ll_gpio_port_t *port) {
 #if (FLATTEN_ME_LEVEL < FLATTEN_ME_LEVEL_LOW)
 void hal_ll_gpio_write_port_output(hal_ll_gpio_port_t *port, hal_ll_port_size_t value) {
     hal_ll_gpio_base_handle_t *base_reg = (hal_ll_gpio_base_handle_t *)port->base;
-    base_reg->podr = (uint32_t)(port->mask & value);
+    hal_ll_gpio_port_write_bits(base_reg, port->mask, value);
 }
 #endif
 

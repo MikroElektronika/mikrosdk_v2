@@ -78,6 +78,16 @@ static uint8_t last_family_discrepancy = 0;
 /*!< @brief Helper instance consisting of hardware specifics. */
 static hal_ll_one_wire_local_t one_wire_handle;
 
+#if defined(RA6B1)
+/*!< @brief Direction is a part of the mode register, which every pin has for itself. */
+#define hal_ll_one_wire_set_output(_mask) (*(volatile uint32_t *)one_wire_handle.direction = GPIO_MODE_OUTPUT)
+#define hal_ll_one_wire_release(_mask) (*(volatile uint32_t *)one_wire_handle.direction = GPIO_MODE_INPUT)
+#else
+/*!< @brief Pin is driven while it is an output and released while it is an input. */
+#define hal_ll_one_wire_set_output(_mask) (*(hal_ll_gpio_mask_t *)one_wire_handle.direction |= (_mask))
+#define hal_ll_one_wire_release(_mask) (*(hal_ll_gpio_mask_t *)one_wire_handle.direction &= ~(_mask))
+#endif
+
 __weak void one_wire_timing_value_a( void ) {
     Delay_6us();
 }
@@ -154,28 +164,28 @@ void hal_ll_one_wire_open( hal_ll_one_wire_t *obj ) {
 hal_ll_err_t hal_ll_one_wire_reset( hal_ll_one_wire_t *obj ) {
     /* Variable for checking whether there are device(s) on
      * One Wire data pin (0) or there aren't any devices at all (1). */
-    uint16_t device_response = 1;
+    hal_ll_gpio_mask_t device_response = 1;
 
     // One Wire data pin mask.
-    uint16_t bit_location = 1ul << one_wire_handle.data_pin;
+    hal_ll_gpio_mask_t bit_location = 1UL << one_wire_handle.data_pin;
 
     // Make sure that pin has output capability.
-    *(uint16_t *)one_wire_handle.direction |= bit_location;
+    hal_ll_one_wire_set_output( bit_location );
 
     // Set pin to LOW voltage level.
-    *(uint16_t *)one_wire_handle.output_clear |= bit_location;
+    *(hal_ll_gpio_mask_t *)one_wire_handle.output_clear |= bit_location;
 
     // Timing value for reset of One Wire bus - LOW voltage level.
     one_wire_timing_value_h();
 
     // Release pin ( pull-up resistor will do the rest (pull the data line up) ).
-    *(uint16_t *)one_wire_handle.direction &= ~(bit_location);
+    hal_ll_one_wire_release( bit_location );
 
     // Timing value for reset of One Wire bus - Master sample pulse.
     one_wire_timing_value_i();
 
     // Check whether there are devices on One Wire data pin.
-    device_response = *(uint16_t *)one_wire_handle.input & bit_location;
+    device_response = *(hal_ll_gpio_mask_t *)one_wire_handle.input & bit_location;
 
     // Provide enough time for power injection into internal power logic of devices that are present.
     one_wire_timing_value_j();
@@ -372,7 +382,7 @@ hal_ll_err_t hal_ll_one_wire_search_next_device( hal_ll_one_wire_t *obj, hal_ll_
 void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_length ) {
     // Local instance of One Wire pin.
     hal_ll_gpio_pin_t one_wire_pin;
-    uint16_t bit_location = 1ul << one_wire_handle.data_pin;
+    hal_ll_gpio_mask_t bit_location = 1UL << one_wire_handle.data_pin;
 
     size_t local_byte_checker = 0;
     uint8_t local_bit_checker = 0;
@@ -386,10 +396,10 @@ void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_l
         // For every bit in byte to be sent...
         while ( local_bit_checker != HAL_LL_ONE_WIRE_MINIMUM_BITS_PER_TRANSFER ) {
             // Set pin to be digital output.
-            *(uint16_t *)one_wire_handle.direction |= bit_location;
+            hal_ll_one_wire_set_output( bit_location );
 
             // Set pin to LOW voltage level.
-            *(uint16_t *)one_wire_handle.output_clear |= bit_location;
+            *(hal_ll_gpio_mask_t *)one_wire_handle.output_clear |= bit_location;
 
             // Check whether a bit is binary one.
             if ( write_data_buffer[ local_byte_checker ] & hal_ll_one_wire_selected_bit[ local_bit_checker ] ) {
@@ -402,7 +412,7 @@ void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_l
             }
 
             // Release One Wire data line ( pull-up resistor will pull the data line up ).
-            *(uint16_t *)one_wire_handle.direction &= ~bit_location;
+            hal_ll_one_wire_release( bit_location );
 
             // Recommended timing after writing 1's or 0's.
             if ( write_data_buffer[ local_byte_checker ] & hal_ll_one_wire_selected_bit[ local_bit_checker ] ) {
@@ -423,7 +433,7 @@ void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_l
 void hal_ll_one_wire_read_byte( uint8_t *read_data_buffer, size_t read_data_length ) {
     size_t local_byte_checker = 0;
     uint8_t local_bit_checker = 0;
-    uint16_t bit_location = 1ul << one_wire_handle.data_pin;
+    hal_ll_gpio_mask_t bit_location = 1UL << one_wire_handle.data_pin;
     uint8_t local_buffer = 0;
 
     // For every byte to be read...
@@ -436,22 +446,22 @@ void hal_ll_one_wire_read_byte( uint8_t *read_data_buffer, size_t read_data_leng
         // For every bit in byte to be read...
         while ( local_bit_checker != HAL_LL_ONE_WIRE_MINIMUM_BITS_PER_TRANSFER ) {
             // Set pin to be digital output.
-            *(uint16_t*)one_wire_handle.direction |= bit_location;
+            hal_ll_one_wire_set_output( bit_location );
 
             // Set pin to LOW voltage level.
-            *(uint16_t*)one_wire_handle.output_clear |= bit_location;
+            *(hal_ll_gpio_mask_t *)one_wire_handle.output_clear |= bit_location;
 
             // Timing value "a" for bit reading - LOW voltage level.
             one_wire_timing_value_a();
 
             // Release One Wire data line ( pull-up resistor will pull the data line up ).
-            *(uint16_t*)one_wire_handle.direction &= ~bit_location;
+            hal_ll_one_wire_release( bit_location );
 
             // Timing value "e" for sampling read information.
             one_wire_timing_value_e();
 
             // Read bit.
-            local_buffer += ( (*(uint16_t*)one_wire_handle.input & bit_location)?(1):(0) ) << local_bit_checker;
+            local_buffer |= ( uint8_t )( ( ( 0U != ( *(hal_ll_gpio_mask_t *)one_wire_handle.input & bit_location ) ) ? 1UL : 0UL ) << local_bit_checker );
 
             // Timing value "f" for the rest of the read operation.
             one_wire_timing_value_f();
@@ -466,13 +476,13 @@ void hal_ll_one_wire_read_byte( uint8_t *read_data_buffer, size_t read_data_leng
 
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
 static void hal_ll_one_wire_write_bit( uint8_t write_data_buffer ) {
-    uint16_t bit_location = 1ul << one_wire_handle.data_pin;
+    hal_ll_gpio_mask_t bit_location = 1UL << one_wire_handle.data_pin;
 
     // Set pin to be digital output.
-    *(uint16_t *)one_wire_handle.direction |= bit_location;
+    hal_ll_one_wire_set_output( bit_location );
 
     // Set pin to LOW voltage level.
-    *(uint16_t *)one_wire_handle.output_clear |= bit_location;
+    *(hal_ll_gpio_mask_t *)one_wire_handle.output_clear |= bit_location;
 
     // Check whether a bit is binary one.
     if ( write_data_buffer & 1 ) {
@@ -485,7 +495,7 @@ static void hal_ll_one_wire_write_bit( uint8_t write_data_buffer ) {
     }
 
     // Release One Wire data line ( pull-up resistor will pull the data line up ).
-    *(uint16_t *)one_wire_handle.direction &= ~bit_location;
+    hal_ll_one_wire_release( bit_location );
 
     // Recommended timing after writing 1's or 0's.
     if ( write_data_buffer & 1 ) {
@@ -498,25 +508,25 @@ static void hal_ll_one_wire_write_bit( uint8_t write_data_buffer ) {
 }
 
 static void hal_ll_one_wire_read_bit( uint8_t *read_data_buffer ) {
-    uint16_t bit_location = 1ul << one_wire_handle.data_pin;
+    hal_ll_gpio_mask_t bit_location = 1UL << one_wire_handle.data_pin;
 
     // Set pin to be digital output.
-    *(uint16_t *)one_wire_handle.direction |= bit_location;
+    hal_ll_one_wire_set_output( bit_location );
 
     // Set pin to LOW voltage level.
-    *(uint16_t *)one_wire_handle.output_clear |= bit_location;
+    *(hal_ll_gpio_mask_t *)one_wire_handle.output_clear |= bit_location;
 
     // Timing value "a" for bit reading - LOW voltage level.
     one_wire_timing_value_a();
 
     // Release One Wire data line ( pull-up resistor will pull the data line up ).
-    *(uint16_t *)one_wire_handle.direction &= ~bit_location;
+    hal_ll_one_wire_release( bit_location );
 
     // Timing value "e" for sampling read information.
     one_wire_timing_value_e();
 
     // Read bit.
-    read_data_buffer[ 0 ] = ( *(uint16_t *)one_wire_handle.input & bit_location ) ? 0x01 : 0x00;
+    read_data_buffer[ 0 ] = ( *(hal_ll_gpio_mask_t *)one_wire_handle.input & bit_location ) ? 0x01 : 0x00;
 
     // Timing value "f" for the rest of the read operation.
     one_wire_timing_value_f();
@@ -530,12 +540,17 @@ void hal_ll_one_wire_reconfigure( hal_ll_one_wire_t *obj ) {
     one_wire_pin.mask = hal_ll_gpio_pin_mask(obj->data_pin);
 
     // The idle state for the One Wire bus is HIGH.
+    #if defined(RA6B1)
+    // Output latch can't be read back, and the pin may be an input at this point.
+    hal_ll_gpio_write_pin_output( &one_wire_pin, 1 );
+    #else
     do {
         // Make sure that we have HIGH voltage state before any actions.
         hal_ll_gpio_write_pin_output( &one_wire_pin, 1 );
 
     // Make sure that pin is at HIGH voltage state.
     } while ( !hal_ll_gpio_read_pin_output( &one_wire_pin ) );
+    #endif
 
     // Memorize info about pin number (for future use).
     one_wire_handle.data_pin = obj->data_pin % PORT_SIZE;
@@ -544,7 +559,11 @@ void hal_ll_one_wire_reconfigure( hal_ll_one_wire_t *obj ) {
     hal_ll_gpio_base_handle_t *gpio_ptr = (hal_ll_gpio_base_handle_t *)one_wire_pin.base;
 
     // Pin direction registers.
+    #if defined(RA6B1)
+    one_wire_handle.direction = hal_ll_gpio_port_mode_address( obj->data_pin );
+    #else
     one_wire_handle.direction = (uint32_t)&gpio_ptr->pdr;
+    #endif
     one_wire_handle.input = (uint32_t)&gpio_ptr->pidr;
 
     // GPIO pin set/reset registers.

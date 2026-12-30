@@ -350,7 +350,7 @@ static void hal_ll_spi_master_read_bare_metal( hal_ll_spi_master_base_handle_t *
   *       This implementation uses polling and is blocking.
   */
 static void hal_ll_spi_master_transfer_bare_metal( hal_ll_spi_master_base_handle_t *hal_ll_hw_reg,
-                                                   uint8_t *write_data_buffer,
+                                                   const uint8_t *write_data_buffer,
                                                    uint8_t *read_data_buffer,
                                                    size_t data_length );
 /**
@@ -440,7 +440,7 @@ hal_ll_err_t hal_ll_module_configure_spi( handle_t *handle ) {
     return HAL_LL_SPI_MASTER_SUCCESS;
 }
 
-void hal_ll_spi_master_set_default_write_data( handle_t *handle, uint8_t dummy_data ) {
+void hal_ll_spi_master_set_default_write_data( const handle_t *handle, uint8_t dummy_data ) {
     // Get appropriate hw specifics map.
     hal_ll_spi_master_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_spi_master_get_module_state_address );
 
@@ -449,7 +449,7 @@ void hal_ll_spi_master_set_default_write_data( handle_t *handle, uint8_t dummy_d
     }
 }
 
-hal_ll_err_t hal_ll_spi_master_write( handle_t *handle, uint8_t *write_data_buffer, size_t length_data ) {
+hal_ll_err_t hal_ll_spi_master_write( const handle_t *handle, const uint8_t *write_data_buffer, size_t length_data ) {
     // Get low level HAL handle.
     low_level_handle = hal_ll_spi_master_get_handle;
 
@@ -469,7 +469,7 @@ hal_ll_err_t hal_ll_spi_master_write( handle_t *handle, uint8_t *write_data_buff
     return HAL_LL_SPI_MASTER_SUCCESS;
 }
 
-hal_ll_err_t hal_ll_spi_master_read( handle_t *handle, uint8_t *read_data_buffer, size_t length_data ) {
+hal_ll_err_t hal_ll_spi_master_read( const handle_t *handle, uint8_t *read_data_buffer, size_t length_data ) {
     // Get low level HAL handle.
     low_level_handle = hal_ll_spi_master_get_handle;
 
@@ -489,8 +489,8 @@ hal_ll_err_t hal_ll_spi_master_read( handle_t *handle, uint8_t *read_data_buffer
     return HAL_LL_SPI_MASTER_SUCCESS;
 }
 
-hal_ll_err_t hal_ll_spi_master_write_then_read( handle_t *handle,
-                                                uint8_t *write_data_buffer,
+hal_ll_err_t hal_ll_spi_master_write_then_read( const handle_t *handle,
+                                                const uint8_t *write_data_buffer,
                                                 size_t length_write_data,
                                                 uint8_t *read_data_buffer,
                                                 size_t length_read_data ) {
@@ -519,8 +519,8 @@ hal_ll_err_t hal_ll_spi_master_write_then_read( handle_t *handle,
     return HAL_LL_SPI_MASTER_SUCCESS;
 }
 
-hal_ll_err_t hal_ll_spi_master_transfer(handle_t *handle,
-                                        uint8_t *write_data_buffer,
+hal_ll_err_t hal_ll_spi_master_transfer(const handle_t *handle,
+                                        const uint8_t *write_data_buffer,
                                         uint8_t *read_data_buffer,
                                         size_t data_length) {
     low_level_handle = hal_ll_spi_master_get_handle;
@@ -633,7 +633,7 @@ void hal_ll_spi_master_close( handle_t* handle ) {
 
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
 static void hal_ll_spi_master_write_bare_metal( hal_ll_spi_master_base_handle_t *hal_ll_hw_reg,
-                                                uint8_t *write_data_buffer, size_t write_data_length ) {
+                                                const uint8_t *write_data_buffer, size_t write_data_length ) {
     while ( 0 < write_data_length-- ) {
         // Wait until transmit buffer is empty
         while ( !check_reg_bit( &hal_ll_hw_reg->spsr, HAL_LL_SPI_SPSR_SPTEF ));
@@ -668,7 +668,7 @@ static void hal_ll_spi_master_read_bare_metal( hal_ll_spi_master_base_handle_t *
 }
 
 static void hal_ll_spi_master_transfer_bare_metal( hal_ll_spi_master_base_handle_t *hal_ll_hw_reg,
-                                                   uint8_t *write_data_buffer,
+                                                   const uint8_t *write_data_buffer,
                                                    uint8_t *read_data_buffer,
                                                    size_t data_length ) {
     while ( 0 < data_length-- ) {

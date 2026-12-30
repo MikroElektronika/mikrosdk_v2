@@ -122,7 +122,7 @@ hal_ll_err_t hal_ll_module_configure_i2c( handle_t *handle );
  *
  * @return void None.
  */
-void hal_ll_i2c_master_set_slave_address( handle_t *handle, uint8_t addr );
+void hal_ll_i2c_master_set_slave_address( const handle_t *handle, uint8_t addr );
 
 /**
  * @brief  Sets I2C module speed.
@@ -159,7 +159,7 @@ hal_ll_err_t hal_ll_i2c_master_set_speed( handle_t *handle, uint32_t speed );
  *
  * @return void None.
  */
-void hal_ll_i2c_master_set_timeout( handle_t *handle, uint16_t timeout );
+void hal_ll_i2c_master_set_timeout( const handle_t *handle, uint16_t timeout );
 
 /**
  * @brief Executes low level data read on I2C bus.
@@ -178,7 +178,7 @@ void hal_ll_i2c_master_set_timeout( handle_t *handle, uint16_t timeout );
  * Returns one of pre-defined values.
  * Take into consideration that this is hardware specific.
  */
-hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, size_t len_read_data );
+hal_ll_err_t hal_ll_i2c_master_read( const handle_t *handle, uint8_t *read_data_buf, size_t len_read_data );
 
 /**
  * @brief Executes low level data write on I2C bus.
@@ -197,7 +197,7 @@ hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, s
  * Returns one of pre-defined values.
  * Take into consideration that this is hardware specific.
  */
-hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf, size_t len_write_data );
+hal_ll_err_t hal_ll_i2c_master_write( const handle_t *handle, const uint8_t *write_data_buf, size_t len_write_data );
 
 /**
   * @brief  Perform a low level write followed by a low level read on the I2C bus.
@@ -219,8 +219,8 @@ hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf,
   * Returns one of pre-defined values.
   * Take into consideration that this is hardware specific.
   */
-hal_ll_err_t hal_ll_i2c_master_write_then_read( handle_t *handle,
-                                                uint8_t *write_data_buf,
+hal_ll_err_t hal_ll_i2c_master_write_then_read( const handle_t *handle,
+                                                const uint8_t *write_data_buf,
                                                 size_t len_write_data,
                                                 uint8_t *read_data_buf,
                                                 size_t len_read_data );

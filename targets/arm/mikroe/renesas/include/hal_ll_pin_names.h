@@ -173,136 +173,184 @@ extern "C"{
 #define GPIO_P015 (0x0F)
 #define P015 GPIO_P015 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P015!
 #endif
+#ifdef __P016_CN
+#define GPIO_P016 (0x10)
+#endif
+#ifdef __P017_CN
+#define GPIO_P017 (0x11)
+#endif
+#ifdef __P018_CN
+#define GPIO_P018 (0x12)
+#endif
+#ifdef __P019_CN
+#define GPIO_P019 (0x13)
+#endif
+#ifdef __P020_CN
+#define GPIO_P020 (0x14)
+#endif
+#ifdef __P021_CN
+#define GPIO_P021 (0x15)
+#endif
+#ifdef __P022_CN
+#define GPIO_P022 (0x16)
+#endif
+#ifdef __P023_CN
+#define GPIO_P023 (0x17)
+#endif
+#ifdef __P024_CN
+#define GPIO_P024 (0x18)
+#endif
+#ifdef __P025_CN
+#define GPIO_P025 (0x19)
+#endif
+#ifdef __P026_CN
+#define GPIO_P026 (0x1A)
+#endif
+#ifdef __P027_CN
+#define GPIO_P027 (0x1B)
+#endif
+#ifdef __P028_CN
+#define GPIO_P028 (0x1C)
+#endif
+#ifdef __P029_CN
+#define GPIO_P029 (0x1D)
+#endif
+#ifdef __P030_CN
+#define GPIO_P030 (0x1E)
+#endif
+#ifdef __P031_CN
+#define GPIO_P031 (0x1F)
+#endif
 
 // PORT 1
 #ifdef __P100_CN
-#define GPIO_P100 (0x10)
+#define GPIO_P100 (PORT_SIZE + 0x00)
 #define P100 GPIO_P100 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P100!
 #endif
 #ifdef __P101_CN
-#define GPIO_P101 (0x11)
+#define GPIO_P101 (PORT_SIZE + 0x01)
 #define P101 GPIO_P101 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P101!
 #endif
 #ifdef __P102_CN
-#define GPIO_P102 (0x12)
+#define GPIO_P102 (PORT_SIZE + 0x02)
 #define P102 GPIO_P102 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P102!
 #endif
 #ifdef __P103_CN
-#define GPIO_P103 (0x13)
+#define GPIO_P103 (PORT_SIZE + 0x03)
 #define P103 GPIO_P103 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P103!
 #endif
 #ifdef __P104_CN
-#define GPIO_P104 (0x14)
+#define GPIO_P104 (PORT_SIZE + 0x04)
 #define P104 GPIO_P104 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P104!
 #endif
 #ifdef __P105_CN
-#define GPIO_P105 (0x15)
+#define GPIO_P105 (PORT_SIZE + 0x05)
 #define P105 GPIO_P105 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P105!
 #endif
 #ifdef __P106_CN
-#define GPIO_P106 (0x16)
+#define GPIO_P106 (PORT_SIZE + 0x06)
 #define P106 GPIO_P106 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P106!
 #endif
 #ifdef __P107_CN
-#define GPIO_P107 (0x17)
+#define GPIO_P107 (PORT_SIZE + 0x07)
 #define P107 GPIO_P107 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P107!
 #endif
 #ifdef __P108_CN
-#define GPIO_P108 (0x18)
+#define GPIO_P108 (PORT_SIZE + 0x08)
 #define P108 GPIO_P108 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P108!
 #endif
 #ifdef __P109_CN
-#define GPIO_P109 (0x19)
+#define GPIO_P109 (PORT_SIZE + 0x09)
 #define P109 GPIO_P109 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P109!
 #endif
 #ifdef __P110_CN
-#define GPIO_P110 (0x1A)
+#define GPIO_P110 (PORT_SIZE + 0x0A)
 #define P110 GPIO_P110 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P110!
 #endif
 #ifdef __P111_CN
-#define GPIO_P111 (0x1B)
+#define GPIO_P111 (PORT_SIZE + 0x0B)
 #define P111 GPIO_P111 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P111!
 #endif
 #ifdef __P112_CN
-#define GPIO_P112 (0x1C)
+#define GPIO_P112 (PORT_SIZE + 0x0C)
 #define P112 GPIO_P112 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P112!
 #endif
 #ifdef __P113_CN
-#define GPIO_P113 (0x1D)
+#define GPIO_P113 (PORT_SIZE + 0x0D)
 #define P113 GPIO_P113 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P113!
 #endif
 #ifdef __P114_CN
-#define GPIO_P114 (0x1E)
+#define GPIO_P114 (PORT_SIZE + 0x0E)
 #define P114 GPIO_P114 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P114!
 #endif
 #ifdef __P115_CN
-#define GPIO_P115 (0x1F)
+#define GPIO_P115 (PORT_SIZE + 0x0F)
 #define P115 GPIO_P115 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P115!
 #endif
 
 // PORT 2
 #ifdef __P200_CN
-#define GPIO_P200 (0x20)
+#define GPIO_P200 (2 * PORT_SIZE + 0x00)
 #define P200 GPIO_P200 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P200!
 #endif
 #ifdef __P201_CN
-#define GPIO_P201 (0x21)
+#define GPIO_P201 (2 * PORT_SIZE + 0x01)
 #define P201 GPIO_P201 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P201!
 #endif
 #ifdef __P202_CN
-#define GPIO_P202 (0x22)
+#define GPIO_P202 (2 * PORT_SIZE + 0x02)
 #define P202 GPIO_P202 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P202!
 #endif
 #ifdef __P203_CN
-#define GPIO_P203 (0x23)
+#define GPIO_P203 (2 * PORT_SIZE + 0x03)
 #define P203 GPIO_P203 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P203!
 #endif
 #ifdef __P204_CN
-#define GPIO_P204 (0x24)
+#define GPIO_P204 (2 * PORT_SIZE + 0x04)
 #define P204 GPIO_P204 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P204!
 #endif
 #ifdef __P205_CN
-#define GPIO_P205 (0x25)
+#define GPIO_P205 (2 * PORT_SIZE + 0x05)
 #define P205 GPIO_P205 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P205!
 #endif
 #ifdef __P206_CN
-#define GPIO_P206 (0x26)
+#define GPIO_P206 (2 * PORT_SIZE + 0x06)
 #define P206 GPIO_P206 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P206!
 #endif
 #ifdef __P207_CN
-#define GPIO_P207 (0x27)
+#define GPIO_P207 (2 * PORT_SIZE + 0x07)
 #define P207 GPIO_P207 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P207!
 #endif
 #ifdef __P208_CN
-#define GPIO_P208 (0x28)
+#define GPIO_P208 (2 * PORT_SIZE + 0x08)
 #define P208 GPIO_P208 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P208!
 #endif
 #ifdef __P209_CN
-#define GPIO_P209 (0x29)
+#define GPIO_P209 (2 * PORT_SIZE + 0x09)
 #define P209 GPIO_P209 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P209!
 #endif
 #ifdef __P210_CN
-#define GPIO_P210 (0x2A)
+#define GPIO_P210 (2 * PORT_SIZE + 0x0A)
 #define P210 GPIO_P210 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P210!
 #endif
 #ifdef __P211_CN
-#define GPIO_P211 (0x2B)
+#define GPIO_P211 (2 * PORT_SIZE + 0x0B)
 #define P211 GPIO_P211 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P211!
 #endif
 #ifdef __P212_CN
-#define GPIO_P212 (0x2C)
+#define GPIO_P212 (2 * PORT_SIZE + 0x0C)
 #define P212 GPIO_P212 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P212!
 #endif
 #ifdef __P213_CN
-#define GPIO_P213 (0x2D)
+#define GPIO_P213 (2 * PORT_SIZE + 0x0D)
 #define P213 GPIO_P213 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P213!
 #endif
 #ifdef __P214_CN
-#define GPIO_P214 (0x2E)
+#define GPIO_P214 (2 * PORT_SIZE + 0x0E)
 #define P214 GPIO_P214 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P214!
 #endif
 #ifdef __P215_CN
-#define GPIO_P215 (0x2F)
+#define GPIO_P215 (2 * PORT_SIZE + 0x0F)
 #define P215 GPIO_P215 // Notice: Will be removed in one of the upcoming releases. Use GPIO_P215!
 #endif
 

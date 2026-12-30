@@ -279,7 +279,7 @@ hal_ll_err_t hal_ll_module_configure_uart( handle_t *handle );
 
  * @return None.
  */
-void hal_ll_uart_register_irq_handler( handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj );
+void hal_ll_uart_register_irq_handler( const handle_t *handle, hal_ll_uart_isr_t handler, handle_t obj );
 
 /**
  * @brief  Sets desired baud rate.
@@ -348,7 +348,7 @@ hal_ll_err_t hal_ll_uart_set_data_bits( handle_t *handle, hal_ll_uart_data_bits_
  *
  * @return void None.
  */
-void hal_ll_uart_set_polling_write_timeout( handle_t *handle, uint32_t timeout );
+void hal_ll_uart_set_polling_write_timeout( const handle_t *handle, uint32_t timeout );
 
 /**
  * @brief  Enables module specific interrupt.
@@ -361,7 +361,7 @@ void hal_ll_uart_set_polling_write_timeout( handle_t *handle, uint32_t timeout )
  *
  * @return void None.
  */
-void hal_ll_uart_irq_enable( handle_t *handle, hal_ll_uart_irq_t irq );
+void hal_ll_uart_irq_enable( const handle_t *handle, hal_ll_uart_irq_t irq );
 
 /**
  * @brief  Disables module specific interrupt.
@@ -373,7 +373,7 @@ void hal_ll_uart_irq_enable( handle_t *handle, hal_ll_uart_irq_t irq );
  *
  * @return void None.
  */
-void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq );
+void hal_ll_uart_irq_disable( const handle_t *handle, hal_ll_uart_irq_t irq );
 
 /**
  * @brief  Performs read operation.
@@ -384,7 +384,7 @@ void hal_ll_uart_irq_disable( handle_t *handle, hal_ll_uart_irq_t irq );
  *
  * @return uint8_t Data read from hw register.
  */
-uint8_t hal_ll_uart_read( handle_t *handle );
+uint8_t hal_ll_uart_read( const handle_t *handle );
 
 /**
  * @brief  Performs read operation in polling mode.
@@ -395,7 +395,7 @@ uint8_t hal_ll_uart_read( handle_t *handle );
  *
  * @return uint8_t Data read from hw register.
  */
-uint8_t hal_ll_uart_read_polling( handle_t *handle );
+uint8_t hal_ll_uart_read_polling( const handle_t *handle );
 
 /**
  * @brief  Performs write operation.
@@ -408,7 +408,7 @@ uint8_t hal_ll_uart_read_polling( handle_t *handle );
  *
  * @return void None.
  */
-void hal_ll_uart_write( handle_t *handle, uint8_t wr_data);
+void hal_ll_uart_write( const handle_t *handle, uint8_t wr_data);
 
 /**
  * @brief  Performs write operation in polling mode.
@@ -421,7 +421,7 @@ void hal_ll_uart_write( handle_t *handle, uint8_t wr_data);
  *
  * @return void None.
  */
-void hal_ll_uart_write_polling( handle_t *handle, uint8_t wr_data);
+void hal_ll_uart_write_polling( const handle_t *handle, uint8_t wr_data);
 
 /**
  * @brief  Closes UART HAL and HAL_LOW_LEVEL context object.

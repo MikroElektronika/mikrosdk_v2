@@ -152,9 +152,16 @@ typedef struct
     uint32_t cpuclk;  // CPU clock frequency in HZ
     #endif
 
+    #if defined(RA6B1)
+    uint32_t sysclk;  // System clock (SYS_CLK, DIV1) frequency in Hz
+    #endif
+
     uint32_t iclk;    // System clock frequency in Hz
 
-    #if defined(RA2)
+    #if defined(RA6B1)
+    uint32_t pclk;    // PCLK clock frequency in Hz
+    uint32_t lpclk;   // Low power clock frequency in Hz
+    #elif defined(RA2)
     uint32_t pclkb;   // PCLKB clock frequency in Hz
     uint32_t pclkd;   // PCLKD clock frequency in Hz
     #elif defined(RA8)

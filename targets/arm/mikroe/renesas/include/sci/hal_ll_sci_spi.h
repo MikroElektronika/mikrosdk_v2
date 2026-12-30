@@ -115,7 +115,7 @@ void hal_ll_sci_spi_init( hal_ll_sci_spi_hw_specifics_map_t *map );
   * @return None.
   */
 void hal_ll_sci_spi_write_bare_metal( hal_ll_sci_spi_hw_specifics_map_t *map,
-                                      uint8_t *write_data_buffer, size_t write_data_size );
+                                      const uint8_t *write_data_buffer, size_t write_data_size );
 
 /**
   * @brief  Perform a read on the on the SCI bus configured in SPI Master mode.
@@ -153,7 +153,7 @@ void hal_ll_sci_spi_read_bare_metal( hal_ll_sci_spi_hw_specifics_map_t *map,
   *       This implementation uses polling and is blocking.
   */
 void hal_ll_sci_spi_transfer_bare_metal( hal_ll_sci_spi_hw_specifics_map_t *map,
-                                         uint8_t *write_data_buffer,
+                                         const uint8_t *write_data_buffer,
                                          uint8_t *read_data_buffer,
                                          size_t data_length );
 

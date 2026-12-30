@@ -189,7 +189,7 @@ hal_ll_err_t hal_ll_adc_set_vref_input(handle_t *handle, hal_ll_adc_voltage_refe
  *
  * @return void None.
  */
-void hal_ll_adc_set_vref_value(handle_t *handle, float vref_value);
+void hal_ll_adc_set_vref_value(const handle_t *handle, float vref_value);
 
 /**
  * @brief Executes data read via ADC module.
@@ -205,7 +205,7 @@ void hal_ll_adc_set_vref_value(handle_t *handle, float vref_value);
  * Returns one of pre-defined error values.
  * Take into consideration that this is hardware specific.
  */
-hal_ll_err_t hal_ll_adc_read(handle_t *handle, uint16_t *readDatabuf );
+hal_ll_err_t hal_ll_adc_read(const handle_t *handle, uint16_t *readDatabuf );
 
 /**
  * @brief  Closes ADC HAL and HAL_LOW_LEVEL context object.

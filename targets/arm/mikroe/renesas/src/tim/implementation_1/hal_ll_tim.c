@@ -536,7 +536,7 @@ uint32_t hal_ll_tim_set_freq( handle_t *handle, uint32_t freq_hz ) {
     return ( hal_ll_tim_hw_specifics_map_local->max_period = period );
 }
 
-hal_ll_err_t hal_ll_tim_set_duty( handle_t *handle, float duty_ratio ) {
+hal_ll_err_t hal_ll_tim_set_duty( const handle_t *handle, float duty_ratio ) {
     low_level_handle = hal_ll_tim_get_handle;
     hal_ll_tim_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_tim_get_module_state_address );
     hal_ll_tim_pin_type_t pin_type =  hal_ll_tim_hw_specifics_map_local->config.pin_type;
@@ -573,7 +573,7 @@ hal_ll_err_t hal_ll_tim_set_duty( handle_t *handle, float duty_ratio ) {
     return HAL_LL_TIM_SUCCESS;
 }
 
-hal_ll_err_t hal_ll_tim_start( handle_t *handle ) {
+hal_ll_err_t hal_ll_tim_start( const handle_t *handle ) {
 
     low_level_handle = hal_ll_tim_get_handle;
     hal_ll_tim_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_tim_get_module_state_address );
@@ -596,7 +596,7 @@ hal_ll_err_t hal_ll_tim_start( handle_t *handle ) {
     return HAL_LL_TIM_SUCCESS;
 }
 
-hal_ll_err_t hal_ll_tim_stop( handle_t *handle ) {
+hal_ll_err_t hal_ll_tim_stop( const handle_t *handle ) {
 
     low_level_handle = hal_ll_tim_get_handle;
     hal_ll_tim_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_tim_get_module_state_address );

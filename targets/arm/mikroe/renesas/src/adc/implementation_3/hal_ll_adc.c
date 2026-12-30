@@ -401,7 +401,7 @@ hal_ll_err_t hal_ll_adc_set_vref_input( handle_t *handle, hal_ll_adc_voltage_ref
     return HAL_LL_ADC_SUCCESS;
 }
 
-void hal_ll_adc_set_vref_value( handle_t *handle, float vref_value ) {
+void hal_ll_adc_set_vref_value( const handle_t *handle, float vref_value ) {
     low_level_handle = hal_ll_adc_get_handle;
     hal_ll_adc_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_adc_get_module_state_address );
 
@@ -410,7 +410,7 @@ void hal_ll_adc_set_vref_value( handle_t *handle, float vref_value ) {
     }
 }
 
-hal_ll_err_t hal_ll_adc_read( handle_t *handle, uint16_t *readDatabuf ) {
+hal_ll_err_t hal_ll_adc_read( const handle_t *handle, uint16_t *readDatabuf ) {
     hal_ll_adc_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_adc_get_module_state_address );
     low_level_handle = hal_ll_adc_get_handle;
     uint32_t reg;
