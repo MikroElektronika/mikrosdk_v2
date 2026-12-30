@@ -105,6 +105,153 @@ static const hal_ll_tim_pin_map_t hal_ll_tim_pin_map[] = {
     #ifdef TIM7_P17_KBO21
     {GPIO_P17, HAL_LL_TIM7_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_7 )},
     #endif
+    #ifdef TIM0_P32_CH1_AF0
+    {GPIO_P32, HAL_LL_TIM0_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_0 )},
+    #endif
+    #ifdef TIM0_P31_CH1_AF1
+    {GPIO_P31, HAL_LL_TIM0_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_0 )},
+    #endif
+    #ifdef TIM0_P33_CH1_AF2
+    {GPIO_P33, HAL_LL_TIM0_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_0 )},
+    #endif
+    #ifdef TIM0_P34_CH1_AF3
+    {GPIO_P34, HAL_LL_TIM0_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_0 )},
+    #endif
+    #ifdef TIM0_P60_CH1_AF4
+    {GPIO_P60, HAL_LL_TIM0_BASE_ADDR, 4, hal_ll_tim_module_num( TIM_MODULE_0 )},
+    #endif
+    #ifdef TIM0_P92_CH1_AF5
+    {GPIO_P92, HAL_LL_TIM0_BASE_ADDR, 5, hal_ll_tim_module_num( TIM_MODULE_0 )},
+    #endif
+    #ifdef TIM0_P67_CH1_AF6
+    {GPIO_P67, HAL_LL_TIM0_BASE_ADDR, 6, hal_ll_tim_module_num( TIM_MODULE_0 )},
+    #endif
+    #ifdef TIM1_P30_CH3_AF0
+    {GPIO_P30, HAL_LL_TIM1_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_1 )},
+    #endif
+    #ifdef TIM1_P32_CH3_AF1
+    {GPIO_P32, HAL_LL_TIM1_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_1 )},
+    #endif
+    #ifdef TIM1_P57_CH3_AF2
+    {GPIO_P57, HAL_LL_TIM1_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_1 )},
+    #endif
+    #ifdef TIM1_P62_CH3_AF3
+    {GPIO_P62, HAL_LL_TIM1_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_1 )},
+    #endif
+    #ifdef TIM1_P75_CH3_AF5
+    {GPIO_P75, HAL_LL_TIM1_BASE_ADDR, 5, hal_ll_tim_module_num( TIM_MODULE_1 )},
+    #endif
+    #ifdef TIM1_P127_CH3_AF6
+    {GPIO_P127, HAL_LL_TIM1_BASE_ADDR, 6, hal_ll_tim_module_num( TIM_MODULE_1 )},
+    #endif
+    #ifdef TIM2_P42_CH5_AF0
+    {GPIO_P42, HAL_LL_TIM2_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_2 )},
+    #endif
+    #ifdef TIM2_P01_CH5_AF1
+    {GPIO_P01, HAL_LL_TIM2_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_2 )},
+    #endif
+    #ifdef TIM2_P43_CH5_AF2
+    {GPIO_P43, HAL_LL_TIM2_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_2 )},
+    #endif
+    #ifdef TIM2_P66_CH5_AF3
+    {GPIO_P66, HAL_LL_TIM2_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_2 )},
+    #endif
+    #ifdef TIM2_P97_CH5_AF4
+    {GPIO_P97, HAL_LL_TIM2_BASE_ADDR, 4, hal_ll_tim_module_num( TIM_MODULE_2 )},
+    #endif
+    #ifdef TIM3_P15_CH7_AF0
+    {GPIO_P15, HAL_LL_TIM3_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_3 )},
+    #endif
+    #ifdef TIM3_P41_CH7_AF1
+    {GPIO_P41, HAL_LL_TIM3_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_3 )},
+    #endif
+    #ifdef TIM3_P53_CH7_AF2
+    {GPIO_P53, HAL_LL_TIM3_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_3 )},
+    #endif
+    #ifdef TIM4_P76_KBO00_AF0
+    {GPIO_P76, HAL_LL_TIM4_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_4 )},
+    #endif
+    #ifdef TIM4_P76_KBO00_AF1
+    {GPIO_P76, HAL_LL_TIM4_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_4 )},
+    #endif
+    #ifdef TIM4_P76_KBO00_AF2
+    {GPIO_P76, HAL_LL_TIM4_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_4 )},
+    #endif
+    #ifdef TIM4_P12_KBO00_AF3
+    {GPIO_P12, HAL_LL_TIM4_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_4 )},
+    #endif
+    #ifdef TIM4_P12_KBO00_AF4
+    {GPIO_P12, HAL_LL_TIM4_BASE_ADDR, 4, hal_ll_tim_module_num( TIM_MODULE_4 )},
+    #endif
+    #ifdef TIM4_P12_KBO00_AF5
+    {GPIO_P12, HAL_LL_TIM4_BASE_ADDR, 5, hal_ll_tim_module_num( TIM_MODULE_4 )},
+    #endif
+    #ifdef TIM5_P77_KBO01_AF0
+    {GPIO_P77, HAL_LL_TIM5_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_5 )},
+    #endif
+    #ifdef TIM5_P75_KBO01_AF1
+    {GPIO_P75, HAL_LL_TIM5_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_5 )},
+    #endif
+    #ifdef TIM5_P74_KBO01_AF2
+    {GPIO_P74, HAL_LL_TIM5_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_5 )},
+    #endif
+    #ifdef TIM5_P17_KBO01_AF3
+    {GPIO_P17, HAL_LL_TIM5_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_5 )},
+    #endif
+    #ifdef TIM5_P16_KBO01_AF4
+    {GPIO_P16, HAL_LL_TIM5_BASE_ADDR, 4, hal_ll_tim_module_num( TIM_MODULE_5 )},
+    #endif
+    #ifdef TIM5_P00_KBO01_AF5
+    {GPIO_P00, HAL_LL_TIM5_BASE_ADDR, 5, hal_ll_tim_module_num( TIM_MODULE_5 )},
+    #endif
+    #ifdef TIM6_P73_KBO10_AF0
+    {GPIO_P73, HAL_LL_TIM6_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_6 )},
+    #endif
+    #ifdef TIM6_P73_KBO10_AF1
+    {GPIO_P73, HAL_LL_TIM6_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_6 )},
+    #endif
+    #ifdef TIM6_P10_KBO10_AF2
+    {GPIO_P10, HAL_LL_TIM6_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_6 )},
+    #endif
+    #ifdef TIM6_P10_KBO10_AF3
+    {GPIO_P10, HAL_LL_TIM6_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_6 )},
+    #endif
+    #ifdef TIM7_P74_KBO11_AF0
+    {GPIO_P74, HAL_LL_TIM7_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_7 )},
+    #endif
+    #ifdef TIM7_P75_KBO11_AF1
+    {GPIO_P75, HAL_LL_TIM7_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_7 )},
+    #endif
+    #ifdef TIM7_P11_KBO11_AF2
+    {GPIO_P11, HAL_LL_TIM7_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_7 )},
+    #endif
+    #ifdef TIM7_P01_KBO11_AF3
+    {GPIO_P01, HAL_LL_TIM7_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_7 )},
+    #endif
+    #ifdef TIM8_P70_KBO20_AF0
+    {GPIO_P70, HAL_LL_TIM8_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_8 )},
+    #endif
+    #ifdef TIM8_P70_KBO20_AF1
+    {GPIO_P70, HAL_LL_TIM8_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_8 )},
+    #endif
+    #ifdef TIM8_P26_KBO20_AF2
+    {GPIO_P26, HAL_LL_TIM8_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_8 )},
+    #endif
+    #ifdef TIM8_P26_KBO20_AF3
+    {GPIO_P26, HAL_LL_TIM8_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_8 )},
+    #endif
+    #ifdef TIM9_P72_KBO21_AF0
+    {GPIO_P72, HAL_LL_TIM9_BASE_ADDR, 0, hal_ll_tim_module_num( TIM_MODULE_9 )},
+    #endif
+    #ifdef TIM9_P77_KBO21_AF1
+    {GPIO_P77, HAL_LL_TIM9_BASE_ADDR, 1, hal_ll_tim_module_num( TIM_MODULE_9 )},
+    #endif
+    #ifdef TIM9_P02_KBO21_AF2
+    {GPIO_P02, HAL_LL_TIM9_BASE_ADDR, 2, hal_ll_tim_module_num( TIM_MODULE_9 )},
+    #endif
+    #ifdef TIM9_P27_KBO21_AF3
+    {GPIO_P27, HAL_LL_TIM9_BASE_ADDR, 3, hal_ll_tim_module_num( TIM_MODULE_9 )},
+    #endif
 
     { HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC }
 };

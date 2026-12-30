@@ -40,6 +40,7 @@
  * @file  hal_ll_spi_master.c
  * @brief SPI Master HAL LOW LEVEL layer implementation.
  */
+#include "hal_ll_core_port.h"
 #include "hal_ll_spi_master.h"
 #include "hal_ll_spi_master_pin_map.h"
 #include "hal_ll_gpio_port.h"
@@ -605,7 +606,7 @@ static uint8_t hal_ll_spi_master_transfer_byte( hal_ll_spi_master_hw_specifics_m
     volatile uint8_t *if_reg = hal_ll_spi_master_reg8( map->if_reg );
 
     // CSIIFp is set on transfer end even while masked (MKxx = 1 after reset).
-    clear_reg_bit( if_reg, map->if_bit );
+    hal_ll_core_port_write_bit( if_reg, map->if_bit, false );
 
     // While the channel runs, only SDRmn[7:0] (SIOp) is written.
     write_reg( hal_ll_spi_master_reg8( map->base ), data );
@@ -614,7 +615,7 @@ static uint8_t hal_ll_spi_master_transfer_byte( hal_ll_spi_master_hw_specifics_m
         // Wait for the end of transfer.
     }
 
-    clear_reg_bit( if_reg, map->if_bit );
+    hal_ll_core_port_write_bit( if_reg, map->if_bit, false );
 
     return read_reg( hal_ll_spi_master_reg8( map->base ) );
 }
@@ -722,10 +723,11 @@ static hal_ll_spi_master_hw_specifics_map_t *hal_ll_get_specifics( handle_t hand
     uint8_t hal_ll_module_count = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_spi_master_handle_register_t ) );
 
     static uint8_t hal_ll_module_error = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_spi_master_handle_register_t ) );
+    // Read once, the handle is reached through several pointers.
+    const hal_ll_base_addr_t base = hal_ll_spi_master_get_base_from_hal_handle;
 
     while ( 0U != hal_ll_module_count-- ) {
-        if ( hal_ll_spi_master_get_base_from_hal_handle ==
-             hal_ll_spi_master_hw_specifics_map[ hal_ll_module_count ].base ) {
+        if ( base == hal_ll_spi_master_hw_specifics_map[ hal_ll_module_count ].base ) {
             return &hal_ll_spi_master_hw_specifics_map[ hal_ll_module_count ];
         }
     }
@@ -860,7 +862,7 @@ static void hal_ll_spi_master_clear_regs( hal_ll_spi_master_hw_specifics_map_t *
     write_reg( &hal_ll_hw_reg->scr[ channel ], HAL_LL_SPI_MASTER_SCR_RESET );
     write_reg( hal_ll_spi_master_reg16( map->base ), 0 );
     write_reg( &hal_ll_hw_reg->sir[ channel ], HAL_LL_SPI_MASTER_SIR_OVCT );
-    clear_reg_bit( hal_ll_spi_master_reg8( map->if_reg ), map->if_bit );
+    hal_ll_core_port_write_bit( hal_ll_spi_master_reg8( map->if_reg ), map->if_bit, false );
 }
 
 static void hal_ll_spi_master_hw_init( hal_ll_spi_master_hw_specifics_map_t *map ) {

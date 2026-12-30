@@ -100,27 +100,36 @@ static volatile hal_ll_tim_handle_register_t hal_ll_module_state[ TIM_MODULE_COU
 #define HAL_LL_TIM_PERIOD_MAX           ( 0x10000U )
 
 #ifdef HAL_LL_TIM_KB_FIRST_MODULE
-/*!< @brief Modules from this one on are outputs of timer KB3n, two outputs with a common period per timer. */
+/*!< @brief Modules from this one on are outputs of timer KB, two outputs with a common period per timer. */
 #define hal_ll_tim_is_kb(_index)        ( HAL_LL_TIM_KB_FIRST_MODULE <= ( _index ) )
 
 /*!< @brief TKBCRn1 identifies output TKBOn0 and TKBCRn3 identifies output TKBOn1. */
-#define hal_ll_tim_kb_get_base_struct(_base) ( ( volatile hal_ll_tkb_base_handle_t * )( ( _base ) & 0xFFFC0UL ) )
+#define hal_ll_tim_kb_get_base_struct(_base) ( ( volatile hal_ll_tkb_base_handle_t * )( ( _base ) & 0xFFFE0UL ) )
 #define hal_ll_tim_kb_output(_base)     ( ( uint8_t )( ( ( _base ) >> 2U ) & 1U ) )
 
-/*!< @brief KB30 and KB32 use CK20, KB31 uses CK21. */
+/*!< @brief The first and the third timer use CK20, the second one uses CK21. */
 #define hal_ll_tim_kb_cks(_index)       ( ( uint8_t )( ( ( ( _index ) - HAL_LL_TIM_KB_FIRST_MODULE ) >> 1U ) & 1U ) )
 
 /*!< @brief Register addresses outside of the timer KB register blocks. */
 #define HAL_LL_TIM_PER2_ADDR            ( 0xF00FCUL )
 #define HAL_LL_TIM_PRR2_ADDR            ( 0xF00FDUL )
+#ifdef HAL_LL_TIM_KB_FRQSEL4
+#define HAL_LL_TIM_OPTION_ADDR          ( 0x000C2UL )
+#define HAL_LL_TIM_TPS2_ADDR            ( 0xF037FUL )
+#else
 #define HAL_LL_TIM_HSCLKSEL_ADDR        ( 0xF0219UL )
 #define HAL_LL_TIM_MCKC_ADDR            ( 0xF02E6UL )
 #define HAL_LL_TIM_TPS2_ADDR            ( 0xF0373UL )
+#endif
 
 #define HAL_LL_TIM_PER2_TKBEN_BIT       ( 5U )
+#ifdef HAL_LL_TIM_KB_FRQSEL4
+#define HAL_LL_TIM_OPTION_FRQSEL4_BIT   ( 4U ) // fIH is a half of fHOCO.
+#else
 #define HAL_LL_TIM_HSCLKSEL_FIHST_BIT   ( 1U ) // fIH is a half of fHOCO.
 #define HAL_LL_TIM_MCKC_CKSELR_BIT      ( 0U ) // PLL is the main system clock.
 #define HAL_LL_TIM_MCKC_RDIV0_BIT       ( 1U ) // fPLL is divided by 4 instead of 2.
+#endif
 #define HAL_LL_TIM_KB_CTL1_CE_BIT       ( 7U )
 #define HAL_LL_TIM_KB_CTL1_CKS_BIT      ( 4U )
 #define HAL_LL_TIM_KB_FLG_RSF_BIT       ( 0U )
@@ -195,6 +204,14 @@ static hal_ll_tim_hw_specifics_map_t hal_ll_tim_hw_specifics_map[] =
     #ifdef TIM_MODULE_7
     {HAL_LL_TIM7_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_7),
      HAL_LL_TIM7_PIOR_REG, HAL_LL_TIM7_PIOR_MASK, 0},
+    #endif
+    #ifdef TIM_MODULE_8
+    {HAL_LL_TIM8_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_8),
+     HAL_LL_TIM8_PIOR_REG, HAL_LL_TIM8_PIOR_MASK, 0},
+    #endif
+    #ifdef TIM_MODULE_9
+    {HAL_LL_TIM9_BASE_ADDR, {HAL_LL_PIN_NC, 0}, 0, 0, hal_ll_tim_module_num(TIM_MODULE_9),
+     HAL_LL_TIM9_PIOR_REG, HAL_LL_TIM9_PIOR_MASK, 0},
     #endif
 
     {HAL_LL_MODULE_ERROR, {HAL_LL_PIN_NC, 0}, 0, 0, HAL_LL_PIN_NC, 0, 0, 0}
@@ -349,6 +366,21 @@ static void hal_ll_tim_kb_module_enable( const hal_ll_tim_hw_specifics_map_t *ma
   */
 static hal_ll_tim_hw_specifics_map_t *hal_ll_tim_kb_get_partner( const hal_ll_tim_hw_specifics_map_t *map );
 
+#ifdef HAL_LL_TIM_KB_SHARED_PIOR
+/**
+  * @brief  Find a routing value which suits both outputs of a timer.
+  *
+  * One PIOR field routes both outputs, so a pin of one output
+  * can only be used with some of the pins of the other one.
+  *
+  * @param  map - Object specific context handler.
+  * @param  pin - Pin for this output.
+  * @param  af - Routing value, only written if there is one.
+  * @return bool - False if the pin can't be used with the pin of the other output.
+  */
+static bool hal_ll_tim_kb_find_routing( const hal_ll_tim_hw_specifics_map_t *map, hal_ll_pin_name_t pin, uint8_t *af );
+#endif
+
 /**
   * @brief  Get timer KB source clock.
   *
@@ -418,6 +450,16 @@ hal_ll_err_t hal_ll_tim_register_handle( hal_ll_pin_name_t pin, hal_ll_tim_handl
     if ( ( pin_check_result = hal_ll_tim_check_pin( pin, &index, handle_map ) ) == HAL_LL_PIN_NC ) {
         return HAL_LL_TIM_WRONG_PIN;
     }
+
+    #ifdef HAL_LL_TIM_KB_SHARED_PIOR
+    if ( hal_ll_tim_is_kb( hal_ll_tim_hw_specifics_map[ pin_check_result ].module_index ) ) {
+        uint8_t af;
+
+        if ( !hal_ll_tim_kb_find_routing( &hal_ll_tim_hw_specifics_map[ pin_check_result ], pin, &af ) ) {
+            return HAL_LL_TIM_WRONG_PIN;
+        }
+    }
+    #endif
 
     if ( hal_ll_tim_hw_specifics_map[ pin_check_result].config.pin != pin ) {
         hal_ll_tim_alternate_functions_set_state( &hal_ll_tim_hw_specifics_map[ pin_check_result ], false );
@@ -628,9 +670,11 @@ static hal_ll_tim_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
 
     uint8_t hal_ll_module_count = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_tim_handle_register_t ) );
     static uint8_t hal_ll_module_error = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_tim_handle_register_t ) );
+    // Read once, the handle is reached through several pointers.
+    const hal_ll_base_addr_t base = hal_ll_tim_get_base_from_hal_handle;
 
     while( 0U != hal_ll_module_count-- ) {
-        if ( hal_ll_tim_get_base_from_hal_handle == hal_ll_tim_hw_specifics_map [ hal_ll_module_count ].base ) {
+        if ( base == hal_ll_tim_hw_specifics_map [ hal_ll_module_count ].base ) {
             return &hal_ll_tim_hw_specifics_map[ hal_ll_module_count ];
         }
     }
@@ -672,6 +716,11 @@ static void hal_ll_tim_alternate_functions_set_state( hal_ll_tim_hw_specifics_ma
 
     if ( map->config.pin != HAL_LL_PIN_NC ) {
         if ( hal_ll_state ) {
+            #ifdef HAL_LL_TIM_KB_SHARED_PIOR
+            if ( hal_ll_tim_is_kb( map->module_index ) ) {
+                ( void )hal_ll_tim_kb_find_routing( map, map->config.pin, &map->config.af );
+            }
+            #endif
             hal_ll_pior_route( map->pior_reg, map->pior_mask, map->config.af );
         }
 
@@ -846,11 +895,46 @@ static hal_ll_tim_hw_specifics_map_t *hal_ll_tim_kb_get_partner( const hal_ll_ti
     return ( HAL_LL_PIN_NC != partner->config.pin ) ? partner : NULL;
 }
 
+#ifdef HAL_LL_TIM_KB_SHARED_PIOR
+static bool hal_ll_tim_kb_find_routing( const hal_ll_tim_hw_specifics_map_t *map, hal_ll_pin_name_t pin, uint8_t *af ) {
+    const hal_ll_tim_hw_specifics_map_t *partner = hal_ll_tim_kb_get_partner( map );
+    uint16_t map_size = ( sizeof( hal_ll_tim_pin_map ) / sizeof( hal_ll_tim_pin_map_t ) );
+
+    // A single output has nothing to match.
+    if ( NULL == partner ) {
+        return true;
+    }
+
+    for ( uint16_t i = 0; i < map_size; i++ ) {
+        if ( ( hal_ll_tim_pin_map[ i ].module_index == map->module_index ) && ( hal_ll_tim_pin_map[ i ].pin == pin ) ) {
+            for ( uint16_t j = 0; j < map_size; j++ ) {
+                if ( ( hal_ll_tim_pin_map[ j ].module_index == partner->module_index ) &&
+                     ( hal_ll_tim_pin_map[ j ].pin == partner->config.pin ) &&
+                     ( hal_ll_tim_pin_map[ j ].af == hal_ll_tim_pin_map[ i ].af ) ) {
+                    *af = hal_ll_tim_pin_map[ i ].af;
+
+                    return true;
+                }
+            }
+        }
+    }
+
+    return false;
+}
+#endif
+
 static uint32_t hal_ll_tim_kb_clock( uint8_t *prs_max ) {
     uint32_t clock_hz = HAL_LL_TIM_FCLK_HZ;
 
     *prs_max = HAL_LL_TIM_KB_PRS_MAX;
 
+    #ifdef HAL_LL_TIM_KB_FRQSEL4
+    if ( 0U != check_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_OPTION_ADDR ), HAL_LL_TIM_OPTION_FRQSEL4_BIT ) ) {
+        // Timer KB gets fHOCO, which can't be divided when it is faster than the CPU clock.
+        clock_hz *= 2U;
+        *prs_max = 0U;
+    }
+    #else
     if ( 0U != check_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_MCKC_ADDR ), HAL_LL_TIM_MCKC_CKSELR_BIT ) ) {
         // Timer KB gets fPLL, before it is divided for the CPU.
         clock_hz *= ( 0U != check_reg_bit( hal_ll_tim_reg8( HAL_LL_TIM_MCKC_ADDR ), HAL_LL_TIM_MCKC_RDIV0_BIT ) ) ? 4U : 2U;
@@ -861,6 +945,7 @@ static uint32_t hal_ll_tim_kb_clock( uint8_t *prs_max ) {
     } else {
         // Timer KB gets the same clock as the CPU.
     }
+    #endif
 
     return clock_hz;
 }

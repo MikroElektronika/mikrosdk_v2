@@ -54,6 +54,22 @@ extern "C"
 #include <stdbool.h>
 
 /**
+ * @brief  Sets or clears a bit of an interrupt control register.
+ *
+ * The MKxx/IFxx/PRxx registers are shared by eight interrupt sources and
+ * may be changed from interrupt handlers, IFxx also by hardware. A request
+ * which comes between a separate read and write would be lost, even with
+ * interrupts disabled, so the bit is changed by a single instruction.
+ *
+ * @param[in] reg Register address.
+ * @param[in] bit Bit position.
+ * @param[in] state True sets the bit, false clears it.
+ *
+ * @return void None.
+ */
+void hal_ll_core_port_write_bit( volatile uint8_t *reg, uint8_t bit, bool state );
+
+/**
  * @brief  Sets or clears the interrupt mask flag (MKxx) of an interrupt source.
  *
  * @param[in] IRQn Vector table address of the interrupt source.

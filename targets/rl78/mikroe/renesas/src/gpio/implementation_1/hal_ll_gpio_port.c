@@ -330,8 +330,8 @@ static void hal_ll_gpio_set_digital_mode( uint8_t port_index, uint8_t mask, bool
                 continue;
             }
 
-            uint32_t seg = ( uint32_t ) hal_ll_gpio_seg_map[ port_index ].seg_offset + pin;
-            hal_ll_base_addr_t reg = HAL_LL_GPIO_PFSEG1_ADDR + ( seg >> 3U );
+            hal_ll_base_addr_t seg = ( hal_ll_base_addr_t ) hal_ll_gpio_seg_map[ port_index ].seg_offset + pin;
+            hal_ll_base_addr_t reg = ( hal_ll_base_addr_t ) HAL_LL_GPIO_PFSEG1_ADDR + ( seg >> 3U );
 
             if ( !digital ) {
                 set_reg_bit( ( uint8_t * ) reg, seg & 0x07U );

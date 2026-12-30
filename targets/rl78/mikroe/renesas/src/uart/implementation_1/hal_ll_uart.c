@@ -124,6 +124,55 @@ static volatile hal_ll_uart_handle_register_t hal_ll_module_state[ UART_MODULE_C
 #define HAL_LL_UART_SDR_DIV_MAX         ( 127U )
 #define HAL_LL_UART_PRS_MAX             ( 15U )
 
+#ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+/*!< @brief Modules from this one on are UARTA units, which have their own registers and baud rate generator. */
+#define hal_ll_uart_is_uarta(_index)    ( HAL_LL_UART_UARTA_FIRST_MODULE <= ( _index ) )
+#define hal_ll_uart_uarta_unit(_index)  ( ( uint8_t )( ( _index ) - HAL_LL_UART_UARTA_FIRST_MODULE ) )
+#define hal_ll_uart_get_uarta_struct(_handle) ( ( volatile hal_ll_uarta_base_handle_t * )( _handle ) )
+
+/*!< @brief UARTA0 is enabled in PER1, the other units have neighbouring bits in PER2. */
+#define HAL_LL_UART_PER1_ADDR           ( 0xF00FAUL )
+#define HAL_LL_UART_PER2_ADDR           ( 0xF00FCUL )
+
+/*!< @brief System clock control register and the option byte with FRQSEL4. */
+#define HAL_LL_UART_CKC_ADDR            ( 0xFFFA4UL )
+#define HAL_LL_UART_CKC_MCS_BIT         ( 5U ) // fCLK is the X1 oscillator or the external clock.
+#define HAL_LL_UART_OPTION_ADDR         ( 0x000C2UL )
+#define HAL_LL_UART_OPTION_FRQSEL4_BIT  ( 4U ) // fIHP is twice as fast as fCLK.
+
+/*!< @brief ASIMAn0 bits. */
+#define HAL_LL_UARTA_ASIM0_EN           ( 0x80U )
+#define HAL_LL_UARTA_ASIM0_TXE          ( 0x40U )
+#define HAL_LL_UARTA_ASIM0_RXE          ( 0x20U )
+#define HAL_LL_UARTA_ASIM0_ISSM         ( 0x02U ) // INTUTn on buffer empty, allows continuous transmission.
+#define HAL_LL_UARTA_ASIM0_ISRM         ( 0x01U ) // INTURn is raised on a reception error too.
+#define HAL_LL_UARTA_ASIM0_RESET        ( 0x01U )
+
+/*!< @brief ASIMAn1 bits. */
+#define HAL_LL_UARTA_ASIM1_PS_ODD       ( 0x40U )
+#define HAL_LL_UARTA_ASIM1_PS_EVEN      ( 0x60U )
+#define HAL_LL_UARTA_ASIM1_CL_7_BITS    ( 0x10U )
+#define HAL_LL_UARTA_ASIM1_CL_8_BITS    ( 0x18U )
+#define HAL_LL_UARTA_ASIM1_SL_2_BITS    ( 0x04U )
+#define HAL_LL_UARTA_ASIM1_DIR_LSB      ( 0x02U )
+#define HAL_LL_UARTA_ASIM1_RESET        ( 0x1AU )
+
+/*!< @brief ASISAn bits. */
+#define HAL_LL_UARTA_ASIS_TXBF          ( 5U )
+#define HAL_LL_UARTA_ASIS_ERR_MASK      ( 0x07U ) // PEA, FEA, OVEA; ASCTAn uses the same positions.
+
+/*!< @brief UTAnCK clock source, fUTAn = fSEL / 2^n. */
+#define HAL_LL_UARTA_CK_FMXP            ( 0x10U )
+#define HAL_LL_UARTA_CK_FIHP            ( 0x20U )
+#define HAL_LL_UARTA_CK_RESET           ( 0x00U )
+#define HAL_LL_UARTA_PRS_MAX            ( 6U )
+
+/*!< @brief BRGCAn allows 2..255. */
+#define HAL_LL_UARTA_BRGC_MIN           ( 2U )
+#define HAL_LL_UARTA_BRGC_MAX           ( 255U )
+#define HAL_LL_UARTA_BRGC_RESET         ( 0xFFU )
+#endif
+
 /*!< @brief UART baud rate structure. */
 typedef struct {
     uint32_t baud;
@@ -132,9 +181,9 @@ typedef struct {
 
 /*!< @brief UART hw specific structure. */
 typedef struct {
-    hal_ll_base_addr_t base;          /*!< TX data register (SDRm0/SDRm2), identifies the module. */
-    hal_ll_base_addr_t rx_data;       /*!< RX data register (SDRm1/SDRm3). */
-    hal_ll_base_addr_t sau_base;      /*!< SAU unit register block. */
+    hal_ll_base_addr_t base;          /*!< TX data register (SDRm0/SDRm2 or TXBAn), identifies the module. */
+    hal_ll_base_addr_t rx_data;       /*!< RX data register (SDRm1/SDRm3 or RXBAn). */
+    hal_ll_base_addr_t sau_base;      /*!< SAU unit or UARTA unit register block. */
     hal_ll_pin_name_t module_index;
     hal_ll_uart_pins_t pins;
     uint8_t pior_reg;                 /*!< PIORn routing the TxDq/RxDq pair. */
@@ -187,6 +236,22 @@ static hal_ll_uart_hw_specifics_map_t hal_ll_uart_hw_specifics_map[ UART_MODULE_
     {HAL_LL_UART3_BASE_ADDR, HAL_LL_UART3_RX_DATA_ADDR, HAL_LL_SAU1_BASE_ADDR, hal_ll_uart_module_num( UART_MODULE_3 ),
      {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, HAL_LL_UART3_PIOR_REG, HAL_LL_UART3_PIOR_MASK, 0, {115200, 0}, HAL_LL_UART_PARITY_DEFAULT, HAL_LL_UART_STOP_BITS_DEFAULT, HAL_LL_UART_DATA_BITS_DEFAULT, 10000},
     #endif
+    #ifdef UART_MODULE_4
+    {HAL_LL_UART4_BASE_ADDR, HAL_LL_UART4_RX_DATA_ADDR, HAL_LL_UART4_BASE_ADDR, hal_ll_uart_module_num( UART_MODULE_4 ),
+     {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, HAL_LL_UART4_PIOR_REG, HAL_LL_UART4_PIOR_MASK, 0, {115200, 0}, HAL_LL_UART_PARITY_DEFAULT, HAL_LL_UART_STOP_BITS_DEFAULT, HAL_LL_UART_DATA_BITS_DEFAULT, 10000},
+    #endif
+    #ifdef UART_MODULE_5
+    {HAL_LL_UART5_BASE_ADDR, HAL_LL_UART5_RX_DATA_ADDR, HAL_LL_UART5_BASE_ADDR, hal_ll_uart_module_num( UART_MODULE_5 ),
+     {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, HAL_LL_UART5_PIOR_REG, HAL_LL_UART5_PIOR_MASK, 0, {115200, 0}, HAL_LL_UART_PARITY_DEFAULT, HAL_LL_UART_STOP_BITS_DEFAULT, HAL_LL_UART_DATA_BITS_DEFAULT, 10000},
+    #endif
+    #ifdef UART_MODULE_6
+    {HAL_LL_UART6_BASE_ADDR, HAL_LL_UART6_RX_DATA_ADDR, HAL_LL_UART6_BASE_ADDR, hal_ll_uart_module_num( UART_MODULE_6 ),
+     {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, HAL_LL_UART6_PIOR_REG, HAL_LL_UART6_PIOR_MASK, 0, {115200, 0}, HAL_LL_UART_PARITY_DEFAULT, HAL_LL_UART_STOP_BITS_DEFAULT, HAL_LL_UART_DATA_BITS_DEFAULT, 10000},
+    #endif
+    #ifdef UART_MODULE_7
+    {HAL_LL_UART7_BASE_ADDR, HAL_LL_UART7_RX_DATA_ADDR, HAL_LL_UART7_BASE_ADDR, hal_ll_uart_module_num( UART_MODULE_7 ),
+     {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, HAL_LL_UART7_PIOR_REG, HAL_LL_UART7_PIOR_MASK, 0, {115200, 0}, HAL_LL_UART_PARITY_DEFAULT, HAL_LL_UART_STOP_BITS_DEFAULT, HAL_LL_UART_DATA_BITS_DEFAULT, 10000},
+    #endif
 
     {HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR,
      {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, 0, 0, 0, {0, 0}, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, 10000}
@@ -222,6 +287,18 @@ static const uint8_t hal_ll_uart_irq_tx[] = {
     #else
     0,
     #endif
+    #ifdef UART_MODULE_4
+    UART4_TX_IVT,
+    #endif
+    #ifdef UART_MODULE_5
+    UART5_TX_IVT,
+    #endif
+    #ifdef UART_MODULE_6
+    UART6_TX_IVT,
+    #endif
+    #ifdef UART_MODULE_7
+    UART7_TX_IVT,
+    #endif
 };
 static const uint8_t hal_ll_uart_irq_rx[] = {
     #ifdef UART_MODULE_0
@@ -243,6 +320,18 @@ static const uint8_t hal_ll_uart_irq_rx[] = {
     UART3_RX_IVT,
     #else
     0,
+    #endif
+    #ifdef UART_MODULE_4
+    UART4_RX_IVT,
+    #endif
+    #ifdef UART_MODULE_5
+    UART5_RX_IVT,
+    #endif
+    #ifdef UART_MODULE_6
+    UART6_RX_IVT,
+    #endif
+    #ifdef UART_MODULE_7
+    UART7_RX_IVT,
     #endif
 };
 
@@ -430,6 +519,61 @@ static void hal_ll_uart_init( hal_ll_uart_hw_specifics_map_t *map );
  */
 static void hal_ll_uart_hw_init( hal_ll_uart_hw_specifics_map_t *map );
 
+#ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+/**
+  * @brief  Enable or disable the clock of a UARTA unit.
+  *
+  * @param[in]  map - Object specific context handler.
+  * @param[in]  hal_ll_state - True(enable clock)/False(disable clock).
+  *
+  * @return void None.
+  */
+static void hal_ll_uart_uarta_set_clock( const hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state );
+
+/**
+  * @brief  Stop a UARTA unit and restore its reset values.
+  *
+  * @param[in]  map - Object specific context handler.
+  *
+  * @return void None.
+  */
+static void hal_ll_uart_uarta_clear_regs( const hal_ll_uart_hw_specifics_map_t *map );
+
+/**
+  * @brief  Calculate the UARTA clock and baud rate settings.
+  *
+  * Baud rate which is really set is stored in the map, 0 if
+  * the requested one can't be reached.
+  *
+  * @param[in]  map - Object specific context handler.
+  * @param[out] clock - UTAnCK value.
+  *
+  * @return uint8_t BRGCAn value, 0 if the baud rate can't be reached.
+  */
+static uint8_t hal_ll_uart_uarta_set_baud( hal_ll_uart_hw_specifics_map_t *map, uint8_t *clock );
+
+/**
+  * @brief  Initialize a UARTA unit on the hardware level.
+  *
+  * @param[in]  map - Object specific context handler.
+  *
+  * @return void None.
+  */
+static void hal_ll_uart_uarta_hw_init( hal_ll_uart_hw_specifics_map_t *map );
+
+/**
+  * @brief  Wait for a received byte and read it.
+  *
+  * UARTA has no status flag for a received byte, so the interrupt
+  * request flag of INTURn is used.
+  *
+  * @param[in]  map - Object specific context handler.
+  *
+  * @return uint8_t Received byte.
+  */
+static uint8_t hal_ll_uart_uarta_read_polling( const hal_ll_uart_hw_specifics_map_t *map );
+#endif
+
 // ------------------------------------------------ PUBLIC FUNCTION DEFINITIONS
 hal_ll_err_t hal_ll_uart_register_handle( hal_ll_pin_name_t tx_pin, hal_ll_pin_name_t rx_pin, hal_ll_uart_handle_register_t *handle_map, uint8_t *hal_module_id ) {
     hal_ll_uart_pin_id index_list[UART_MODULE_COUNT] = {0};
@@ -509,7 +653,7 @@ hal_ll_err_t hal_ll_uart_set_stop_bits( handle_t *handle, hal_ll_uart_stop_bits_
     low_level_handle = hal_ll_uart_get_handle;
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
-    // SAU UART only supports 1 or 2 stop bits.
+    // Only 1 or 2 stop bits are supported.
     if ( ( HAL_LL_UART_STOP_BITS_ONE != stop_bit ) && ( HAL_LL_UART_STOP_BITS_TWO != stop_bit ) ) {
         return HAL_LL_UART_MODULE_ERROR;
     }
@@ -529,7 +673,7 @@ hal_ll_err_t hal_ll_uart_set_data_bits( handle_t *handle, hal_ll_uart_data_bits_
     low_level_handle = hal_ll_uart_get_handle;
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
-    // SAU UART supports 7, 8 and 9 bit data, 9 bit only on UART0 and UART2.
+    // 7, 8 and 9 bit data are supported, 9 bit only on UART0 and UART2.
     if ( ( data_bit < HAL_LL_UART_DATA_BITS_7 ) || ( data_bit > HAL_LL_UART_DATA_BITS_9 ) ) {
         return HAL_LL_UART_MODULE_ERROR;
     }
@@ -537,6 +681,12 @@ hal_ll_err_t hal_ll_uart_set_data_bits( handle_t *handle, hal_ll_uart_data_bits_
     if ( ( HAL_LL_UART_DATA_BITS_9 == data_bit ) && ( 0U != ( hal_ll_uart_hw_specifics_map_local->module_index & 1U ) ) ) {
         return HAL_LL_UART_MODULE_ERROR;
     }
+
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( ( HAL_LL_UART_DATA_BITS_9 == data_bit ) && hal_ll_uart_is_uarta( hal_ll_uart_hw_specifics_map_local->module_index ) ) {
+        return HAL_LL_UART_MODULE_ERROR;
+    }
+    #endif
 
     low_level_handle->init_ll_state = false;
 
@@ -615,6 +765,15 @@ void hal_ll_uart_irq_enable( const handle_t *handle, hal_ll_uart_irq_t irq ) {
             // Request it from software if the buffer is already empty. Clearing first drops a
             // stale request that would otherwise overwrite a byte still pending in SDRmn.
             hal_ll_core_port_irq_flag( hal_ll_uart_irq_tx[ module_index ], false );
+            #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+            if ( hal_ll_uart_is_uarta( module_index ) ) {
+                if ( !check_reg_bit( &hal_ll_uart_get_uarta_struct( hal_ll_uart_hw_specifics_map_local->sau_base )->asis, HAL_LL_UARTA_ASIS_TXBF ) ) {
+                    hal_ll_core_port_irq_flag( hal_ll_uart_irq_tx[ module_index ], true );
+                }
+                hal_ll_core_enable_irq( hal_ll_uart_irq_tx[ module_index ] );
+                break;
+            }
+            #endif
             if ( !check_reg_bit( &hal_ll_hw_reg->ssr[ hal_ll_uart_tx_channel( module_index ) ], HAL_LL_UART_SSR_BFF ) ) {
                 hal_ll_core_port_irq_flag( hal_ll_uart_irq_tx[ module_index ], true );
             }
@@ -651,6 +810,13 @@ void hal_ll_uart_irq_disable( const handle_t *handle, hal_ll_uart_irq_t irq ) {
 void hal_ll_uart_write( const handle_t *handle, uint8_t wr_data ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
 
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( hal_ll_uart_is_uarta( hal_ll_uart_hw_specifics_map_local->module_index ) ) {
+        write_reg( hal_ll_uart_reg8( hal_ll_uart_hw_specifics_map_local->base ), wr_data );
+        return;
+    }
+    #endif
+
     // While the channel runs, only SDRmn[8:0] is written.
     write_reg( hal_ll_uart_reg16( hal_ll_uart_hw_specifics_map_local->base ), wr_data );
 }
@@ -660,6 +826,23 @@ void hal_ll_uart_write_polling( const handle_t *handle, uint8_t wr_data ) {
     const volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( hal_ll_uart_hw_specifics_map_local->sau_base );
     uint8_t tx_channel = hal_ll_uart_tx_channel( hal_ll_uart_hw_specifics_map_local->module_index );
     uint32_t time_counter = hal_ll_uart_hw_specifics_map_local->timeout_polling_write;
+
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( hal_ll_uart_is_uarta( hal_ll_uart_hw_specifics_map_local->module_index ) ) {
+        const volatile hal_ll_uarta_base_handle_t *hal_ll_uarta_reg =
+                                    hal_ll_uart_get_uarta_struct( hal_ll_uart_hw_specifics_map_local->sau_base );
+
+        while ( 0U != check_reg_bit( &hal_ll_uarta_reg->asis, HAL_LL_UARTA_ASIS_TXBF ) ) {
+            // Timeout check.
+            if( !time_counter-- ) {
+                return;
+            }
+        }
+
+        write_reg( hal_ll_uart_reg8( hal_ll_uart_hw_specifics_map_local->base ), wr_data );
+        return;
+    }
+    #endif
 
     // Writing SDRmn while BFFmn = 1 overwrites the pending byte, wait for the buffer to drain.
     while ( 0U != check_reg_bit( &hal_ll_hw_reg->ssr[ tx_channel ], HAL_LL_UART_SSR_BFF ) ) {
@@ -676,6 +859,12 @@ uint8_t hal_ll_uart_read( const handle_t *handle ) {
     hal_ll_uart_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_uart_get_module_state_address );
     uint8_t rd_data;
 
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( hal_ll_uart_is_uarta( hal_ll_uart_hw_specifics_map_local->module_index ) ) {
+        return read_reg( hal_ll_uart_reg8( hal_ll_uart_hw_specifics_map_local->rx_data ) );
+    }
+    #endif
+
     rd_data = ( uint8_t )read_reg( hal_ll_uart_reg16( hal_ll_uart_hw_specifics_map_local->rx_data ) );
 
     return rd_data;
@@ -687,6 +876,12 @@ uint8_t hal_ll_uart_read_polling( const handle_t *handle ) {
     uint8_t rx_channel = hal_ll_uart_rx_channel( hal_ll_uart_hw_specifics_map_local->module_index );
     uint8_t read_data;
     uint16_t errors;
+
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( hal_ll_uart_is_uarta( hal_ll_uart_hw_specifics_map_local->module_index ) ) {
+        return hal_ll_uart_uarta_read_polling( hal_ll_uart_hw_specifics_map_local );
+    }
+    #endif
 
     // BFFmn is set on reception and on a reception error.
     while ( 0U == check_reg_bit( &hal_ll_hw_reg->ssr[ rx_channel ], HAL_LL_UART_SSR_BFF ) ) {
@@ -753,6 +948,33 @@ static void hal_ll_uart_rx_isr( uint8_t module_index, hal_ll_base_addr_t sau_bas
     }
 }
 
+#ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+/**
+ * @brief  Common INTURn handling.
+ *
+ * With ISRMAn = 1 a reception error also raises INTURn, the
+ * error flags are cleared after the HAL layer has read RXBAn.
+ *
+ * @param[in]  module_index UART module number.
+ * @param[in]  base UARTA unit register block.
+ *
+ * @return void None.
+ */
+static void hal_ll_uart_uarta_rx_isr( uint8_t module_index, hal_ll_base_addr_t base ) {
+    volatile hal_ll_uarta_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_uarta_struct( base );
+    uint8_t errors;
+
+    if ( irq_handler && objects[ module_index ] ) {
+        irq_handler( objects[ module_index ], HAL_LL_UART_IRQ_RX );
+    }
+
+    errors = read_reg_bits( &hal_ll_hw_reg->asis, HAL_LL_UARTA_ASIS_ERR_MASK );
+    if ( 0U != errors ) {
+        write_reg( &hal_ll_hw_reg->asct, errors );
+    }
+}
+#endif
+
 #if defined (UART_MODULE_0)
 void INT_ST0( void ) HAL_LL_UART_ISR;
 void INT_ST0( void ) {
@@ -798,6 +1020,54 @@ void INT_ST3( void ) {
 void INT_SR3( void ) HAL_LL_UART_ISR;
 void INT_SR3( void ) {
     hal_ll_uart_rx_isr( hal_ll_uart_module_num( UART_MODULE_3 ), HAL_LL_SAU1_BASE_ADDR );
+}
+#endif
+
+#if defined (UART_MODULE_4)
+void INT_UT0( void ) HAL_LL_UART_ISR;
+void INT_UT0( void ) {
+    hal_ll_uart_tx_isr( hal_ll_uart_module_num( UART_MODULE_4 ) );
+}
+
+void INT_UR0( void ) HAL_LL_UART_ISR;
+void INT_UR0( void ) {
+    hal_ll_uart_uarta_rx_isr( hal_ll_uart_module_num( UART_MODULE_4 ), HAL_LL_UART4_BASE_ADDR );
+}
+#endif
+
+#if defined (UART_MODULE_5)
+void INT_UT1( void ) HAL_LL_UART_ISR;
+void INT_UT1( void ) {
+    hal_ll_uart_tx_isr( hal_ll_uart_module_num( UART_MODULE_5 ) );
+}
+
+void INT_UR1( void ) HAL_LL_UART_ISR;
+void INT_UR1( void ) {
+    hal_ll_uart_uarta_rx_isr( hal_ll_uart_module_num( UART_MODULE_5 ), HAL_LL_UART5_BASE_ADDR );
+}
+#endif
+
+#if defined (UART_MODULE_6)
+void INT_UT2( void ) HAL_LL_UART_ISR;
+void INT_UT2( void ) {
+    hal_ll_uart_tx_isr( hal_ll_uart_module_num( UART_MODULE_6 ) );
+}
+
+void INT_UR2( void ) HAL_LL_UART_ISR;
+void INT_UR2( void ) {
+    hal_ll_uart_uarta_rx_isr( hal_ll_uart_module_num( UART_MODULE_6 ), HAL_LL_UART6_BASE_ADDR );
+}
+#endif
+
+#if defined (UART_MODULE_7)
+void INT_UT3( void ) HAL_LL_UART_ISR;
+void INT_UT3( void ) {
+    hal_ll_uart_tx_isr( hal_ll_uart_module_num( UART_MODULE_7 ) );
+}
+
+void INT_UR3( void ) HAL_LL_UART_ISR;
+void INT_UR3( void ) {
+    hal_ll_uart_uarta_rx_isr( hal_ll_uart_module_num( UART_MODULE_7 ), HAL_LL_UART7_BASE_ADDR );
 }
 #endif
 
@@ -870,9 +1140,11 @@ static hal_ll_pin_name_t hal_ll_uart_check_pins( hal_ll_pin_name_t tx_pin, hal_l
 static hal_ll_uart_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
     uint8_t hal_ll_module_count = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_uart_handle_register_t ));
     static uint8_t hal_ll_module_error = sizeof( hal_ll_module_state ) / ( sizeof( hal_ll_uart_handle_register_t ));
+    // Read once, the handle is reached through several pointers.
+    const hal_ll_base_addr_t base = hal_ll_uart_get_base_from_hal_handle;
 
     while( 0U != hal_ll_module_count-- ) {
-        if ( hal_ll_uart_get_base_from_hal_handle == hal_ll_uart_hw_specifics_map[hal_ll_module_count].base ) {
+        if ( base == hal_ll_uart_hw_specifics_map[hal_ll_module_count].base ) {
             return &hal_ll_uart_hw_specifics_map[hal_ll_module_count];
         }
     }
@@ -883,6 +1155,13 @@ static hal_ll_uart_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
 static void hal_ll_uart_set_clock( hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state ) {
     const volatile hal_ll_sau_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_base_struct( map->sau_base );
     uint8_t per0_bit = PER0_SAU0EN_POS + hal_ll_uart_unit( map->module_index );
+
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( hal_ll_uart_is_uarta( map->module_index ) ) {
+        hal_ll_uart_uarta_set_clock( map, hal_ll_state );
+        return;
+    }
+    #endif
 
     if ( hal_ll_state ) {
         // SAUmRES shares the PER0 bit position in PRR0.
@@ -1014,6 +1293,13 @@ static void hal_ll_uart_clear_regs( hal_ll_uart_hw_specifics_map_t *map ) {
     uint8_t tx_channel = hal_ll_uart_tx_channel( map->module_index );
     uint8_t rx_channel = hal_ll_uart_rx_channel( map->module_index );
 
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( hal_ll_uart_is_uarta( map->module_index ) ) {
+        hal_ll_uart_uarta_clear_regs( map );
+        return;
+    }
+    #endif
+
     hal_ll_uart_set_module( map, HAL_LL_UART_DISABLE );
 
     clear_reg_bit( &hal_ll_hw_reg->soe, tx_channel );
@@ -1094,7 +1380,147 @@ static void hal_ll_uart_init( hal_ll_uart_hw_specifics_map_t *map ) {
 
     hal_ll_uart_alternate_functions_set_state( map, true );
 
+    #ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+    if ( hal_ll_uart_is_uarta( map->module_index ) ) {
+        hal_ll_uart_uarta_hw_init( map );
+        return;
+    }
+    #endif
+
     hal_ll_uart_hw_init( map );
 }
+
+#ifdef HAL_LL_UART_UARTA_FIRST_MODULE
+static void hal_ll_uart_uarta_set_clock( const hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state ) {
+    uint8_t unit = hal_ll_uart_uarta_unit( map->module_index );
+    volatile uint8_t *per_reg = hal_ll_uart_reg8( ( 0U == unit ) ? HAL_LL_UART_PER1_ADDR : HAL_LL_UART_PER2_ADDR );
+    uint8_t per_bit = ( 0U == unit ) ? PER1_UTA0EN_POS : ( ( PER2_UTA1EN_POS + unit ) - 1U );
+
+    if ( hal_ll_state ) {
+        set_reg_bit( per_reg, per_bit );
+    } else {
+        clear_reg_bit( per_reg, per_bit );
+    }
+}
+
+static void hal_ll_uart_uarta_clear_regs( const hal_ll_uart_hw_specifics_map_t *map ) {
+    volatile hal_ll_uarta_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_uarta_struct( map->sau_base );
+
+    // Transmission and reception are stopped before the unit itself.
+    clear_reg_bits( &hal_ll_hw_reg->asim0, HAL_LL_UARTA_ASIM0_TXE | HAL_LL_UARTA_ASIM0_RXE );
+    write_reg( &hal_ll_hw_reg->asim0, HAL_LL_UARTA_ASIM0_RESET );
+
+    write_reg( &hal_ll_hw_reg->asim1, HAL_LL_UARTA_ASIM1_RESET );
+    write_reg( &hal_ll_hw_reg->brgc, HAL_LL_UARTA_BRGC_RESET );
+    write_reg( &hal_ll_hw_reg->utack, HAL_LL_UARTA_CK_RESET );
+}
+
+static uint8_t hal_ll_uart_uarta_set_baud( hal_ll_uart_hw_specifics_map_t *map, uint8_t *clock ) {
+    uint32_t baud = map->baud_rate.baud;
+    uint32_t fsel = HAL_LL_UART_FCLK_HZ;
+    uint32_t futa;
+    uint32_t div;
+    uint8_t source = HAL_LL_UARTA_CK_FIHP;
+    uint8_t prs = 0;
+
+    map->baud_rate.real_baud = 0;
+
+    if ( !baud ) {
+        return 0;
+    }
+
+    if ( 0U != check_reg_bit( hal_ll_uart_reg8( HAL_LL_UART_CKC_ADDR ), HAL_LL_UART_CKC_MCS_BIT ) ) {
+        source = HAL_LL_UARTA_CK_FMXP;
+    } else if ( 0U != check_reg_bit( hal_ll_uart_reg8( HAL_LL_UART_OPTION_ADDR ), HAL_LL_UART_OPTION_FRQSEL4_BIT ) ) {
+        // fIHP can't be used undivided when it is faster than the CPU clock.
+        fsel *= 2U;
+        prs = 1;
+    } else {
+        // fIHP is the same clock as the CPU has.
+    }
+
+    // Baud = fUTA / BRGCAn / 2, the lowest prescaler that fits keeps the most resolution.
+    futa = fsel >> prs;
+    div = ( futa + baud ) / ( 2U * baud ); // Rounded fUTA / (2 * baud).
+    while ( ( div > HAL_LL_UARTA_BRGC_MAX ) && ( prs < HAL_LL_UARTA_PRS_MAX ) ) {
+        prs++;
+        futa = fsel >> prs;
+        div = ( futa + baud ) / ( 2U * baud );
+    }
+
+    if ( ( div > HAL_LL_UARTA_BRGC_MAX ) || ( div < HAL_LL_UARTA_BRGC_MIN ) ) {
+        return 0;
+    }
+
+    *clock = source | prs;
+    map->baud_rate.real_baud = futa / ( 2U * div );
+
+    return ( uint8_t )div;
+}
+
+static void hal_ll_uart_uarta_hw_init( hal_ll_uart_hw_specifics_map_t *map ) {
+    volatile hal_ll_uarta_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_uarta_struct( map->sau_base );
+    uint8_t format = HAL_LL_UARTA_ASIM1_DIR_LSB;
+    uint8_t clock = HAL_LL_UARTA_CK_RESET;
+    uint8_t brgc;
+
+    // UTAnCK, ASIMAn1 and BRGCAn may only be written while TXEAn = RXEAn = 0.
+    hal_ll_uart_uarta_clear_regs( map );
+
+    brgc = hal_ll_uart_uarta_set_baud( map, &clock );
+    if ( !brgc ) {
+        return;
+    }
+
+    format |= ( HAL_LL_UART_DATA_BITS_7 == map->data_bit ) ? HAL_LL_UARTA_ASIM1_CL_7_BITS : HAL_LL_UARTA_ASIM1_CL_8_BITS;
+    if ( HAL_LL_UART_STOP_BITS_TWO == map->stop_bit ) {
+        format |= HAL_LL_UARTA_ASIM1_SL_2_BITS;
+    }
+    if ( HAL_LL_UART_PARITY_EVEN == map->parity ) {
+        format |= HAL_LL_UARTA_ASIM1_PS_EVEN;
+    } else if ( HAL_LL_UART_PARITY_ODD == map->parity ) {
+        format |= HAL_LL_UARTA_ASIM1_PS_ODD;
+    } else {
+        // No parity.
+    }
+
+    write_reg( &hal_ll_hw_reg->utack, clock );
+    write_reg( &hal_ll_hw_reg->brgc, brgc );
+    write_reg( &hal_ll_hw_reg->asim1, format );
+
+    write_reg( &hal_ll_hw_reg->asim0, HAL_LL_UARTA_ASIM0_EN | HAL_LL_UARTA_ASIM0_ISSM | HAL_LL_UARTA_ASIM0_ISRM );
+    set_reg_bits( &hal_ll_hw_reg->asim0, HAL_LL_UARTA_ASIM0_TXE | HAL_LL_UARTA_ASIM0_RXE );
+
+    write_reg( &hal_ll_hw_reg->asct, HAL_LL_UARTA_ASIS_ERR_MASK );
+    hal_ll_core_port_irq_flag( hal_ll_uart_irq_rx[ map->module_index ], false );
+
+    // At least 1 fUTA cycle between TXEAn = 1 and the first write to TXBAn.
+    for ( volatile uint32_t wait = ( ( uint32_t )2U << ( clock & 0x0FU ) ); wait > 0U; wait-- ) {
+        // Busy wait.
+    }
+}
+
+static uint8_t hal_ll_uart_uarta_read_polling( const hal_ll_uart_hw_specifics_map_t *map ) {
+    volatile hal_ll_uarta_base_handle_t *hal_ll_hw_reg = hal_ll_uart_get_uarta_struct( map->sau_base );
+    uint8_t irq = hal_ll_uart_irq_rx[ map->module_index ];
+    uint8_t read_data;
+    uint8_t errors;
+
+    while ( 0U == check_reg_bit( hal_ll_core_irq_reg( irq, 0U ), hal_ll_core_irq_bit( irq ) ) ) {
+        // Wait for a received byte.
+    }
+
+    // The request is cleared first, so the one of the next byte can't get lost.
+    hal_ll_core_port_irq_flag( irq, false );
+    read_data = read_reg( &hal_ll_hw_reg->rxb );
+
+    errors = read_reg_bits( &hal_ll_hw_reg->asis, HAL_LL_UARTA_ASIS_ERR_MASK );
+    if ( 0U != errors ) {
+        write_reg( &hal_ll_hw_reg->asct, errors );
+    }
+
+    return read_data;
+}
+#endif
 
 // ------------------------------------------------------------------------- END
