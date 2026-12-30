@@ -41,8 +41,8 @@
  * @brief Macros used for bitwise register manipulation.
  */
 
-#ifndef _HAL_LL_BIT_CONTROL_H_
-#define _HAL_LL_BIT_CONTROL_H_
+#ifndef HAL_LL_BIT_CONTROL_H_
+#define HAL_LL_BIT_CONTROL_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -54,7 +54,7 @@ extern "C"{
 /*!< @brief Mask used for register clearing */
 #define HAL_LL_CLEAR 0x00UL
 
-#define selected_reg(__reg) (*__reg)
+#define selected_reg(__reg) (*(__reg))
 
 /*!< @brief Low nibble macros */
 #define HAL_LL_NIBBLE_LOW_8BIT (0xF)
@@ -148,5 +148,5 @@ extern "C"{
 }
 #endif
 
-#endif // _HAL_LL_BIT_CONTROL_H_
+#endif // HAL_LL_BIT_CONTROL_H_
 // ------------------------------------------------------------------------- END

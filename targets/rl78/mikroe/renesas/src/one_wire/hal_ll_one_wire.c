@@ -45,7 +45,7 @@
 
 // ------------------------------------------------------------- PRIVATE MACROS
 /*!< @brief Helper macro getting minimum bits per transfer. */
-#define HAL_LL_ONE_WIRE_MINIMUM_BITS_PER_TRANSFER   (8)
+#define HAL_LL_ONE_WIRE_MINIMUM_BITS_PER_TRANSFER   (8U)
 
 /*!< @brief Drives the data line low, the port latch is kept at 0 (open-drain emulation). */
 #define hal_ll_one_wire_drive_low()     clear_reg_bits( ( volatile uint8_t * )one_wire_handle.direction, one_wire_handle.data_pin )
@@ -87,39 +87,39 @@ static uint8_t last_family_discrepancy = 0;
 /*!< @brief Helper instance consisting of hardware specifics. */
 static hal_ll_one_wire_local_t one_wire_handle;
 
-__weak void one_wire_timing_value_a( void ) {
+HAL_LL_WEAK void one_wire_timing_value_a( void ) {
     Delay_6us();
 }
 
-__weak void one_wire_timing_value_b( void ) {
+HAL_LL_WEAK void one_wire_timing_value_b( void ) {
     Delay_64us();
 }
 
-__weak void one_wire_timing_value_c( void ) {
+HAL_LL_WEAK void one_wire_timing_value_c( void ) {
     Delay_60us();
 }
 
-__weak void one_wire_timing_value_d( void ) {
+HAL_LL_WEAK void one_wire_timing_value_d( void ) {
     Delay_10us();
 }
 
-__weak void one_wire_timing_value_e( void ) {
+HAL_LL_WEAK void one_wire_timing_value_e( void ) {
     Delay_9us();
 }
 
-__weak void one_wire_timing_value_f( void ) {
+HAL_LL_WEAK void one_wire_timing_value_f( void ) {
     Delay_55us();
 }
 
-__weak void one_wire_timing_value_h( void ) {
+HAL_LL_WEAK void one_wire_timing_value_h( void ) {
     Delay_480us();
 }
 
-__weak void one_wire_timing_value_i( void ) {
+HAL_LL_WEAK void one_wire_timing_value_i( void ) {
     Delay_70us();
 }
 
-__weak void one_wire_timing_value_j( void ) {
+HAL_LL_WEAK void one_wire_timing_value_j( void ) {
     Delay_410us();
 }
 // ---------------------------------------------- PRIVATE FUNCTION DECLARATIONS
@@ -189,7 +189,7 @@ hal_ll_err_t hal_ll_one_wire_reset( hal_ll_one_wire_t *obj ) {
 
 hal_ll_err_t hal_ll_one_wire_read_rom( hal_ll_one_wire_t *obj, hal_ll_one_wire_rom_address_t *device_rom_address ) {
     // Initiate Reset sequence.
-    if ( hal_ll_one_wire_reset( obj ) ) {
+    if ( ( hal_ll_err_t )HAL_LL_ONE_WIRE_SUCCESS != hal_ll_one_wire_reset( obj ) ) {
         return HAL_LL_ONE_WIRE_ERROR;
     }
 
@@ -204,7 +204,7 @@ hal_ll_err_t hal_ll_one_wire_read_rom( hal_ll_one_wire_t *obj, hal_ll_one_wire_r
 
 hal_ll_err_t hal_ll_one_wire_skip_rom( hal_ll_one_wire_t *obj ) {
     // Initiate Reset sequence.
-    if ( hal_ll_one_wire_reset( obj ) ) {
+    if ( ( hal_ll_err_t )HAL_LL_ONE_WIRE_SUCCESS != hal_ll_one_wire_reset( obj ) ) {
         return HAL_LL_ONE_WIRE_ERROR;
     }
 
@@ -214,9 +214,9 @@ hal_ll_err_t hal_ll_one_wire_skip_rom( hal_ll_one_wire_t *obj ) {
     return HAL_LL_ONE_WIRE_SUCCESS;
 }
 
-hal_ll_err_t hal_ll_one_wire_match_rom( hal_ll_one_wire_t *obj, hal_ll_one_wire_rom_address_t *device_rom_address ) {
+hal_ll_err_t hal_ll_one_wire_match_rom( hal_ll_one_wire_t *obj, const hal_ll_one_wire_rom_address_t *device_rom_address ) {
     // Initiate Reset sequence.
-    if ( hal_ll_one_wire_reset( obj ) ) {
+    if ( ( hal_ll_err_t )HAL_LL_ONE_WIRE_SUCCESS != hal_ll_one_wire_reset( obj ) ) {
         return HAL_LL_ONE_WIRE_ERROR;
     }
 
@@ -233,12 +233,6 @@ static hal_ll_err_t hal_ll_one_wire_search( hal_ll_one_wire_t *obj, hal_ll_one_w
     // Final search result variable.
     uint8_t search_result = 0;
 
-    // Initialize variables for search method.
-    uint8_t rom_byte_number = 0;
-    uint8_t rom_byte_mask = 1;
-    uint8_t id_bit_number = 1;
-    uint8_t last_zero = 0;
-
     // The first bit read in a bit search sequence.
     // ( logical AND of all of the id_bit_number bits of the devices that are still participating in the search ).
     uint8_t id_bit = 0;
@@ -247,14 +241,16 @@ static hal_ll_err_t hal_ll_one_wire_search( hal_ll_one_wire_t *obj, hal_ll_one_w
     // ( logical AND of the complement of all id_bit_number bits of the devices that are still participating in the search ).
     uint8_t cmp_id_bit = 0;
 
-    // Search direction ( bit-per-bit search ).
-    uint8_t search_direction = 0;
-
     // If the last call was not the last one...
     if ( !last_device_flag ) {
+        // Initialize variables for search method.
+        uint8_t rom_byte_number = 0;
+        uint8_t rom_byte_mask = 1;
+        uint8_t id_bit_number = 1;
+        uint8_t last_zero = 0;
 
         // If there were no any device while executing One Wire reset sequence...
-        if ( hal_ll_one_wire_reset( obj ) ) {
+        if ( ( hal_ll_err_t )HAL_LL_ONE_WIRE_SUCCESS != hal_ll_one_wire_reset( obj ) ) {
 
             // Reset all the important variables.
             last_device_flag = 0;
@@ -277,10 +273,13 @@ static hal_ll_err_t hal_ll_one_wire_search( hal_ll_one_wire_t *obj, hal_ll_one_w
             hal_ll_one_wire_read_bit( &cmp_id_bit );
 
             // Check whether no devices participating in current search.
-            if ( ( id_bit == 1 ) && ( cmp_id_bit == 1 ) ) {
+            if ( ( id_bit == 1U ) && ( cmp_id_bit == 1U ) ) {
                 break;
             // Proceed, because we have found some device(s).
             } else {
+                // Search direction ( bit-per-bit search ).
+                uint8_t search_direction;
+
                 // We are going to check once again whether read bit and
                 // its complement of all the devices on the One Wire grid are not the same.
                 // If they are not the same, we are going to start our search with non-complement bit.
@@ -291,24 +290,24 @@ static hal_ll_err_t hal_ll_one_wire_search( hal_ll_one_wire_t *obj, hal_ll_one_w
                 // bit position of the participating ROM numbers. This is a discrepancy.
                 } else {
                     if ( id_bit_number < last_discrepancy ) {
-                        search_direction = ( ( one_wire_device_list->address[ rom_byte_number ] & rom_byte_mask ) > 0 );
+                        search_direction = ( 0U != ( one_wire_device_list->address[ rom_byte_number ] & rom_byte_mask ) ) ? 1U : 0U;
                     } else {
-                        search_direction = ( id_bit_number == last_discrepancy );
+                        search_direction = ( id_bit_number == last_discrepancy ) ? 1U : 0U;
                     }
 
                     // If 0 is picked, save its position.
-                    if ( search_direction == 0) {
+                    if ( search_direction == 0U ) {
                         last_zero = id_bit_number;
 
                         // Check for last discrepancy in family.
-                        if ( last_zero < 9 ) {
+                        if ( last_zero < 9U ) {
                             last_family_discrepancy = last_zero;
                         }
                     }
                 }
 
                 // Set or clear bit in the ROM byte rom_byte_number with mask rom_byte_mask.
-                if ( search_direction == 1 ) {
+                if ( search_direction == 1U ) {
                     one_wire_device_list->address[ rom_byte_number ] |= rom_byte_mask;
                 } else {
                     one_wire_device_list->address[ rom_byte_number ] &= ~rom_byte_mask;
@@ -322,7 +321,7 @@ static hal_ll_err_t hal_ll_one_wire_search( hal_ll_one_wire_t *obj, hal_ll_one_w
                 rom_byte_mask <<= 1;
 
                 // If the mask is zero, then go to new "serial_num" byte, "rom_byte_number" and "reset_mask".
-                if ( rom_byte_mask == 0 ) {
+                if ( rom_byte_mask == 0U ) {
                     rom_byte_number++;
                     rom_byte_mask = 1;
                 }
@@ -330,12 +329,12 @@ static hal_ll_err_t hal_ll_one_wire_search( hal_ll_one_wire_t *obj, hal_ll_one_w
         } while ( rom_byte_number < HAL_LL_ONE_WIRE_MINIMUM_BITS_PER_TRANSFER );
 
         // If the search was successful then...
-        if ( !( id_bit_number < 65 ) ) {
+        if ( !( id_bit_number < 65U ) ) {
 
             last_discrepancy = last_zero;
 
             // Check for last device.
-            if ( last_discrepancy == 0 ) {
+            if ( last_discrepancy == 0U ) {
                 last_device_flag = 1;
             }
             search_result = 1;
@@ -360,27 +359,26 @@ hal_ll_err_t hal_ll_one_wire_search_first_device( hal_ll_one_wire_t *obj, hal_ll
     last_family_discrepancy = 0;
 
     // Initiate search algorithm, in order to get first device on One Wire grid.
-    hal_ll_one_wire_search( obj, one_wire_device_list );
+    ( void )hal_ll_one_wire_search( obj, one_wire_device_list );
 
     return HAL_LL_ONE_WIRE_SUCCESS;
 }
 
 hal_ll_err_t hal_ll_one_wire_search_next_device( hal_ll_one_wire_t *obj, hal_ll_one_wire_rom_address_t *one_wire_device_list ) {
     // Initiate search algorithm, in order to get first device on One Wire grid.
-    hal_ll_one_wire_search( obj, one_wire_device_list );
+    ( void )hal_ll_one_wire_search( obj, one_wire_device_list );
 
     return HAL_LL_ONE_WIRE_SUCCESS;
 }
 
-void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_length ) {
+void hal_ll_one_wire_write_byte( const uint8_t *write_data_buffer, size_t write_data_length ) {
     size_t local_byte_checker = 0;
-    uint8_t local_bit_checker = 0;
 
     // For every byte to be sent...
     while ( local_byte_checker != write_data_length ) {
 
         // ...restart bit checker...
-        local_bit_checker = 0;
+        uint8_t local_bit_checker = 0;
 
         // For every bit in byte to be sent...
         while ( local_bit_checker != HAL_LL_ONE_WIRE_MINIMUM_BITS_PER_TRANSFER ) {
@@ -388,7 +386,7 @@ void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_l
             hal_ll_one_wire_drive_low();
 
             // Check whether a bit is binary one.
-            if ( write_data_buffer[ local_byte_checker ] & hal_ll_one_wire_selected_bit[ local_bit_checker ] ) {
+            if ( 0U != ( write_data_buffer[ local_byte_checker ] & hal_ll_one_wire_selected_bit[ local_bit_checker ] ) ) {
                 // Timing value "a" for writing logical '1' - LOW voltage level.
                 one_wire_timing_value_a();
             // Else, bit is binary zero.
@@ -401,7 +399,7 @@ void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_l
             hal_ll_one_wire_release();
 
             // Recommended timing after writing 1's or 0's.
-            if ( write_data_buffer[ local_byte_checker ] & hal_ll_one_wire_selected_bit[ local_bit_checker ] ) {
+            if ( 0U != ( write_data_buffer[ local_byte_checker ] & hal_ll_one_wire_selected_bit[ local_bit_checker ] ) ) {
                 // Timing value "b" for writing logical '1' - LOW voltage level.
                 one_wire_timing_value_b();
             } else {
@@ -418,15 +416,13 @@ void hal_ll_one_wire_write_byte( uint8_t *write_data_buffer, size_t write_data_l
 
 void hal_ll_one_wire_read_byte( uint8_t *read_data_buffer, size_t read_data_length ) {
     size_t local_byte_checker = 0;
-    uint8_t local_bit_checker = 0;
-    uint8_t local_buffer = 0;
 
     // For every byte to be read...
     while ( local_byte_checker != read_data_length ) {
 
         // ...restart bit checker and buffer...
-        local_bit_checker = 0;
-        local_buffer = 0;
+        uint8_t local_bit_checker = 0;
+        uint8_t local_buffer = 0;
 
         // For every bit in byte to be read...
         while ( local_bit_checker != HAL_LL_ONE_WIRE_MINIMUM_BITS_PER_TRANSFER ) {
@@ -443,7 +439,7 @@ void hal_ll_one_wire_read_byte( uint8_t *read_data_buffer, size_t read_data_leng
             one_wire_timing_value_e();
 
             // Read bit.
-            local_buffer += ( hal_ll_one_wire_read_line() ? 1 : 0 ) << local_bit_checker;
+            local_buffer += ( uint8_t )( ( ( 0U != hal_ll_one_wire_read_line() ) ? 1U : 0U ) << local_bit_checker );
 
             // Timing value "f" for the rest of the read operation.
             one_wire_timing_value_f();
@@ -462,7 +458,7 @@ static void hal_ll_one_wire_write_bit( uint8_t write_data_buffer ) {
     hal_ll_one_wire_drive_low();
 
     // Check whether a bit is binary one.
-    if ( write_data_buffer & 1 ) {
+    if ( 0U != ( write_data_buffer & 1U ) ) {
         // Timing value "a" for writing logical '1' - LOW voltage level.
         one_wire_timing_value_a();
     // Else, bit is binary zero.
@@ -475,7 +471,7 @@ static void hal_ll_one_wire_write_bit( uint8_t write_data_buffer ) {
     hal_ll_one_wire_release();
 
     // Recommended timing after writing 1's or 0's.
-    if ( write_data_buffer & 1 ) {
+    if ( 0U != ( write_data_buffer & 1U ) ) {
         // Timing value "b" for writing logical '1' - LOW voltage level.
         one_wire_timing_value_b();
     } else {

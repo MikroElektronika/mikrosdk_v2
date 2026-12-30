@@ -50,10 +50,11 @@ void hal_ll_gpio_configure_pin(hal_ll_gpio_pin_t *pin, hal_ll_pin_name_t name, h
     pin->base = (hal_ll_gpio_base_t)hal_ll_gpio_port_base(hal_ll_gpio_port_index(name));
     pin->mask = hal_ll_gpio_pin_mask(name);
 
-    if ( direction == HAL_LL_GPIO_DIGITAL_INPUT)
+    if ( direction == HAL_LL_GPIO_DIGITAL_INPUT) {
         hal_ll_gpio_digital_input((uint32_t *)pin->base, pin->mask);
-    else
+    } else {
         hal_ll_gpio_digital_output((uint32_t *)pin->base, pin->mask);
+    }
 }
 
 /*******************************************************************************
@@ -83,10 +84,11 @@ uint8_t hal_ll_gpio_read_pin_output(hal_ll_gpio_pin_t *pin) {
  */
 #if !defined(FLATTEN_ME) || (FLATTEN_ME_LEVEL < FLATTEN_ME_LEVEL_LOW)
 void hal_ll_gpio_write_pin_output(hal_ll_gpio_pin_t *pin, uint8_t value) {
-    if (value)
+    if ( 0U != value ) {
         ((hal_ll_gpio_base_handle_t *)(pin->base))->p |= pin->mask;
-    else
+    } else {
         ((hal_ll_gpio_base_handle_t *)(pin->base))->p &= ~pin->mask;
+    }
 }
 #endif
 
@@ -126,10 +128,11 @@ void hal_ll_gpio_configure_port(hal_ll_gpio_port_t *port, hal_ll_port_name_t nam
     port->base = (hal_ll_gpio_base_t)hal_ll_gpio_port_base(name);
     port->mask = mask;
 
-    if (direction == HAL_LL_GPIO_DIGITAL_INPUT)
+    if (direction == HAL_LL_GPIO_DIGITAL_INPUT) {
         hal_ll_gpio_digital_input((uint32_t *)port->base, port->mask);
-    else
+    } else {
         hal_ll_gpio_digital_output((uint32_t *)port->base, port->mask);
+    }
 }
 
 /*******************************************************************************

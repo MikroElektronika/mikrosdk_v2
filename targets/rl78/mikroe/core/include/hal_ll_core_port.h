@@ -42,8 +42,8 @@
  *        These functions are chip specific.
  */
 
-#ifndef _HAL_LL_CORE_PORT_H_
-#define _HAL_LL_CORE_PORT_H_
+#ifndef HAL_LL_CORE_PORT_H_
+#define HAL_LL_CORE_PORT_H_
 
 #ifdef __cplusplus
 extern "C"
@@ -90,5 +90,5 @@ void hal_ll_core_port_irq_priority( uint8_t IRQn, uint8_t IRQn_priority );
 }
 #endif
 
-#endif // _HAL_LL_CORE_PORT_H_
+#endif // HAL_LL_CORE_PORT_H_
 // ------------------------------------------------------------------------- END

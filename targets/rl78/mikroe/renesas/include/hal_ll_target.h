@@ -41,8 +41,8 @@
  * @brief Header file containing symbolic pin name definitions.
  */
 
-#ifndef _HAL_LL_TARGET_H_
-#define _HAL_LL_TARGET_H_
+#ifndef HAL_LL_TARGET_H_
+#define HAL_LL_TARGET_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -53,14 +53,14 @@ extern "C"{
 #include "hal_ll_pin_names.h"
 #include "common_macros.h"
 
-#define HAL_LL_MODULE_ERROR (hal_ll_base_addr_t)(0xFFFFFFFF)
-#define HAL_LL_CHANNEL_ERROR (hal_ll_base_addr_t)(0xFFFFFF)
-#define HAL_LL_PIN_NC (hal_ll_pin_name_t)(0xFFFF)
-#define HAL_LL_PORT_NC (hal_ll_port_name_t)(0xFF)
+#define HAL_LL_MODULE_ERROR (hal_ll_base_addr_t)(0xFFFFFFFFU)
+#define HAL_LL_CHANNEL_ERROR (hal_ll_base_addr_t)(0xFFFFFFU)
+#define HAL_LL_PIN_NC (hal_ll_pin_name_t)(0xFFFFU)
+#define HAL_LL_PORT_NC (hal_ll_port_name_t)(0xFFU)
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // _HAL_LL_TARGET_H_
+#endif // HAL_LL_TARGET_H_
 // ------------------------------------------------------------------------- END

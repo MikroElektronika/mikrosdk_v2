@@ -41,8 +41,8 @@
  * @brief I2C HAL LOW LEVEL PIN MAP.
  */
 
-#ifndef _HAL_LL_I2C_PIN_MAP_H_
-#define _HAL_LL_I2C_PIN_MAP_H_
+#ifndef HAL_LL_I2C_PIN_MAP_H_
+#define HAL_LL_I2C_PIN_MAP_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -50,10 +50,8 @@ extern "C"{
 
 #include "hal_ll_pin_names.h"
 
-/*!< @brief Macro defining `weak` attribute */
-#define __weak __attribute__((weak))
 /*!< @brief Helper macro for getting adequate module index number */
-#define hal_ll_i2c_module_num(_module_num) (_module_num - 1)
+#define hal_ll_i2c_module_num(_module_num) ((_module_num) - 1)
 
 /*!< @brief I2C pin structure. */
 typedef struct {
@@ -65,8 +63,11 @@ typedef struct {
 
 /*!< I2C SCL Pins. */
 static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] = {
-    #ifdef I2C0_SCL_P060_AF0
-    {GPIO_P060, HAL_LL_I2C0_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_0 ), 0},
+    #ifdef I2C0_SCL_P60_AF0
+    {GPIO_P60, HAL_LL_I2C0_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_0 ), 0},
+    #endif
+    #ifdef I2C0_SCL_P14_AF1
+    {GPIO_P14, HAL_LL_I2C0_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_0 ), 1},
     #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}
@@ -74,8 +75,11 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] = {
 
 /*!< I2C SDA Pins. */
 static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
-    #ifdef I2C0_SDA_P061_AF0
-    {GPIO_P061, HAL_LL_I2C0_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_0 ), 0},
+    #ifdef I2C0_SDA_P61_AF0
+    {GPIO_P61, HAL_LL_I2C0_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_0 ), 0},
+    #endif
+    #ifdef I2C0_SDA_P15_AF1
+    {GPIO_P15, HAL_LL_I2C0_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_0 ), 1},
     #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}
@@ -85,5 +89,5 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
 }
 #endif
 
-#endif // _HAL_LL_I2C_PIN_MAP_H_
+#endif // HAL_LL_I2C_PIN_MAP_H_
 // ------------------------------------------------------------------------- END

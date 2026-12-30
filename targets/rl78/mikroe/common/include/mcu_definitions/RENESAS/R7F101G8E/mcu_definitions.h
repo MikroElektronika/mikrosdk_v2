@@ -41,129 +41,94 @@
  * @brief MCU specific pin and module definitions.
  */
 
-#ifndef _MCU_DEFINITIONS_H_
-#define _MCU_DEFINITIONS_H_
+#ifndef MCU_DEFINITIONS_H_
+#define MCU_DEFINITIONS_H_
 
 #include "mcu_reg_addresses.h"
 
 //GPIO
-#define __P000_CN
-#define __P001_CN
-#define __P002_CN
-#define __P003_CN
-#define __P004_CN
-#define __P005_CN
-#define __P006_CN
-#define __P007_CN
-#define __P010_CN
-#define __P011_CN
-#define __P012_CN
-#define __P013_CN
-#define __P014_CN
-#define __P015_CN
-#define __P016_CN
-#define __P017_CN
-#define __P020_CN
-#define __P021_CN
-#define __P022_CN
-#define __P023_CN
-#define __P024_CN
-#define __P025_CN
-#define __P026_CN
-#define __P027_CN
-#define __P030_CN
-#define __P031_CN
-#define __P032_CN
-#define __P033_CN
-#define __P034_CN
-#define __P035_CN
-#define __P040_CN
-#define __P041_CN
-#define __P042_CN
-#define __P043_CN
-#define __P044_CN
-#define __P045_CN
-#define __P046_CN
-#define __P047_CN
-#define __P050_CN
-#define __P051_CN
-#define __P052_CN
-#define __P053_CN
-#define __P054_CN
-#define __P055_CN
-#define __P056_CN
-#define __P057_CN
-#define __P060_CN
-#define __P061_CN
-#define __P062_CN
-#define __P063_CN
-#define __P064_CN
-#define __P065_CN
-#define __P066_CN
-#define __P067_CN
-#define __P070_CN
-#define __P071_CN
-#define __P072_CN
-#define __P073_CN
-#define __P074_CN
-#define __P075_CN
-#define __P076_CN
-#define __P077_CN
-#define __P080_CN
-#define __P081_CN
-#define __P082_CN
-#define __P083_CN
-#define __P084_CN
-#define __P085_CN
-#define __P086_CN
-#define __P087_CN
-#define __P090_CN
-#define __P091_CN
-#define __P092_CN
-#define __P093_CN
-#define __P094_CN
-#define __P095_CN
-#define __P096_CN
-#define __P097_CN
-#define __P121_CN
-#define __P122_CN
-#define __P123_CN
-#define __P124_CN
-#define __P125_CN
-#define __P126_CN
-#define __P127_CN
-#define __P130_CN
-#define __P137_CN
-#define __P140_CN
-#define __P141_CN
-#define __P142_CN
-#define __P143_CN
-#define __P144_CN
-#define __P145_CN
-#define __P146_CN
-#define __P147_CN
+#define P00_CN
+#define P01_CN
+#define P10_CN
+#define P11_CN
+#define P12_CN
+#define P13_CN
+#define P14_CN
+#define P15_CN
+#define P16_CN
+#define P17_CN
+#define P20_CN
+#define P21_CN
+#define P22_CN
+#define P23_CN
+#define P40_CN
+#define P120_CN
+#define P121_CN
+#define P122_CN
+#define P130_CN
+#define P137_CN
+#define P147_CN
 
-#define __PORT_0_CN
-#define __PORT_1_CN
-#define __PORT_2_CN
-#define __PORT_3_CN
-#define __PORT_4_CN
-#define __PORT_5_CN
-#define __PORT_6_CN
-#define __PORT_7_CN
-#define __PORT_8_CN
-#define __PORT_9_CN
-#define __PORT_12_CN
-#define __PORT_13_CN
-#define __PORT_14_CN
+#define PORT_0_CN
+#define PORT_1_CN
+#define PORT_2_CN
+#define PORT_4_CN
+#define PORT_12_CN
+#define PORT_13_CN
+#define PORT_14_CN
 
 #define PORT_SIZE (8)
-#define PORT_COUNT (13)
+#define PORT_COUNT (7)
 //EOF GPIO
 
 //ADC
-#ifdef __P027_CN
-#define ADC0_P027_AN021
+#ifdef P20_CN
+#define ADC0_P20_AN000
+#endif
+#ifdef P21_CN
+#define ADC0_P21_AN001
+#endif
+#ifdef P22_CN
+#define ADC0_P22_AN002
+#endif
+#ifdef P23_CN
+#define ADC0_P23_AN003
+#endif
+#ifdef P147_CN
+#define ADC0_P147_AN018
+#endif
+#ifdef P120_CN
+#define ADC0_P120_AN019
+#endif
+#ifdef P10_CN
+#define ADC0_P10_AN020
+#endif
+#ifdef P11_CN
+#define ADC0_P11_AN021
+#endif
+#ifdef P12_CN
+#define ADC0_P12_AN022
+#endif
+#ifdef P13_CN
+#define ADC0_P13_AN023
+#endif
+#ifdef P14_CN
+#define ADC0_P14_AN024
+#endif
+#ifdef P15_CN
+#define ADC0_P15_AN025
+#endif
+#ifdef P16_CN
+#define ADC0_P16_AN026
+#endif
+#ifdef P17_CN
+#define ADC0_P17_AN027
+#endif
+#ifdef P00_CN
+#define ADC0_P00_AN029
+#endif
+#ifdef P01_CN
+#define ADC0_P01_AN030
 #endif
 
 #define ADC_MODULE_0 1
@@ -172,11 +137,11 @@
 //EOF ADC
 
 //I2C
-#ifdef __P060_CN
-#define I2C0_SCL_P060_AF0
+#ifdef P14_CN
+#define I2C0_SCL_P14_AF1
 #endif
-#ifdef __P061_CN
-#define I2C0_SDA_P061_AF0
+#ifdef P15_CN
+#define I2C0_SDA_P15_AF1
 #endif
 
 #define I2C_MODULE_0 1
@@ -185,30 +150,56 @@
 //EOF I2C
 
 //UART
-#ifdef __P077_CN
-#define UART2_TX_P077_AF0
+#ifdef P17_CN
+#define UART0_TX_P17_AF1
 #endif
-#ifdef __P076_CN
-#define UART2_RX_P076_AF0
+#ifdef P16_CN
+#define UART0_RX_P16_AF1
+#endif
+#ifdef P00_CN
+#define UART1_TX_P00_AF0
+#endif
+#ifdef P01_CN
+#define UART1_RX_P01_AF0
+#endif
+#ifdef P13_CN
+#define UART2_TX_P13_AF0
+#endif
+#ifdef P10_CN
+#define UART2_TX_P10_AF1
+#endif
+#ifdef P14_CN
+#define UART2_RX_P14_AF0
+#endif
+#ifdef P11_CN
+#define UART2_RX_P11_AF1
 #endif
 
 #define UART_MODULE_0 1
 #define UART_MODULE_1 2
 #define UART_MODULE_2 3
-#define UART_MODULE_3 4
 
-#define UART_MODULE_COUNT 4
+#define UART_MODULE_COUNT 3
 //EOF UART
 
 //SPI
-#ifdef __P140_CN
-#define SPI7_SCK_P140_AF0
+#ifdef P10_CN
+#define SPI3_SCK_P10_AF0
 #endif
-#ifdef __P046_CN
-#define SPI7_MISO_P046_AF0
+#ifdef P11_CN
+#define SPI3_MISO_P11_AF0
 #endif
-#ifdef __P047_CN
-#define SPI7_MOSI_P047_AF0
+#ifdef P12_CN
+#define SPI3_MOSI_P12_AF0
+#endif
+#ifdef P15_CN
+#define SPI4_SCK_P15_AF0
+#endif
+#ifdef P14_CN
+#define SPI4_MISO_P14_AF0
+#endif
+#ifdef P13_CN
+#define SPI4_MOSI_P13_AF0
 #endif
 
 #define SPI_MODULE_0 1
@@ -217,29 +208,49 @@
 #define SPI_MODULE_3 4
 #define SPI_MODULE_4 5
 #define SPI_MODULE_5 6
-#define SPI_MODULE_6 7
-#define SPI_MODULE_7 8
 
-#define SPI_MODULE_COUNT 8
+#define SPI_MODULE_COUNT 6
 //EOF SPI
 
 //TIM
-#ifdef __P064_CN
-#define TIM1_P064_CH3_AF4
+#ifdef P16_CN
+#define TIM0_P16_CH1_AF0
 #endif
-#ifdef __P065_CN
-#define TIM2_P065_CH5_AF5
+#ifdef P15_CN
+#define TIM0_P15_CH1_AF1
 #endif
-#ifdef __P077_CN
-#define TIM3_P077_CH7_AF3
+#ifdef P11_CN
+#define TIM1_P11_CH3_AF1
+#endif
+#ifdef P12_CN
+#define TIM2_P12_KBO00
+#endif
+#ifdef P13_CN
+#define TIM3_P13_KBO01
+#endif
+#ifdef P14_CN
+#define TIM4_P14_KBO10
+#endif
+#ifdef P15_CN
+#define TIM5_P15_KBO11
+#endif
+#ifdef P16_CN
+#define TIM6_P16_KBO20
+#endif
+#ifdef P17_CN
+#define TIM7_P17_KBO21
 #endif
 
 #define TIM_MODULE_0 1
 #define TIM_MODULE_1 2
 #define TIM_MODULE_2 3
 #define TIM_MODULE_3 4
+#define TIM_MODULE_4 5
+#define TIM_MODULE_5 6
+#define TIM_MODULE_6 7
+#define TIM_MODULE_7 8
 
-#define TIM_MODULE_COUNT 4
+#define TIM_MODULE_COUNT 8
 //EOF TIM
 
 //IVT_TABLE
@@ -249,9 +260,7 @@
 #define UART1_TX_IVT    0x24 // INTST1
 #define UART1_RX_IVT    0x26 // INTSR1
 #define UART0_RX_IVT    0x2C // INTSR0
-#define UART3_TX_IVT    0x3C // INTST3
-#define UART3_RX_IVT    0x3E // INTSR3
 //EOF IVT_TABLE
 
-#endif // _MCU_DEFINITIONS_H_
+#endif // MCU_DEFINITIONS_H_
 // ------------------------------------------------------------------------- END

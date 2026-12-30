@@ -70,7 +70,7 @@ static void hal_ll_core_port_write_bit( volatile uint8_t *reg, uint8_t bit, bool
         clear_reg_bit( reg, bit );
     }
 
-    if ( ie ) {
+    if ( 0U != ie ) {
         hal_ll_core_enable_int_asm;
     }
 }
@@ -89,21 +89,21 @@ void hal_ll_core_port_irq_flag( uint8_t IRQn, bool state ) {
         return;
     }
 
-    hal_ll_core_port_write_bit( hal_ll_core_irq_reg( IRQn, 0 ),
+    hal_ll_core_port_write_bit( hal_ll_core_irq_reg( IRQn, 0U ),
                                 hal_ll_core_irq_bit( IRQn ), state );
 }
 
 void hal_ll_core_port_irq_priority( uint8_t IRQn, uint8_t IRQn_priority ) {
     if ( ( IRQn < HAL_LL_CORE_IRQ_VECTOR_FIRST ) || ( IRQn > HAL_LL_CORE_IRQ_VECTOR_LAST ) ||
-         ( IRQn_priority > HAL_LL_IVT_PRIORITY_LEVEL_3 ) ) {
+         ( IRQn_priority > ( uint8_t )HAL_LL_IVT_PRIORITY_LEVEL_3 ) ) {
         return;
     }
 
     // Level = PR1xx:PR0xx.
     hal_ll_core_port_write_bit( hal_ll_core_irq_reg( IRQn, HAL_LL_CORE_IRQ_PR0_OFFSET ),
-                                hal_ll_core_irq_bit( IRQn ), IRQn_priority & 0x01 );
+                                hal_ll_core_irq_bit( IRQn ), ( 0U != ( IRQn_priority & 0x01U ) ) );
     hal_ll_core_port_write_bit( hal_ll_core_irq_reg( IRQn, HAL_LL_CORE_IRQ_PR1_OFFSET ),
-                                hal_ll_core_irq_bit( IRQn ), IRQn_priority & 0x02 );
+                                hal_ll_core_irq_bit( IRQn ), ( 0U != ( IRQn_priority & 0x02U ) ) );
 }
 
 // ------------------------------------------------------------------------- END

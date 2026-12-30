@@ -41,32 +41,14 @@
  * @brief This file contains all the functions prototypes for the GPIO library.
  */
 
-#ifndef _HAL_LL_GPIO_H_
-#define _HAL_LL_GPIO_H_
+#ifndef HAL_LL_GPIO_H_
+#define HAL_LL_GPIO_H_
 
 #include "hal_ll_gpio_port.h"
 
 #ifdef __cplusplus
 extern "C"{
 #endif
-
-/**
- * @brief Function configures pin.
- *
- * Configures pin to digital output or digital input.
- * Sets only the pin defined by pin mask in
- * hal_ll_gpio_pin_t structure.
- *
- * @param *pin Pin object context.
- *             Configured during this functions process.
- * @param name Pin name -- GPIO_PA0, GPIO_PA1...
- * @param direction Pin direction.
- * HAL_LL_GPIO_DIGITAL_INPUT
- * HAL_LL_GPIO_DIGITAL_OUTPUT
- *
- * @return None.
- */
-void hal_ll_gpio_configure_pin(hal_ll_gpio_pin_t *pin, hal_ll_pin_name_t name, hal_ll_gpio_direction_t direction);
 
 /**
  * @brief Read pin input.
@@ -82,11 +64,9 @@ void hal_ll_gpio_configure_pin(hal_ll_gpio_pin_t *pin, hal_ll_pin_name_t name, h
  * 0/false -- pin low state -- 1.8V or less detected
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_read_pin_input(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base) == 0) ? \
-                                             (0) : (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p & ((hal_ll_gpio_pin_t *)_handle)->mask) ? \
+#define hal_ll_gpio_read_pin_input(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base) == 0) ? \
+                                             (0) : (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p & ((hal_ll_gpio_pin_t *)(_handle))->mask) ? \
                                              (1) : (0))
-#else
-uint8_t hal_ll_gpio_read_pin_input(hal_ll_gpio_pin_t *pin);
 #endif
 
 /**
@@ -103,11 +83,9 @@ uint8_t hal_ll_gpio_read_pin_input(hal_ll_gpio_pin_t *pin);
  * 0/false -- pin low state -- 1.8V or less detected
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_read_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base) == 0) ? \
-                                              (0) : (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p & ((hal_ll_gpio_pin_t *)_handle)->mask) ? \
+#define hal_ll_gpio_read_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base) == 0) ? \
+                                              (0) : (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p & ((hal_ll_gpio_pin_t *)(_handle))->mask) ? \
                                               (1) : (0))
-#else
-uint8_t hal_ll_gpio_read_pin_output(hal_ll_gpio_pin_t *pin);
 #endif
 
 /**
@@ -124,13 +102,11 @@ uint8_t hal_ll_gpio_read_pin_output(hal_ll_gpio_pin_t *pin);
  * @return None
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_write_pin_output(_handle,_value) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base) != NULL) ? \
-                                                          ((_value > 0) ? \
-                                                           (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p |= ((hal_ll_gpio_pin_t *)_handle)->mask) : \
-                                                           (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p &= ~((hal_ll_gpio_pin_t *)_handle)->mask)) : \
+#define hal_ll_gpio_write_pin_output(_handle,_value) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base) != NULL) ? \
+                                                          (((_value) > 0) ? \
+                                                           (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p |= ((hal_ll_gpio_pin_t *)(_handle))->mask) : \
+                                                           (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p &= ~((hal_ll_gpio_pin_t *)(_handle))->mask)) : \
                                                       (0))
-#else
-void hal_ll_gpio_write_pin_output(hal_ll_gpio_pin_t *pin, uint8_t value);
 #endif
 
 /**
@@ -145,13 +121,11 @@ void hal_ll_gpio_write_pin_output(hal_ll_gpio_pin_t *pin, uint8_t value);
  * @return None
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_toggle_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base) != NULL) ? \
-                                                ((((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p & ((hal_ll_gpio_pin_t *)_handle)->mask))) ? \
-                                                (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p &= ~((hal_ll_gpio_pin_t *)_handle)->mask) : \
-                                                (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p |= ((hal_ll_gpio_pin_t *)_handle)->mask)) : \
+#define hal_ll_gpio_toggle_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base) != NULL) ? \
+                                                ((((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p & ((hal_ll_gpio_pin_t *)(_handle))->mask))) ? \
+                                                (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p &= ~((hal_ll_gpio_pin_t *)(_handle))->mask) : \
+                                                (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p |= ((hal_ll_gpio_pin_t *)(_handle))->mask)) : \
                                                 (0))
-#else
-void hal_ll_gpio_toggle_pin_output(hal_ll_gpio_pin_t *pin);
 #endif
 
 /**
@@ -165,11 +139,9 @@ void hal_ll_gpio_toggle_pin_output(hal_ll_gpio_pin_t *pin);
  * @return None
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_set_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base) != NULL) ? \
-                                             (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p |= ((hal_ll_gpio_pin_t *)_handle)->mask) : \
+#define hal_ll_gpio_set_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base) != NULL) ? \
+                                             (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p |= ((hal_ll_gpio_pin_t *)(_handle))->mask) : \
                                              (0))
-#else
-void hal_ll_gpio_set_pin_output(hal_ll_gpio_pin_t *pin);
 #endif
 
 /**
@@ -183,31 +155,10 @@ void hal_ll_gpio_set_pin_output(hal_ll_gpio_pin_t *pin);
  * @return None
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_clear_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base) != NULL) ? \
-                                               (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)_handle)->base)->p &= ~((hal_ll_gpio_pin_t *)_handle)->mask) : \
+#define hal_ll_gpio_clear_pin_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base) != NULL) ? \
+                                               (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_pin_t *)(_handle))->base)->p &= ~((hal_ll_gpio_pin_t *)(_handle))->mask) : \
                                                (0))
-#else
-void hal_ll_gpio_clear_pin_output(hal_ll_gpio_pin_t *pin);
 #endif
-
-/**
- * @brief Configures port.
- *
- * Configures port according to specified
- * direction. Takes into consideration only
- * pins defined by mask.
- *
- * @param *port Port object context.
- *              Configured during this functions process.
- * @param name Port name.
- * @param mask Port pin mask.
- * @param direction Port pin direction.
- * HAL_LL_GPIO_DIGITAL_INPUT
- * HAL_LL_GPIO_DIGITAL_OUTPUT
- *
- * @return None
- */
-void hal_ll_gpio_configure_port(hal_ll_gpio_port_t *port, hal_ll_port_name_t name, hal_ll_gpio_mask_t mask, hal_ll_gpio_direction_t direction);
 
 /**
  * @brief Read port input value.
@@ -221,11 +172,9 @@ void hal_ll_gpio_configure_port(hal_ll_gpio_port_t *port, hal_ll_port_name_t nam
  * @return hal_ll_port_size_t Port input data register value.
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_read_port_input(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)_handle)->base) != NULL) ? \
-                                              ((hal_ll_port_size_t)(((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)_handle)->base)->p) & (((hal_ll_gpio_port_t *)_handle)->mask)) : \
+#define hal_ll_gpio_read_port_input(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)(_handle))->base) != NULL) ? \
+                                              ((hal_ll_port_size_t)(((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)(_handle))->base)->p) & (((hal_ll_gpio_port_t *)(_handle))->mask)) : \
                                               (0))
-#else
-hal_ll_port_size_t hal_ll_gpio_read_port_input(hal_ll_gpio_port_t *port);
 #endif
 
 /**
@@ -239,11 +188,9 @@ hal_ll_port_size_t hal_ll_gpio_read_port_input(hal_ll_gpio_port_t *port);
  * @return hal_ll_port_size_t Port output data register value.
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_read_port_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)_handle)->base) != NULL) ? \
-                                               ((hal_ll_port_size_t)(((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)_handle)->base)->p) & (((hal_ll_gpio_port_t *)_handle)->mask)) : \
+#define hal_ll_gpio_read_port_output(_handle) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)(_handle))->base) != NULL) ? \
+                                               ((hal_ll_port_size_t)(((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)(_handle))->base)->p) & (((hal_ll_gpio_port_t *)(_handle))->mask)) : \
                                                (0))
-#else
-hal_ll_port_size_t hal_ll_gpio_read_port_output(hal_ll_gpio_port_t *port);
 #endif
 
 /**
@@ -260,17 +207,15 @@ hal_ll_port_size_t hal_ll_gpio_read_port_output(hal_ll_gpio_port_t *port);
  * @return None
  */
 #if defined(FLATTEN_ME) && (FLATTEN_ME_LEVEL >= FLATTEN_ME_LEVEL_LOW)
-#define hal_ll_gpio_write_port_output(_handle,_value) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)_handle)->base) != NULL) ? \
-                                                       (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)_handle)->base)->p = \
-                                                       ((hal_ll_gpio_port_t *)_handle)->mask & (hal_ll_port_size_t)_value) : \
+#define hal_ll_gpio_write_port_output(_handle,_value) ((((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)(_handle))->base) != NULL) ? \
+                                                       (((hal_ll_gpio_base_handle_t *)((hal_ll_gpio_port_t *)(_handle))->base)->p = \
+                                                       ((hal_ll_gpio_port_t *)(_handle))->mask & (hal_ll_port_size_t)(_value)) : \
                                                        (0))
-#else
-void hal_ll_gpio_write_port_output(hal_ll_gpio_port_t *port, hal_ll_port_size_t value);
 #endif
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // _HAL_LL_GPIO_H_
+#endif // HAL_LL_GPIO_H_
 // ------------------------------------------------------------------------- END

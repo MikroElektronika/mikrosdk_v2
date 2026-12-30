@@ -50,19 +50,19 @@
 #include <stdbool.h>
 
 /*!< @brief Local handle list */
-static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODULE_COUNT] = { (handle_t *)NULL, (handle_t *)NULL, false };
+static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODULE_COUNT];
 
 // ------------------------------------------------------------- PRIVATE MACROS
 /*!< @brief Helper macro for getting hal_ll_module_state address */
 #define hal_ll_i2c_get_module_state_address ((hal_ll_i2c_master_handle_register_t *)*handle)
-/*!< @brief Helper macro for getting module specific control register structure base address // first register address */
-#define hal_ll_i2c_get_handle (hal_ll_i2c_master_handle_register_t *)hal_ll_i2c_get_module_state_address->hal_ll_i2c_master_handle
+/*!< @brief Helper macro for getting module specific control register structure base address, first register address */
+#define hal_ll_i2c_get_handle (hal_ll_i2c_master_handle_register_t *)(void *)hal_ll_i2c_get_module_state_address->hal_ll_i2c_master_handle
 /*!< @brief Helper macro for getting the 1st SFR area (IICAn/IICSn/IICFn) */
-#define hal_ll_i2c_get_base_struct(_handle) ((volatile hal_ll_i2c_base_handle_t *)_handle)
+#define hal_ll_i2c_get_base_struct(_handle) ((volatile hal_ll_i2c_base_handle_t *)(_handle))
 /*!< @brief Helper macro for getting the 2nd SFR area (IICCTLn0/1, IICWLn/H, SVAn) */
-#define hal_ll_i2c_get_ctrl_struct(_handle) ((volatile hal_ll_i2c_ctrl_handle_t *)_handle)
+#define hal_ll_i2c_get_ctrl_struct(_handle) ((volatile hal_ll_i2c_ctrl_handle_t *)(_handle))
 /*!< @brief Helper macro for getting module specific base address directly from HAL layer handle */
-#define hal_ll_i2c_get_base_from_hal_handle ((hal_ll_i2c_hw_specifics_map_t *)((hal_ll_i2c_master_handle_register_t *)\
+#define hal_ll_i2c_get_base_from_hal_handle ((hal_ll_i2c_hw_specifics_map_t *)(void *)((hal_ll_i2c_master_handle_register_t *)(void *)\
                                             (((hal_ll_i2c_master_handle_register_t *)(handle))->hal_ll_i2c_master_handle))->hal_ll_i2c_master_handle)->base
 
 /*!< @brief Volatile register accessor, the bit control macros don't add volatile themselves. */
@@ -72,65 +72,48 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #define HAL_LL_I2C_PER0_ADDR            ( 0xF00F0UL )
 #define HAL_LL_I2C_PRR0_ADDR            ( 0xF00F1UL )
 
-/*!< @brief IICA0 2nd SFR area and INTIICA0 flag/mask (IICAIF0 = IF1L.3, IICAMK0 = MK1L.3). */
-#define HAL_LL_I2C0_CTRL_BASE_ADDR      ( 0xF0230UL ) // IICCTL00
-#define HAL_LL_I2C0_IF_ADDR             ( 0xFFFE2UL ) // IF1L
-#define HAL_LL_I2C0_MK_ADDR             ( 0xFFFE6UL ) // MK1L
-#define HAL_LL_I2C0_INT_BIT             ( 3 )
-
-/*!< @brief IICA1 2nd SFR area and INTIICA1 flag/mask (IICAIF1 = IF2H.7, IICAMK1 = MK2H.7). */
-#define HAL_LL_I2C1_CTRL_BASE_ADDR      ( 0xF0238UL ) // IICCTL10
-#define HAL_LL_I2C1_IF_ADDR             ( 0xFFFD1UL ) // IF2H
-#define HAL_LL_I2C1_MK_ADDR             ( 0xFFFD5UL ) // MK2H
-#define HAL_LL_I2C1_INT_BIT             ( 7 )
-
-/*!< @brief PIOR12 routes IICA0 (bits 1:0) and IICA1 (bits 3:2). */
-#define HAL_LL_I2C_PIOR_REG             ( 12 )
-#define hal_ll_i2c_pior_shift(_index)   ( ( _index ) << 1 )
-#define HAL_LL_I2C_PIOR_WIDTH           ( 2 )
-
 /*!< @brief IICCTLn0 bits */
-#define HAL_LL_I2C_IICCTL0_IICE         (7)
-#define HAL_LL_I2C_IICCTL0_LREL         (6)
-#define HAL_LL_I2C_IICCTL0_WREL         (5)
-#define HAL_LL_I2C_IICCTL0_SPIE         (4)
-#define HAL_LL_I2C_IICCTL0_WTIM         (3)
-#define HAL_LL_I2C_IICCTL0_ACKE         (2)
-#define HAL_LL_I2C_IICCTL0_STT          (1)
-#define HAL_LL_I2C_IICCTL0_SPT          (0)
+#define HAL_LL_I2C_IICCTL0_IICE         (7U)
+#define HAL_LL_I2C_IICCTL0_LREL         (6U)
+#define HAL_LL_I2C_IICCTL0_WREL         (5U)
+#define HAL_LL_I2C_IICCTL0_SPIE         (4U)
+#define HAL_LL_I2C_IICCTL0_WTIM         (3U)
+#define HAL_LL_I2C_IICCTL0_ACKE         (2U)
+#define HAL_LL_I2C_IICCTL0_STT          (1U)
+#define HAL_LL_I2C_IICCTL0_SPT          (0U)
 
 /*!< @brief IICSn bits (read-only) */
-#define HAL_LL_I2C_IICS_MSTS            (7)
-#define HAL_LL_I2C_IICS_ALD             (6)
-#define HAL_LL_I2C_IICS_EXC             (5)
-#define HAL_LL_I2C_IICS_COI             (4)
-#define HAL_LL_I2C_IICS_TRC             (3)
-#define HAL_LL_I2C_IICS_ACKD            (2)
-#define HAL_LL_I2C_IICS_STD             (1)
-#define HAL_LL_I2C_IICS_SPD             (0)
+#define HAL_LL_I2C_IICS_MSTS            (7U)
+#define HAL_LL_I2C_IICS_ALD             (6U)
+#define HAL_LL_I2C_IICS_EXC             (5U)
+#define HAL_LL_I2C_IICS_COI             (4U)
+#define HAL_LL_I2C_IICS_TRC             (3U)
+#define HAL_LL_I2C_IICS_ACKD            (2U)
+#define HAL_LL_I2C_IICS_STD             (1U)
+#define HAL_LL_I2C_IICS_SPD             (0U)
 
 /*!< @brief IICFn bits */
-#define HAL_LL_I2C_IICF_STCF            (7)
-#define HAL_LL_I2C_IICF_IICBSY          (6)
-#define HAL_LL_I2C_IICF_STCEN           (1)
-#define HAL_LL_I2C_IICF_IICRSV          (0)
+#define HAL_LL_I2C_IICF_STCF            (7U)
+#define HAL_LL_I2C_IICF_IICBSY          (6U)
+#define HAL_LL_I2C_IICF_STCEN           (1U)
+#define HAL_LL_I2C_IICF_IICRSV          (0U)
 
 /*!< @brief IICCTLn1 bits */
-#define HAL_LL_I2C_IICCTL1_WUP          (7)
-#define HAL_LL_I2C_IICCTL1_SVADIS       (6)
-#define HAL_LL_I2C_IICCTL1_CLD          (5)
-#define HAL_LL_I2C_IICCTL1_DAD          (4)
-#define HAL_LL_I2C_IICCTL1_SMC          (3)
-#define HAL_LL_I2C_IICCTL1_DFC          (2)
-#define HAL_LL_I2C_IICCTL1_PRS          (0)
+#define HAL_LL_I2C_IICCTL1_WUP          (7U)
+#define HAL_LL_I2C_IICCTL1_SVADIS       (6U)
+#define HAL_LL_I2C_IICCTL1_CLD          (5U)
+#define HAL_LL_I2C_IICCTL1_DAD          (4U)
+#define HAL_LL_I2C_IICCTL1_SMC          (3U)
+#define HAL_LL_I2C_IICCTL1_DFC          (2U)
+#define HAL_LL_I2C_IICCTL1_PRS          (0U)
 
 /*!< @brief Address byte R/W bit */
-#define HAL_LL_I2C_DIRECTION_WRITE      (0)
-#define HAL_LL_I2C_DIRECTION_READ       (1)
+#define HAL_LL_I2C_DIRECTION_WRITE      (0U)
+#define HAL_LL_I2C_DIRECTION_READ       (1U)
 
 /*!< @brief fMCK must not exceed 20 MHz, PRSn = 1 selects fCLK/2 above that. */
 #define HAL_LL_I2C_FMCK_MAX_HZ          (20000000UL)
-#define HAL_LL_I2C_MCU_CLOCK_HZ         ( ( uint32_t )Get_Fosc_kHz() * 1000UL )
+#define HAL_LL_I2C_MCU_CLOCK_HZ         ( ( uint32_t )Get_Fosc_kHz() * 1000U )
 /*!< @brief tR + tF of SCLAn, board dependent (pull-ups, bus capacitance). */
 #define HAL_LL_I2C_RISE_FALL_TIME_S     (0.0000003f)
 #define HAL_LL_I2C_IICWLH_MAX           (255.0f)
@@ -140,7 +123,7 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #define HAL_LL_I2C_MASTER_SPEED_400K    (400000UL)
 #define HAL_LL_I2C_MASTER_SPEED_1M      (1000000UL)
 
-#define HAL_LL_I2C_DEFAULT_PASS_COUNT   (10000)
+#define HAL_LL_I2C_DEFAULT_PASS_COUNT   (10000U)
 
 /*!< @brief I2C register structure - 1st SFR area (IICAn/IICSn/IICFn) */
 typedef struct {
@@ -165,6 +148,8 @@ typedef struct {
     hal_ll_base_addr_t if_reg;    /*!< IFxx register holding IICAIFn */
     hal_ll_base_addr_t mk_reg;    /*!< MKxx register holding IICAMKn */
     uint8_t int_bit;
+    uint8_t pior_reg;             /*!< PIORn routing SCLAn and SDAAn */
+    uint8_t pior_mask;            /*!< PIORn bits routing SCLAn and SDAAn */
     hal_ll_pin_name_t module_index;
     hal_ll_i2c_pins_t pins;
     uint32_t speed;
@@ -217,16 +202,18 @@ typedef enum {
 static hal_ll_i2c_hw_specifics_map_t hal_ll_i2c_hw_specifics_map[ I2C_MODULE_COUNT + 1 ] = {
     #ifdef I2C_MODULE_0
     {HAL_LL_I2C0_BASE_ADDR, HAL_LL_I2C0_CTRL_BASE_ADDR, HAL_LL_I2C0_IF_ADDR, HAL_LL_I2C0_MK_ADDR, HAL_LL_I2C0_INT_BIT,
+     HAL_LL_I2C0_PIOR_REG, HAL_LL_I2C0_PIOR_MASK,
      hal_ll_i2c_module_num( I2C_MODULE_0 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
     #ifdef I2C_MODULE_1
     {HAL_LL_I2C1_BASE_ADDR, HAL_LL_I2C1_CTRL_BASE_ADDR, HAL_LL_I2C1_IF_ADDR, HAL_LL_I2C1_MK_ADDR, HAL_LL_I2C1_INT_BIT,
+     HAL_LL_I2C1_PIOR_REG, HAL_LL_I2C1_PIOR_MASK,
      hal_ll_i2c_module_num( I2C_MODULE_1 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
 
-    {HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, 0,
+    {HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, 0, 0, 0,
      HAL_LL_MODULE_ERROR, {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}}, 0, 0, 0}
 };
 
@@ -270,8 +257,8 @@ static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map );
 /**
   * @brief  Sets I2C pin alternate function state.
   *
-  * Routes SCLAn/SDAAn through PIOR12 and leaves both pins in input mode,
-  * so they never drive the bus while IICEn = 0.
+  * Routes SCLAn/SDAAn through the module's PIOR bits and leaves both pins
+  * in input mode, so they never drive the bus while IICEn = 0.
   *
   * @param[in]  *map - Object specific context handler.
   * @param[in]  hal_ll_state - Init/De-init
@@ -280,6 +267,19 @@ static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map );
   */
 static void hal_ll_i2c_master_alternate_functions_set_state( hal_ll_i2c_hw_specifics_map_t *map,
                                                              bool hal_ll_state );
+
+/**
+  * @brief  Sets pin output type.
+  *
+  * Dedicated IICA pins are always N-ch open drain. Pins SCLAn/SDAAn can be
+  * redirected to are push-pull unless their POMmn bit is set.
+  *
+  * @param[in]  pin - Pin name.
+  * @param[in]  open_drain - True(N-ch open drain)/False(push-pull).
+  *
+  * @return  None
+  */
+static void hal_ll_i2c_master_set_open_drain( hal_ll_pin_name_t pin, bool open_drain );
 
 /**
   * @brief  Configure SCL and SDA with the same GPIO configuration.
@@ -316,7 +316,7 @@ static hal_ll_i2c_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle );
 static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl,
                                                        hal_ll_pin_name_t sda,
                                                        hal_ll_i2c_pin_id *index_list,
-                                                       hal_ll_i2c_master_handle_register_t *handle_map );
+                                                       const hal_ll_i2c_master_handle_register_t *handle_map );
 
 /**
  * @brief  Maps new-found module specific values.
@@ -344,7 +344,7 @@ static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map
   * @param[in]  bit  - Bit position.
   * @return bool true if the bit got set, false on timeout.
   */
-static bool hal_ll_i2c_master_wait_for_bit( hal_ll_i2c_hw_specifics_map_t *map, volatile uint8_t *reg, uint8_t bit );
+static bool hal_ll_i2c_master_wait_for_bit( const hal_ll_i2c_hw_specifics_map_t *map, const volatile uint8_t *reg, uint8_t bit );
 
 /**
   * @brief  Waits for INTIICAn and clears its request flag.
@@ -433,7 +433,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
   * @return hal_ll_err_t Module specific values.
   */
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_t *map,
-                                                        uint8_t *write_data_buf,
+                                                        const uint8_t *write_data_buf,
                                                         size_t len_write_data,
                                                         hal_ll_i2c_master_end_mode_t mode );
 
@@ -442,7 +442,7 @@ hal_ll_err_t hal_ll_i2c_master_register_handle( hal_ll_pin_name_t scl,
                                                 hal_ll_pin_name_t sda,
                                                 hal_ll_i2c_master_handle_register_t *handle_map,
                                                 uint8_t *hal_module_id ) {
-    hal_ll_i2c_pin_id index_list[I2C_MODULE_COUNT] = {HAL_LL_PIN_NC,HAL_LL_PIN_NC};
+    hal_ll_i2c_pin_id index_list[I2C_MODULE_COUNT] = {0};
     uint16_t pin_check_result;
 
     // Check if pins are valid
@@ -465,10 +465,10 @@ hal_ll_err_t hal_ll_i2c_master_register_handle( hal_ll_pin_name_t scl,
     *hal_module_id = pin_check_result;
 
     hal_ll_module_state[pin_check_result].hal_ll_i2c_master_handle =
-            (handle_t *)&hal_ll_i2c_hw_specifics_map[pin_check_result].base;
+            (handle_t *)(void *)&hal_ll_i2c_hw_specifics_map[pin_check_result].base;
 
     handle_map[pin_check_result].hal_ll_i2c_master_handle =
-            (handle_t *)&hal_ll_module_state[pin_check_result].hal_ll_i2c_master_handle;
+            (handle_t *)(void *)&hal_ll_module_state[pin_check_result].hal_ll_i2c_master_handle;
 
     return HAL_LL_I2C_MASTER_SUCCESS;
 }
@@ -481,7 +481,7 @@ hal_ll_err_t hal_ll_module_configure_i2c( handle_t *handle ) {
     hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_local );
 
     hal_ll_module_state[ pin_check_result ].hal_ll_i2c_master_handle =
-            ( handle_t * )&hal_ll_i2c_hw_specifics_map[ pin_check_result ].base;
+            ( handle_t * )( void * )&hal_ll_i2c_hw_specifics_map[ pin_check_result ].base;
 
     hal_ll_module_state[ pin_check_result ].init_ll_state = true;
     hal_handle->init_ll_state = true;
@@ -503,7 +503,7 @@ hal_ll_err_t hal_ll_i2c_master_set_speed( handle_t *handle, uint32_t speed ) {
     return hal_ll_i2c_hw_specifics_map_local->speed;
 }
 
-void hal_ll_i2c_master_set_timeout( handle_t *handle, uint16_t timeout ) {
+void hal_ll_i2c_master_set_timeout( const handle_t *handle, uint16_t timeout ) {
     hal_ll_i2c_hw_specifics_map_local = hal_ll_get_specifics(hal_ll_i2c_get_module_state_address);
 
     if( HAL_LL_MODULE_ERROR != hal_ll_i2c_hw_specifics_map_local->base ) {
@@ -511,7 +511,7 @@ void hal_ll_i2c_master_set_timeout( handle_t *handle, uint16_t timeout ) {
     }
 }
 
-void hal_ll_i2c_master_set_slave_address( handle_t *handle, uint8_t addr ) {
+void hal_ll_i2c_master_set_slave_address( const handle_t *handle, uint8_t addr ) {
     hal_ll_i2c_hw_specifics_map_local = hal_ll_get_specifics(hal_ll_i2c_get_module_state_address);
 
     if( HAL_LL_MODULE_ERROR != hal_ll_i2c_hw_specifics_map_local->base ) {
@@ -529,7 +529,7 @@ hal_ll_err_t hal_ll_i2c_master_read( handle_t *handle, uint8_t *read_data_buf, s
                                               HAL_LL_I2C_MASTER_END_MODE_STOP );
 }
 
-hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf, size_t len_write_data ) {
+hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, const uint8_t *write_data_buf, size_t len_write_data ) {
     low_level_handle = hal_ll_i2c_get_handle;
     hal_ll_i2c_hw_specifics_map_local = hal_ll_get_specifics( hal_ll_i2c_get_module_state_address );
 
@@ -540,7 +540,7 @@ hal_ll_err_t hal_ll_i2c_master_write( handle_t *handle, uint8_t *write_data_buf,
 }
 
 hal_ll_err_t hal_ll_i2c_master_write_then_read( handle_t *handle,
-                                                uint8_t *write_data_buf,
+                                                const uint8_t *write_data_buf,
                                                 size_t len_write_data,
                                                 uint8_t *read_data_buf,
                                                 size_t len_read_data ) {
@@ -553,7 +553,7 @@ hal_ll_err_t hal_ll_i2c_master_write_then_read( handle_t *handle,
                                                  write_data_buf,
                                                  len_write_data,
                                                  HAL_LL_I2C_MASTER_WRITE_THEN_READ );
-    if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
         return status;
     }
 
@@ -599,25 +599,25 @@ void hal_ll_i2c_master_close( handle_t *handle ) {
 }
 // ----------------------------------------------- PRIVATE FUNCTION DEFINITIONS
 static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_map_t *map,
-                                                        uint8_t *write_data_buf,
+                                                        const uint8_t *write_data_buf,
                                                         size_t len_write_data,
                                                         hal_ll_i2c_master_end_mode_t mode ) {
     volatile hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
     hal_ll_err_t status;
 
     status = hal_ll_i2c_master_wait_for_idle( map );
-    if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
         return status;
     }
 
     status = hal_ll_i2c_master_start( map );
-    if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
         return status;
     }
 
     status = hal_ll_i2c_master_send_address( map, HAL_LL_I2C_DIRECTION_WRITE );
-    if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
-        hal_ll_i2c_master_stop( map );
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+        ( void )hal_ll_i2c_master_stop( map );
         return status;
     }
 
@@ -626,12 +626,12 @@ static hal_ll_err_t hal_ll_i2c_master_write_bare_metal( hal_ll_i2c_hw_specifics_
         write_reg( &hal_ll_hw_reg->iica, write_data_buf[i] );
 
         if ( !hal_ll_i2c_master_wait_for_interrupt( map ) ) {
-            hal_ll_i2c_master_stop( map );
+            ( void )hal_ll_i2c_master_stop( map );
             return HAL_LL_I2C_MASTER_TIMEOUT_WRITE;
         }
 
         if ( !check_reg_bit( &hal_ll_hw_reg->iics, HAL_LL_I2C_IICS_ACKD ) ) {
-            hal_ll_i2c_master_stop( map );
+            ( void )hal_ll_i2c_master_stop( map );
             return HAL_LL_I2C_MASTER_NACK;
         }
     }
@@ -654,22 +654,22 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
     if ( HAL_LL_I2C_MASTER_WRITE_THEN_READ != mode ) {
         status = hal_ll_i2c_master_wait_for_idle( map );
-        if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
+        if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
             return status;
         }
     }
 
     status = hal_ll_i2c_master_start( map );
-    if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
         if ( HAL_LL_I2C_MASTER_WRITE_THEN_READ == mode ) {
-            hal_ll_i2c_master_stop( map );
+            ( void )hal_ll_i2c_master_stop( map );
         }
         return status;
     }
 
     status = hal_ll_i2c_master_send_address( map, HAL_LL_I2C_DIRECTION_READ );
-    if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
-        hal_ll_i2c_master_stop( map );
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+        ( void )hal_ll_i2c_master_stop( map );
         return status;
     }
 
@@ -690,7 +690,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 
         read_data_buf[i] = read_reg( &hal_ll_hw_reg->iica );
 
-        if ( i == ( len_read_data - 1 ) ) {
+        if ( i == ( len_read_data - 1U ) ) {
             // NACK the last byte, wait moves back to the 9th clock so the stop can follow.
             clear_reg_bit( &hal_ll_ctrl_reg->iicctl0, HAL_LL_I2C_IICCTL0_ACKE );
             set_reg_bit( &hal_ll_ctrl_reg->iicctl0, HAL_LL_I2C_IICCTL0_WTIM );
@@ -708,8 +708,8 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
     set_reg_bit( &hal_ll_ctrl_reg->iicctl0, HAL_LL_I2C_IICCTL0_WTIM );
     set_reg_bit( &hal_ll_ctrl_reg->iicctl0, HAL_LL_I2C_IICCTL0_ACKE );
 
-    if ( HAL_LL_I2C_MASTER_SUCCESS != status ) {
-        hal_ll_i2c_master_stop( map );
+    if ( ( hal_ll_err_t )HAL_LL_I2C_MASTER_SUCCESS != status ) {
+        ( void )hal_ll_i2c_master_stop( map );
         return status;
     }
 
@@ -717,7 +717,7 @@ static hal_ll_err_t hal_ll_i2c_master_read_bare_metal( hal_ll_i2c_hw_specifics_m
 }
 
 static hal_ll_err_t hal_ll_i2c_master_start( hal_ll_i2c_hw_specifics_map_t *map ) {
-    volatile hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
+    const volatile hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
     volatile hal_ll_i2c_ctrl_handle_t *hal_ll_ctrl_reg = hal_ll_i2c_get_ctrl_struct( map->ctrl_base );
     uint16_t time_counter = map->timeout;
 
@@ -725,10 +725,10 @@ static hal_ll_err_t hal_ll_i2c_master_start( hal_ll_i2c_hw_specifics_map_t *map 
 
     // STDn = 1 once the (re)start is on the bus, STCFn = 1 if it was refused (IICRSVn = 1).
     while ( !check_reg_bit( &hal_ll_hw_reg->iics, HAL_LL_I2C_IICS_STD ) ) {
-        if ( check_reg_bit( &hal_ll_hw_reg->iicf, HAL_LL_I2C_IICF_STCF ) ) {
+        if ( 0U != check_reg_bit( &hal_ll_hw_reg->iicf, HAL_LL_I2C_IICF_STCF ) ) {
             return HAL_LL_I2C_MASTER_ARBITRATION_LOST;
         }
-        if ( map->timeout ) {
+        if ( 0U != map->timeout ) {
             if ( !time_counter-- ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_START;
             }
@@ -771,11 +771,11 @@ static hal_ll_err_t hal_ll_i2c_master_send_address( hal_ll_i2c_hw_specifics_map_
     return HAL_LL_I2C_MASTER_SUCCESS;
 }
 
-static bool hal_ll_i2c_master_wait_for_bit( hal_ll_i2c_hw_specifics_map_t *map, volatile uint8_t *reg, uint8_t bit ) {
+static bool hal_ll_i2c_master_wait_for_bit( const hal_ll_i2c_hw_specifics_map_t *map, const volatile uint8_t *reg, uint8_t bit ) {
     uint16_t time_counter = map->timeout;
 
     while ( !check_reg_bit( reg, bit ) ) {
-        if ( map->timeout ) {
+        if ( 0U != map->timeout ) {
             if ( !time_counter-- ) {
                 return false;
             }
@@ -809,17 +809,37 @@ static void hal_ll_i2c_master_set_pins_config( hal_ll_i2c_hw_specifics_map_t *ma
     hal_ll_gpio_module_struct_init( &module, true );
 }
 
+static void hal_ll_i2c_master_set_open_drain( hal_ll_pin_name_t pin, bool open_drain ) {
+    #ifdef HAL_LL_GPIO_POM_BASE
+    uint8_t port_index = hal_ll_gpio_port_index( pin );
+
+    if ( 0U != ( HAL_LL_GPIO_POM_PORTS & ( 1UL << port_index ) ) ) {
+        volatile uint8_t *pom_reg = hal_ll_i2c_reg8( HAL_LL_GPIO_POM_BASE + port_index );
+
+        if ( open_drain ) {
+            set_reg_bits( pom_reg, hal_ll_gpio_pin_mask( pin ) );
+        } else {
+            clear_reg_bits( pom_reg, hal_ll_gpio_pin_mask( pin ) );
+        }
+    }
+    #else
+    ( void )pin;
+    ( void )open_drain;
+    #endif
+}
+
 static void hal_ll_i2c_master_alternate_functions_set_state( hal_ll_i2c_hw_specifics_map_t *map,
                                                              bool hal_ll_state ) {
     if ( ( map->pins.pin_scl.pin_name != HAL_LL_PIN_NC ) && ( map->pins.pin_sda.pin_name != HAL_LL_PIN_NC ) ) {
         if ( hal_ll_state ) {
-            // One PIOR12 field routes both SCLAn and SDAAn.
-            hal_ll_pior_set_field( HAL_LL_I2C_PIOR_REG, hal_ll_i2c_pior_shift( map->module_index ),
-                                   HAL_LL_I2C_PIOR_WIDTH, map->pins.pin_scl.pin_af );
+            // The same PIOR bits route both SCLAn and SDAAn.
+            hal_ll_pior_route( map->pior_reg, map->pior_mask, map->pins.pin_scl.pin_af );
         }
 
         // Input in both cases, the pins only become outputs once IICEn = 1 (see hal_ll_i2c_init()).
         hal_ll_i2c_master_set_pins_config( map, GPIO_CFG_DIGITAL_INPUT );
+        hal_ll_i2c_master_set_open_drain( map->pins.pin_scl.pin_name, hal_ll_state );
+        hal_ll_i2c_master_set_open_drain( map->pins.pin_sda.pin_name, hal_ll_state );
     }
 }
 
@@ -839,10 +859,10 @@ static void hal_ll_i2c_master_map_pins( uint8_t module_index, hal_ll_i2c_pin_id 
 }
 
 static uint32_t hal_ll_i2c_get_speed( uint32_t bit_rate ) {
-    if ( bit_rate <= HAL_LL_I2C_MASTER_SPEED_FAST ) {
-        if ( bit_rate <= HAL_LL_I2C_MASTER_SPEED_STANDARD ) {
+    if ( bit_rate <= ( uint32_t )HAL_LL_I2C_MASTER_SPEED_FAST ) {
+        if ( bit_rate == ( uint32_t )HAL_LL_I2C_MASTER_SPEED_STANDARD ) {
             return HAL_LL_I2C_MASTER_SPEED_100K;
-        } else if ( bit_rate <= HAL_LL_I2C_MASTER_SPEED_FULL ) {
+        } else if ( bit_rate <= ( uint32_t )HAL_LL_I2C_MASTER_SPEED_FULL ) {
             return HAL_LL_I2C_MASTER_SPEED_400K;
         } else {
             return HAL_LL_I2C_MASTER_SPEED_1M;
@@ -864,7 +884,7 @@ static hal_ll_i2c_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
     static uint8_t hal_ll_module_error = sizeof(hal_ll_module_state) /
                                         (sizeof( hal_ll_i2c_master_handle_register_t));
 
-    while( hal_ll_module_count-- ) {
+    while( 0U != hal_ll_module_count-- ) {
         if ( hal_ll_i2c_get_base_from_hal_handle ==
                  hal_ll_i2c_hw_specifics_map[ hal_ll_module_count ].base ) {
             return &hal_ll_i2c_hw_specifics_map[ hal_ll_module_count ];
@@ -877,7 +897,7 @@ static hal_ll_i2c_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
 static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl,
                                                        hal_ll_pin_name_t sda,
                                                        hal_ll_i2c_pin_id *index_list,
-                                                       hal_ll_i2c_master_handle_register_t *handle_map ) {
+                                                       const hal_ll_i2c_master_handle_register_t *handle_map ) {
     static const uint16_t scl_map_size =
             ( sizeof( hal_ll_i2c_scl_map ) / sizeof( hal_ll_i2c_pin_map_t ) );
     static const uint16_t sda_map_size =
@@ -895,13 +915,15 @@ static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl,
         if ( hal_ll_i2c_scl_map[ scl_index ].pin == scl ) {
             for ( sda_index = 0; sda_index < sda_map_size; sda_index++ ) {
                 if ( hal_ll_i2c_sda_map[ sda_index ].pin == sda ) {
-                    if ( hal_ll_i2c_scl_map[ scl_index ].module_index ==
-                                hal_ll_i2c_sda_map[ sda_index ].module_index ) {
+                    // One PIOR field routes both pins, so the pair must share it.
+                    if ( ( hal_ll_i2c_scl_map[ scl_index ].module_index ==
+                                hal_ll_i2c_sda_map[ sda_index ].module_index ) &&
+                         ( hal_ll_i2c_scl_map[ scl_index ].af == hal_ll_i2c_sda_map[ sda_index ].af ) ) {
                         // Get module number
                         hal_ll_module_id = hal_ll_i2c_scl_map[ scl_index ].module_index;
 
                         // Map module number to map index
-                        for ( uint8_t map_member = 0; map_member < I2C_MODULE_COUNT + 1; map_member++  ) {
+                        for ( uint8_t map_member = 0; map_member <= ( uint8_t )I2C_MODULE_COUNT; map_member++ ) {
                             if ( hal_ll_i2c_hw_specifics_map[map_member].module_index ==  hal_ll_module_id ) {
                                 hal_ll_module_id = map_member;
                                 break;
@@ -917,6 +939,8 @@ static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl,
                             return hal_ll_module_id;
                         } else if ( I2C_MODULE_COUNT == ++index_counter ) {
                             return --index_counter;
+                        } else {
+                            // Module is taken, keep looking for another one with these pins.
                         }
                     }
                 }
@@ -924,7 +948,7 @@ static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl,
         }
     }
 
-    if ( index_counter ) {
+    if ( 0U != index_counter ) {
         return hal_ll_module_id;
     } else {
         return HAL_LL_PIN_NC;
@@ -932,11 +956,11 @@ static hal_ll_pin_name_t hal_ll_i2c_master_check_pins( hal_ll_pin_name_t scl,
 }
 
 static hal_ll_err_t hal_ll_i2c_master_wait_for_idle( hal_ll_i2c_hw_specifics_map_t *map ) {
-    volatile hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
+    const volatile hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
     uint16_t time_counter = map->timeout;
 
-    while ( check_reg_bit( &hal_ll_hw_reg->iicf, HAL_LL_I2C_IICF_IICBSY ) ) {
-        if ( map->timeout ) {
+    while ( 0U != check_reg_bit( &hal_ll_hw_reg->iicf, HAL_LL_I2C_IICF_IICBSY ) ) {
+        if ( 0U != map->timeout ) {
             if ( !time_counter-- ) {
                 return HAL_LL_I2C_MASTER_TIMEOUT_WAIT_IDLE;
             }
@@ -954,19 +978,19 @@ static void hal_ll_i2c_calculate_speed( hal_ll_i2c_hw_specifics_map_t *map ) {
     float wl_frac, wh_frac, wl, wh;
 
     if ( fclk > HAL_LL_I2C_FMCK_MAX_HZ ) {
-        fmck = fclk / 2;
-        iicctl1 |= ( 1 << HAL_LL_I2C_IICCTL1_PRS );
+        fmck = fclk / 2U;
+        iicctl1 |= ( 1U << HAL_LL_I2C_IICCTL1_PRS );
     }
 
     // Duty cycle per mode.
     if ( map->speed >= HAL_LL_I2C_MASTER_SPEED_1M ) {
         wl_frac = 0.50f;
         wh_frac = 0.50f;
-        iicctl1 |= ( 1 << HAL_LL_I2C_IICCTL1_SMC ) | ( 1 << HAL_LL_I2C_IICCTL1_DFC );
+        iicctl1 |= ( 1U << HAL_LL_I2C_IICCTL1_SMC ) | ( 1U << HAL_LL_I2C_IICCTL1_DFC );
     } else if ( map->speed >= HAL_LL_I2C_MASTER_SPEED_400K ) {
         wl_frac = 0.52f;
         wh_frac = 0.48f;
-        iicctl1 |= ( 1 << HAL_LL_I2C_IICCTL1_SMC ) | ( 1 << HAL_LL_I2C_IICCTL1_DFC );
+        iicctl1 |= ( 1U << HAL_LL_I2C_IICCTL1_SMC ) | ( 1U << HAL_LL_I2C_IICCTL1_DFC );
     } else {
         wl_frac = 0.47f;
         wh_frac = 0.53f;
@@ -985,6 +1009,8 @@ static void hal_ll_i2c_calculate_speed( hal_ll_i2c_hw_specifics_map_t *map ) {
         wh = HAL_LL_I2C_IICWLH_MAX;
     } else if ( wh < 1.0f ) {
         wh = 1.0f;
+    } else {
+        // Value fits IICWHn.
     }
 
     write_reg( &hal_ll_ctrl_reg->iicwl, (uint8_t)wl );
@@ -1004,7 +1030,7 @@ static void hal_ll_i2c_hw_init( hal_ll_i2c_hw_specifics_map_t *map ) {
 
     // STCENn = 1: start allowed right after IICEn = 1 without detecting a stop first (single master).
     // IICRSVn = 1: no reservation, a refused start shows up as STCFn = 1 instead of waiting silently.
-    write_reg( &hal_ll_hw_reg->iicf, ( 1 << HAL_LL_I2C_IICF_STCEN ) | ( 1 << HAL_LL_I2C_IICF_IICRSV ) );
+    write_reg( &hal_ll_hw_reg->iicf, ( 1U << HAL_LL_I2C_IICF_STCEN ) | ( 1U << HAL_LL_I2C_IICF_IICRSV ) );
 }
 
 static void hal_ll_i2c_master_module_enable( hal_ll_i2c_hw_specifics_map_t *map, bool hal_ll_state ) {
@@ -1038,9 +1064,9 @@ static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map ) {
     hal_ll_i2c_hw_init( map );
 
     // ACKEn = WTIMn = SPIEn = 1, then IICEn = 1.
-    write_reg( &hal_ll_ctrl_reg->iicctl0, ( 1 << HAL_LL_I2C_IICCTL0_ACKE ) |
-                                          ( 1 << HAL_LL_I2C_IICCTL0_WTIM ) |
-                                          ( 1 << HAL_LL_I2C_IICCTL0_SPIE ) );
+    write_reg( &hal_ll_ctrl_reg->iicctl0, ( 1U << HAL_LL_I2C_IICCTL0_ACKE ) |
+                                          ( 1U << HAL_LL_I2C_IICCTL0_WTIM ) |
+                                          ( 1U << HAL_LL_I2C_IICCTL0_SPIE ) );
     set_reg_bit( &hal_ll_ctrl_reg->iicctl0, HAL_LL_I2C_IICCTL0_IICE );
 
     // IICAn owns the pins now, output mode with latch 0 lets it drive them (N-ch open drain).

@@ -41,8 +41,8 @@
  * @brief Brief file description.
  */
 
-#ifndef _HAL_LL_TIM_H_
-#define _HAL_LL_TIM_H_
+#ifndef HAL_LL_TIM_H_
+#define HAL_LL_TIM_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -207,5 +207,5 @@ void hal_ll_tim_close( handle_t *handle );
 }
 #endif
 
-#endif // _HAL_LL_TIM_H_
+#endif // HAL_LL_TIM_H_
 // ------------------------------------------------------------------------- END

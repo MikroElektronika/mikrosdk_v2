@@ -41,8 +41,8 @@
  * @brief Macros (common per architecture type).
  */
 
-#ifndef _COMMON_MACROS_H_
-#define _COMMON_MACROS_H_
+#ifndef COMMON_MACROS_H_
+#define COMMON_MACROS_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -50,12 +50,13 @@ extern "C"{
 
 #include "flatten_me.h"
 
-#ifdef __MIKROC_AI__
-    #define __weak __attribute__((weak))
-#else
+#ifndef __MIKROC_AI__
     #include "core_header.h"
     #define Get_Fosc_kHz() (FOSC_KHZ_VALUE)
-    #define __weak
+#endif
+
+#ifndef HAL_LL_WEAK
+    #define HAL_LL_WEAK __attribute__((weak))
 #endif
 
 // One Wire
@@ -72,5 +73,5 @@ extern "C"{
 }
 #endif
 
-#endif // _COMMON_MACROS_H_
+#endif // COMMON_MACROS_H_
 // ------------------------------------------------------------------------- END

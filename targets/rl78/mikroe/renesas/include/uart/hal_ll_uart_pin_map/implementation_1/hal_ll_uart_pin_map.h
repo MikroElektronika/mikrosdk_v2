@@ -41,8 +41,8 @@
  * @brief UART HAL LOW LEVEL PIN MAPS.
  */
 
-#ifndef _HAL_LL_UART_PIN_MAP_H_
-#define _HAL_LL_UART_PIN_MAP_H_
+#ifndef HAL_LL_UART_PIN_MAP_H_
+#define HAL_LL_UART_PIN_MAP_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -50,23 +50,51 @@ extern "C"{
 
 #include "hal_ll_pin_names.h"
 
-/*!< @brief Macro defining `weak` attribute */
-#define __weak __attribute__((weak))
 /*!< @brief Helper macro for getting adequate module index number */
-#define hal_ll_uart_module_num(_module_num) (_module_num - 1)
+#define hal_ll_uart_module_num(_module_num) ((_module_num) - 1)
 
 /*!< @brief UART pin structure. */
 typedef struct {
     uint8_t module_index;
     hal_ll_pin_name_t pin;
     hal_ll_base_addr_t base;
-    uint8_t af; /*!< PIOR10/PIOR11 field value routing this pin. */
+    uint8_t af; /*!< PIOR routing value, see hal_ll_pior_af_to_value(). */
 } hal_ll_uart_pin_map_t;
 
 /*!< UART TX Pins. */
 static const hal_ll_uart_pin_map_t hal_ll_uart_tx_map[] = {
-    #ifdef UART2_TX_P077_AF0
-    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P077, HAL_LL_UART2_BASE_ADDR, 0},
+    #ifdef UART1_TX_P02_AF0
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P02, HAL_LL_UART1_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_TX_P77_AF0
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P77, HAL_LL_UART2_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_TX_P77_AF1
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P77, HAL_LL_UART2_BASE_ADDR, 1},
+    #endif
+    #ifdef UART0_TX_P51_AF0
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P51, HAL_LL_UART0_BASE_ADDR, 0},
+    #endif
+    #ifdef UART0_TX_P17_AF1
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P17, HAL_LL_UART0_BASE_ADDR, 1},
+    #endif
+    #ifdef UART0_TX_P12_AF2
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P12, HAL_LL_UART0_BASE_ADDR, 2},
+    #endif
+    #ifdef UART1_TX_P00_AF0
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P00, HAL_LL_UART1_BASE_ADDR, 0},
+    #endif
+    #ifdef UART1_TX_P30_AF1
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P30, HAL_LL_UART1_BASE_ADDR, 1},
+    #endif
+    #ifdef UART1_TX_P72_AF1
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P72, HAL_LL_UART1_BASE_ADDR, 1},
+    #endif
+    #ifdef UART2_TX_P13_AF0
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P13, HAL_LL_UART2_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_TX_P10_AF1
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P10, HAL_LL_UART2_BASE_ADDR, 1},
     #endif
 
     {HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC}
@@ -74,8 +102,38 @@ static const hal_ll_uart_pin_map_t hal_ll_uart_tx_map[] = {
 
 /*!< UART RX Pins. */
 static const hal_ll_uart_pin_map_t hal_ll_uart_rx_map[] = {
-    #ifdef UART2_RX_P076_AF0
-    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P076, HAL_LL_UART2_BASE_ADDR, 0},
+    #ifdef UART1_RX_P03_AF0
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P03, HAL_LL_UART1_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_RX_P76_AF0
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P76, HAL_LL_UART2_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_RX_P76_AF1
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P76, HAL_LL_UART2_BASE_ADDR, 1},
+    #endif
+    #ifdef UART0_RX_P50_AF0
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P50, HAL_LL_UART0_BASE_ADDR, 0},
+    #endif
+    #ifdef UART0_RX_P16_AF1
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P16, HAL_LL_UART0_BASE_ADDR, 1},
+    #endif
+    #ifdef UART0_RX_P11_AF2
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P11, HAL_LL_UART0_BASE_ADDR, 2},
+    #endif
+    #ifdef UART1_RX_P01_AF0
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P01, HAL_LL_UART1_BASE_ADDR, 0},
+    #endif
+    #ifdef UART1_RX_P31_AF1
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P31, HAL_LL_UART1_BASE_ADDR, 1},
+    #endif
+    #ifdef UART1_RX_P73_AF1
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P73, HAL_LL_UART1_BASE_ADDR, 1},
+    #endif
+    #ifdef UART2_RX_P14_AF0
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P14, HAL_LL_UART2_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_RX_P11_AF1
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P11, HAL_LL_UART2_BASE_ADDR, 1},
     #endif
 
     {HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC}
@@ -85,5 +143,5 @@ static const hal_ll_uart_pin_map_t hal_ll_uart_rx_map[] = {
 }
 #endif
 
-#endif // _HAL_LL_UART_PIN_MAP_H_
+#endif // HAL_LL_UART_PIN_MAP_H_
 // ------------------------------------------------------------------------- END

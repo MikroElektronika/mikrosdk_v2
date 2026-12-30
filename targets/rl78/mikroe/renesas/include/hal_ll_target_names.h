@@ -41,8 +41,8 @@
  * @brief Header file containing symbolic pin name definitions.
  */
 
-#ifndef _HAL_LL_TARGET_NAMES_H_
-#define _HAL_LL_TARGET_NAMES_H_
+#ifndef HAL_LL_TARGET_NAMES_H_
+#define HAL_LL_TARGET_NAMES_H_
 
 #ifdef __cplusplus
 extern "C"{
@@ -68,5 +68,5 @@ typedef int32_t hal_ll_err_t;
 }
 #endif
 
-#endif // _HAL_LL_TARGET_NAMES_H_
+#endif // HAL_LL_TARGET_NAMES_H_
 // ------------------------------------------------------------------------- END
