@@ -203,7 +203,7 @@ static hal_ll_uart_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle );
   *
   * @return void None.
   */
-static void hal_ll_uart_set_clock( hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state );
+static void hal_ll_uart_set_clock( const hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state );
 
 /**
   * @brief  Check if a byte still waits in the transmit buffer.
@@ -733,7 +733,7 @@ static hal_ll_uart_hw_specifics_map_t *hal_ll_get_specifics( handle_t handle ) {
     return &hal_ll_uart_hw_specifics_map[hal_ll_module_error];
 }
 
-static void hal_ll_uart_set_clock( hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state ) {
+static void hal_ll_uart_set_clock( const hal_ll_uart_hw_specifics_map_t *map, bool hal_ll_state ) {
     if ( map->is_sau_module ) {
         hal_ll_sau_set_clock( map->unit_addr, hal_ll_state );
     } else {
