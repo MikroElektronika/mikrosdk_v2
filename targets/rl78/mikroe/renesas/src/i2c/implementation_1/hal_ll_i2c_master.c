@@ -41,6 +41,7 @@
  * @brief I2C master HAL LOW LEVEL layer implementation.
  */
 #include "hal_ll_gpio.h"
+#include "hal_ll_core_port.h"
 #include "hal_ll_i2c_master.h"
 #include "hal_ll_i2c_pin_map.h"
 #include "hal_ll_per.h"
@@ -749,7 +750,7 @@ static hal_ll_err_t hal_ll_i2c_master_stop( hal_ll_i2c_hw_specifics_map_t *map )
     }
 
     // Drop the INTIICAn request raised by the stop condition (SPIEn = 1).
-    clear_reg_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit );
+    hal_ll_core_port_write_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit, false );
 
     return HAL_LL_I2C_MASTER_SUCCESS;
 }
@@ -757,7 +758,7 @@ static hal_ll_err_t hal_ll_i2c_master_stop( hal_ll_i2c_hw_specifics_map_t *map )
 static hal_ll_err_t hal_ll_i2c_master_send_address( hal_ll_i2c_hw_specifics_map_t *map, uint8_t direction ) {
     volatile hal_ll_i2c_base_handle_t *hal_ll_hw_reg = hal_ll_i2c_get_base_struct( map->base );
 
-    clear_reg_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit );
+    hal_ll_core_port_write_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit, false );
     write_reg( &hal_ll_hw_reg->iica, ( map->address << 1 ) | direction );
 
     if ( !hal_ll_i2c_master_wait_for_interrupt( map ) ) {
@@ -790,7 +791,7 @@ static bool hal_ll_i2c_master_wait_for_interrupt( hal_ll_i2c_hw_specifics_map_t 
         return false;
     }
 
-    clear_reg_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit );
+    hal_ll_core_port_write_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit, false );
 
     return true;
 }
@@ -1056,7 +1057,7 @@ static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map ) {
     hal_ll_i2c_master_module_enable( map, true );
 
     // Polled operation, keep INTIICAn masked and use only its request flag.
-    set_reg_bit( hal_ll_i2c_reg8( map->mk_reg ), map->int_bit );
+    hal_ll_core_port_write_bit( hal_ll_i2c_reg8( map->mk_reg ), map->int_bit, true );
 
     // Release the pins before IICEn = 0, otherwise the output latch (0) pulls the bus low.
     hal_ll_i2c_master_alternate_functions_set_state( map, true );
@@ -1072,7 +1073,7 @@ static void hal_ll_i2c_init( hal_ll_i2c_hw_specifics_map_t *map ) {
     // IICAn owns the pins now, output mode with latch 0 lets it drive them (N-ch open drain).
     hal_ll_i2c_master_set_pins_config( map, GPIO_CFG_DIGITAL_OUTPUT );
 
-    clear_reg_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit );
+    hal_ll_core_port_write_bit( hal_ll_i2c_reg8( map->if_reg ), map->int_bit, false );
 }
 
 // ------------------------------------------------------------------------- END

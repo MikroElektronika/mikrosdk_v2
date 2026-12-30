@@ -44,34 +44,37 @@
 
 #include "hal_ll_core_defines.h"
 #include "hal_ll_core_port.h"
-#include "hal_ll_bit_control.h"
 
-/**
- * @brief  Read-modify-write of an interrupt control register bit.
- *
- * The MKxx/IFxx/PRxx registers are shared by eight interrupt sources and
- * may also be changed from interrupt handlers, so the update runs with
- * interrupts disabled. The previous IE state is restored afterwards.
- *
- * @param[in] reg Register address.
- * @param[in] bit Bit position.
- * @param[in] state True sets the bit, false clears it.
- *
- * @return void None.
- */
-static void hal_ll_core_port_write_bit( volatile uint8_t *reg, uint8_t bit, bool state ) {
-    uint8_t ie = *( volatile uint8_t * )HAL_LL_CORE_PSW_ADDR & HAL_LL_CORE_PSW_IE;
+/*!< @brief Compiled to a single SET1/CLR1 instruction, because the bit is a constant. */
+#define hal_ll_core_port_change_bit(_reg,_mask,_state) \
+    if ( _state ) { *( _reg ) |= ( uint8_t )( _mask ); } else { *( _reg ) &= ( uint8_t )~( uint8_t )( _mask ); }
 
-    hal_ll_core_disable_int_asm;
-
-    if ( state ) {
-        set_reg_bit( reg, bit );
-    } else {
-        clear_reg_bit( reg, bit );
-    }
-
-    if ( 0U != ie ) {
-        hal_ll_core_enable_int_asm;
+void hal_ll_core_port_write_bit( volatile uint8_t *reg, uint8_t bit, bool state ) {
+    switch ( bit ) {
+        case 0U:
+            hal_ll_core_port_change_bit( reg, 0x01U, state );
+            break;
+        case 1U:
+            hal_ll_core_port_change_bit( reg, 0x02U, state );
+            break;
+        case 2U:
+            hal_ll_core_port_change_bit( reg, 0x04U, state );
+            break;
+        case 3U:
+            hal_ll_core_port_change_bit( reg, 0x08U, state );
+            break;
+        case 4U:
+            hal_ll_core_port_change_bit( reg, 0x10U, state );
+            break;
+        case 5U:
+            hal_ll_core_port_change_bit( reg, 0x20U, state );
+            break;
+        case 6U:
+            hal_ll_core_port_change_bit( reg, 0x40U, state );
+            break;
+        default:
+            hal_ll_core_port_change_bit( reg, 0x80U, state );
+            break;
     }
 }
 
