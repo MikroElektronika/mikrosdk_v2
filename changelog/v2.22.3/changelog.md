@@ -31,11 +31,12 @@ The RA6B1 is a 32-bit wireless MCU family built around the Arm Cortex-M33 core, 
 + Up to 1536KB non-volatile memory (MRAM) and 512KB SRAM
 + A/D converter with up to 16-bit results
 + 1.62V to 5.75V operating voltage
-+ Available in 52-pin QFN and 72-ball BGA packages
++ Available in 47-ball WLCSP, 52-pin QFN and 72-ball BGA packages
 
-| **R7KA6B1AF4ZNQ** | **R7KA6B1AG4ZAK** | **R7KA6B1AG4ZNQ** |
-| :-----------: | :-----------: | :-----------: |
-| **R7KA6B1BF4ZNQ** | **R7KA6B1BG4ZAK** | **R7KA6B1BG4ZNQ** |
+| **R7KA6B1AF4ZDC** | **R7KA6B1AF4ZNQ** | **R7KA6B1AG4ZAK** | **R7KA6B1AG4ZDC** |
+| :-----------: | :-----------: | :-----------: | :-----------: |
+| **R7KA6B1AG4ZNQ** | **R7KA6B1BF4ZDC** | **R7KA6B1BF4ZNQ** | **R7KA6B1BG4ZAK** |
+| **R7KA6B1BG4ZDC** | **R7KA6B1BG4ZNQ** |               |               |
 
 **Supported modules:**
 
