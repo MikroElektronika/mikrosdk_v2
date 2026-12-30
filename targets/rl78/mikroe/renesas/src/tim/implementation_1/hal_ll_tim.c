@@ -76,6 +76,25 @@ static volatile hal_ll_tim_handle_register_t hal_ll_module_state[ TIM_MODULE_COU
 #define HAL_LL_TIM_PER0_ADDR            ( 0xF00F0UL )
 #define HAL_LL_TIM_PRR0_ADDR            ( 0xF00F1UL )
 
+#ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+/*!< @brief Number of TAU channels. */
+#define HAL_LL_TIM_CHANNEL_COUNT        ( 8U )
+/*!< @brief Modules up to HAL_LL_TIM_EVEN_FIRST_MODULE are outputs TO01/03/05/07, the others are TO02/04/06. */
+#define hal_ll_tim_slave_channel(_index)    ( ( uint8_t )( ( HAL_LL_TIM_EVEN_FIRST_MODULE > ( _index ) ) ? \
+                                            ( ( ( uint8_t )( _index ) * 2U ) + 1U ) : \
+                                            ( ( ( ( uint8_t )( _index ) - HAL_LL_TIM_EVEN_FIRST_MODULE ) * 2U ) + 2U ) ) )
+/*!< @brief An even channel can't be a master while its own output is in use, so masters are selected at run time. */
+#define hal_ll_tim_master_channel(_index)   ( hal_ll_tim_master[ ( _index ) ] )
+#define hal_ll_tim_channels(_index)         ( hal_ll_tim_group_channels( hal_ll_tim_master_channel( _index ) ) )
+/*!< @brief Masters 0 and 4 use CK00, masters 2 and 6 use CK01, slaves always use the clock of their master. */
+#define hal_ll_tim_cks(_index)              ( ( uint8_t )( ( hal_ll_tim_master_channel( _index ) >> 1U ) & 1U ) )
+#define hal_ll_tim_cks_channels(_index)     ( hal_ll_tim_clock_channels( hal_ll_tim_cks( _index ) ) )
+/*!< @brief TDR00 is not next to TDR02-TDR07. */
+#define HAL_LL_TIM_TDR00_ADDR           ( 0xFFF18UL )
+#define HAL_LL_TIM_TDR02_ADDR           ( 0xFFF64UL )
+#define hal_ll_tim_even_tdr(_channel)   ( ( 0U == ( _channel ) ) ? HAL_LL_TIM_TDR00_ADDR : \
+                                          ( HAL_LL_TIM_TDR02_ADDR + ( ( ( hal_ll_base_addr_t )( _channel ) - 2U ) * 2U ) ) )
+#else
 /*!< @brief TIMx uses master channel 2x and slave channel 2x + 1, output TO0(2x+1). */
 #define hal_ll_tim_master_channel(_index)   ( ( uint8_t )( ( _index ) << 1U ) )
 #define hal_ll_tim_slave_channel(_index)    ( ( uint8_t )( hal_ll_tim_master_channel( _index ) + 1U ) )
@@ -86,9 +105,11 @@ static volatile hal_ll_tim_handle_register_t hal_ll_module_state[ TIM_MODULE_COU
 #define hal_ll_tim_cks(_index)              ( ( _index ) & 1U )
 /*!< @brief Channels of all modules sharing the prescaler of the given module. */
 #define hal_ll_tim_cks_channels(_index)     ( ( 0U != hal_ll_tim_cks( _index ) ) ? 0xCCU : 0x33U )
+#endif
 
 /*!< @brief TMRmn bits. */
 #define HAL_LL_TIM_TMR_CKS_CK1          ( 0x8000U ) // CKSmn1:0 = 10, CKm1. 00 selects CKm0.
+#define HAL_LL_TIM_TMR_CKS_MASK         ( 0xC000U )
 #define HAL_LL_TIM_TMR_MASTER           ( 0x0800U ) // Only on channels 2, 4 and 6, channel 0 is always a master.
 #define HAL_LL_TIM_TMR_STS_MASTER_INT   ( 0x0400U ) // Start on INTTMmn of the master channel.
 #define HAL_LL_TIM_TMR_MD_INTERVAL_INT  ( 0x0001U ) // Interval timer, INTTMmn generated at count start.
@@ -221,6 +242,11 @@ static hal_ll_tim_hw_specifics_map_t hal_ll_tim_hw_specifics_map[] =
 static volatile hal_ll_tim_handle_register_t  *low_level_handle;
 static volatile hal_ll_tim_hw_specifics_map_t *hal_ll_tim_hw_specifics_map_local;
 
+#ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+/*!< @brief Master channel of each module, only valid while the module is in use. */
+static uint8_t hal_ll_tim_master[ TIM_MODULE_COUNT ];
+#endif
+
 // ---------------------------------------------- PRIVATE FUNCTION DECLARATIONS
 /**
   * @brief  Initializes a TIM module at the hardware level.
@@ -346,6 +372,66 @@ static uint32_t hal_ll_tim_hw_init( hal_ll_tim_hw_specifics_map_t *map );
   */
 static void hal_ll_tim_stop_channels( const hal_ll_tim_hw_specifics_map_t *map );
 
+#ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+/**
+  * @brief  Check if a module has a pin.
+  *
+  * @param  index - Module index.
+  * @return bool - True if the module is in use.
+  */
+static bool hal_ll_tim_in_use( uint8_t index );
+
+/**
+  * @brief  Check if the pin routing of a module suits the other modules.
+  *
+  * One PIOR bit routes most of the outputs, so their pins
+  * can only be used together if they need the same value.
+  *
+  * @param  index - Module index.
+  * @param  af - Routing value.
+  * @return bool - False if another module in use needs a different value.
+  */
+static bool hal_ll_tim_check_routing( uint8_t index, uint8_t af );
+
+/**
+  * @brief  Select the master channel for an output.
+  *
+  * It is the nearest even channel before the output which is not used
+  * as an output itself. That way there is never another
+  * master between an output and its master, which is not allowed.
+  *
+  * @param  channel - Output channel.
+  * @return uint8_t - Master channel.
+  */
+static uint8_t hal_ll_tim_find_master( uint8_t channel );
+
+/**
+  * @brief  Get a master channel and all outputs which use it.
+  *
+  * @param  master - Master channel.
+  * @return uint16_t - Channel mask.
+  */
+static uint16_t hal_ll_tim_group_channels( uint8_t master );
+
+/**
+  * @brief  Get all channels which use the given prescaler.
+  *
+  * @param  cks - 0 for CK00, 1 for CK01.
+  * @return uint16_t - Channel mask.
+  */
+static uint16_t hal_ll_tim_clock_channels( uint8_t cks );
+
+/**
+  * @brief  Set the registers of a master channel and all outputs which use it.
+  *
+  * Outputs which are active stay active, but they start a new period.
+  *
+  * @param  map - Any of the modules, its frequency is used for all of them.
+  * @return none
+  */
+static void hal_ll_tim_group_hw_init( const hal_ll_tim_hw_specifics_map_t *map );
+#endif
+
 #ifdef HAL_LL_TIM_KB_FIRST_MODULE
 /**
   * @brief  Enable timer KB clock.
@@ -461,6 +547,12 @@ hal_ll_err_t hal_ll_tim_register_handle( hal_ll_pin_name_t pin, hal_ll_tim_handl
     }
     #endif
 
+    #ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+    if ( !hal_ll_tim_check_routing( ( uint8_t )pin_check_result, hal_ll_tim_pin_map[ index ].af ) ) {
+        return HAL_LL_TIM_WRONG_PIN;
+    }
+    #endif
+
     if ( hal_ll_tim_hw_specifics_map[ pin_check_result].config.pin != pin ) {
         hal_ll_tim_alternate_functions_set_state( &hal_ll_tim_hw_specifics_map[ pin_check_result ], false );
 
@@ -520,8 +612,13 @@ uint32_t hal_ll_tim_set_freq( handle_t *handle, uint32_t freq_hz ) {
     }
     #endif
 
+    #ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+    // Outputs which are active stay active.
+    running = false;
+    #else
     // TMR0n can't be rewritten while counting, so the channels are stopped and restarted.
     running = ( 0U != ( read_reg( &hal_ll_hw_reg->te ) & hal_ll_tim_channels( module_index ) ) );
+    #endif
 
     ( void )hal_ll_tim_init( hal_ll_tim_hw_specifics_map_local );
 
@@ -579,6 +676,13 @@ hal_ll_err_t hal_ll_tim_start( handle_t *handle ) {
 
     set_reg_bit( &hal_ll_hw_reg->toe, hal_ll_tim_slave_channel( module_index ) );
 
+    #ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+    // The channels already count if another output with the same master is active.
+    if ( hal_ll_tim_channels( module_index ) == ( read_reg( &hal_ll_hw_reg->te ) & hal_ll_tim_channels( module_index ) ) ) {
+        return HAL_LL_TIM_SUCCESS;
+    }
+    #endif
+
     // Master and slave must be started at the same time.
     write_reg( &hal_ll_hw_reg->ts, hal_ll_tim_channels( module_index ) );
 
@@ -615,6 +719,11 @@ void hal_ll_tim_close( handle_t *handle ) {
 
         hal_ll_tim_module_enable( hal_ll_tim_hw_specifics_map_local, true );
         hal_ll_tim_stop_channels( hal_ll_tim_hw_specifics_map_local );
+        #ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+        // The channel still counts if another output with the same master is active.
+        write_reg( &hal_ll_tim_get_base_struct( HAL_LL_TAU0_BASE_ADDR )->tt,
+                   ( uint16_t )1U << hal_ll_tim_slave_channel( hal_ll_tim_hw_specifics_map_local->module_index ) );
+        #endif
         hal_ll_tim_alternate_functions_set_state( hal_ll_tim_hw_specifics_map_local, false );
         hal_ll_tim_module_enable( hal_ll_tim_hw_specifics_map_local, false );
 
@@ -798,6 +907,16 @@ static void hal_ll_tim_stop_channels( const hal_ll_tim_hw_specifics_map_t *map )
     }
     #endif
 
+    #ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+    clear_reg_bit( &hal_ll_hw_reg->toe, slave );
+    clear_reg_bit( &hal_ll_hw_reg->to, slave );
+
+    // The channels keep counting for other active outputs with the same master.
+    if ( 0U != ( read_reg( &hal_ll_hw_reg->toe ) & hal_ll_tim_channels( map->module_index ) ) ) {
+        return;
+    }
+    #endif
+
     // Master and slave must be stopped at the same time, TT0 is a trigger register.
     write_reg( &hal_ll_hw_reg->tt, hal_ll_tim_channels( map->module_index ) );
 
@@ -806,6 +925,175 @@ static void hal_ll_tim_stop_channels( const hal_ll_tim_hw_specifics_map_t *map )
     clear_reg_bit( &hal_ll_hw_reg->to, slave );
 }
 
+#ifdef HAL_LL_TIM_EVEN_FIRST_MODULE
+static bool hal_ll_tim_in_use( uint8_t index ) {
+    return ( HAL_LL_PIN_NC != hal_ll_tim_hw_specifics_map[ index ].config.pin );
+}
+
+static bool hal_ll_tim_check_routing( uint8_t index, uint8_t af ) {
+    const hal_ll_tim_hw_specifics_map_t *map = &hal_ll_tim_hw_specifics_map[ index ];
+
+    for ( uint8_t i = 0; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        const hal_ll_tim_hw_specifics_map_t *other = &hal_ll_tim_hw_specifics_map[ i ];
+
+        if ( ( i != index ) && hal_ll_tim_in_use( i ) && ( other->pior_reg == map->pior_reg ) &&
+             ( 0U != ( other->pior_mask & map->pior_mask ) ) && ( other->config.af != af ) ) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+static uint8_t hal_ll_tim_find_master( uint8_t channel ) {
+    uint8_t master = ( uint8_t )( ( channel - 1U ) & 0xFEU );
+    uint8_t i = 0;
+
+    // Channel 0 is never an output of a module, so there always is a master.
+    while ( ( i < ( uint8_t )TIM_MODULE_COUNT ) && ( 0U != master ) ) {
+        if ( hal_ll_tim_in_use( i ) && ( master == hal_ll_tim_slave_channel( i ) ) ) {
+            master -= 2U;
+            i = 0;
+        } else {
+            i++;
+        }
+    }
+
+    return master;
+}
+
+static uint16_t hal_ll_tim_group_channels( uint8_t master ) {
+    uint16_t channels = ( uint16_t )1U << master;
+
+    for ( uint8_t i = 0; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        if ( hal_ll_tim_in_use( i ) && ( master == hal_ll_tim_master[ i ] ) ) {
+            channels |= ( uint16_t )1U << hal_ll_tim_slave_channel( i );
+        }
+    }
+
+    return channels;
+}
+
+static uint16_t hal_ll_tim_clock_channels( uint8_t cks ) {
+    const volatile hal_ll_tau_base_handle_t *hal_ll_hw_reg = hal_ll_tim_get_base_struct( HAL_LL_TAU0_BASE_ADDR );
+    uint16_t selection = ( 0U != cks ) ? HAL_LL_TIM_TMR_CKS_CK1 : 0U;
+    uint16_t channels = 0;
+
+    // Channels 1 and 3 can also use CK02 and CK03, which have their own prescalers.
+    for ( uint8_t i = 0; i < HAL_LL_TIM_CHANNEL_COUNT; i++ ) {
+        if ( selection == ( read_reg( &hal_ll_hw_reg->tmr[ i ] ) & HAL_LL_TIM_TMR_CKS_MASK ) ) {
+            channels |= ( uint16_t )1U << i;
+        }
+    }
+
+    return channels;
+}
+
+static void hal_ll_tim_group_hw_init( const hal_ll_tim_hw_specifics_map_t *map ) {
+    volatile hal_ll_tau_base_handle_t *hal_ll_hw_reg = hal_ll_tim_get_base_struct( HAL_LL_TAU0_BASE_ADDR );
+    uint8_t master = hal_ll_tim_master_channel( map->module_index );
+    uint8_t cks_shift = hal_ll_tim_cks( map->module_index ) << 2U;
+    uint16_t cks = ( 0U != cks_shift ) ? HAL_LL_TIM_TMR_CKS_CK1 : 0U;
+    uint16_t channels = hal_ll_tim_channels( map->module_index );
+    uint16_t active = read_reg( &hal_ll_hw_reg->toe ) & channels;
+    uint32_t freq_hz = map->freq_hz;
+    uint32_t period;
+    uint8_t prs;
+
+    // TMR0n may only be written while TE0n = 0. Outputs are low while the channels are stopped.
+    write_reg( &hal_ll_hw_reg->tt, channels );
+    clear_reg_bits( &hal_ll_hw_reg->toe, channels );
+    clear_reg_bits( &hal_ll_hw_reg->to, channels );
+
+    period = hal_ll_tim_set_freq_bare_metal( &hal_ll_tim_hw_specifics_map[ map->module_index ], &prs );
+
+    // Only the CK00/CK01 nibble of this master, left alone if it is already set.
+    if ( ( ( read_reg( &hal_ll_hw_reg->tps ) >> cks_shift ) & HAL_LL_TIM_PRS_MASK ) != prs ) {
+        clear_reg_bits( &hal_ll_hw_reg->tps, ( uint16_t )( ( uint16_t )HAL_LL_TIM_PRS_MASK << cks_shift ) );
+        set_reg_bits( &hal_ll_hw_reg->tps, ( uint16_t )( ( uint16_t )prs << cks_shift ) );
+    }
+
+    // Channel 0 has no MASTER bit, it is always a master. Period = (TDR0n + 1) counts.
+    write_reg( &hal_ll_hw_reg->tmr[ master ],
+               cks | HAL_LL_TIM_TMR_MD_INTERVAL_INT | ( ( 0U != master ) ? HAL_LL_TIM_TMR_MASTER : 0U ) );
+    write_reg( hal_ll_tim_reg16( hal_ll_tim_even_tdr( master ) ), ( uint16_t )( period - 1U ) );
+
+    // Master output unused, slaves in slave channel output mode, active high.
+    clear_reg_bits( &hal_ll_hw_reg->tol, channels );
+    set_reg_bits( &hal_ll_hw_reg->tom, channels );
+    clear_reg_bit( &hal_ll_hw_reg->tom, master );
+
+    for ( uint8_t i = 0; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        hal_ll_tim_hw_specifics_map_t *slave = &hal_ll_tim_hw_specifics_map[ i ];
+
+        if ( hal_ll_tim_in_use( i ) && ( master == hal_ll_tim_master[ i ] ) ) {
+            slave->freq_hz = freq_hz;
+            slave->max_period = period;
+
+            // The same clock as the master, started by its interrupt, duty = TDR0p counts.
+            write_reg( &hal_ll_hw_reg->tmr[ hal_ll_tim_slave_channel( i ) ],
+                       cks | HAL_LL_TIM_TMR_STS_MASTER_INT | HAL_LL_TIM_TMR_MD_ONE_COUNT_RT );
+            write_reg( hal_ll_tim_reg16( slave->base ), hal_ll_tim_duty_count( slave ) );
+        }
+    }
+
+    if ( 0U != active ) {
+        set_reg_bits( &hal_ll_hw_reg->toe, active );
+        write_reg( &hal_ll_hw_reg->ts, channels );
+    }
+}
+
+static uint32_t hal_ll_tim_hw_init( hal_ll_tim_hw_specifics_map_t *map ) {
+    const volatile hal_ll_tau_base_handle_t *hal_ll_hw_reg = hal_ll_tim_get_base_struct( HAL_LL_TAU0_BASE_ADDR );
+    uint8_t own = ( uint8_t )map->module_index;
+    const hal_ll_tim_hw_specifics_map_t *partner = NULL;
+    uint16_t changed = 0;
+
+    // This output may be a master for other outputs so far, or a closed one may be a better master now.
+    for ( uint8_t i = 0; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        if ( hal_ll_tim_in_use( i ) ) {
+            uint8_t master = hal_ll_tim_find_master( hal_ll_tim_slave_channel( i ) );
+
+            if ( master != hal_ll_tim_master[ i ] ) {
+                hal_ll_tim_master[ i ] = master;
+                changed |= ( uint16_t )1U << master;
+            }
+        }
+    }
+
+    for ( uint8_t i = 0; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        if ( ( i != own ) && hal_ll_tim_in_use( i ) && ( hal_ll_tim_master[ i ] == hal_ll_tim_master[ own ] ) ) {
+            partner = &hal_ll_tim_hw_specifics_map[ i ];
+        }
+    }
+
+    // Without a selected frequency, the period of the other outputs is not touched.
+    if ( ( NULL != partner ) && ( 0U == map->freq_hz ) ) {
+        map->freq_hz = partner->freq_hz;
+    }
+
+    // Other outputs run undisturbed if nothing changes for them.
+    if ( ( NULL != partner ) && ( 0U == ( changed & ( ( uint16_t )1U << hal_ll_tim_master[ own ] ) ) ) &&
+         ( map->freq_hz == partner->freq_hz ) &&
+         ( hal_ll_tim_channels( own ) == ( read_reg( &hal_ll_hw_reg->te ) & hal_ll_tim_channels( own ) ) ) ) {
+        map->max_period = partner->max_period;
+        write_reg( hal_ll_tim_reg16( map->base ), hal_ll_tim_duty_count( map ) );
+    } else {
+        hal_ll_tim_group_hw_init( map );
+    }
+
+    // Outputs which got another master and don't share it with this one.
+    changed &= ( uint16_t )~( ( uint16_t )1U << hal_ll_tim_master[ own ] );
+    for ( uint8_t i = 0; i < ( uint8_t )TIM_MODULE_COUNT; i++ ) {
+        if ( hal_ll_tim_in_use( i ) && ( 0U != ( changed & ( ( uint16_t )1U << hal_ll_tim_master[ i ] ) ) ) ) {
+            hal_ll_tim_group_hw_init( &hal_ll_tim_hw_specifics_map[ i ] );
+            changed &= ( uint16_t )~( ( uint16_t )1U << hal_ll_tim_master[ i ] );
+        }
+    }
+
+    return map->max_period;
+}
+#else
 static uint32_t hal_ll_tim_hw_init( hal_ll_tim_hw_specifics_map_t *map ) {
     volatile hal_ll_tau_base_handle_t *hal_ll_hw_reg = hal_ll_tim_get_base_struct( HAL_LL_TAU0_BASE_ADDR );
     uint8_t master = hal_ll_tim_master_channel( map->module_index );
@@ -849,6 +1137,7 @@ static uint32_t hal_ll_tim_hw_init( hal_ll_tim_hw_specifics_map_t *map ) {
 
     return map->max_period;
 }
+#endif
 
 static uint32_t hal_ll_tim_init( hal_ll_tim_hw_specifics_map_t *map ) {
 

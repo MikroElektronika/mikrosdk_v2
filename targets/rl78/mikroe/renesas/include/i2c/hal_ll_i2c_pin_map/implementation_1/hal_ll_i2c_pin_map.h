@@ -159,6 +159,24 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_scl_map[] = {
     #ifdef I2C9_SCL_P02_AF2
     {GPIO_P02, HAL_LL_I2C9_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_9 ), 2},
     #endif
+    #ifdef I2C1_SCL_P10_AF0
+    {GPIO_P10, HAL_LL_I2C1_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_1 ), 0},
+    #endif
+    #ifdef I2C2_SCL_P75_AF0
+    {GPIO_P75, HAL_LL_I2C2_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_2 ), 0},
+    #endif
+    #ifdef I2C3_SCL_P04_AF0
+    {GPIO_P04, HAL_LL_I2C3_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_3 ), 0},
+    #endif
+    #ifdef I2C4_SCL_P30_AF0
+    {GPIO_P30, HAL_LL_I2C4_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_4 ), 0},
+    #endif
+    #ifdef I2C5_SCL_P15_AF0
+    {GPIO_P15, HAL_LL_I2C5_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_5 ), 0},
+    #endif
+    #ifdef I2C6_SCL_P70_AF0
+    {GPIO_P70, HAL_LL_I2C6_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_6 ), 0},
+    #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}
 };
@@ -260,6 +278,30 @@ static const hal_ll_i2c_pin_map_t hal_ll_i2c_sda_map[] = {
     #endif
     #ifdef I2C9_SDA_P03_AF2
     {GPIO_P03, HAL_LL_I2C9_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_9 ), 2},
+    #endif
+    #ifdef I2C0_SDA_P13_AF1
+    {GPIO_P13, HAL_LL_I2C0_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_0 ), 1},
+    #endif
+    #ifdef I2C1_SDA_P11_AF0
+    {GPIO_P11, HAL_LL_I2C1_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_1 ), 0},
+    #endif
+    #ifdef I2C2_SDA_P74_AF0
+    {GPIO_P74, HAL_LL_I2C2_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_2 ), 0},
+    #endif
+    #ifdef I2C3_SDA_P03_AF0
+    {GPIO_P03, HAL_LL_I2C3_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_3 ), 0},
+    #endif
+    #ifdef I2C4_SDA_P17_AF0
+    {GPIO_P17, HAL_LL_I2C4_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_4 ), 0},
+    #endif
+    #ifdef I2C4_SDA_P50_AF0
+    {GPIO_P50, HAL_LL_I2C4_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_4 ), 0},
+    #endif
+    #ifdef I2C5_SDA_P14_AF0
+    {GPIO_P14, HAL_LL_I2C5_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_5 ), 0},
+    #endif
+    #ifdef I2C6_SDA_P71_AF0
+    {GPIO_P71, HAL_LL_I2C6_BASE_ADDR, hal_ll_i2c_module_num( I2C_MODULE_6 ), 0},
     #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}

@@ -168,6 +168,42 @@ static const hal_ll_uart_pin_map_t hal_ll_uart_tx_map[] = {
     #ifdef UART7_TX_P147_AF2
     {hal_ll_uart_module_num(UART_MODULE_7), GPIO_P147, HAL_LL_UART7_BASE_ADDR, 2},
     #endif
+    #ifdef UART0_TX_P12_AF0
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P12, HAL_LL_UART0_BASE_ADDR, 0},
+    #endif
+    #ifdef UART1_TX_P00_AF1
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P00, HAL_LL_UART1_BASE_ADDR, 1},
+    #endif
+    #ifdef UART2_TX_P121_AF0
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P121, HAL_LL_UART2_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_TX_P121_AF1
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P121, HAL_LL_UART2_BASE_ADDR, 1},
+    #endif
+    #ifdef UART2_TX_P51_AF2
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P51, HAL_LL_UART2_BASE_ADDR, 2},
+    #endif
+    #ifdef UART2_TX_P77_AF3
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P77, HAL_LL_UART2_BASE_ADDR, 3},
+    #endif
+    #ifdef UART3_TX_P00_AF0
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P00, HAL_LL_UART3_BASE_ADDR, 0},
+    #endif
+    #ifdef UART3_TX_P72_AF0
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P72, HAL_LL_UART3_BASE_ADDR, 0},
+    #endif
+    #ifdef UART3_TX_P31_AF1
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P31, HAL_LL_UART3_BASE_ADDR, 1},
+    #endif
+    #ifdef UART3_TX_P123_AF1
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P123, HAL_LL_UART3_BASE_ADDR, 1},
+    #endif
+    #ifdef UART3_TX_P00_AF2
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P00, HAL_LL_UART3_BASE_ADDR, 2},
+    #endif
+    #ifdef UART3_TX_P33_AF3
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P33, HAL_LL_UART3_BASE_ADDR, 3},
+    #endif
 
     {HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC}
 };
@@ -278,6 +314,42 @@ static const hal_ll_uart_pin_map_t hal_ll_uart_rx_map[] = {
     #endif
     #ifdef UART7_RX_P141_AF2
     {hal_ll_uart_module_num(UART_MODULE_7), GPIO_P141, HAL_LL_UART7_BASE_ADDR, 2},
+    #endif
+    #ifdef UART0_RX_P11_AF0
+    {hal_ll_uart_module_num(UART_MODULE_0), GPIO_P11, HAL_LL_UART0_BASE_ADDR, 0},
+    #endif
+    #ifdef UART1_RX_P01_AF1
+    {hal_ll_uart_module_num(UART_MODULE_1), GPIO_P01, HAL_LL_UART1_BASE_ADDR, 1},
+    #endif
+    #ifdef UART2_RX_P122_AF0
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P122, HAL_LL_UART2_BASE_ADDR, 0},
+    #endif
+    #ifdef UART2_RX_P122_AF1
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P122, HAL_LL_UART2_BASE_ADDR, 1},
+    #endif
+    #ifdef UART2_RX_P50_AF2
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P50, HAL_LL_UART2_BASE_ADDR, 2},
+    #endif
+    #ifdef UART2_RX_P76_AF3
+    {hal_ll_uart_module_num(UART_MODULE_2), GPIO_P76, HAL_LL_UART2_BASE_ADDR, 3},
+    #endif
+    #ifdef UART3_RX_P01_AF0
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P01, HAL_LL_UART3_BASE_ADDR, 0},
+    #endif
+    #ifdef UART3_RX_P71_AF0
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P71, HAL_LL_UART3_BASE_ADDR, 0},
+    #endif
+    #ifdef UART3_RX_P34_AF1
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P34, HAL_LL_UART3_BASE_ADDR, 1},
+    #endif
+    #ifdef UART3_RX_P124_AF1
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P124, HAL_LL_UART3_BASE_ADDR, 1},
+    #endif
+    #ifdef UART3_RX_P01_AF2
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P01, HAL_LL_UART3_BASE_ADDR, 2},
+    #endif
+    #ifdef UART3_RX_P34_AF3
+    {hal_ll_uart_module_num(UART_MODULE_3), GPIO_P34, HAL_LL_UART3_BASE_ADDR, 3},
     #endif
 
     {HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC}

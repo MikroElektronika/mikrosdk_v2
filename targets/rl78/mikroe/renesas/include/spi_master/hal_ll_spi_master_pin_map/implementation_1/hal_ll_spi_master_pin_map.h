@@ -153,6 +153,12 @@ static const hal_ll_spi_master_pin_map_t hal_ll_spi_master_sck_map[] = {
     #ifdef SPI7_SCK_P02_AF2
     {GPIO_P02, HAL_LL_SPI7_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_7), 2},
     #endif
+    #ifdef SPI0_SCK_P10_AF0
+    {GPIO_P10, HAL_LL_SPI0_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_0), 0},
+    #endif
+    #ifdef SPI3_SCK_P30_AF0
+    {GPIO_P30, HAL_LL_SPI3_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_3), 0},
+    #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}
 };
@@ -249,6 +255,15 @@ static const hal_ll_spi_master_pin_map_t hal_ll_spi_master_mosi_map[] = {
     #ifdef SPI7_MOSI_P01_AF2
     {GPIO_P01, HAL_LL_SPI7_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_7), 2},
     #endif
+    #ifdef SPI0_MOSI_P12_AF0
+    {GPIO_P12, HAL_LL_SPI0_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_0), 0},
+    #endif
+    #ifdef SPI3_MOSI_P16_AF0
+    {GPIO_P16, HAL_LL_SPI3_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_3), 0},
+    #endif
+    #ifdef SPI3_MOSI_P51_AF0
+    {GPIO_P51, HAL_LL_SPI3_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_3), 0},
+    #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}
 };
@@ -344,6 +359,15 @@ static const hal_ll_spi_master_pin_map_t hal_ll_spi_master_miso_map[] = {
     #endif
     #ifdef SPI7_MISO_P03_AF2
     {GPIO_P03, HAL_LL_SPI7_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_7), 2},
+    #endif
+    #ifdef SPI0_MISO_P11_AF0
+    {GPIO_P11, HAL_LL_SPI0_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_0), 0},
+    #endif
+    #ifdef SPI3_MISO_P17_AF0
+    {GPIO_P17, HAL_LL_SPI3_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_3), 0},
+    #endif
+    #ifdef SPI3_MISO_P50_AF0
+    {GPIO_P50, HAL_LL_SPI3_BASE_ADDR, hal_ll_spi_master_module_num(SPI_MODULE_3), 0},
     #endif
 
     {HAL_LL_PIN_NC, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_PIN_NC}

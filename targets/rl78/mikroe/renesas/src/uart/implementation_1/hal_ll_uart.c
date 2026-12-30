@@ -173,6 +173,13 @@ static volatile hal_ll_uart_handle_register_t hal_ll_module_state[ UART_MODULE_C
 #define HAL_LL_UARTA_BRGC_RESET         ( 0xFFU )
 #endif
 
+/*!< @brief UART3 is a SAU channel pair or UARTA0, HAL_LL_UART3_UARTA comes from mcu_reg_addresses.h. */
+#ifdef HAL_LL_UART3_UARTA
+#define HAL_LL_UART3_UNIT_ADDR          HAL_LL_UART3_BASE_ADDR
+#else
+#define HAL_LL_UART3_UNIT_ADDR          HAL_LL_SAU1_BASE_ADDR
+#endif
+
 /*!< @brief UART baud rate structure. */
 typedef struct {
     uint32_t baud;
@@ -233,7 +240,7 @@ static hal_ll_uart_hw_specifics_map_t hal_ll_uart_hw_specifics_map[ UART_MODULE_
      {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, HAL_LL_UART2_PIOR_REG, HAL_LL_UART2_PIOR_MASK, 0, {115200, 0}, HAL_LL_UART_PARITY_DEFAULT, HAL_LL_UART_STOP_BITS_DEFAULT, HAL_LL_UART_DATA_BITS_DEFAULT, 10000},
     #endif
     #ifdef UART_MODULE_3
-    {HAL_LL_UART3_BASE_ADDR, HAL_LL_UART3_RX_DATA_ADDR, HAL_LL_SAU1_BASE_ADDR, hal_ll_uart_module_num( UART_MODULE_3 ),
+    {HAL_LL_UART3_BASE_ADDR, HAL_LL_UART3_RX_DATA_ADDR, HAL_LL_UART3_UNIT_ADDR, hal_ll_uart_module_num( UART_MODULE_3 ),
      {HAL_LL_PIN_NC, HAL_LL_PIN_NC}, HAL_LL_UART3_PIOR_REG, HAL_LL_UART3_PIOR_MASK, 0, {115200, 0}, HAL_LL_UART_PARITY_DEFAULT, HAL_LL_UART_STOP_BITS_DEFAULT, HAL_LL_UART_DATA_BITS_DEFAULT, 10000},
     #endif
     #ifdef UART_MODULE_4
@@ -1012,6 +1019,17 @@ void INT_SR2( void ) {
 #endif
 
 #if defined (UART_MODULE_3)
+#ifdef HAL_LL_UART3_UARTA
+void INT_UT0( void ) HAL_LL_UART_ISR;
+void INT_UT0( void ) {
+    hal_ll_uart_tx_isr( hal_ll_uart_module_num( UART_MODULE_3 ) );
+}
+
+void INT_UR0( void ) HAL_LL_UART_ISR;
+void INT_UR0( void ) {
+    hal_ll_uart_uarta_rx_isr( hal_ll_uart_module_num( UART_MODULE_3 ), HAL_LL_UART3_BASE_ADDR );
+}
+#else
 void INT_ST3( void ) HAL_LL_UART_ISR;
 void INT_ST3( void ) {
     hal_ll_uart_tx_isr( hal_ll_uart_module_num( UART_MODULE_3 ) );
@@ -1021,6 +1039,7 @@ void INT_SR3( void ) HAL_LL_UART_ISR;
 void INT_SR3( void ) {
     hal_ll_uart_rx_isr( hal_ll_uart_module_num( UART_MODULE_3 ), HAL_LL_SAU1_BASE_ADDR );
 }
+#endif
 #endif
 
 #if defined (UART_MODULE_4)

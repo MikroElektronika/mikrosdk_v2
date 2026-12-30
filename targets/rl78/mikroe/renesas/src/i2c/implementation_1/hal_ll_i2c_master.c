@@ -122,6 +122,7 @@ static volatile hal_ll_i2c_master_handle_register_t hal_ll_module_state[I2C_MODU
 #ifdef HAL_LL_I2C_SAU_FIRST_MODULE
 /*!< @brief Modules from this one on are simplified I2C channels of the serial array units (IICr). */
 #define hal_ll_i2c_is_sau(_index)       ( HAL_LL_I2C_SAU_FIRST_MODULE <= ( _index ) )
+#define hal_ll_i2c_sau_module_num(_channel) ( HAL_LL_I2C_SAU_FIRST_MODULE + ( _channel ) )
 
 /*!< @brief IIC00-IIC11 are channels 0-3 of SAU0, IIC20-IIC31 are channels 0-3 of SAU1. */
 #define hal_ll_i2c_sau_unit(_index)     ( ( uint8_t )( ( ( _index ) - HAL_LL_I2C_SAU_FIRST_MODULE ) >> 2U ) )
@@ -252,60 +253,62 @@ static hal_ll_i2c_hw_specifics_map_t hal_ll_i2c_hw_specifics_map[ I2C_MODULE_COU
      hal_ll_i2c_module_num( I2C_MODULE_0 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_1
+    #ifdef HAL_LL_I2C1_CTRL_BASE_ADDR
     {HAL_LL_I2C1_BASE_ADDR, HAL_LL_I2C1_CTRL_BASE_ADDR, HAL_LL_I2C1_IF_ADDR, HAL_LL_I2C1_MK_ADDR, HAL_LL_I2C1_INT_BIT,
      HAL_LL_I2C1_PIOR_REG, HAL_LL_I2C1_PIOR_MASK,
      hal_ll_i2c_module_num( I2C_MODULE_1 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    // Simplified I2C has the interrupt and the pin routing in common with the SPI on the same channel.
-    #ifdef I2C_MODULE_2
-    {HAL_LL_I2C2_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI0_IF_ADDR, HAL_LL_SPI0_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI0_IF_BIT,
+    #ifdef HAL_LL_I2C_SAU_FIRST_MODULE
+    // Simplified I2C has the registers, the interrupt and the pin routing in common with the SPI on the same channel.
+    #ifdef SPI_MODULE_0
+    {HAL_LL_SPI0_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI0_IF_ADDR, HAL_LL_SPI0_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI0_IF_BIT,
      HAL_LL_SPI0_PIOR_REG, HAL_LL_SPI0_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_2 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 0U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_3
-    {HAL_LL_I2C3_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI1_IF_ADDR, HAL_LL_SPI1_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI1_IF_BIT,
+    #ifdef SPI_MODULE_1
+    {HAL_LL_SPI1_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI1_IF_ADDR, HAL_LL_SPI1_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI1_IF_BIT,
      HAL_LL_SPI1_PIOR_REG, HAL_LL_SPI1_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_3 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 1U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_4
-    {HAL_LL_I2C4_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI2_IF_ADDR, HAL_LL_SPI2_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI2_IF_BIT,
+    #ifdef SPI_MODULE_2
+    {HAL_LL_SPI2_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI2_IF_ADDR, HAL_LL_SPI2_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI2_IF_BIT,
      HAL_LL_SPI2_PIOR_REG, HAL_LL_SPI2_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_4 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 2U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_5
-    {HAL_LL_I2C5_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI3_IF_ADDR, HAL_LL_SPI3_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI3_IF_BIT,
+    #ifdef SPI_MODULE_3
+    {HAL_LL_SPI3_BASE_ADDR, HAL_LL_SAU0_BASE_ADDR, HAL_LL_SPI3_IF_ADDR, HAL_LL_SPI3_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI3_IF_BIT,
      HAL_LL_SPI3_PIOR_REG, HAL_LL_SPI3_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_5 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 3U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_6
-    {HAL_LL_I2C6_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI4_IF_ADDR, HAL_LL_SPI4_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI4_IF_BIT,
+    #ifdef SPI_MODULE_4
+    {HAL_LL_SPI4_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI4_IF_ADDR, HAL_LL_SPI4_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI4_IF_BIT,
      HAL_LL_SPI4_PIOR_REG, HAL_LL_SPI4_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_6 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 4U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_7
-    {HAL_LL_I2C7_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI5_IF_ADDR, HAL_LL_SPI5_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI5_IF_BIT,
+    #ifdef SPI_MODULE_5
+    {HAL_LL_SPI5_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI5_IF_ADDR, HAL_LL_SPI5_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI5_IF_BIT,
      HAL_LL_SPI5_PIOR_REG, HAL_LL_SPI5_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_7 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 5U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_8
-    {HAL_LL_I2C8_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI6_IF_ADDR, HAL_LL_SPI6_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI6_IF_BIT,
+    #ifdef SPI_MODULE_6
+    {HAL_LL_SPI6_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI6_IF_ADDR, HAL_LL_SPI6_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI6_IF_BIT,
      HAL_LL_SPI6_PIOR_REG, HAL_LL_SPI6_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_8 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 6U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
     #endif
-    #ifdef I2C_MODULE_9
-    {HAL_LL_I2C9_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI7_IF_ADDR, HAL_LL_SPI7_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI7_IF_BIT,
+    #ifdef SPI_MODULE_7
+    {HAL_LL_SPI7_BASE_ADDR, HAL_LL_SAU1_BASE_ADDR, HAL_LL_SPI7_IF_ADDR, HAL_LL_SPI7_IF_ADDR + HAL_LL_I2C_SAU_MK_OFFSET, HAL_LL_SPI7_IF_BIT,
      HAL_LL_SPI7_PIOR_REG, HAL_LL_SPI7_PIOR_MASK,
-     hal_ll_i2c_module_num( I2C_MODULE_9 ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
+     hal_ll_i2c_sau_module_num( 7U ), {{HAL_LL_PIN_NC, 0}, {HAL_LL_PIN_NC, 0}},
      HAL_LL_I2C_MASTER_SPEED_100K, 0, HAL_LL_I2C_DEFAULT_PASS_COUNT},
+    #endif
     #endif
 
     {HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, 0, 0, 0,
@@ -1273,7 +1276,7 @@ static void hal_ll_i2c_hw_init( hal_ll_i2c_hw_specifics_map_t *map ) {
 }
 
 static void hal_ll_i2c_master_module_enable( const hal_ll_i2c_hw_specifics_map_t *map, bool hal_ll_state ) {
-    #ifdef I2C_MODULE_1
+    #ifdef HAL_LL_I2C1_CTRL_BASE_ADDR
     uint8_t per0_bit = ( ( uint8_t )I2C_MODULE_1 == ( map->module_index + 1U ) ) ?
                        PER0_IICA1EN_POS : PER0_IICA0EN_POS;
     #else

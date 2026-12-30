@@ -97,14 +97,25 @@
 #define HAL_LL_ADC_10BIT_SHIFT        ( 6U )     /* 10-bit result is left aligned in the result register */
 
 #define HAL_LL_ADC_FAD_MAX_HZ         ( 2000000UL ) /* Keeps fAD in 1-2 MHz, valid for every mode */
+#ifdef HAL_LL_ADC_10BIT_CONVERTER
+#define HAL_LL_ADC_FR_MAX             ( 7U )     /* FR2:FR0 = 111 -> fAD = fCLK / 2 */
+#else
 #define HAL_LL_ADC_ADLSP_MAX_HZ       ( 4000000UL )
 #define HAL_LL_ADC_FR_FCLK            ( 5U )     /* FR2:FR0 = 101 -> fAD = fCLK */
+#endif
 
 /*!< @brief Pin shared between an ANIx input and AVREFP, HAL_LL_ADC_AVREFP_PIN comes from mcu_reg_addresses.h. */
 
 #define HAL_LL_ADC_STOP_WAIT_US       ( 5U )  /* 0.2us before FR/LV change, 5us before re-enabling */
 #define HAL_LL_ADC_REF_STABILIZE_US   ( 5U )  /* Reference voltage stabilization time A */
 #define HAL_LL_ADC_STABILIZATION_US   ( 3U )  /* Time B: 1us + 2 fAD cycles, fAD >= 1 MHz */
+
+/*!< @brief Highest resolution of the converter, HAL_LL_ADC_10BIT_CONVERTER comes from mcu_reg_addresses.h. */
+#ifdef HAL_LL_ADC_10BIT_CONVERTER
+#define HAL_LL_ADC_RESOLUTION_MAX     HAL_LL_ADC_RESOLUTION_10_BIT
+#else
+#define HAL_LL_ADC_RESOLUTION_MAX     HAL_LL_ADC_RESOLUTION_12_BIT
+#endif
 
 // -------------------------------------------------------------- PRIVATE TYPES
 /*!< @brief Local handle list. */
@@ -135,7 +146,7 @@ typedef struct {
 static hal_ll_adc_hw_specifics_map_t hal_ll_adc_hw_specifics_map[ADC_MODULE_COUNT + 1] = {
     #ifdef ADC_MODULE_0
     {HAL_LL_ADC0_BASE_ADDR, hal_ll_adc_module_num( ADC_MODULE_0 ), HAL_LL_PIN_NC,
-     HAL_LL_ADC_VREF_DEFAULT, 0, HAL_LL_ADC_RESOLUTION_12_BIT, 0xFF},
+     HAL_LL_ADC_VREF_DEFAULT, 0, HAL_LL_ADC_RESOLUTION_MAX, 0xFF},
     #endif
 
     {HAL_LL_MODULE_ERROR, HAL_LL_MODULE_ERROR, HAL_LL_PIN_NC, HAL_LL_ADC_VREF_DEFAULT,
@@ -245,9 +256,11 @@ hal_ll_err_t hal_ll_adc_register_handle(hal_ll_pin_name_t pin,
     }
 
     switch ( resolution ) {
+        #ifndef HAL_LL_ADC_10BIT_CONVERTER
         case HAL_LL_ADC_RESOLUTION_12_BIT:
             hal_ll_adc_hw_specifics_map[pin_check_result].resolution = HAL_ADC_12BIT_RES_VAL;
             break;
+        #endif
         case HAL_LL_ADC_RESOLUTION_10_BIT:
             hal_ll_adc_hw_specifics_map[pin_check_result].resolution = HAL_ADC_10BIT_RES_VAL;
             break;
@@ -318,9 +331,11 @@ hal_ll_err_t hal_ll_adc_set_resolution( handle_t *handle, hal_ll_adc_resolution_
     low_level_handle->init_ll_state = false;
 
     switch ( resolution ) {
+        #ifndef HAL_LL_ADC_10BIT_CONVERTER
         case HAL_LL_ADC_RESOLUTION_12_BIT:
             hal_ll_adc_hw_specifics_map_local->resolution = HAL_ADC_12BIT_RES_VAL;
             break;
+        #endif
         case HAL_LL_ADC_RESOLUTION_10_BIT:
             hal_ll_adc_hw_specifics_map_local->resolution = HAL_ADC_10BIT_RES_VAL;
             break;
@@ -428,7 +443,7 @@ void hal_ll_adc_close( handle_t *handle ) {
 
         map->vref_input = HAL_LL_ADC_VREF_DEFAULT;
         map->vref_value = 0;
-        map->resolution = HAL_LL_ADC_RESOLUTION_12_BIT;
+        map->resolution = HAL_LL_ADC_RESOLUTION_MAX;
 
         hal_ll_adc_module_enable( map, false );
 
@@ -520,6 +535,22 @@ static void hal_ll_adc_module_enable( hal_ll_adc_hw_specifics_map_t *map, bool h
     set_reg_bit( hal_ll_adc_reg8( HAL_LL_ADC_PER0_ADDR ), HAL_LL_ADC_PER0_ADCEN_BIT );
 }
 
+#ifdef HAL_LL_ADC_10BIT_CONVERTER
+static void hal_ll_adc_set_clock( uint8_t lv_mode ) {
+    static const uint8_t dividers[] = { 2, 4, 5, 6, 8, 16, 32, 64 };
+    uint8_t index = 0;
+
+    // Smallest divider (fCLK/2 ... fCLK/64) that keeps fAD <= 2 MHz.
+    while ( ( HAL_LL_ADC_FAD_MAX_HZ < ( HAL_LL_ADC_FCLK_HZ / dividers[ index ] ) ) && ( HAL_LL_ADC_FR_MAX > index ) ) {
+        index++;
+    }
+
+    // Software trigger no-wait, one-shot.
+    write_reg( hal_ll_adc_reg8( HAL_LL_ADC_ADM1_ADDR ), HAL_LL_ADC_ADM1_ADSCM );
+    write_reg( hal_ll_adc_reg8( HAL_LL_ADC_ADM0_ADDR ),
+               ( uint8_t )( ( ( HAL_LL_ADC_FR_MAX - index ) << HAL_LL_ADC_ADM0_FR_SHIFT ) | lv_mode ) );
+}
+#else
 static void hal_ll_adc_set_clock( uint8_t lv_mode ) {
     uint8_t div_shift = 0;
     uint8_t adm1 = HAL_LL_ADC_ADM1_ADSCM;
@@ -540,6 +571,7 @@ static void hal_ll_adc_set_clock( uint8_t lv_mode ) {
     write_reg( hal_ll_adc_reg8( HAL_LL_ADC_ADM0_ADDR ),
                ( uint8_t )( ( ( HAL_LL_ADC_FR_FCLK - div_shift ) << HAL_LL_ADC_ADM0_FR_SHIFT ) | lv_mode ) );
 }
+#endif
 
 static void hal_ll_adc_set_reference( hal_ll_adc_voltage_reference_t vref, uint8_t adm2_adtyp_resolution ) {
     if ( HAL_LL_ADC_VREF_INTERNAL == vref ) {

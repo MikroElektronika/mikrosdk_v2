@@ -16,7 +16,38 @@
 
 - [`v2.22.2`](#v2222)
   - [Changes](#changes)
+    - [RENESAS](#renesas)
     - [NEW HARDWARE](#new-hardware)
+
+### RENESAS
+
+**RL78/G21 MCUs supported!**
+
+**About the MCU:**
+
+The RL78/G21 is a general-purpose 16-bit MCU family built around the RL78 core, aimed at low-power applications with a small number of external components.
+
++ RL78 CPU core, up to 32MHz
++ Up to 256KB Flash, 8KB SRAM and 4KB Data Flash
++ 10-bit A/D converter with up to 12 channels
++ Up to 7 PWM outputs
++ 1.6V to 5.5V operating voltage
++ Available in 20-pin to 64-pin packages
+
+| **R7F103G6G** | **R7F103G6J** | **R7F103GBG** | **R7F103GBJ** |
+| :-----------: | :-----------: | :-----------: | :-----------: |
+| **R7F103GFG** | **R7F103GFJ** | **R7F103GGG** | **R7F103GGJ** |
+| **R7F103GLG** | **R7F103GLJ** |               |               |
+
+**Supported modules:**
+
++ ADC (Full module support)
++ SPI (Full module support)
++ UART (SAU units 0 to 2, UARTA unit 0)
++ I2C (IICA unit 0, simplified I2C on SAU channels)
++ PWM (TAU channels 1 to 7)
++ GPIO (Full module support)
++ 1-Wire (Full module support)
 
 ### NEW HARDWARE
 
@@ -333,6 +364,7 @@ Support added for following hardware:
 + **[2028-04-28](./new_hw/2028-04-28.md)**
 + **[2028-05-01](./new_hw/2028-05-01.md)**
 + **[2028-05-02](./new_hw/2028-05-02.md)**
++ **[2028-05-03](./new_hw/2028-05-03.md)**
 
 ---
 
