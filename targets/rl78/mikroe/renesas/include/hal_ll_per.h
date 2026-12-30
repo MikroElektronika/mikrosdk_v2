@@ -116,7 +116,23 @@ typedef struct
 } hal_ll_tau_base_handle_t;
 
 /**
- * @brief Timer KB3n register block, TKBCRn0 up to TKBCTLn1.
+ * @brief UARTAn register block, TXBAn up to UTAnCK.
+ */
+typedef struct
+{
+    uint8_t txb;          /*!< 0x00 TXBAn   - transmit buffer. */
+    uint8_t rxb;          /*!< 0x01 RXBAn   - receive buffer. */
+    uint8_t asim0;        /*!< 0x02 ASIMAn0 - operation enable, interrupt mode. */
+    uint8_t asim1;        /*!< 0x03 ASIMAn1 - frame format. */
+    uint8_t brgc;         /*!< 0x04 BRGCAn  - baud rate divider. */
+    uint8_t asis;         /*!< 0x05 ASISAn  - status flags. */
+    uint8_t asct;         /*!< 0x06 ASCTAn  - error flag clear trigger. */
+    uint8_t reserved[9];  /*!< 0x07 */
+    uint8_t utack;        /*!< 0x10 UTAnCK  - clock select. */
+} hal_ll_uarta_base_handle_t;
+
+/**
+ * @brief Timer KBn register block, TKBCRn0 up to TKBCTLn1.
  */
 typedef struct
 {

@@ -5,6 +5,10 @@ configure_family_name(hal_ll_def_list)
 
 ## BEGIN I2C
 set(i2c_subimplementation "implementation_1/hal_ll_i2c_master.c")
+set(sau_subimplementation
+    "../sau/implementation_1/hal_ll_sau.c"
+    "../sau/implementation_1/hal_ll_sau_i2c.c"
+)
 set(i2c_pin_map "hal_ll_i2c_pin_map/implementation_1")
 ## END I2C
 
@@ -21,6 +25,7 @@ endif()
 
 mikrosdk_add_library(lib_hal_ll_i2c_master MikroSDK.HalLowLevel.I2C.Master
     ${i2c_subimplementation}
+    ${sau_subimplementation}
     ../../include/hal_ll_target.h
 
 #  BEGIN PIOR
@@ -30,7 +35,10 @@ mikrosdk_add_library(lib_hal_ll_i2c_master MikroSDK.HalLowLevel.I2C.Master
     ../../include/pior/hal_ll_pior_connection_defs/${MCU_NAME}/hal_ll_pior_connection_defs.h
 #  END PIOR
 #  BEGIN I2C
+    ../../include/sau/hal_ll_sau.h
+    ../../include/sau/hal_ll_sau_i2c.h
     ../../include/i2c/hal_ll_i2c_master.h
+    ../../include/i2c/hal_ll_i2c_hw_specifics.h
     ../../include/i2c/${i2c_pin_map}/hal_ll_i2c_pin_map.h
 #  END I2C
 )
@@ -53,6 +61,7 @@ target_include_directories(lib_hal_ll_i2c_master
         ../../include/gpio
         #  BEGIN I2C
         ../../include/pior
+        ../../include/sau
         ../../include/i2c
         ../../include/i2c/${i2c_pin_map}
         #  END I2C
@@ -60,6 +69,7 @@ target_include_directories(lib_hal_ll_i2c_master
     INTERFACE
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include/gpio>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include/sau>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include/i2c>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include/i2c/${i2c_pin_map}>
         $<INSTALL_INTERFACE:include/hal_ll_port>
